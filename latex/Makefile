@@ -1,4 +1,4 @@
-TARGET = TCC_FGA.pdf
+TARGET = TCC.pdf
 
 BIBTEX = bibtex
 LATEX = latex
@@ -46,7 +46,7 @@ $(TARGET): $(MAIN_FILE) $(SOURCES) bibliografia.bib
 	$(LATEX) $(MAIN_FILE) $(SOURCES)
 	$(DVIPS) $(DVI_FILE)
 	$(PS2PDF) $(PS_FILE)
-	@cp $(PDF_FILE) $(TARGET)
+	@if ! [ $(PDF_FILE) -ef $(TARGET) ]; then cp $(PDF_FILE) $(TARGET); fi
 
 clean:
 	rm -f *~ *.dvi *.ps *.backup *.aux *.log
