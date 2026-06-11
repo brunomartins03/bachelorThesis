@@ -9,11 +9,46 @@
 
 \subsection{Tactics and Proof States}
 
-\section{Deep Learning and Fine-Tuning Architectures}
+\section{The Architecture of Understanding}
 
 \subsection{The Transformer Architecture}
 
+The field of Natural Language Processing (NLP) has historically relied on learning task-specific representations and designing complex, task-specific architectures. For sequence modeling and transduction problems, recurrent neural networks (RNNs), long short-term memory (LSTM), and gated recurrent neural networks were firmly established as the state-of-the-art approaches \cite[p.~1]{attention}. This paradigm was disrupted by the seminal paper \textit{\lq\lq Attention Is All You Need\rq\rq} by \citeonline{attention}, which proposed the \textbf{Transformer} (Fig. \ref{fig:transformer_architecture}), a model architecture eschewing recurrence and convolutions entirely. Instead, the Transformer relies solely on an attention mechanism to draw global dependencies between input and output \cite[p.~2]{attention}.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[keepaspectratio=true,scale=0.3]{figuras/transformer_architecture.eps}
+	\caption{The Transformer Architecture. Source: \citeonline{attention}.}
+	\label{fig:transformer_architecture}
+\end{figure}
+
 \subsection{The Attention Mechanism}
+
+An attention function maps a query and a set of key-value pairs to an output, where the output is computed as a weighted sum of the values. The Transformer introduced a specific variation called \textbf{Scaled Dot-Product Attention}. The input consists of queries ($Q$) and keys ($K$) of dimension $d_k$, and values ($V$) of dimension $d_v$. The model computes the dot products of the queries with all keys, scales them by dividing by $\sqrt{d_k}$, and applies a softmax function to obtain the weights on the values. This relationship is described mathematically in Equation~\ref{tb:eq:01}. The scaling factor was introduced because, for large values of $d_k$, the dot products grow extremely large in magnitude, pushing the softmax function into regions where it has extremely small gradients \cite[p.~3-4]{attention}.
+
+\begin{equation}
+\label{tb:eq:01}
+    \operatorname{Attention}(Q, K, V) = \operatorname{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\end{equation}
+
+The \textbf{Multi-Head Attention} involves linearly projecting the queries, keys, and values $h$ times with different, learned linear projections, and then performing the attention function in parallel. This design allows the model to jointly attend to information from different representation subspaces at different positions, which would otherwise be inhibited by averaging in a single attention head \cite[p.~4-5]{attention}. The Multi-Head Attention mechanism can be stated by Equation~\ref{tb:eq:02}.
+
+\begin{equation}
+\label{tb:eq:02}
+    \operatorname{MultiHead}(Q, K, V) = \operatorname{Concat}(\operatorname{head}_1, \dots, \operatorname{head}_h) W^O
+\end{equation}
+
+where $\operatorname{head}_i = \operatorname{Attention}(QW_i^Q, KW_i^K, VW_i^V)$ and the projections are parameter matrices $W_i^Q \in \mathbb{R}^{d_{\text{model}} \times d_k}$, $W_i^K \in \mathbb{R}^{d_{\text{model}} \times d_k}$, $W_i^V \in \mathbb{R}^{d_{\text{model}} \times d_v}$ and $W^O \in \mathbb{R}^{h d_v \times d_{\text{model}}}$.
+
+The \textbf{Positional Encoding} introduces the notion of ordering to the input embeddings by using sine and cosine functions of different frequencies, allowing the model to incorporate information about the relative or absolute position of the tokens \cite[p.~5-6]{attention}. The positional encoding techniques proposed by the authors use sine and cosine functions of different frequencies (see Equation~\ref{tb:eq:03}).
+
+\begin{equation}
+\label{tb:eq:03}
+\begin{aligned}
+    \operatorname{PE}_{(\text{pos}, 2i)} &= \sin\left(\frac{\text{pos}}{10000^{\frac{2i}{d_{\text{model}}}}}\right) \\
+    \operatorname{PE}_{(\text{pos}, 2i + 1)} &= \cos\left(\frac{\text{pos}}{10000^{\frac{2i}{d_{\text{model}}}}}\right)
+\end{aligned}
+\end{equation}
 
 \subsection{Parameter-Efficient Fine-Tuning}
 
