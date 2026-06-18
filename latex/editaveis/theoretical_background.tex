@@ -56,7 +56,61 @@ The \textbf{Positional Encoding} introduces the notion of ordering to the input 
 
 \subsection{Large Language Models and Large Reasoning Models}
 
-\subsection{Chain-of-Thought and Tree of Thoughts}
+\subsection{Chain-of-Thought}
+
+\textbf{Chain-of-thought (CoT)} prompting is a methodology designed to significantly enhance the ability of large language models (LLMs) to perform complex reasoning tasks by generating a coherent series of intermediate natural language reasoning steps before outputting a final answer. While standard few-shot prompting maps inputs directly to outputs, CoT prompting augments the in-context exemplars into a tripartite structure: 〈input, chain of thought, output. This approach essentially mimics the cognitive processes of a human decomposing and solving a multi-step problem \cite[p.~1-2]{chain_of_thought}.
+
+\citeonline[p.~3]{chain_of_thought} in their original NeurIPS 2022 paper present four advantages of the CoT prompting:
+
+\begin{itemize}
+    \item It allows models to decompose complex, multi-step problems into manageable intermediate steps, effectively allocating additional computational resources (represented by intermediate tokens) to harder problems that require more extensive reasoning.
+    \item It provides an interpretable window into the model's inference process, which illustrates how a model may have arrived at a specific conclusion and facilitates the debugging of logical errors in the reasoning path.
+    \item Its reliance on natural language makes it highly versatile, theoretically applicable to any task that humans can solve via language.
+    \item CoT reasoning can be elicited simply by embedding a few demonstrations within the prompt of an off-the-shelf, pre-trained model.
+\end{itemize}
+
+A critical finding in the empirical analysis of CoT prompting is that its efficacy is an emergent property of model scale. Performance gains are entirely absent in smaller models, which tend to generate fluent but fundamentally illogical reasoning chains, thereby performing worse than standard prompting baselines. However, when applied to models exceeding approximately 100 billion parameters, CoT prompting yields dramatic performance improvements. Furthermore, the magnitude of these improvements correlates positively with problem complexity, exhibiting the most striking gains on highly complex datasets while showing minimal or no improvement on simple, single-step problems \cite[p.~4-5]{chain_of_thought}.
+
+However, CoT prompting exhibits notable limitations: There is no guarantee that the reasoning paths generated are logically correct, and models may still hallucinate, make minor calculator errors, miss reasoning steps, or occasionally arrive at correct answers via flawed reasoning. Furthermore, while it successfully emulates human-like step-by-step thinking, this behavioral mimicry does not definitively resolve the deeper theoretical question of whether the neural network is genuinely engaging in true "reasoning". Finally, because robust CoT capabilities only emerge at massive parameter scales, deploying this methodology in real-world applications remains computationally expensive, highlighting an open need to induce comparable reasoning abilities in smaller models \cite[p.~9]{chain_of_thought}.
+
+\subsection{Tree of thoughts}
+
+The \textbf{Tree of Thoughts (ToT)} framework introduces a paradigm for deliberate, heuristic-guided problem solving. While CoT provides a linear, sequential reasoning path, it fundamentally lacks the capacity for strategic lookahead, the exploration of diverse alternatives, and the ability to backtrack from logical dead ends [1, 3]. ToT addresses these structural deficits by drawing on human cognitive architecture, specifically the "dual process" model, which contrasts fast, associative "System 1" thinking with slow, deliberate, and exploratory "System 2" planning [4]. Furthermore, ToT conceptualizes problem-solving as a search through a combinatorial problem space, operationalizing foundational cognitive science frameworks explored in the 1950s \cite[p.~1-2]{tree_of_thoughts}.
+
+The ToT framework structuralizes inference by maintaining a tree where each node represents a state, defined as a partial solution encompassing the input alongside the sequence of reasoning "thoughts" generated thus far. A "thought" acts as a coherent linguistic and semantic unit serving as an intermediate step toward the final solution \cite[p.~2-3]{tree_of_thoughts}.
+
+\citeonline[p.~3-4]{tree_of_thoughts} define four modular, highly adaptable components to implement ToT::
+
+\begin{enumerate}
+    \item \textbf{Thought Decomposition:} ToT scales thoughts depending on the topological nature of the problem. Thoughts must be small enough to allow the LM to generate diverse and promising variations, but substantial enough for the LM to accurately evaluate their utility toward reaching the final goal.
+    \item \textbf{Thought Generation:} To navigate the branches of the problem tree, the LM serves as a discrete thought generator exploring candidate continuations. It achieves this by either sampling independent and identically distributed (i.i.d.) thoughts from a CoT prompt or proposing multiple thoughts sequentially using a targeted prompt, which minimizes duplication in constrained combinatorial spaces.
+    \item \textbf{State Evaluation:} The search heuristic in ToT is uniquely driven by the LM's internal capacity for self-evaluation and deliberation. The LM actively reasons about the frontier states to determine their viability, circumventing the need to train specialized value models or program rigid external rules. Evaluation is executed either by independently valuing a state or by voting across multiple concurrent states to isolate the most promising partial solution.
+    \item \textbf{Search Algorithm:} The evaluated tree is systematically traversed using classical search algorithms tailored to the underlying tree's architecture. Breadth-first search (BFS) is deployed for shallower trees, actively maintaining a set of the most promising states at each step to prevent early failure. Conversely, depth-first search (DFS) is utilized for deeper exploration, prioritizing the most promising state until a solution is reached or a subtree is heuristically evaluated as "impossible," triggering the model to prune the branch and backtrack to a parent node.
+\end{enumerate}
+
+Conceptually, ToT offers immense generality, and its modular architecture allows researchers to independently optimize the base LM, the decomposition strategy, the evaluation heuristics, and the search algorithms without requiring secondary model fine-tuning \cite[p.~4]{tree_of_thoughts}.
+
+Despite these advantages, the ToT framework exhibits clear limitations: The advanced deliberative capacity is computationally expensive; ToT inference relies on significantly more sampling, requiring more generated tokens than standard CoT, resulting in substantially higher financial and temporal inference costs \cite[p.~9]{tree_of_thoughts}
+
+\subsection{ReAct}
+
+The \textbf{Reasoning and Acting (ReAct)} framework is a comprehensive prompt-based paradigm designed to synergize the generation of verbal reasoning traces with task-specific actions within large language models (LLMs) \cite[p.~1-2]{react}. It operates by augmenting the agent's traditional action space to include a language space. At any given time step, the model formulates a context-aware decision by generating either an action that interfaces with an external environment (yielding a corresponding observation) or a natural language "thought". These thoughts do not impact the external environment directly; rather, they serve as reasoning traces that synthesize environmental observations, track subgoal completion, inject commonsense knowledge, and restructure action plans. Because the language space is theoretically unbounded, ReAct relies heavily on the strong language priors of pre-trained LLMs, utilizing human-annotated few-shot in-context examples to demonstrate the optimal interleaving of thoughts, actions, and observations \cite[p.~3]{react}.
+
+In summary, the ReAct paradigm introduces a highly generalizable, robust, and interpretable architecture for autonomous agents \cite[p.~4]{react}.
+
+\subsection{Self-consistency}
+
+\textbf{Self-consistency} is inspired by the fundamental cognitive intuition that complex reasoning tasks naturally admit multiple, diverse reasoning trajectories that ultimately converge on a single correct answer. By explicitly modeling this diversity, self-consistency emulates the human phenomenological experience wherein arriving at identical conclusions through multiple independent analytical frameworks yields significantly higher confidence in the final outcome \cite[p.~1]{self_consistency}.
+
+The framework is architected around a three-step "sample-and-marginalize" procedure \cite[p.~1-2]{self_consistency}:
+
+\begin{enumerate}
+    \item The language model is prompted using standard CoT examples.
+    \item Rather than greedily decoding the optimal path (which is susceptible to local-optimality and repetitiveness) the model’s decoder is used to generate a diverse set of candidate reasoning paths using stochastic sampling techniques, such as temperature sampling, top-k sampling, or nucleus sampling.
+    \item The model aggregates these generated outputs by marginalizing out the latent reasoning paths to select the most "consistent" answer. In practice, this is operationalized efficiently by parsing the final answers from the generated paths and taking an unweighted majority vote, which empirical analyses reveal is practically as effective as taking a normalized probability-weighted sum.
+\end{enumerate}
+
+The utility of self-consistency is anchored in several distinct theoretical and structural advantages. Unlike prior approaches that attempt to improve generation quality by training auxiliary verifier models, implementing post-hoc re-rankers, or amassing additional human-annotated datasets, self-consistency is entirely unsupervised and functions off-the-shelf. It effectively acts as a "self-ensemble" operating atop a single pre-trained language model, avoiding the complexities of traditional multi-model ensembling while heavily outperforming it \cite[p.~2]{self_consistency}. 
 
 \section{Agentic Workflows and Self-Improvement}
 
