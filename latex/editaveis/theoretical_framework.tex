@@ -1,15 +1,20 @@
-\chapter[Theoretical Background]{Theoretical Background}
-\label{chapter:theoretical_background}
+\chapter[Theoretical Framework]{Theoretical Framework}
+\label{chapter:theoretical_framework}
 
-\section{The Logical \& Practical Foundations}
+\section{The Logical Foundations}
+\label{sec:the_logical_foundations}
 
-\subsection{Dependent Type Theory and Lean 4}
+\subsection{Dependent Type Theory}
+\label{subsec:dependent_type_theory}
+
+\subsection{The Curry-Howard Correspondence}
 
 \subsubsection{Lean4}
 
 \subsection{Tactics and Proof States}
 
 \section{The Architecture of Understanding}
+\label{sec:the_architecture_of_understanding}
 
 \subsection{The Transformer Architecture}
 
@@ -50,9 +55,10 @@ The \textbf{Positional Encoding} introduces the notion of ordering to the input 
 \end{aligned}
 \end{equation}
 
-\subsection{Parameter-Efficient Fine-Tuning}
+\subsection{Low-Rank Adaptation Fine-Tuning}
 
 \section{Inference Paradigms: From Generation to Reasoning}
+\label{sec:inference_paradigms}
 
 \subsection{Large Language Models and Large Reasoning Models}
 
@@ -79,7 +85,7 @@ The \textbf{Tree of Thoughts (ToT)} framework introduces a paradigm for delibera
 
 The ToT framework structuralizes inference by maintaining a tree where each node represents a state, defined as a partial solution encompassing the input alongside the sequence of reasoning "thoughts" generated thus far. A "thought" acts as a coherent linguistic and semantic unit serving as an intermediate step toward the final solution \cite[p.~2-3]{tree_of_thoughts}.
 
-\citeonline[p.~3-4]{tree_of_thoughts} define four modular, highly adaptable components to implement ToT::
+\citeonline[p.~3-4]{tree_of_thoughts} define four modular, highly adaptable components to implement ToT:
 
 \begin{enumerate}
     \item \textbf{Thought Decomposition:} ToT scales thoughts depending on the topological nature of the problem. Thoughts must be small enough to allow the LM to generate diverse and promising variations, but substantial enough for the LM to accurately evaluate their utility toward reaching the final goal.
@@ -112,10 +118,77 @@ The framework is architected around a three-step "sample-and-marginalize" proced
 
 The utility of self-consistency is anchored in several distinct theoretical and structural advantages. Unlike prior approaches that attempt to improve generation quality by training auxiliary verifier models, implementing post-hoc re-rankers, or amassing additional human-annotated datasets, self-consistency is entirely unsupervised and functions off-the-shelf. It effectively acts as a "self-ensemble" operating atop a single pre-trained language model, avoiding the complexities of traditional multi-model ensembling while heavily outperforming it \cite[p.~2]{self_consistency}. 
 
-\section{Agentic Workflows and Self-Improvement}
+\section{Foundations of Intelligent Systems}
+\label{sec:foundations_of_intelligent_systems}
+
+\subsection{AI Agents}
+
+\citeonline{ai_modern_approach} conceptually define \textbf{agent} as an entity that acts autonomously, perceive their environment, persist over prolonged temporal periods, adapt to changing circumstances, and formulate and pursue specific goals \cite[p.~22-23]{ai_modern_approach}. Structurally, an agent is analyzed as a system that continuously interacts with its environment, receiving inputs through sensors and exerting influence upon that environment through actuators. The specific physical or computational instantiation of these components depends entirely on the domain: A robotic agent might employ cameras, infrared range finders, torque sensors for perception, and rely on electric or hydraulic motors for actuation, whereas a software agent perceives its virtual environment by reading file contents or network packets, and it acts by writing files, transmitting data, or displaying information \cite[p.~54]{ai_modern_approach}.
+
+Mathematically, the behavior of an agent is formalized by the "agent function," which is an abstract mapping from any given percept sequence to a chosen action \cite[p.~54]{ai_modern_approach}. In practical applications, this theoretical function is concretely implemented by an \textbf{agent program} \cite[p.~55]{ai_modern_approach}, which executes upon a physical or computational substrate known as the agent architecture \cite[p.~65]{ai_modern_approach}. Therefore, the total entity is understood as agent = architecture + program [9].
+Agent programs are typically structured into several architectural classes, progressing in complexity and expressive power:
+
+\begin{itemize}
+    \item \textbf{Simple reflex agents:} Select actions based exclusively on the current percept, disregarding the historical percept sequence, typically utilizing condition-action rules \cite[p.~67-68]{ai_modern_approach}.
+    \item \textbf{Model-based reflex agents:} To navigate partially observable environments, these agents maintain an internal state that relies on a transition model (i.e. how the world evolves independently) and a sensor model (i.e. how the world state reflects in percepts) to track unobserved aspects of reality \cite[p.~69-70]{ai_modern_approach}.
+    \item \textbf{Goal-based agents:} Going beyond immediate reactions, these agents pair their environmental model with explicit goal information, allowing them to project into the future and utilize search and planning algorithms to find action sequences that achieve desirable states \cite[p.~71-72]{ai_modern_approach}.
+    \item \textbf{Utility-based agents:} Because binary goals are often insufficient to resolve conflicting objectives or handle uncertainty, utility-based agents map world states to a continuous numerical measure of "happiness" or utility, subsequently selecting actions that maximize their expected utility \cite[p.~72-73]{ai_modern_approach}.
+\end{itemize}
+
+Any of these fundamental architectures can be embedded within a \textbf{learning agent} framework. A learning agent incorporates a \textbf{performance element}, the core decision-making program), and a \textbf{learning element}, that utilizes feedback from an external critic to systematically modify and improve the performance element's future behavior \cite[p.~74]{ai_modern_approach}.
+
+\subsection{Environment}
+
+An \textbf{environment} is defined as the external domain with which an agent interacts. Environments are situated as the "problems" to which rational agents are the "solutions", thus constituting a core component of the \textbf{task environment}, which is formally specified using the \textbf{PEAS framework}—an acronym denoting Performance measure, Environment, Actuators, and Sensors \cite[p.~54]{ai_modern_approach}. The instantiation of an environment can be physical or purely virtual.
+\citeonline[p.~61-64]{ai_modern_approach} classify environments into the following categories:
+
+\begin{itemize}
+    \item \textbf{Fully Observable versus Partially Observable:} An environment is \textbf{fully observable} if the agent's sensors provide access to the complete state of the environment at each point in time, rendering internal state tracking unnecessary. If sensors are noisy, inaccurate, or blind to certain aspects of the state, the environment is \textbf{partially observable}. \textit{In this project:}
+    \item \textbf{Single-agent versus Multiagent:} This dimension depends on whether an agent must treat other entities in the environment as objects governed by the laws of physics, or as other agents. An entity is treated as \textbf{an agent} if its behavior is best described as maximizing a performance measure that depends on the primary agent's behavior. \textbf{Multiagent} environments can be further classified as competitive or cooperative. \textit{In this project:}
+    \item \textbf{Deterministic versus Nondeterministic:} An environment is \textbf{deterministic} if the next state is completely determined by the current state and the action executed by the agent. If an environment is partially observable, it may appear \textbf{nondeterministic} to the agent. When an environment's nondeterminism is modeled using explicit probabilities, it is \textbf{stochastic}. \textit{In this project:}
+    \item \textbf{Episodic versus Sequential:} In an \textbf{episodic environment}, the agent's experience is divided into atomic, independent episodes wherein it receives a percept and performs a single action; crucially, the next episode does not depend on actions taken in previous episodes. On the other hand, in \textbf{sequential environments}, current decisions can have profound long-term consequences on future states. \textit{In this project:}
+    \item \textbf{Static versus Dynamic:} If the environment can change while the agent is deliberating, it is \textbf{dynamic}. \textbf{Static environments} are vastly simpler because the agent does not need to continuously observe the world while deciding, nor does it need to worry about the passage of time. \textit{In this project:}
+    \item \textbf{Discrete versus Continuous:} This distinction applies to the state of the environment, the handling of time, and the percepts and actions of the agent. \textit{In this project:}
+    \item \textbf{Known versus Unknown:} This dimension characterizes the agent's state of knowledge regarding the "laws of physics" of the environment, rather than the environment itself. In a \textbf{known environment}, the outcomes for all actions are given, whereas in an \textbf{unknown environment}, the agent must learn how the environment works in order to formulate good decisions. \textit{In this project:}
+\end{itemize}
+
+\subsection{Perception}
+
+\textbf{Perception} is understood as the mechanism through which an agent receives information from its environment via sensors. The specific content that an agent's sensors capture at any given instant is formally termed a \textbf{percept}. Over time, these individual instances of stimuli accumulate to form a \textbf{percept sequence}, which constitutes the exhaustive historical record of everything the agent has perceived \cite[p.~54]{ai_modern_approach}. Because the environment only supplies the \textit{current percept} at any given moment, the agent program must take just the current percept as its immediate input and translate past percepts into an internal memory or state \cite[p.~66]{ai_modern_approach}. Incoming percepts may also contain specific reward or penalty signals, which serve as a performance standard or direct feedback allowing the agent to evaluate its behavioral quality \cite[p.~75]{ai_modern_approach}.
+
+\subsection{Actions}
+
+Fundamentally, within the framework of artificial intelligence, an "action" represents the mechanism through which an intelligent agent exerts physical or computational influence upon its environment via its actuators [1]. The specific instantiation of an action depends entirely on the nature of the task environment [1-3].
+
+To cope with the overwhelming complexity and high dimensionality of real-world environments, actions are often subjected to hierarchical decomposition. In this context, agents distinguish between low-level primitive actions and high-level actions, which represent abstract behaviors that can be recursively refined into diverse sequences of primitive actions [10-12]. The process of action abstraction fundamentally relies on removing granular details from the representation, ensuring that the selected abstract actions remain conceptually valid while rendering the search for a solution computationally tractable [13, 14].
+
+\subsection{Goals}
+
+A goal is defined as a formal representation of desirable situations or states that an agent seeks to achieve [1, 2]. Mathematically and algorithmically, a goal is codified as a subset of the task environment's state space, known as goal states [6, 7].
+
+Rigid goals possess theoretical limitations. A standard goal provides only a crude, binary distinction between "happy" (goal achieved) and "unhappy" (goal not achieved) states [13]. This binary nature renders pure goal-based architectures inadequate when an agent is faced with conflicting goals that cannot be simultaneously satisfied, or when environmental uncertainty means no sequence of actions can achieve the goal with absolute certainty [14, 15]. To resolve these limitations, modern AI theory translates the binary concept of a goal into a continuous mathematical measure known as utility [13]. An agent's utility function acts as an internalization of its performance measure, allowing it to evaluate exactly how desirable a state is, thereby enabling the agent to handle uncertainty by maximizing its expected utility over a range of probabilistic outcomes [15, 16].
+
+\subsection{Rationality}
+
+In the study of artificial intelligence, rationality provides an abstract, formal, and mathematically well-defined standard for intelligence that is distinct from empirical fidelity to human thought or behavior [1-3]. The rationality of an agent at any given moment is strictly determined by four factors: the performance measure defining the criterion of success, the agent's prior knowledge of the environment, the set of actions the agent can perform, and the agent's complete percept sequence to date [9]. So, a rational agent is defined as one that consistently selects an action expected to maximize a predefined performance measure, evaluated sequentially based on the evidence provided by its percept sequence and any built-in prior knowledge it possesses. To achieve this, a rational agent must not only act upon its percepts but also actively engage in information gathering and learning to compensate for partial observability and incorrect prior knowledge, thereby achieving true autonomy \cite[p.~58-60]{ai_modern_approach}.
+
+Perfect rationality, i.e. invariably calculating and executing the exact optimal action, is rarely feasible in complex, real-world environments due to immense computational demands. Consequently, artificial intelligence must grapple with limited rationality, which involves acting appropriately when time and computational resources are simply insufficient to perform all theoretically desirable optimization computations [8]. Moreover, true rationality requires an agent to be autonomous, leveraging learning to compensate for partial or incorrect prior knowledge, which allows a single rational agent to eventually succeed across a vast variety of initially unknown environments [16, 17]. That is better explored in the next subsection.
+
+
+\subsection{Autonomous Behavior}
+
+An agent's autonomy is defined by the degree to which its behavior is determined by its own perceptual experiences and learning processes rather than relying exclusively on the fixed, prior knowledge embedded by its designer [1]. While basic computer programs merely execute instructions, intelligent agents are distinguished by their capacity to operate autonomously, adapt to environmental changes, and formulate and pursue independent goals over extended temporal periods [2]. As the agent accumulates sufficient experience, its decision-making can become effectively independent of its initial programming, allowing a single rational agent to succeed across a vast and diverse range of environments [5]. Consequently, a knowledge-based agent equipped with these self-improving mechanisms can achieve full autonomy over its operational lifetime [4].
+
+However, in practical agent design, demanding complete autonomy from the moment of initialization is rarely computationally feasible or desirable. An agent thrust into an environment with neither prior experience nor built-in knowledge would be relegated to taking random, uninformed actions. To bridge this gap, engineers typically supply the artificial agent with foundational knowledge and basic reactive reflexes which allow the agent to survive long enough to learn independently [5].
+
+\section{Agentic and Neuro-Symbolic AI}
+\label{sec:agentic_nsy_ai}
 
 \subsection{Neuro-Symbolic Agentic AI}
 
 \subsection{Iterative Reinforcement \& Expert Iteration}
 
 \subsection{Human-in-the-Loop Protocols}
+
+\section{Reinforcement Learning}
+\label{sec:reinforcement_learning}
