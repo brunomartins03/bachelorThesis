@@ -1,6 +1,13 @@
 \chapter[Methodology]{Methodology}
 \label{chapter:methodology}
 
+This chapter presents the methodological framework adopted in this study. It begins with the research \hyperref[sec:research_classification]{Classification}, describing the study's approach, nature, objectives, and procedures. It then details the \hyperref[sec:investigative_method]{Investigative Method}, consisting of a systematic literature review conducted in accordance with the PRISMA framework, followed by the \hyperref[sec:proof_of_concept]{Proof of Concept} methodology, which is used to validate the theoretical concepts proposed in this study. The chapter also describes the methodologies adopted for \hyperref[sec:development_method]{Development} and \hyperref[sec:results_analysis_method]{Results Analysis}. Finally, it presents the proposed \hyperref[sec:activity_schedule]{Activity Schedule} and concludes with the \hyperref[sec:chapter_4_summary]{Chapter Summary}.
+
+\section{Results Analysis Method}
+\label{sec:results_analysis_method}
+
+Finally, it outlines the \hyperref[subsec:experimental_research]{experimental research} and \hyperref[subsec:case_study]{case study} procedures used to evaluate and contextualize the findings. Together, these components establish the rigorous, transparent framework used to investigate and address the challenges of autoformalizing mathematics in the Lean 4 environment.
+
 \section{Research Classification}
 \label{sec:research_classification}
 
@@ -16,17 +23,17 @@ Adopting the nomenclature established by these authors, this section categorizes
        \toprule
        \textbf{Aspect} & \textbf{Classification} \\
        \midrule
-       Approach & Quantitative \\
+       Approach & Quantitative and Qualitative \\
        Nature & Applied \\
        Objectives & Exploratory and Explanatory \\
-       Procedures & Bibliographical Review, Proof of Concept, Experimental Research, Case Study. \\
+       Procedures & Bibliographical Review, Proof of Concept (PoC), Experimental Research, Case Study. \\
        \bottomrule
    \end{tabular}
 \end{table}
 
 \subsection{Research Approach}
 
-Regarding the research approach, this study is classified as \textbf{quantitative}. According to \citeonline[p.~33-34]{gerhardt_silveira}, the quantitative approach utilizes mathematical language to describe the causes of a phenomenon and the relationships between variables, focusing on a limited number of concepts and commencing with preconceived notions regarding how these concepts are interconnected. Emphasis is placed on objectivity during data collection and analysis. Consequently, this work adopts a quantitative approach, as precise quantitative metrics will be employed to evaluate the performance of agentic models in the task of mathematical autoformalization.
+Regarding the research approach, this study is classified as both \textbf{quantitative and qualitative}. The primary empirical evidence consists of quantitative measurements: the principal dependent variable is the \textit{Lean 4 compilation success rate} (the proportion of formalizations that compile without errors), supplemented by a \textit{semantic faithfulness score} assessing whether the compiled formalization is logically equivalent to the source informal statement. These metrics are evaluated under three comparison conditions: a pre-fine-tuning baseline, a LoRA-fine-tuned configuration, and a reinforcement-learning-refined configuration, at both PoC-scale and full-corpus scale. The study is also classified as qualitative, as the error-categorization step of the results analysis procedure (Section~\ref{sec:results_analysis_method}) employs qualitative inductive coding to construct a failure taxonomy; these qualitative categories subsequently become the basis for categorical counting, making them instrumental to the overall quantitative analysis rather than a parallel qualitative strand.
 
 \subsection{Nature of Research}
 
@@ -41,18 +48,20 @@ This research is classified as both \textbf{exploratory}---aiming to provide gre
 The research procedures utilized in this study encompass a \textbf{Bibliographic Review}, a \textbf{Proof of Concept}, \textbf{Experimental Research}, and a \textbf{Case Study}. Each procedure plays a fundamental role across the distinct stages of designing, developing, and validating the proposed pipeline.
 
 \begin{enumerate}
-    \item \textbf{Bibliographic Review:} Investigate foundational concepts and principles in order to establish a solid theoretical framework. It was essential for synthesizing the existing literature on neuro-symbolic artificial intelligence and agentic architectures tailored for mathematical autoformalization. The bibliographic review procedures are elucidated on \hyperref[subsec:investigative_method]{subsection 4.2 (Investigative Method)}. 
-    \item \textbf{Proof of Concept (PoC):} A practical approach aiming to validate theoretical concepts and to demonstrate the technical feasibility of the proposed solution. In this study, proofs of concept are conducted to verify the technical and conceptual viability of applying agentic architectures to the autoformalization task within a controlled environment. The proof of concept is explained in detail in \hyperref[subsec:proof_of_concept]{subsection 4.3}.
-    \item \textbf{Experimental Research:} Adopted to ensure rigorous measurement of the results derived from the study's quantitative approach. Through this procedure, data generated by the agent are evaluated against specific metrics. This facilitates a clear assessment of the model's success rate and identifies bottlenecks in translating informal mathematical language into Lean 4. This is further exposed on \hyperref[chapter:thesis_proposal]{Chapter 5}.
-    \item \textbf{Case Study:} Contextualizes the technological application within a real-world scenario by applying the system to formalize fundamental definitions, lemmas, and theorems extracted from recent dissertations and theses at the Department of Mathematics of the University of Brasília (DEPMAT/UnB). This procedure consolidates the project's practical utility, validating its contribution to the institutional preservation and academic modernization of the department. See more on \hyperref[chapter:thesis_proposal]{Chapter 5}.
+    \item \textbf{Bibliographic Review:} Investigates foundational concepts and principles in order to establish a solid theoretical framework. It is essential for synthesizing the existing literature on neuro-symbolic artificial intelligence and agentic architectures tailored for mathematical autoformalization. The bibliographic review procedures are elucidated in \hyperref[subsec:investigative_method]{Section~4.2 (Investigative Method)}.
+    \item \textbf{Proof of Concept (PoC):} A practical approach aiming to validate theoretical concepts and to demonstrate the technical feasibility of the proposed solution. In this study, PoCs are conducted to verify the technical and conceptual viability of applying agentic architectures to the autoformalization task within a controlled environment. The PoC methodology is described in detail in \hyperref[sec:proof_of_concept]{Section~4.3}.
+    \item \textbf{Experimental Research:} Adopted to ensure rigorous measurement of the results derived from the study's mixed-methods approach. Through this procedure, data generated by the agent are evaluated against specific quantitative metrics, facilitating a clear assessment of the model's compilation success rate and identifying bottlenecks in translating informal mathematical language into Lean 4. This is detailed further in \hyperref[chapter:thesis_proposal]{Chapter~5}.
+    \item \textbf{Case Study:} Contextualizes the technological application within a real-world scenario by applying the validated pipeline to formalize fundamental definitions, lemmas, and theorems extracted from recent dissertations and theses at the Department of Mathematics of the University of Brasília (DEPMAT/UnB). This procedure consolidates the project's practical utility and validates its contribution to institutional preservation and academic modernization. See more in \hyperref[chapter:thesis_proposal]{Chapter~5}.
 \end{enumerate}
 
+These procedures follow a dependency-ordered execution: the Bibliographic Review informs the initial design of the PoC; the PoC findings directly condition the experimental design; and the Case Study is conducted only after the pipeline has been validated through Experimental Research.
+
 \section{Investigative Method}
-\label{subsec:investigative_method}
+\label{sec:investigative_method}
 
 A systematic literature review will be conducted following the \textbf{Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA)} framework to establish the theoretical framework of this study.
 
-PRISMA is a reporting guideline originally published in 2009 and updated in 2020 to help researchers transparently report the rationale, methods, and findings of their systematic reviews. The framework ensures that authors provide a complete and accurate account of why a review was done, what was done, and what was found, which is crucial for decision-making by healthcare providers, policy makers, and patients. The PRISMA 2020 version consists of several core components: a 27-item checklist that covers essential reporting sections including the study's title, abstract, introduction, detailed methodology, results, discussion, and additional information like protocol registration \cite{prisma_framework}. Figure \ref{fig:prisma_diagram} presents the PRISMA Flow Diagram, which maps the flow of records through the different phases of the review. The workflow fundamentally comprises the following four phases:
+PRISMA is a reporting guideline originally published in 2009 and updated in 2020 to help researchers transparently report the rationale, methods, and findings of their systematic reviews. The framework ensures that authors provide a complete and accurate account of why a review was done, what was done, and what was found, which is crucial for decision-making. Although originally designed for health-science evidence synthesis, PRISMA and PRISMA-derived protocols have been widely adopted for systematic reviews in software engineering and computer science \cite{kitchenham_segress_2023}, providing a rigorous, transparent reporting structure directly applicable to the present literature review. The PRISMA 2020 version consists of several core components: a 27-item checklist that covers essential reporting sections including the study's title, abstract, introduction, detailed methodology, results, discussion, and additional information like protocol registration \cite{prisma_framework}. Figure \ref{fig:prisma_diagram} presents the PRISMA Flow Diagram, which maps the flow of records through the different phases of the review. The workflow fundamentally comprises the following four phases:
 
 \begin{enumerate}
     \item \textbf{Identification:} Execute the predefined search strings in the selected databases (ACM, IEEE Xplore, Scopus, Web of Science, Google Scholar, and arXiv). All retrieved records are exported, and exact duplicate records across databases are removed and recorded.
@@ -79,12 +88,19 @@ The search strings were iteratively refined to select the most relevant literatu
         \toprule
         \textbf{Search Strings} & \textbf{Database} & \textbf{Date} & \textbf{Records Identified} \\
         \midrule
+        \multicolumn{4}{l}{\textit{Systematic PRISMA-governed strings (autoformalization literature):}} \\
+        \midrule
         autoformalization AND llm AND lean & ArXiv & April 13th 2026 & 14 \\
         autoformalization & IEEE Xplore & April 13th 2026 & 6 \\
         autoformalization AND llm AND math AND lean & Google Scholar & April 13th 2026 & 498 \\
-        "history of mathematical proof" & Google Scholar & April 22nd 2026 & 3470000 \\
+        \midrule
+        \multicolumn{4}{l}{\textit{Contextual/historical strings (targeted search, outside PRISMA protocol):}} \\
+        \midrule
+        ``history of mathematical proof'' & Google Scholar & April 22nd 2026 & 3{,}470{,}000\textsuperscript{a} \\
         \bottomrule
     \end{tabular}
+    \vspace{0.5em}
+    \footnotesize{\textsuperscript{a} Queries for ACM Digital Library, Scopus, and Web of Science are scheduled for execution in Sprint~1; this contextual string supports Sections~1.1.1--1.1.2 and is not subject to PRISMA discipline.}
 \end{table}
 
 \subsection{Selection Criteria}
@@ -96,7 +112,7 @@ Article selection was conducted in two stages: an initial screening of titles, a
 The \textbf{inclusion criteria} are defined as follows:
 \begin{enumerate}
     \item Direct relationship with mathematical autoformalization;
-    \item Utilization of LLMs in conjunction with a formal interactive theorem prover (e.g., Lean, Coq, Isabelle);
+    \item Utilization of LLMs in conjunction with a formal interactive theorem prover (e.g., Lean 4, Coq, Isabelle);
     \item Application of AI agents, reinforcement learning, or fine-tuning techniques;
     \item Current or recently published ($\approx 5$ years);
     \item High citation count or recognized influence;
@@ -116,7 +132,7 @@ The \textbf{exclusion criteria} encompass:
 \section{Proof of Concept-Oriented Method}
 \label{sec:proof_of_concept}
 
-\citeonline[p.~5]{poc_antognolli_2026} define Proof-of-Concept (PoC) in Software Engineering as a \textit{\lq\lq short-term experiment that validates hypotheses within a limited scope by assessing feasibility, mitigating risks, and supporting learning and decision-making\rq\rq}. These authors also highlight eight PoC characteristics that emerged from a exhaustive sysmatic review \cite[p.~6-7]{poc_antognolli_2026}:
+\citeonline[p.~5]{poc_antognolli_2026} define a Proof of Concept (PoC) in Software Engineering as a \textit{\lq\lq short-term experiment that validates hypotheses within a limited scope by assessing feasibility, mitigating risks, and supporting learning and decision-making\rq\rq}. These authors also highlight eight PoC characteristics that emerged from an exhaustive systematic review \cite[p.~6-7]{poc_antognolli_2026}:
 
 \begin{enumerate}
     \item Gain confidence and validate design;
@@ -129,54 +145,60 @@ The \textbf{exclusion criteria} encompass:
     \item Analyse technical limitations and performance needs;
 \end{enumerate}
 
-It is important to state precisely what is, and is not, being validated by the proofs of concept conducted in this work. The general feasibility of using Large Language Models, agentic architectures, and reinforcement learning for mathematical autoformalization is no longer an open question: recent systems such as MerLean, FormaRL, and LeanMarathon have already demonstrated, at a research-grade scale, that such pipelines are technically viable. Treating this general claim as the subject of a proof of concept would therefore not constitute a meaningful contribution, as the claim is already established in the literature. The proofs of concept in this work are instead scoped narrowly to two conditions that remain genuinely  untested in the literature reviewed in Chapter~\ref{chapter:introduction}:
+It is important to state precisely what is, and is not, being validated by the PoCs conducted in this work. The general feasibility of using LLMs, agentic architectures, and reinforcement learning for mathematical autoformalization is no longer an open question. The PoCs in this work are instead scoped narrowly to two conditions that remain genuinely untested in the literature reviewed in the Introduction:
 
 \begin{enumerate}
-   \item \textbf{Extraction fidelity on heterogeneous, real-world source    documents.} Existing autoformalization benchmarks (e.g., miniF2F, PutnamBench, IndiMathBench) are built from clean, pre-curated, single-statement problems. The dissertations and theses targeted by the Case Study are heterogeneous PDF documents with inconsistent notation, author-specific macros, and long dependency chains between definitions, lemmas, and theorems. Whether existing PDF-to-structured-text extraction tools preserve sufficient mathematical fidelity for this specific corpus type is not established in prior work and is treated here as an open empirical question.
+   \item \textbf{Extraction fidelity on heterogeneous, real-world source documents.} Existing autoformalization benchmarks (e.g., miniF2F, PutnamBench) are built from clean, pre-curated, single-statement problems. The dissertations and theses targeted by the Case Study are heterogeneous PDF documents with inconsistent notation, author-specific macros, and long dependency chains. Whether existing PDF-to-structured-text extraction tools preserve sufficient mathematical fidelity, for this specific corpus type, is not established in prior work and is treated here as an open empirical question.
     \item \textbf{Pipeline behavior on document-level, dependency-chained content.} Most reported autoformalization results concern isolated theorem statements. Whether an agentic pipeline's error modes and success criteria change meaningfully when applied to full, interconnected sections of a thesis is likewise not established in prior work.
 \end{enumerate}
 
-Each proof of concept conducted in this study follows the three phases proposed by \citeonline[p.~7-8]{poc_antognolli_2026}, adapted from their original architectural-decision context to the research context of this thesis, in which the relevant decision is not whether to adopt a technology for production, but whether a pipeline stage can be treated as adequate for proceeding to subsequent stages of the study.
+Each PoC conducted in this study follows the three phases proposed by \citeonline[p.~7-8]{poc_antognolli_2026}, adapted from their original architectural-decision context to the research context of this thesis, in which the relevant decision is whether a pipeline stage can be treated as adequate for proceeding.
 
 \begin{enumerate}
-    \item \textbf{Planning.} Following \citeonline{poc_antognolli_2026}, this phase makes the assumptions behind the PoC explicit by linking it to a concrete decision. For each PoC in this work, the following are defined prior to execution:
-    \begin{itemize}
-        \item \textit{Purpose/objective}: the specific, falsifiable question under investigation (e.g., \textit{\lq\lq does off-the-shelf PDF-to-LaTeX extraction preserve sufficient mathematical fidelity for downstream autoformalization on a sample of DEPMAT/UnB theses?\rq\rq}).
-        \item \textit{Requirements}: the features and constraints the PoC must exercise, derived from the corresponding stage of the proposed pipeline (Stage A, extraction; or Stage B, autoformalization).
-        \item \textit{Prerequisites}: conditions that must be satisfied beforehand, such as access to a sample of theses, the chosen extraction or autoformalization tools, and a manual annotation procedure for ground-truth comparison.
-        \item \textit{Success measures and metrics}: the quantitative criteria (e.g., error rate by failure category) and qualitative criteria (e.g., whether a given failure type is correctable downstream or is fatal to the pipeline) used to evaluate the outcome.
-        \item \textit{Timeline}: defined in terms of logical milestones and stopping rules rather than fixed delivery dates, consistent with the exploratory nature of this stage of the research.
-    \end{itemize}
-    \item \textbf{Implementation and technical validation.} Following \citeonline{poc_antognolli_2026}, planning assumptions are translated into controlled experiments. Representative scenarios are first defined: a small, deliberately limited sample (e.g., 10--20 theses, or a curated subset of theorem/proof pairs drawn from across several theses) intended to exercise the specific conditions under investigation, rather than the full corpus targeted by the Case Study. The relevant pipeline stage is then executed against this sample in a constrained environment, with the explicit goal of generating empirical evidence rather than a production-ready system. The metrics defined during planning are monitored throughout execution to support early identification of unexpected failure modes.
-    \item \textbf{Decision-making.} Following \citeonline{poc_antognolli_2026}, collected data are analysed against the predefined success criteria to identify trends and limitations, and a concrete decision is made. In the context of this thesis, this decision is one of three outcomes: the pipeline stage under investigation is judged \textit{adequate} and can be treated as a fixed precondition for later stages; it is judged \textit{revisable}, requiring a modified configuration or tool choice before proceeding; or it is judged to constitute, in itself, an open problem warranting a dedicated methodological contribution of this thesis. Consistent with \citeonline{poc_antognolli_2026}, the implementation artifacts of the PoC may be discarded once this decision is made, but the resulting failure taxonomy and decision rationale are preserved as evidence and carried forward into subsequent chapters.
+    \item \textbf{Planning.} This phase makes the assumptions behind the PoC explicit by linking it to a concrete decision. For each PoC in this work, the purpose, requirements, prerequisites, success measures, and timeline are defined prior to execution.
+    \item \textbf{Implementation and technical validation.} Planning assumptions are translated into controlled experiments. Representative scenarios are first defined: a small, deliberately limited sample (e.g., 10--20 theses, or a curated subset of 30--50 theorem/proof pairs) intended to exercise the specific conditions under investigation, rather than the full corpus targeted by the Case Study. This sample size balances sufficient diversity for the construction of a representative failure taxonomy against the manual annotation effort feasible within a two-week sprint.
+    \item \textbf{Decision-making.} Collected data are analysed against the predefined success criteria. In the context of this thesis, the decision is one of three outcomes: the pipeline stage under investigation is \textit{adequate} and can be treated as a fixed precondition for later stages; \textit{revisable}, requiring a modified configuration or tool choice before proceeding; or constitutes an open problem warranting a dedicated contribution. The resulting failure taxonomy and decision rationale are preserved and carried forward into subsequent chapters.
 \end{enumerate}
 
-This structure intentionally treats a proof of concept as a risk-reduction and scoping instrument rather than as the study's primary contribution. Its outputs (the failure taxonomies produced during the decision-making phase of each PoC) directly inform the design of the Experimental Research and Case Study procedures described in Chapter~\ref{chapter:thesis_proposal}.
+This structure intentionally treats a PoC as a risk-reduction and scoping instrument. Its outputs directly inform the design of the Experimental Research and Case Study procedures described in Chapter~5, including the Human-in-the-Loop (HITL) protocol, where human corrections enrich the model's training data.
 
 \section{Development Method}
 \label{sec:development_method}
 
-Development activities, including the implementation of the proofs of concept and the experimental pipeline, followed an iterative and incremental process: work was organized into short cycles, each producing a testable increment of the pipeline (e.g., a working extraction step, a single agent component, an evaluation script), followed by review against the criteria defined for the relevant proof of concept or experiment before proceeding to the next increment. Work items and their status were tracked throughout the project using a Kanban-style board, which supported visibility into work in progress and helped constrain the scope of each development cycle. This tracking process is reported here for transparency regarding the project's execution, but it does not itself constitute part of the study's scientific procedures.
+Development activities followed an iterative and incremental process, organized into short cycles, each producing a testable increment of the pipeline. Work items and their status were tracked throughout the project using a Kanban-style board, which supported visibility into work in progress and helped constrain the scope of each development cycle.
 
 \section{Results Analysis Method}
 \label{sec:results_analysis_method}
 
-Each proof of concept and experiment in this study produces a result that must be interpreted against a predefined criterion, rather than reported as a bare success/failure outcome. The results analysis process applied throughout this work consists of the following steps:
+Each PoC and experiment in this study produces a result that must be interpreted against a predefined criterion. The results analysis process applied throughout this work consists of the following steps:
 
 \begin{enumerate}
-   \item \textbf{Metric definition:} Before execution, the specific quantitative and/or qualitative criteria for evaluating the result are defined (e.g., extraction error rate by error category; Lean 4 compilation success rate; semantic faithfulness between the original informal statement and its formalization).
-   \item \textbf{Execution and data collection:} The relevant pipeline stage is run on the defined sample, and all outputs, error messages, and intermediate artifacts are retained for analysis.
-   \item \textbf{Error categorization:} Failures are manually inspected and grouped into categories (e.g., symbol-level extraction error, structural/segmentation error, syntactic Lean error, semantic mismatch), rather than collapsed into a single aggregate metric. This step is what allows a result to be attributed to the correct pipeline stage, which is essential given that the overall pipeline comprises multiple sequential, error-prone stages (extraction, autoformalization and, where applicable, the reinforcement learning refinement loop).
-   \item \textbf{Interpretation against the decision-making phase:} The categorized results are compared against the success measures defined in the planning phase (Section~\ref{subsec:proof_of_concept}) to determine whether the studied pipeline stage is adequate, revisable, or itself constitutes an open problem warranting dedicated methodological attention.
-   \item \textbf{Reporting:} Findings, including negative or partial results, are documented and carried forward into subsequent chapters, consistent with the exploratory and explanatory objectives stated in Section~\ref{sec:research_classification}.
+   \item \textbf{Metric definition:} Before execution, the specific quantitative and/or qualitative criteria for evaluating the result are defined.
+   \item \textbf{Execution and data collection:} The relevant pipeline stage is run on the defined sample, and all outputs, error messages, and intermediate artifacts are retained.
+   \item \textbf{Error categorization:} Failures are manually inspected and grouped into categories (e.g., symbol-level extraction error, structural/segmentation error, syntactic Lean 4 error, semantic mismatch). Error categories are assigned by the primary researcher; in the event of ambiguous cases, a second reviewer familiar with Lean 4 and formal mathematics is consulted. A formal inter-rater reliability check (e.g., Cohen's kappa on a representative subsample) lies beyond the scope of this study and is acknowledged as a limitation in Section~\ref{subsec:limitations}. This step allows a result to be attributed to the correct pipeline stage, which is essential as the pipeline comprises multiple sequential stages (extraction, autoformalization, and the reinforcement learning refinement loop).
+   \item \textbf{Interpretation against the decision-making phase:} The categorized results are compared against the success measures defined in the planning phase (Section~\ref{sec:proof_of_concept}) to determine whether the studied pipeline stage is adequate, revisable, or itself constitutes an open problem.
+   \item \textbf{Reporting:} Findings, including negative or partial results, are documented and carried forward, consistent with the exploratory and explanatory objectives.
 \end{enumerate}
 
-This procedure is deliberately aligned with, but distinct from, the Experimental Research procedure described in Chapter~\ref{chapter:thesis_proposal}: proofs of concept use this same analysis cycle at a small, scoping scale, while Experimental Research applies it at the full evaluation scale once pipeline stages have been validated as adequate.
+This procedure is aligned with, but distinct from, the Experimental Research procedure described in Chapter~5: PoCs use this cycle at a small, scoping scale, while Experimental Research applies it at the full evaluation scale once pipeline stages have been validated.
+
+\section{Limitations and Threats to Validity}
+\label{sec:limitations}
+
+This section documents the principal limitations and threats to validity inherent in the study design.
+
+\begin{enumerate}
+    \item \textbf{Single-coder bias in error categorization.} The failure taxonomy constructed during the error-categorization step (Section~\ref{sec:results_analysis_method}, Step~3) is assigned by a single annotator. Although ambiguous cases are resolved through consultation with a second reviewer, a full inter-rater reliability check on a representative subsample lies beyond the scope of this study. Future work should employ a structured double-coding procedure with a reported agreement statistic (e.g., Cohen's kappa).
+
+    \item \textbf{Corpus specificity.} The theses and dissertations sourced from DEPMAT/UnB follow institution-specific typographical conventions, notation styles, and \LaTeX{} macro definitions. Consequently, the extraction failure rates, error categories, and pipeline success rates reported in this study may not transfer directly to other institutions. Findings are generalized analytically to corpora sharing analogous structural characteristics rather than statistically.
+
+    \item \textbf{Benchmark contamination risk.} The LoRA fine-tuning procedure utilizes data derived from DEPMAT/UnB theses. If the base model's pretraining corpus overlaps with publicly available autoformalization benchmarks, reported performance improvements may partly reflect contamination rather than genuine generalization. This risk is mitigated by prioritizing non-public, institution-specific source documents, but cannot be fully eliminated.
+\end{enumerate}
 
 \section{Activity Schedule}
 \label{sec:activity_schedule}
 
-This section describes the activity schedules corresponding to the execution of the first and second stages of this bachelor thesis.
+This section describes the activity schedules for the first and second stages of this thesis.
 
 \subsection{First Stage (TCC1)}
 \label{subsec:schedule_stage1}
@@ -258,7 +280,6 @@ The activities corresponding to the first stage are detailed below. These tasks 
 \end{enumerate}
 
 % Figure \ref{fig:schedule_first_stage} illustrates the BPMN diagram representing the activity schedule implemented for the first stage of the Bachelor Thesis.
-Figure 00 illustrates the BPMN diagram representing the activity schedule implemented for the first stage of the Bachelor Thesis.
 
 % \begin{figure}[h]
 % 	\centering
@@ -270,7 +291,7 @@ Figure 00 illustrates the BPMN diagram representing the activity schedule implem
 \subsection{Second Stage (TCC2)}
 \label{subsec:schedule_stage2}
 
-The activies from the second stage were organized into ten two-week sprints, beginning July 27, 2026 and concluding with the thesis defense on December 11, 2026. Each sprint defines measurable, verifiable objectives, consistent with the development and results-analysis methods described in Sections \ref{subsec:development_method} and \ref{subsec:results_analysis_method}. Table~\ref{tab:activity_schedule} summarizes the sprint periods and primary focus of each; verifiable objectives for each sprint are detailed in the accompanying text.
+The activities from the second stage were organized into ten two-week sprints, beginning July 27, 2026 and concluding with the thesis defense on December 11, 2026. Each sprint defines measurable, verifiable objectives, consistent with the development and results-analysis methods described in Sections~\ref{sec:development_method} and \ref{sec:results_analysis_method}. Table~\ref{tab:activity_schedule} summarizes the sprint periods and primary focus of each; verifiable objectives for each sprint are detailed in the accompanying text.
 
 \begin{table}[htbp]
    \centering
@@ -312,7 +333,7 @@ The PRISMA screening phase is completed, with exclusion counts and reasons docum
 
 The PRISMA eligibility phase is completed and the included-study list is frozen. The Stage~B proof of concept is conducted: a minimal agentic pipeline (without fine-tuning) is run on a small sample of full-document, dependency-chained content, and its failure modes are categorized separately from those reported in the literature for isolated-statement benchmarks.
 
-\textbf{Verifiable objectives:} documented PRISMA eligibility counts and final included-study list; a compilation-success rate and failure taxonomy for document-level content; a dated decision-gate verdict for Stage~B; a Related Work draft covering at least 15 included studies.
+\textbf{Verifiable objectives:} documented PRISMA eligibility counts and final included-study list; a compilation-success rate and failure taxonomy for document-level content; a dated decision-gate verdict for Stage~B; a Related Work draft covering at least 15 included studies. This minimum was set to ensure adequate coverage of the core autoformalization literature whilst remaining tractable for full-text eligibility review within the sprint.
 
 \subsubsection{Sprint 4 (September 7 -- 20): Gap Analysis and Narrow-Angle Decision}
 
@@ -350,7 +371,7 @@ This sprint is reserved for absorbing schedule slippage rather than new scope. D
 
 \textbf{Verifiable objectives:} a written record of how this sprint's effort was allocated and why; a first complete draft of the full thesis submitted for advisor review.
 
-\subsubsection{Sprint 10 (November 30 -- December 13): Revision and Finalization}
+\subsubsection{Sprint 10 (November 30 -- December 4): Revision and Finalization}
 
 Advisor feedback is incorporated across all chapters; the document is finalized (formatting, figures, bibliography); and the defense presentation is prepared and rehearsed.
 
@@ -359,3 +380,10 @@ Advisor feedback is incorporated across all chapters; the document is finalized 
 \section{Chapter Summary}
 \label{sec:chapter_4_summary}
 
+This chapter established the complete methodological framework governing the present study. The research was classified as both quantitative and qualitative in approach, applied in nature, and simultaneously exploratory and explanatory in its objectives, relying on four interdependent procedures, i.e., Bibliographic Review, Proof of Concept, Experimental Research, and Case Study, executed in a dependency-ordered sequence. The investigative method was specified as a systematic literature review following the PRISMA 2020 framework.
+
+The Proof of Concept methodology was introduced as a risk-reduction instrument, scoped narrowly to two open empirical questions not addressed by prior work. Each PoC follows a three-phase structure — Planning, Implementation and Technical Validation, and Decision-making — producing a failure taxonomy and an explicit decision-gate verdict that conditions subsequent stages of the study.
+
+The development method was characterized as iterative and incremental, with work items tracked via a Kanban-style board for transparency. The results analysis method was described as a five-step process comprising metric definition, execution and data collection, qualitative error categorization, interpretation against predefined decision criteria, and structured reporting of all findings, including negative and partial results.
+
+The chapter further documented three principal limitations and threats to validity: single-coder bias in error categorization, corpus specificity to DEPMAT/UnB conventions, and residual benchmark contamination risk in the fine-tuning stage. Finally, the activity schedule was presented in two stages: the twelve activities of the first stage and the ten two-week sprints of the second stage, culminating in the thesis defense.
