@@ -63,6 +63,117 @@ The inclusion of Stage D — a structured Human-in-the-Loop (HITL) intervention 
 \section{Corpus Definition and Data Preparation}
 \label{sec:corpus_definition_data_preparation}
 
+This section specifies the data infrastructure that underpins all experimental stages of the proposed pipeline. It addresses four concerns in sequence: the definition and sourcing of the primary evaluation corpus drawn from the University of Brasília; the extraction architecture employed to recover machine-readable mathematical content from those documents; the selection of supplementary datasets used for model training and fine-tuning; and the data governance protocol that prevents contamination between training and evaluation sets.
+
+\subsection{Primary Corpus: DEPMAT/UnB Theses and Dissertations}
+
+The primary corpus consists of a purposive sample of recent master's dissertations and doctoral theses produced by the Department of Mathematics (DEPMAT) at the University of Brasília (UnB), all of which are publicly available through the university's institutional repository. The corpus serves exclusively as the evaluation set for the Case Study described in Section 4.1.4 and Chapter 5.5: no document from this corpus enters any training, validation, or fine-tuning procedure at any stage of the pipeline.
+
+Documents are selected according to the following inclusion criteria:
+
+\begin{enumerate}
+    \item \textbf{Mathematical domain:} the work must fall within at least one of the three target domains of pure mathematics: \textbf{algebra, number theory, or real analysis}.
+    \item \textbf{Recency:} the document must have been officially deposited in the institutional repository between January 2024 and June 2026, ensuring that the corpus reflects the department's contemporary output and minimizes overlap with any mathematical content that may have appeared in the training corpora of the backbone model.
+    \item \textbf{Mathematical density:} the document must contain a minimum of five named mathematical environments (definitions, lemmas, theorems, propositions, or corollaries accompanied by proofs), ensuring that each selected document contributes a meaningful number of extractable formalization targets.
+    \item \textbf{Availability:} the full-text PDF must be retrievable from the institutional repository without access restrictions.
+\end{enumerate}
+
+Documents presenting exclusively computational or applied content without a substantial body of formal mathematical results — such as purely numerical works or education-focused theses — are excluded, as they do not constitute appropriate targets for formal verification in Lean 4.
+
+Applying these criteria, the target corpus comprises \textbf{between ten and twenty dissertations or theses}, yielding an estimated one hundred to two hundred individual mathematical environments distributed across the three domains. This range is set deliberately: it is large enough to surface a representative and domain-diverse failure taxonomy across the extraction and autoformalization stages, while remaining small enough for the manual audit and expert validation protocols described in Sections 5.3.2 and 5.8.4 to be executed rigorously within the timeline of Stage 2 (TCC2). Consistent with the instrumental case study methodology discussed in Section 4.1.4, this constitutes a purposive rather than a random sample: documents are selected to maximize coverage across the three target domains rather than to represent the full statistical distribution of DEPMAT/UnB's output.
+
+\subsection{Mathematical Content Extraction}
+
+Translating a dissertation or thesis into a machine-processable collection of formalization targets requires solving two distinct sub-problems that are operationally and technically separable: first, recovering LaTeX-formatted mathematical content from PDF-rendered documents (OCR); and second, identifying, segmenting, and linking individual mathematical environments within that content into self-contained formalization units (structure extraction and dependency resolution). These sub-problems are addressed by a two-tier extraction architecture, whose empirical validation constitutes the Stage A Proof of Concept described in Sections 4.3 and 4.6.2.2.
+
+\subsubsection{OCR-Based Extraction}
+
+As the dissertations and thesis don't have a public \LaTeX\ code available, the pipeline will use OCR. Nougat \cite{nougat_2023} is an open-source neural model trained specifically on academic scientific documents that outputs content in Mathpix Markdown format, preserving mathematical expressions as LaTeX within $...$and $$...$$ delimiters. Nougat is preferred over general-purpose OCR tools because it was designed and evaluated on exactly the class of document the present corpus represents -- typeset academic mathematics -- and because its open-source character is consistent with the democratization objective stated in Section 1.3. A known limitation of Nougat is an occasional page-level failure mode in which the model enters a repetitive generation loop; in practice, such failures affect approximately one page in five hundred, and corrupted pages are identified automatically by a post-processing length-anomaly check and flagged for manual review. For pages where Nougat output degrades unacceptably -- typically those containing densely nested multi-line equations or non-standard symbol sets -- Mathpix OCR is employed as a high-accuracy commercial fallback. Both tools produce LaTeX-formatted output from which structure extraction proceeds in the following step.
+
+Following OCR, mathematical environment boundaries must be recovered from running text, since the OCR process does not preserve the semantic markup of the original LaTeX source. To address the substantial variability in how individual authors typeset their theorem environments after OCR rendering, the pipeline employs the two-stage detection strategy introduced by \cite[p.~3-5]{matlas_2026}: in the first stage, a LLM processes the markdown output of the OCR engine and infers document-specific regular expressions that reflect the local formatting conventions of the document under inspection; these expressions are then applied to the full document text to identify candidate environment spans. This approach is deliberately adaptive: rather than imposing a single universal pattern, it allows the detection layer to accommodate the author-specific variation that characterises a heterogeneous corpus of real-world theses.
+
+\subsubsection{Dependency Bundle Construction}
+
+A bare theorem or lemma statement, extracted in isolation, is rarely sufficient as a formalization target: it typically presupposes definitions, notation, and prior results established earlier in the document. Formalizing such a statement in Lean 4 without its dependencies would either produce a formally meaningless expression — one whose types are undefined — or force the formalizing agent to invent fictional mathematical context, precisely the hallucination failure mode discussed in Section 1.1.3. The fundamental unit of formalization in this pipeline is therefore not an individual environment but a dependency bundle: the minimal set of definitions, prior lemmas, and notation conventions required to render a given target statement self-contained.
+
+Dependency bundles are constructed through a two-mode retrieval procedure adapted from the approach described by \cite[p.~3-4]{lemma_bench_2026}. For the full-context mode, the complete text of the thesis preceding the target environment is provided to a LLM, which is instructed to identify all definitions, notational conventions, and previously established results that the target statement implicitly assumes. For the targeted mode, the model first enumerates the non-trivial mathematical objects appearing in the statement — symbols, algebraic structures, or named results that are neither universally standard nor locally defined — and then retrieves the relevant defining passages from the document by querying the preceding text on a per-object basis. In practice, the full-context mode is applied as the default when the preceding content falls within the model's context window; the targeted mode is reserved for statements appearing late in long documents, where the full preceding text would exceed the context limit.
+
+The output of this procedure is a structured dependency bundle per target environment, represented as a JSON object containing: the environment type and statement text; a list of antecedent definition and lemma texts in dependency order; the set of author-defined macros on which the statement relies; and a provenance record linking each bundle element to its source page and environment in the original document. This structured representation constitutes the direct input to Stage B of the pipeline.
+
+\subsubsection{Audit Procedure}
+
+The audit procedure compares each extracted environment against its source with respect to three criteria:
+
+\begin{enumerate}
+    \item \textbf{Symbol-level fidelity:} all mathematical symbols are correctly transcribed;
+    \item \textbf{Boundary correctness:} the extracted environment boundaries coincide with the true \begin{...}/\end{...} delimiters;
+    \item \textbf{Dependency completeness:} the bundle contain all definitions and results that the target statement requires.    
+\end{enumerate}
+
+Failures are categorized according to the taxonomy defined in Section 5.5.3 and reported as an error-rate table broken down by failure category and document. The decision-gate outcome of the PoC — whether the extraction stage is judged adequate, revisable, or problematic — directly determines the configuration of Stage A employed in the full Case Study of Sprint 8.
+
+\subsection{Training and Supplementary Datasets}
+
+The primary corpus described in Section 5.3.1 serves exclusively as evaluation data and is never used for model training or fine-tuning. The training infrastructure of the pipeline draws instead on publicly available Lean 4 autoformalization datasets, selected on the basis of a comparative analysis of the options currently available in the literature.
+
+\subsubsection{Landscape of Available Datasets}
+
+The Lean 4 autoformalization literature has produced several large-scale datasets over the past two years, each with a distinct origin, scope, and suitability profile for the present task. Table~\ref{tab:lean_datasets} summarizes the principal options.
+
+\begin{table}[htbp]
+   \centering
+   \caption{Available datasets in LLM autoformalization literature.}
+   \label{tab:lean_datasets}
+   \begin{tabular}{p{0.30\textwidth} p{0.60\textwidth}}
+        \toprule
+        \textbf{Dataset} & \textbf{Size Full tactic proofs} & \textbf{Mathematical level} & \textbf{Key limitation} \\
+        \midrule
+        Lean Workbook \cite{lean_workbook_2025} & ~57k NL-Lean 4 pairs & Partial — 5k of 57k only; remainder use sorry & Contest/olympiad & Proof bodies largely absent; contest register ≠ university prose \\
+        FormL4 \cite{lu2024processdrivenautoformalizationlean4} & 14.5k pairs & Yes — statement and proof extracted from Mathlib4 & Partially university & Small scale; may underfit a 14-32B parameter model  \\
+        Herald \cite{herald_2025} & 580k+ NL-FL pairs & Yes — full tactic proofs via dual augmentation from Mathlib4 & University and graduate & Natural language side is auto-generated by informalization, not human-authored prose \\
+        FineLeanCorpus \cite{criticlean_2025} & 285k verified entries & Statements only & Mixed olympiad to undergraduate & No tactic proofs; statements only \\
+        ProofNet \cite{proofnet_2023} & ~371 pairs & Yes — full undergraduate proofs & Undergraduate mathematics & Too small for training; valuable as evaluation benchmark \\
+       \bottomrule
+   \end{tabular}
+\end{table}
+
+The primary differentiating factor for the present task is the presence of complete tactic proofs: since the pipeline targets full dependency chains (definitions, statements, and complete proofs), a model trained exclusively on statement-only data will have no learned behavior for tactic proof generation. This constraint immediately disqualifies FineLeanCorpus as a standalone training resource and substantially limits the utility of Lean Workbook, which provides complete proofs for only approximately nine percent of its pairs \cite{lean_workbook_2025}.
+
+\subsubsection{Selected Training Corpus}
+
+The primary training corpus for this work is Herald \cite{herald_2025}, supplemented by FormL4 \cite{lu2024processdrivenautoformalizationlean4}. This selection is justified by three complementary considerations:
+
+\begin{itemize}
+    \item Herald is the only large-scale Lean 4 dataset that provides complete NL-Lean 4 pairs with full tactic proofs at a scale sufficient to fine-tune a model in the 14-32B parameter range. Its 580,000+ entries are derived from the Mathlib4 corpus through a dual augmentation strategy that combines tactic-based and informal-based translation \cite{herald_2025}, and the resulting dataset covers precisely the algebraic structures, number-theoretic objects, and analytic foundations that the DEPMAT/UnB theses reference.
+    \item FormL4 addresses the most significant documented weakness of existing Lean 4 autoformalization datasets — the failure to include proof context during training. As demonstrated by \citeonline{lu2024processdrivenautoformalizationlean4}, proof-context-inclusive fine-tuning produces further accuracy improvements even with less total data; its 14,500 manually quality-checked pairs therefore serve as a high-precision complement to Herald's breadth.
+    \item ProofNet \cite{proofnet_2023} is reserved exclusively as an external evaluation benchmark. Designed specifically for autoformalizing and formally proving undergraduate-level mathematics, ProofNet represents the closest publicly available proxy to the DEPMAT/UnB evaluation target and enables the pipeline's results to be situated against the existing literature. Using ProofNet for training would eliminate this external anchoring and introduce potential overfitting to its narrow distribution.
+\end{itemize}
+
+Lean Workbook is not adopted as a primary training resource for this task due to the absence of complete proofs in the vast majority of its entries. While the dataset's coverage of algebra and number theory topics is well-aligned with the target domains, a model trained predominantly on statement-only pairs with sorry placeholders would learn to produce formally vacuous outputs — a failure mode directly at odds with the pipeline's objective of generating complete, compiler-verified tactic proofs.
+
+\subsection{Data Roles and Contamination Prevention}
+
+Given that the DEPMAT/UnB theses constitute both the case study evaluation set and the source of HITL-corrected formalizations that feed back into the Expert Iteration training pool, a clear and strictly enforced data governance protocol is required to prevent contamination between training signal and evaluation targets.
+
+Table~\ref{tab:datasets_use} formalizes the role of each data source across the pipeline stages.
+
+\begin{table}[htbp]
+   \centering
+   \caption{Role of each selected dataset across the pipeline.}
+   \label{tab:datasets_use}
+   \begin{tabular}{p{0.30\textwidth} p{0.60\textwidth}}
+        \toprule
+        \textbf{Data Source} & \textbf{Fine-tuning (Stage C SFT)} & \textbf{Expert Iteration Pool (Stage C RL)} & \textbf{Validation} & \textbf{External Benchmark} & \textbf{Case Study Evaluation} \\
+        \midrule
+        Herald \cite{herald_2025} & Yes & Yes & Yes & -- & -- \\
+        FormL4 \cite{lu2024processdrivenautoformalizationlean4}  & Yes & Yes & Yes & -- & -- \\
+        ProofNet \cite{proofnet_2023} & -- & -- & -- & Yes & -- \\
+        DEPMAT/UnB corpus & -- & Yes & -- & -- & Yes \\
+        \bottomrule
+   \end{tabular}
+\end{table}
+
+Two contamination-prevention rules are enforced throughout the pipeline. First, the DEPMAT/UnB corpus is never used in any training or fine-tuning procedure prior to the Case Study evaluation of Sprint 8. HITL-corrected formalizations produced during the Case Study may be added to the Expert Iteration pool in a post-evaluation enrichment step, but only after their corresponding targets have been fully reported as evaluation results, ensuring that no thesis content can influence the model weights under which it was evaluated. Second, the held-out test split drawn from Herald and FormL4 is fixed before any training begins, and no example from this split is used for hyperparameter selection, checkpoint validation, or fine-tuning at any stage; it is accessed exactly once, at final evaluation, to produce the experimental results reported in Chapter 6.
 
 \section{Model Selection and Baseline Definition}
 \label{sec:model_selection_baseline_definition}
