@@ -427,6 +427,130 @@ After each Improve phase, the following metrics are computed on the validation s
 \section{Evaluation Design}
 \label{sec:evaluation_design}
 
+The evaluation design of this study serves a dual purpose: to measure the performance of the proposed pipeline under controlled conditions, and to provide the empirical evidence necessary to answer the research questions stated in Section 1.2. Three primary claims structure the evaluation: (i) the full pipeline produces a meaningfully higher rate of successful formalizations than a zero-shot baseline; (ii) fine-tuning and reinforcement learning each contribute independently measurable gains beyond the agentic loop alone; (iii) The third, the degradation claim, holds that the performance of the pipeline on dependency-chained, heterogeneous thesis content is characterizably lower than on isolated statement-proof pairs from the same corpus, and that the nature of this degradation can be attributed to specific, identifiable failure categories rather than to an undifferentiated loss of model capability. Each of these claims requires a distinct comparison structure. The evaluation design presented below is organized accordingly.
+
+\subsection{Units of Analysis}
+
+Two units of analysis are employed in this study, reflecting the two levels at which formalization can meaningfully succeed or fail in the DEPMAT/UnB thesis corpus:
+
+\begin{itemize}
+    \item \textbf{Statement-proof pair} (primary unit): a single theorem, lemma, or definition extracted from a thesis, together with its associated proof body where applicable. That's the standard unit of analysis in the autoformalization environment and allows direct, principled comparison of the pipeline's performance against published results. Compilation success rate and all derivative metrics defined in Section 5.8.3 are computed at this level.
+    \item \textbf{Dependency-chained section} (secondary unit): a contiguous cluster of definitions, lemmas, and a concluding theorem within a single thesis chapter, in which the final theorem's proof depends, either directly or transitively, on the definitions and intermediate results established in the same cluster. Success at this level requires the entire cluster to compile as a single Lean 4 project without errors. This unit is the primary instrument for the degradation claim, as it is precisely the level at which the structural challenges of thesis-level mathematics manifest most acutely.
+\end{itemize}
+
+\subsection{Definition of Compilation Success}
+
+A formalization is classified as \textbf{successfully compiled} if and only if the corresponding Lean 4 source file satisfies Level 2 compilation: the file is accepted by the Lean 4 compiler with zero errors, zero warnings that indicate logical incompleteness (e.g. no use of \textit{sorry}, \textit{native_decide} without justification, or \textit{#check}), and no axioms beyond those declared in the standard mathlib4 prelude. This definition follows the convention adopted by the majority of recent autoformalization studies (XIN et al., 2025; LU et al., 2025) and constitutes the necessary condition for any result to be counted as a success in the quantitative analysis.
+
+\subsection{Primary Evaluation Metrics}
+
+The following metrics are computed at the primary unit of analysis, defined prior to any data collection, and remain fixed throughout all experimental conditions:
+
+\subsubsection{Compilation Success Rate (CSR)}
+
+CSR is the primary dependent variable of this study, defined by Equation~\ref{tp:csr}:
+
+\begin{equation}
+\label{tp:csr}
+    $$\text{CSR} = \frac{|{p \in \mathcal{T} : \text{compiles}(p) = \text{true}}|}{|\mathcal{T}|}$$
+\end{equation}
+
+where
+\begin{equation}
+    $\mathcal{T}$
+\end{equation}
+denotes the held-out test set of statement-proof pairs and
+\begin{equation}
+    $\text{compiles}(p)$
+\end{equation}
+denotes satisfaction of the Level 2 compilation criterion defined in Section 5.8.2. CSR is reported separately for each experimental condition, thus enabling direct cross-condition comparison.
+
+\subsubsection{Pass@k}
+
+Pass@k estimates the probability that at least one of $k$ independently sampled candidates successfully compiles. It is reported alongside single-attempt CSR to ensure fair comparison between the zero-shot baseline and the agentic pipeline (Equation ~\ref{tp:pass_k}). 
+
+\begin{equation}
+\label{tp:pass_k}
+    $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
+\end{equation}
+where $n$ is the total number of candidate proofs generated per theorem and $c$ is the number of those candidates that satisfy the Level 2 criterion. The retry budget $k$ is set to $k = 8$ across all conditions.
+
+\subsubsection{Mean Agent Turns to Success (MATS)}
+
+MATS measures the computational efficiency of the pipeline. It is defined as the mean number of agent-compiler interaction cycles required across all statement-proof pairs that achieve successful compilation (Equation~\ref{}):
+
+\begin{equation}
+\label{tp:mats}
+    $$\text{MATS} = \frac{1}{|\mathcal{S}|} \sum_{p \in \mathcal{S}} \text{turns}(p)$$
+\end{equation}
+where $\mathcal{S} \subseteq \mathcal{T}$ is the subset of pairs for which $\text{compiles}(p) = \text{true}$. MATS is reported as a secondary efficiency metric and is not used as a criterion for comparing pipeline conditions; it serves instead to characterize the operational cost of successful formalization under each condition.
+
+\subsubsection{Failure Rate by Category (FRC)}
+
+FRC disaggregates unsuccessful compilation attempts into the pre-specified failure taxonomy defined in Section 5.8.7. For each failure category $f_i$, the failure rate is defined as above (Equation~\ref{}):
+
+\begin{equation}
+\label{tp:frc}
+    $$\text{FRC}(f_i) = \frac{|{p \in \mathcal{T} \setminus \mathcal{S} : \text{category}(p) = f_i}|}{|\mathcal{T} \setminus \mathcal{S}|}$$
+\end{equation}
+
+\subsection{Semantic Faithfulness Evaluation}
+
+Semantic faithfulness is evaluated through an automated structural correspondence check, applied to all compiled outputs. The check operates exclusively on the Lean 4 theorem statement and compares it structurally to the original LaTeX source along three dimensions:
+
+\begin{itemize}
+    \item \textbf{Quantifier correspondence.} The logical quantifier structure of the Lean 4 statement (e.g. universally quantified, existentially quantified, or propositional) is compared against the quantifier structure parsed from the LaTeX source.
+    \item \textbf{Object correspondence.} The named mathematical objects appearing in the Lean 4 statement (e.g. types, sets, algebraic structures, functions) are matched against those in the LaTeX source.
+    \item \textbf{Logical connective correspondence.} The principal logical connective of the Lean 4 statement (e.g. implication, biconditional, conjunction, disjunction) is compared against that of the LaTeX source.
+\end{itemize}
+
+Each compiled proof receives a Structural Faithfulness Flag (SFF): a binary indicator set to 1 if no discrepancy is detected across all three dimensions, and 0 if at least one discrepancy is flagged. The Structural Faithfulness Rate (SFR) is then defined as the proportion of compiled proofs receiving $SFF = 1$ (Equation~\ref{tp:semantic_faithfulness}):
+
+\begin{equation}
+\label{tp:semantic_faithfulness}
+    $$\text{SFR} = \frac{|{p \in \mathcal{S} : \text{SFF}(p) = 1}|}{|\mathcal{S}|}$$
+\end{equation}
+
+However, it is acknowledged that this automated check is a conservative and imperfect proxy for true semantic faithfulness. It cannot detect subtler forms of unfaithfulness and it will produce false negatives when legitimate but notational divergence between the Lean 4 and \LaTeX\ representations triggers a flag. These limitations are explicitly recorded in the study's threat-to-validity discussion (Section x.x.x). The SFR is reported as a secondary metric and interpreted as a lower bound on the actual faithfulness rate, not as a definitive measure.
+
+\subsection{Test Set Composition}
+
+The test set must contain a minimum of 100 statement-proof pairs, drawn from at least 5 distinct theses, to ensure sufficient breadth for the failure taxonomy analysis. If the extracted corpus yields fewer than 100 eligible pairs after applying the Level 2 compilation eligibility filter, the corpus will be expanded until this floor is met. 
+
+For the degradation claim (Section 5.8.6, Claim 3), the test set pairs are additionally annotated with a dependency label: each pair is classified as either isolated (no named mathematical objects in the pair's statement or proof depend on definitions or lemmas introduced elsewhere in the same thesis) or dependency-chained (at least one named object is defined in a prior section of the same thesis document). This annotation is performed manually prior to evaluation and is used to partition the test set for the within-corpus degradation analysis without requiring any external benchmark.
+
+\subsection{Experimental Conditions and Ablation Structure}
+
+Five experimental conditions are defined to support the three primary claims of this evaluation.
+
+\begin{itemize}
+    \item \textbf{Condition 1 — Zero-shot baseline:} The backbone model receives the \LaTeX\ source of each statement-proof pair in a single-turn prompt and produces one Lean 4 candidate without compiler feedback. Pass@k is estimated from $k$ independent samples. This condition isolates the model's prior Lean 4 capability in the absence of any pipeline component beyond the backbone itself.
+    \item \textbf{Condition 2 — Agentic, un-fine-tuned}: The backbone model operates in the full Stage B compiler-feedback loop (Section 5.5) with a retry budget of $k = 8$ turns, but receives no LoRA fine-tuning and no RL refinement. This condition isolates the contribution of the agentic loop relative to Condition 1.
+    \item \textbf{Condition 3 — Agentic with LoRA fine-tuning, no RL:} The LoRA-fine-tuned model operates in the Stage B loop with the same retry budget as Condition 2, but without the Expert Iteration reinforcement learning loop. This condition isolates the contribution of fine-tuning relative to Condition 2.
+    \item \textbf{Condition 4 — Full pipeline (agentic + LoRA + Expert Iteration RL):} The fully trained model operates in the Stage B loop with all components active. This is the primary condition against which the added-value claim (Condition 4 > Condition 1) and the component-attribution claim (Condition 4 > Condition 3 > Condition 2 > Condition 1) are evaluated.
+\end{itemize}
+
+The progression from Condition 1 to Condition 4 constitutes the primary ablation structure of the study. Each step in the progression adds exactly one pipeline component, allowing the CSR and FRC changes between adjacent conditions to be attributed unambiguously to that component.
+
+\subsection{Pre-Specified Failure Taxonomy}
+
+% FIX THAT!!! The Taxonomy failure was already defined previously in this chapter
+
+Consistent with the pre-specification requirement of the Results Analysis Method (Section 4.5), the following failure taxonomy is defined prior to any data collection. Failed compilation attempts are categorized exclusively according to these categories; no post-hoc categories are introduced. Where a single failed attempt exhibits characteristics of more than one category, the root-cause category — the failure that would have prevented compilation even if all subsequent errors were resolved — is assigned.
+
+Category F1 — Syntactic error: The Lean 4 parser rejects the output due to malformed syntax: unmatched parentheses, undefined tactic names, missing keywords, or structurally invalid proof terms. This category represents errors that could, in principle, be resolved by the agent within the retry budget through syntactic correction alone.
+
+Category F2 — Type error: The output is syntactically valid but type-incorrect: a term is applied to an argument of the wrong type, a universe level constraint is violated, or a variable is used outside its declared scope. Type errors in Lean 4 often arise from the agent's failure to correctly infer or annotate implicit arguments and are typically diagnosable from the compiler's error message without additional mathematical reasoning.
+
+Category F3 — Missing mathlib lemma: The proof strategy invoked by the agent requires a mathlib4 lemma or theorem that the agent either names incorrectly (invoking a non-existent identifier) or fails to locate (leaving a goal unresolved that mathlib could discharge with a known result). This category is distinguished from F2 in that the proof strategy itself is mathematically sound; the failure is one of library access rather than reasoning.
+
+Category F4 — Semantic gap: The agent's proof attempt addresses a statement that is weaker than, or logically distinct from, the original. This category is only assignable through manual inspection and is therefore applied exclusively to the subsample evaluated for semantic faithfulness. Semantic gaps may arise from statement weakening (adding a hypothesis that trivializes the result), quantifier inversion, or definitional substitution with an inequivalent mathlib concept.
+
+Category F5 — Extraction error: The failure originates in Stage A rather than Stage B: the LaTeX input provided to the agent is malformed, incomplete, or structurally inconsistent with the source document due to extraction failure. Extraction errors are identified by comparing the agent's input against the source PDF prior to classification. Pairs assigned to F5 are reported separately from Stage B failures and do not contribute to Stage B FRC calculations; they are instead reported as evidence for the Stage A PoC analysis (Section \texttt{[cross-ref]}).
+
+Category F6 — Dependency failure: The agent fails to construct a valid proof because a named mathematical object — a type, a lemma, or an algebraic structure — on which the current statement depends was either not formalized in a prior pipeline step or was formalized with a statement incompatible with the current use. This category is specific to the secondary unit of analysis (dependency-chained sections) and does not arise in isolated pair evaluation.
+
+Category F7 — Context overflow: The agent's accumulated conversation history — comprising the original statement, all prior proof attempts, and all compiler error messages — exceeds the model's context window, causing the agent to lose track of earlier proof state and produce incoherent output. Context overflow is detected by monitoring token count against the backbone model's declared context limit at each turn.
 
 \section{Chapter Summary}
 \label{sec:chapter5_summary}
