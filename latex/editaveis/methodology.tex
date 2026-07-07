@@ -3,11 +3,7 @@
 
 This chapter presents the methodological framework adopted in this study. It begins with the research \hyperref[sec:research_classification]{Classification}, describing the study's approach, nature, objectives, and procedures. It then details the \hyperref[sec:investigative_method]{Investigative Method}, consisting of a systematic literature review conducted in accordance with the PRISMA framework, followed by the \hyperref[sec:proof_of_concept]{Proof of Concept} methodology, which is used to validate the theoretical concepts proposed in this study. The chapter also describes the methodologies adopted for \hyperref[sec:development_method]{Development} and \hyperref[sec:results_analysis_method]{Results Analysis}. Finally, it presents the proposed \hyperref[sec:activity_schedule]{Activity Schedule} and concludes with the \hyperref[sec:chapter_4_summary]{Chapter Summary}.
 
-\section{Results Analysis Method}
-\label{sec:results_analysis_method}
-
-Finally, it outlines the \hyperref[subsec:experimental_research]{experimental research} and \hyperref[subsec:case_study]{case study} procedures used to evaluate and contextualize the findings. Together, these components establish the rigorous, transparent framework used to investigate and address the challenges of autoformalizing mathematics in the Lean 4 environment.
-
+% 4.1
 \section{Research Classification}
 \label{sec:research_classification}
 
@@ -31,19 +27,24 @@ Adopting the nomenclature established by these authors, this section categorizes
    \end{tabular}
 \end{table}
 
+% 4.1.1
 \subsection{Research Approach}
 
 Regarding the research approach, this study is classified as both \textbf{quantitative and qualitative}. The primary empirical evidence consists of quantitative measurements: the principal dependent variable is the \textit{Lean 4 compilation success rate} (the proportion of formalizations that compile without errors), supplemented by a \textit{semantic faithfulness score} assessing whether the compiled formalization is logically equivalent to the source informal statement. These metrics are evaluated under three comparison conditions: a pre-fine-tuning baseline, a LoRA-fine-tuned configuration, and a reinforcement-learning-refined configuration, at both PoC-scale and full-corpus scale. The study is also classified as qualitative, as the error-categorization step of the results analysis procedure (Section~\ref{sec:results_analysis_method}) employs qualitative inductive coding to construct a failure taxonomy; these qualitative categories subsequently become the basis for categorical counting, making them instrumental to the overall quantitative analysis rather than a parallel qualitative strand.
 
+% 4.1.2
 \subsection{Nature of Research}
 
 This research is of an \textbf{applied} nature, as it \textit{\lq\lq aims to generate knowledge for practical application, directed toward the solution of specific problems\rq\rq} \cite[p.~36-37]{gerhardt_silveira}. In this context, the specific problem addressed is the inherent difficulty both humans and Large Language Models (LLMs) face when formalizing mathematical expressions. Therefore, this study employs agentic architectures and reinforcement learning to achieve more robust formalization results.
 
+% 4.1.3
 \subsection{Research Objective}
 
 This research is classified as both \textbf{exploratory}---aiming to provide greater familiarity with the problem to render it more explicit---and \textbf{explanatory}, as it seeks to identify the factors that determine or contribute to the occurrence of phenomena \cite[p.~37]{gerhardt_silveira}. Accordingly, this work seeks to elucidate the current challenges within the autoformalization process and identify, through experimentation, the factors influencing the applicability and efficacy of agentic architectures in solving this problem.
 
+% 4.1.4
 \subsection{Research Procedures}
+\label{subsec:research_procedures}
 
 The research procedures utilized in this study encompass a \textbf{Bibliographic Review}, a \textbf{Proof of Concept}, \textbf{Experimental Research}, and a \textbf{Case Study}. Each procedure plays a fundamental role across the distinct stages of designing, developing, and validating the proposed pipeline.
 
@@ -56,6 +57,7 @@ The research procedures utilized in this study encompass a \textbf{Bibliographic
 
 These procedures follow a dependency-ordered execution: the Bibliographic Review informs the initial design of the PoC; the PoC findings directly condition the experimental design; and the Case Study is conducted only after the pipeline has been validated through Experimental Research.
 
+% 4.2
 \section{Investigative Method}
 \label{sec:investigative_method}
 
@@ -77,6 +79,7 @@ PRISMA is a reporting guideline originally published in 2009 and updated in 2020
     \label{fig:prisma_diagram}
 \end{figure}
 
+% 4.2.1
 \subsection{Search Strings}
 The search strings were iteratively refined to select the most relevant literature across the selected databases. Table \ref{tab03} presents the exact Boolean queries utilized, the date of the final search, and the total number of records identified before the screening phase.
 
@@ -103,10 +106,12 @@ The search strings were iteratively refined to select the most relevant literatu
     \footnotesize{\textsuperscript{a} Queries for ACM Digital Library, Scopus, and Web of Science are scheduled for execution in Sprint~1; this contextual string supports Sections~1.1.1--1.1.2 and is not subject to PRISMA discipline.}
 \end{table}
 
+% 4.2.2
 \subsection{Selection Criteria}
 
 Article selection was conducted in two stages: an initial screening of titles, abstracts, and keywords, followed by a full-text eligibility review. To ensure an exhaustive and systematic process in accordance with PRISMA guidelines, all search results were evaluated, thereby eliminating arbitrary restrictions. Priority was inherently given to relevant articles matching the strict inclusion and exclusion criteria outlined below. Any uncertainties regarding a paper's eligibility during the screening or full-text review stages were resolved through consultation and consensus.
 
+% 4.2.2.1
 \subsubsection{Inclusion Criteria}
 
 The \textbf{inclusion criteria} are defined as follows:
@@ -119,6 +124,7 @@ The \textbf{inclusion criteria} are defined as follows:
     \item Broad relevance within the field of neuro-symbolic AI.
 \end{enumerate}
 
+% 4.2.2.2
 \subsubsection{Exclusion Criteria}
 
 The \textbf{exclusion criteria} encompass:
@@ -129,6 +135,7 @@ The \textbf{exclusion criteria} encompass:
     \item Research solely focused on informal mathematics without formal verification.
 \end{enumerate}
 
+% 4.3
 \section{Proof of Concept-Oriented Method}
 \label{sec:proof_of_concept}
 
@@ -162,11 +169,13 @@ Each PoC conducted in this study follows the three phases proposed by \citeonlin
 
 This structure intentionally treats a PoC as a risk-reduction and scoping instrument. Its outputs directly inform the design of the Experimental Research and Case Study procedures described in Chapter~5, including the Human-in-the-Loop (HITL) protocol, where human corrections enrich the model's training data.
 
+% 4.4
 \section{Development Method}
 \label{sec:development_method}
 
 Development activities followed an iterative and incremental process, organized into short cycles, each producing a testable increment of the pipeline. Work items and their status were tracked throughout the project using a Kanban-style board, which supported visibility into work in progress and helped constrain the scope of each development cycle.
 
+% 4.5
 \section{Results Analysis Method}
 \label{sec:results_analysis_method}
 
@@ -182,6 +191,7 @@ Each PoC and experiment in this study produces a result that must be interpreted
 
 This procedure is aligned with, but distinct from, the Experimental Research procedure described in Chapter~5: PoCs use this cycle at a small, scoping scale, while Experimental Research applies it at the full evaluation scale once pipeline stages have been validated.
 
+% 4.6
 \section{Limitations and Threats to Validity}
 \label{sec:limitations}
 
@@ -195,11 +205,13 @@ This section documents the principal limitations and threats to validity inheren
     \item \textbf{Benchmark contamination risk.} The LoRA fine-tuning procedure utilizes data derived from DEPMAT/UnB theses. If the base model's pretraining corpus overlaps with publicly available autoformalization benchmarks, reported performance improvements may partly reflect contamination rather than genuine generalization. This risk is mitigated by prioritizing non-public, institution-specific source documents, but cannot be fully eliminated.
 \end{enumerate}
 
+% 4.7
 \section{Activity Schedule}
 \label{sec:activity_schedule}
 
 This section describes the activity schedules for the first and second stages of this thesis.
 
+% 4.7.1
 \subsection{First Stage (TCC1)}
 \label{subsec:schedule_stage1}
 
@@ -288,6 +300,7 @@ The activities corresponding to the first stage are detailed below. These tasks 
 % 	\label{fig:schedule_first_stage}
 % \end{figure}
 
+% 4.7.2
 \subsection{Second Stage (TCC2)}
 \label{subsec:schedule_stage2}
 
@@ -377,6 +390,7 @@ Advisor feedback is incorporated across all chapters; the document is finalized 
 
 \textbf{Verifiable objectives:} final thesis document submitted ahead of the institutional deadline preceding December 14; defense slides completed and rehearsed at least once.
 
+% 4.8
 \section{Chapter Summary}
 \label{sec:chapter_4_summary}
 

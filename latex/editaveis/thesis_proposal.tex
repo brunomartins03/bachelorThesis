@@ -1,18 +1,20 @@
 \chapter[Thesis Proposal]{Thesis Proposal}
 \label{chapter:thesis_proposal}
 
+% 5.1
 \section{System Overview and Design Rationale}
 \label{sec:system_overview_design_rationale}
 
+% 5.1.1
 \subsection{High-Level Architecture}
 \label{subsec:high_level_architecture}
 
-The proposed pipeline is a four-stage neuro-symbolic system designed to translate informal mathematical content -— specifically, definitions, lemmas, theorems, and their associated proofs as they appear in university-level dissertations and theses —- into machine-verified formal code in Lean 4. The four stages are executed in sequence, with iterative feedback loops operating within and between them:
+The proposed pipeline is a three-stage neuro-symbolic system designed to translate informal mathematical content --- specifically, definitions, lemmas, theorems, and their associated proofs as they appear in university-level dissertations and theses --- into machine-verified formal code in Lean 4. The three stages are executed in sequence, with iterative feedback loops operating within and between them:
 
 \begin{itemize}
-    \item Stage A (extraction): Converts source PDF documents into structured, dependency-resolved collections of mathematical environments;
-    \item Stage B (autoformalization): Deploys a LLM agent in a multi-turn interaction loop with the Lean 4 compiler to translate each dependency bundle into verified formal code;
-    \item Stage C (self-improvement): Implements an Expert Iteration RL loop that uses compiler-verified proofs produced by Stage B as SFT signal, iteratively refining the model's formalization capability;
+    \item \textbf{Stage A --- extraction.} Converts source PDF documents into structured, dependency-resolved collections of mathematical environments;
+    \item \textbf{Stage B --- autoformalization.} Deploys a LLM agent in a multi-turn interaction loop with the Lean 4 compiler to translate each dependency bundle into verified formal code;
+    \item \textbf{Stage C --- self-improvement.} Implements an Expert Iteration RL loop that uses compiler-verified proofs produced by Stage B as SFT signal, iteratively refining the model's formalization capability.
 \end{itemize}
 
 % This is diagramatically represented in Figure \ref{fig:system_overview}.
@@ -24,96 +26,106 @@ The proposed pipeline is a four-stage neuro-symbolic system designed to translat
 % 	\label{fig:system_overview}
 % \end{figure}
 
-These four stages are not independent modules that could be rearranged without loss of coherence: they constitute a single, causally ordered system in which the output fidelity of each stage is a precondition for the meaningfulness of the next. Extraction errors propagate into semantically ill-formed autoformalization targets; autoformalization failures that are not caught and categorised cannot generate valid Expert Iteration training signal; and an Expert Iteration loop trained on low-quality positive examples will converge on a degraded formalization policy rather than an improved one. This cascading dependency is precisely why the methodology described in Chapter \ref{chapter:methodology} treats Stages A and B as the subjects of sequential, decision-gated Proofs of Concept before the full pipeline is assembled and evaluated at scale: each stage must be independently validated as adequate before the next is built upon it.
+These three stages are not independent modules that could be rearranged without loss of coherence. Actually, they constitute a single ordered system in which the output fidelity of each stage is a precondition for the meaningfulness of the next. The pipeline operates on a single fixed evaluation corpus (Section~\ref{subsec:depmat_corpus}), and is trained and fine-tuned exclusively on the supplementary datasets (Section~\ref{subsec:sup_corpus}).
 
-The pipeline operates on a single, fixed evaluation corpus — the DEPMAT/UnB dissertations and theses described in Section 5.3.1 — and is trained and fine-tuned exclusively on the supplementary datasets described in Section 5.3.3. The evaluation corpus never enters any training procedure prior to the Case Study of Sprint 8, and the fine-tuning corpus never enters the evaluation procedure. The data governance rules enforcing this separation are specified in Section 5.3.4.
-
+% 5.1.2
 \subsection{Design Decisions and Justification}
 \label{subsec:design_decisions_justifications}
 
+% 5.1.2.1
 \subsubsection{Situating the Proposed Pipeline Relative to Prior Work}
 
 The technical decisions embodied in the proposed pipeline are best understood in relation to the three classes of prior system that most directly address the same problem. MerLean \cite{merlean_2026} is the closest architectural ancestor: it introduces a fully automated agentic framework in which a frontier language model engages in multi-turn interactions with the Lean 4 compiler, has access to Lean language server tools for proof state inspection and Mathlib semantic search, and performs a faithfulness check after each successful compilation to guard against the well-documented failure mode of proofs that type-check but misrepresent the intended mathematics. FormaRL \cite{formarl_2025} demonstrates that reinforcement learning with a hybrid reward signal — compiler syntax checking combined with LLM-based semantic consistency assessment — can achieve four to six times improvements in pass@1 autoformalization accuracy on undergraduate-level proof problems using fewer than one thousand unlabeled training examples, establishing that data-efficient RL is a viable training paradigm even when labelled formal data is scarce. DeepSeek-Prover-V1.5 \cite{deepseek_prover_rlpaf_2025} introduced Reinforcement Learning from Proof Assistant Feedback (RLPAF) as a principled mechanism for using the binary compiler verdict as a reward signal for policy optimisation, demonstrated alongside an Expert Iteration procedure in which successfully verified proofs are fed back into the model as supervised fine-tuning examples between RL iterations, achieving state-of-the-art results on the miniF2F and ProofNet benchmarks.
 
 Taken together, these three systems establish the general feasibility of the architectural paradigm the proposed pipeline adopts. However, each was designed and evaluated under conditions that differ materially from those of the present work. MerLean operates on curated arXiv papers in a specific sub-domain of physics and relies on a proprietary frontier model, neither of which is transferable to an open-source, university-mathematics setting. FormaRL addresses statement-only autoformalization and does not target the full definition-statement-proof dependency chains that constitute the formalization unit of the present work. DeepSeek-Prover-V1.5 fine-tunes on clean, pre-curated competition-level data and evaluates on equally clean benchmarks, leaving open the question of how RLPAF-style training behaves when the input corpus consists of heterogeneous, real-world thesis documents with author-specific notation and long dependency chains. The present work therefore does not claim to introduce any of these component mechanisms as novel contributions in isolation: it claims, rather, to be the first to combine them into a pipeline explicitly designed for the document-level, dependency-chained, open-source formalization of localized university mathematics — a regime that the literature reviewed in Chapter 1 has not addressed and that the Proofs of Concept in Chapter 4 treat as genuinely open empirical territory.
 
+% 5.1.2.2
 \subsubsection{Why an Agentic Multi-Turn Loop Rather than Single-Pass Generation}
 
 The most fundamental architectural decision in Stage B is the choice to deploy the language model as a dynamic agent operating in a multi-turn interaction loop with the Lean 4 compiler, rather than as a static generator producing a single whole-proof attempt per input. This decision is grounded in a property of formal proof that distinguishes it sharply from most other natural language generation tasks: the correctness of a proof attempt is not a matter of degree but a binary verdict delivered by the compiler with exact diagnostic precision. When the compiler rejects a proof attempt, it returns a structured error message that identifies the precise location of the failure and specifies its syntactic or type-theoretic cause. A single-pass generator discards this information entirely, producing its next attempt from the same prior distribution regardless of what went wrong. An agentic loop, by contrast, injects the compiler's diagnostic output back into the model's context, enabling it to reason about the specific failure and attempt a targeted correction — a mode of operation that closely mirrors the interactive workflow human mathematicians use when working with proof assistants \cite[p.~5]{pantsar2024theorem}. As discussed in Section 1.1.3, this tight integration with the symbolic verifier is precisely what grounds the model in actual logical structure rather than mere linguistic association with the surface patterns of formal mathematics \cite[p.~28]{asperti_thinking_2026}, and it is the property that distinguishes neuro-symbolic architectures from naive LLM applications to formal verification tasks.
 
+% 5.1.2.3
 \subsubsection{Why Lean 4 Rather than Coq or Isabelle}
 
 The choice of Lean 4 as the target formal language, rather than the historically dominant alternatives Coq or Isabelle/HOL, reflects both the current trajectory of the autoformalization research community and practical considerations specific to this project. At the level of the research community, Lean 4 has rapidly become the standard for new autoformalization work: the most significant recent systems — including AlphaProof \cite{google_alphaproof}, DeepSeek-Prover-V1.5 \cite{deepseek_prover_rlpaf_2025}, FormaRL \cite{formarl_2025}, and MerLean \cite{merlean_2026} — all target Lean 4, and the largest training datasets currently available (Herald, FormL4, Lean Workbook, FineLeanCorpus) are built on the Lean 4 version of Mathlib. Training on these datasets and evaluating in a different proof assistant would require either a cross-language translation step of non-trivial difficulty or a severe reduction in available training data — neither of which is justified when the research question concerns pipeline performance rather than cross-system transfer. At the level of mathematical coverage, Mathlib4 — Lean 4's unified mathematical library — provides comprehensive, actively maintained formalizations of the algebraic structures, analytic foundations, and number-theoretic results that constitute the mathematical context of the DEPMAT/UnB theses, making it the most complete library against which university-level algebra and analysis content can be formalized. Finally, Lean 4 provides a programmatic REPL interface that enables the agentic loop of Stage B to interact with the compiler via subprocess calls in a reproducible, automatable fashion, which is a practical prerequisite for the automated evaluation harness described in Section 5.8.
 
+% 5.1.2.4
 \subsubsection{Why LoRA Fine-Tuning Rather than Full Fine-Tuning or Prompt Engineering Alone}
 
 The decision to fine-tune the backbone model using Low-Rank Adaptation (LoRA) rather than either full parameter fine-tuning or pure in-context-learning reflects the specific constraints of this project at the intersection of model scale and available compute. At the 14-32B parameter scale targeted by this work, full fine-tuning would require gradient computation and optimiser state storage across all model parameters simultaneously, demanding GPU memory resources that exceed what cloud-based training budgets can sustain for a project of this scope. LoRA addresses this constraint by restricting gradient updates to a small set of low-rank decomposition matrices inserted into the attention layers of the model, reducing the number of trainable parameters by several orders of magnitude while preserving the model's general mathematical reasoning capabilities accumulated during pretraining \cite{lora_2022}. This parameter efficiency is not merely a computational convenience: it also mitigates the risk of catastrophic forgetting, whereby aggressive fine-tuning on a narrow formal language corpus degrades the model's broader linguistic and mathematical reasoning abilities — abilities that the agentic loop of Stage B actively relies upon when the model must reason about compiler error messages, retrieve relevant Mathlib4 lemmas, and decompose complex proof goals into tractable subgoals.
 
 The alternative of relying on prompt engineering alone was considered and rejected on the grounds that the domain gap between the model's pretraining distribution and the specific mathematical register of DEPMAT/UnB theses is sufficiently large that in-context learning alone is unlikely to produce the syntactic precision and Mathlib4 lemma coverage that successful compilation requires. This judgement is consistent with the finding of \citeonline[p.~20-21]{lu2024processdrivenautoformalizationlean4} that process-driven fine-tuning on Lean 4 proof data produces significantly better autoformalization outcomes than prompting-only approaches, and with the empirical trajectory of the field more broadly, where every state-of-the-art system cited above employs some form of weight updating rather than relying on prompting alone.
 
+% 5.1.2.5
 \subsubsection{Why Expert Iteration Rather than Online RL Methods Such as GRPO}
 
 The self-improvement loop of Stage C is implemented as Expert Iteration rather than an online policy-gradient method such as Group Relative Policy Optimisation (GRPO), which is the RL algorithm adopted by FormaRL \cite{formarl_2025} and DeepSeek-Prover-V2 \cite{deepseek_prover_rlpaf_2025}. Expert Iteration — the procedure of generating candidate proofs with the current model, retaining those that the Lean 4 compiler verifies, and using the verified set as supervised fine-tuning data for the next model iteration — was chosen for two reasons that are specific to the constraints of this project. First, Expert Iteration is more compute-efficient than online RL for the training budget available: GRPO requires sampling multiple rollouts per input, computing group-relative reward normalisation, and updating model weights via policy gradients at each step, whereas Expert Iteration amortises the cost of proof search over time by accumulating a growing pool of verified positive examples and performing standard SFT on them. Second, Expert Iteration produces a naturally interpretable training signal — a set of proofs that are, by definition, formally correct — whereas GRPO's reward signal is binary and sparse, a property that can slow convergence when the initial model's compilation success rate on difficult mathematical content is low. This consideration is directly relevant to the present setting, where the pipeline is applied to graduate-level university mathematics rather than the competition problems for which GRPO-based systems were originally developed and benchmarked.
 
+% 5.2
 \section{Corpus Definition and Data Preparation}
 \label{sec:corpus_definition_data_preparation}
 
-This section specifies the data infrastructure that underpins all experimental stages of the proposed pipeline. It addresses four concerns in sequence: the definition and sourcing of the primary evaluation corpus drawn from the University of Brasília; the extraction architecture employed to recover machine-readable mathematical content from those documents; the selection of supplementary datasets used for model training and fine-tuning; and the data governance protocol that prevents contamination between training and evaluation sets.
+This section specifies the data infrastructure that supports all experimental stages of the proposed pipeline. It addresses four concerns in sequence: (i) the definition and sourcing of the primary evaluation corpus drawn from UnB; (ii) the extraction architecture employed to recover machine-readable mathematical content from those documents; (iii) the selection of supplementary datasets used for training and fine-tuning; and (iv) the data governance protocol to prevent data leakage.
 
+% 5.2.1
 \subsection{Primary Corpus: DEPMAT/UnB Theses and Dissertations}
+\label{subsec:depmat_corpus}
 
-The primary corpus consists of a purposive sample of recent master's dissertations and doctoral theses produced by the Department of Mathematics (DEPMAT) at the University of Brasília (UnB), all of which are publicly available through the university's institutional repository. The corpus serves exclusively as the evaluation set for the Case Study described in Section 4.1.4 and Chapter 5.5: no document from this corpus enters any training, validation, or fine-tuning procedure at any stage of the pipeline.
+The primary corpus consists of a curated sample of recent master's dissertations and doctoral theses produced by DEPMAT/UnB, all of which are publicly available through the university's institutional repository\footnote{Repositório Institucional da UnB (RIUnB). Available at: \url{https://repositorio.unb.br}.}. The corpus serves exclusively as the evaluation set for the Case Study (Subsection~\ref{subsec:research_procedures}) and the autoformalization pipeline (Section~\ref{sec:the_agentic_autoformalization_pipeline}).
 
 Documents are selected according to the following inclusion criteria:
 
 \begin{enumerate}
-    \item \textbf{Mathematical domain:} the work must fall within at least one of the three target domains of pure mathematics: \textbf{algebra, number theory, or real analysis}.
-    \item \textbf{Recency:} the document must have been officially deposited in the institutional repository between January 2024 and June 2026, ensuring that the corpus reflects the department's contemporary output and minimizes overlap with any mathematical content that may have appeared in the training corpora of the backbone model.
-    \item \textbf{Mathematical density:} the document must contain a minimum of five named mathematical environments (definitions, lemmas, theorems, propositions, or corollaries accompanied by proofs), ensuring that each selected document contributes a meaningful number of extractable formalization targets.
-    \item \textbf{Availability:} the full-text PDF must be retrievable from the institutional repository without access restrictions.
+    \item \textbf{Mathematical domain.} The work must fall within at least one of the three target domains of pure mathematics: \textbf{algebra, number theory, or real analysis}. Documents presenting exclusively computational or applied content without a substantial body of formal mathematical results do not constitute appropriate targets for formal verification in Lean 4.
+    \item \textbf{Recency.} The dissertation/thesis defense date must have been between January 2024 and June 2026, ensuring that the corpus reflects the department's contemporary output and minimizes overlap with any mathematical content that may have appeared in the training corpora of the backbone model.
+    \item \textbf{Mathematical density.} The document must contain a minimum of five named mathematical environments (definitions, lemmas, theorems, propositions, or corollaries accompanied by proofs), ensuring that each selected document contributes a meaningful number of extractable formalization targets.
+    \item \textbf{Availability.} The full-text PDF must be retrievable from the institutional repository without access restrictions.
 \end{enumerate}
 
-Documents presenting exclusively computational or applied content without a substantial body of formal mathematical results — such as purely numerical works or education-focused theses — are excluded, as they do not constitute appropriate targets for formal verification in Lean 4.
+Applying these criteria, the target corpus comprises \textbf{between ten and twenty dissertations or theses}, yielding an estimated \textbf{one hundred to two hundred individual mathematical environments} distributed across the three domains. This range is set deliberately: it is large enough to surface a representative and domain-diverse failure taxonomy across the extraction and autoformalization stages, while remaining small enough for the manual audit to be executed rigorously within the timeline. As discussed previously (Subsection~\ref{subsec:research_procedures}), this constitutes a purposive rather than a random sample: documents are selected to maximize coverage across the three target domains rather than to represent the full statistical distribution of DEPMAT/UnB's output.
 
-Applying these criteria, the target corpus comprises \textbf{between ten and twenty dissertations or theses}, yielding an estimated one hundred to two hundred individual mathematical environments distributed across the three domains. This range is set deliberately: it is large enough to surface a representative and domain-diverse failure taxonomy across the extraction and autoformalization stages, while remaining small enough for the manual audit and expert validation protocols described in Sections 5.3.2 and 5.8.4 to be executed rigorously within the timeline of Stage 2 (TCC2). Consistent with the instrumental case study methodology discussed in Section 4.1.4, this constitutes a purposive rather than a random sample: documents are selected to maximize coverage across the three target domains rather than to represent the full statistical distribution of DEPMAT/UnB's output.
-
+% 5.2.2
 \subsection{Mathematical Content Extraction}
+\label{subsec:sup_corpus}
 
-Translating a dissertation or thesis into a machine-processable collection of formalization targets requires solving two distinct sub-problems that are operationally and technically separable: first, recovering LaTeX-formatted mathematical content from PDF-rendered documents (OCR); and second, identifying, segmenting, and linking individual mathematical environments within that content into self-contained formalization units (structure extraction and dependency resolution). These sub-problems are addressed by a two-tier extraction architecture, whose empirical validation constitutes the Stage A Proof of Concept described in Sections 4.3 and 4.6.2.2.
+Translating a dissertation or thesis into a machine-processable collection of formalization targets requires solving two distinct sub-problems that are operationally and technically separable: (i) recover \LaTeX\-formatted mathematical content from PDF documents using Optical Character Recognition (OCR); (ii) identify, segment, and link individual mathematical environments within that content into self-contained formalization units. These sub-problems are addressed by a two-tier extraction architecture, whose empirical validation constitutes the Stage A Proof of Concept.
 
+% 5.2.2.1
 \subsubsection{OCR-Based Extraction}
 
-As the dissertations and thesis don't have a public \LaTeX\ code available, the pipeline will use OCR. Nougat \cite{nougat_2023} is an open-source neural model trained specifically on academic scientific documents that outputs content in Mathpix Markdown format, preserving mathematical expressions as LaTeX within $...$and $$...$$ delimiters. Nougat is preferred over general-purpose OCR tools because it was designed and evaluated on exactly the class of document the present corpus represents -- typeset academic mathematics -- and because its open-source character is consistent with the democratization objective stated in Section 1.3. A known limitation of Nougat is an occasional page-level failure mode in which the model enters a repetitive generation loop; in practice, such failures affect approximately one page in five hundred, and corrupted pages are identified automatically by a post-processing length-anomaly check and flagged for manual review. For pages where Nougat output degrades unacceptably -- typically those containing densely nested multi-line equations or non-standard symbol sets -- Mathpix OCR is employed as a high-accuracy commercial fallback. Both tools produce LaTeX-formatted output from which structure extraction proceeds in the following step.
+Because the dissertations and thesis don't have a public \LaTeX\ code available, the pipeline will need to use OCR. Nougat \cite{nougat_2023} is an open-source neural model trained specifically on academic scientific documents that outputs content in Mathpix Markdown format, preserving mathematical expressions as \LaTeX\ within \verb|$...$| and \verb|$$...$$| delimiters. For pages where Nougat output degrades unacceptably, Mathpix OCR\footnote{Mathpix is a private, robust, OCR tool designed for academic documents. Available at: \url{https://mathpix.com}.} is employed as a high-accuracy commercial fallback. Both tools produce \LaTeX\-formatted output from which structure extraction proceeds in the following step.
 
-Following OCR, mathematical environment boundaries must be recovered from running text, since the OCR process does not preserve the semantic markup of the original LaTeX source. To address the substantial variability in how individual authors typeset their theorem environments after OCR rendering, the pipeline employs the two-stage detection strategy introduced by \citeonline[p.~3-5]{matlas_2026}: in the first stage, a LLM processes the markdown output of the OCR engine and infers document-specific regular expressions that reflect the local formatting conventions of the document under inspection; these expressions are then applied to the full document text to identify candidate environment spans. This approach is deliberately adaptive: rather than imposing a single universal pattern, it allows the detection layer to accommodate the author-specific variation that characterises a heterogeneous corpus of real-world theses.
-
+% 5.2.2.2
 \subsubsection{Dependency Bundle Construction}
 
-A bare theorem or lemma statement, extracted in isolation, is rarely sufficient as a formalization target: it typically presupposes definitions, notation, and prior results established earlier in the document. Formalizing such a statement in Lean 4 without its dependencies would either produce a formally meaningless expression — one whose types are undefined — or force the formalizing agent to invent fictional mathematical context, precisely the hallucination failure mode discussed in Section 1.1.3. The fundamental unit of formalization in this pipeline is therefore not an individual environment but a dependency bundle: the minimal set of definitions, prior lemmas, and notation conventions required to render a given target statement self-contained.
+Formalizing a given mathematical statement in isolation is rarely sufficient --- as it typically presupposes definitions, notation, and prior results established earlier in the document, resulting in formally meaningless expressions or causing the agent model to hallucinate. Therefore, the fundamental unit of formalization in this pipeline must not be an individual environment but a dependency bundle: the minimal set of definitions, prior lemmas, and notation conventions required to render a given target statement self-contained.
 
-Dependency bundles are constructed through a two-mode retrieval procedure adapted from the approach described by \citeonline[p.~3-4]{lemma_bench_2026}. For the full-context mode, the complete text of the thesis preceding the target environment is provided to a LLM, which is instructed to identify all definitions, notational conventions, and previously established results that the target statement implicitly assumes. For the targeted mode, the model first enumerates the non-trivial mathematical objects appearing in the statement — symbols, algebraic structures, or named results that are neither universally standard nor locally defined — and then retrieves the relevant defining passages from the document by querying the preceding text on a per-object basis. In practice, the full-context mode is applied as the default when the preceding content falls within the model's context window; the targeted mode is reserved for statements appearing late in long documents, where the full preceding text would exceed the context limit.
+Dependency bundles are constructed through a two-mode retrieval procedure adapted from the approach described by \citeonline[p.~3-4]{lemma_bench_2026}. For the \textbf{full-context mode}, the complete text of the thesis preceding the target environment is provided to a LLM, which is instructed to identify all definitions, notational conventions, and previously established results that the target statement implicitly assumes. For the \textbf{targeted mode}, the model first enumerates the non-trivial mathematical objects appearing in the statement (e.g. symbols, algebraic structures, named results that are neither universally standard nor locally defined) and then retrieves the relevant defining passages from the document by querying the preceding text on a per-object basis. In practice, the full-context mode is applied as the default when the preceding content falls within the model's context window; the targeted mode is reserved for statements appearing late in long documents, where the full preceding text would exceed the context limit.
 
-The output of this procedure is a structured dependency bundle per target environment, represented as a JSON object containing: the environment type and statement text; a list of antecedent definition and lemma texts in dependency order; the set of author-defined macros on which the statement relies; and a provenance record linking each bundle element to its source page and environment in the original document. This structured representation constitutes the direct input to Stage B of the pipeline.
+The output of this procedure is a structured dependency bundle per target environment, represented as a JSON object containing: (i) the environment type and statement text; (ii) a list of antecedent definition and lemma texts in dependency order; (iii) the set of author-defined macros on which the statement relies; and (iv) a provenance record linking each bundle element to its source page and environment in the original document. This structured representation constitutes the direct input to Stage B of the pipeline.
 
+% 5.2.2.3
 \subsubsection{Audit Procedure}
 
 The audit procedure compares each extracted environment against its source with respect to three criteria:
 
 \begin{enumerate}
-    \item \textbf{Symbol-level fidelity:} all mathematical symbols are correctly transcribed;
-    \item \textbf{Boundary correctness:} the extracted environment boundaries coincide with the true \verb|\begin{...}/\end{...}| delimiters;
-    \item \textbf{Dependency completeness:} the bundle contain all definitions and results that the target statement requires.    
+    \item \textbf{Symbol-level fidelity.} All mathematical symbols are correctly transcribed;
+    \item \textbf{Boundary correctness.} The extracted environment boundaries coincide with the true \verb|\begin{...}| and \verb|\end{...}| delimiters;
+    \item \textbf{Dependency completeness.} The bundle contain all definitions and results that the target statement requires.
 \end{enumerate}
 
-Failures are categorized according to the taxonomy defined in Section 5.5.3 and reported as an error-rate table broken down by failure category and document. The decision-gate outcome of the PoC — whether the extraction stage is judged adequate, revisable, or problematic — directly determines the configuration of Stage A employed in the full Case Study of Sprint 8.
+Failures will be reported as an error-rate table broken down by failure category and document.
 
+% 5.2.3
 \subsection{Training and Supplementary Datasets}
 
-The primary corpus described in Section 5.3.1 serves exclusively as evaluation data and is never used for model training or fine-tuning. The training infrastructure of the pipeline draws instead on publicly available Lean 4 autoformalization datasets, selected on the basis of a comparative analysis of the options currently available in the literature.
+The primary corpus (Subsection~\ref{subsec:depmat_corpus}) serves exclusively as evaluation data and is never used for model training or fine-tuning. Instead, the training infrastructure of the pipeline draws on publicly available datasets, selected on the basis of a comparative analysis of the options currently available in the literature.
 
+% 5.2.3.1
 \subsubsection{Landscape of Available Datasets}
 
-The Lean 4 autoformalization literature has produced several large-scale datasets over the past two years, each with a distinct origin, scope, and suitability profile for the present task. Table~\ref{tab:lean_datasets} summarizes the principal options.
+The Lean 4 autoformalization literature has produced several large-scale datasets over the past two years, each with a distinct origin, scope, and suitability for the present task. Table~\ref{tab:lean_datasets} summarizes the main findings.
 
 \begin{table}[htbp]
    \centering
@@ -132,25 +144,17 @@ The Lean 4 autoformalization literature has produced several large-scale dataset
    \end{tabular}
 \end{table}
 
-The primary differentiating factor for the present task is the presence of complete tactic proofs: since the pipeline targets full dependency chains (definitions, statements, and complete proofs), a model trained exclusively on statement-only data will have no learned behavior for tactic proof generation. This constraint immediately disqualifies FineLeanCorpus as a standalone training resource and substantially limits the utility of Lean Workbook, which provides complete proofs for only approximately nine percent of its pairs \cite{lean_workbook_2025}.
-
+% 5.2.3.2
 \subsubsection{Selected Training Corpus}
 
-The primary training corpus for this work is Herald \cite{herald_2025}, supplemented by FormL4 \cite{lu2024processdrivenautoformalizationlean4}. This selection is justified by three complementary considerations:
+The most import factor for the present task is the presence of complete tactic proofs: since the pipeline targets full dependency chains, a model trained exclusively on statement-only data will have no learned behavior for tactic proof generation. This constraint immediately disqualifies FineLeanCorpus as a standalone training resource and substantially limits the utility of Lean Workbook, which provides complete proofs for only approximately nine percent of its pairs \cite{lean_workbook_2025}. Similarly, Lean Workbook does not have complete proofs in the vast majority of its entries.
 
-\begin{itemize}
-    \item Herald is the only large-scale Lean 4 dataset that provides complete NL-Lean 4 pairs with full tactic proofs at a scale sufficient to fine-tune a model in the 14-32B parameter range. Its 580,000+ entries are derived from the Mathlib4 corpus through a dual augmentation strategy that combines tactic-based and informal-based translation \cite{herald_2025}, and the resulting dataset covers precisely the algebraic structures, number-theoretic objects, and analytic foundations that the DEPMAT/UnB theses reference.
-    \item FormL4 addresses the most significant documented weakness of existing Lean 4 autoformalization datasets — the failure to include proof context during training. As demonstrated by \citeonline{lu2024processdrivenautoformalizationlean4}, proof-context-inclusive fine-tuning produces further accuracy improvements even with less total data; its 14,500 manually quality-checked pairs therefore serve as a high-precision complement to Herald's breadth.
-    \item ProofNet \cite{proofnet_2023} is reserved exclusively as an external evaluation benchmark. Designed specifically for autoformalizing and formally proving undergraduate-level mathematics, ProofNet represents the closest publicly available proxy to the DEPMAT/UnB evaluation target and enables the pipeline's results to be situated against the existing literature. Using ProofNet for training would eliminate this external anchoring and introduce potential overfitting to its narrow distribution.
-\end{itemize}
+The primary training corpus for this work is \textbf{Herald}, supplemented by \textbf{FormL4}. Herald is the only large-scale Lean 4 dataset that provides complete NL-Lean 4 pairs with full tactic proofs at a scale sufficient to fine-tune a model in the 14-32B parameter range, and FormL4's 14,500 manually quality-checked pairs therefore serve as a high-precision complement to Herald's breadth. ProofNet will be reserved exclusively as an external evaluation benchmark.
 
-Lean Workbook is not adopted as a primary training resource for this task due to the absence of complete proofs in the vast majority of its entries. While the dataset's coverage of algebra and number theory topics is well-aligned with the target domains, a model trained predominantly on statement-only pairs with sorry placeholders would learn to produce formally vacuous outputs — a failure mode directly at odds with the pipeline's objective of generating complete, compiler-verified tactic proofs.
-
+% 5.2.4
 \subsection{Data Roles and Contamination Prevention}
 
-Given that the DEPMAT/UnB theses constitute both the case study evaluation set and the source of HITL-corrected formalizations that feed back into the Expert Iteration training pool, a clear and strictly enforced data governance protocol is required to prevent contamination between training signal and evaluation targets.
-
-Table~\ref{tab:datasets_use} formalizes the role of each data source across the pipeline stages.
+A clear and strictly enforced data governance protocol is required to prevent contamination between training and evaluation targets. Two rules are enforced to prevent data leakage throughout the pipeline: (i) the DEPMAT/UnB corpus is never used in any training or fine-tuning procedures; (ii) the held-out test split drawn from Herald and FormL4 is fixed before any training begins, and no example from this split is used for hyperparameter selection, checkpoint validation, or fine-tuning at any stage. It is accessed exactly once, at final evaluation, to produce the experimental results reported in Chapter 6. Table~\ref{tab:datasets_use} formalizes the role of each data source across the pipeline stages.
 
 \begin{table}[htbp]
    \centering
@@ -160,16 +164,15 @@ Table~\ref{tab:datasets_use} formalizes the role of each data source across the 
         \toprule
         \textbf{Data Source} & \textbf{Fine-tuning (Stage C SFT)} & \textbf{Expert Iteration Pool (Stage C RL)} & \textbf{Validation} & \textbf{External Benchmark} & \textbf{Case Study Evaluation} \\
         \midrule
-        Herald \cite{herald_2025} & Yes & Yes & Yes & -- & -- \\
-        FormL4 \cite{lu2024processdrivenautoformalizationlean4}  & Yes & Yes & Yes & -- & -- \\
-        ProofNet \cite{proofnet_2023} & -- & -- & -- & Yes & -- \\
+        Herald & Yes & Yes & Yes & -- & -- \\
+        FormL4 & Yes & Yes & Yes & -- & -- \\
+        ProofNet & -- & -- & -- & Yes & -- \\
         DEPMAT/UnB corpus & -- & Yes & -- & -- & Yes \\
         \bottomrule
    \end{tabular}
 \end{table}
 
-Two contamination-prevention rules are enforced throughout the pipeline. First, the DEPMAT/UnB corpus is never used in any training or fine-tuning procedure prior to the Case Study evaluation of Sprint 8. HITL-corrected formalizations produced during the Case Study may be added to the Expert Iteration pool in a post-evaluation enrichment step, but only after their corresponding targets have been fully reported as evaluation results, ensuring that no thesis content can influence the model weights under which it was evaluated. Second, the held-out test split drawn from Herald and FormL4 is fixed before any training begins, and no example from this split is used for hyperparameter selection, checkpoint validation, or fine-tuning at any stage; it is accessed exactly once, at final evaluation, to produce the experimental results reported in Chapter 6.
-
+% 5.3
 \section{Model Selection and Baseline Definition}
 \label{sec:model_selection_baseline_definition}
 
@@ -249,6 +252,7 @@ Table~\ref{tab:experiments_summary} summarises the five experimental conditions 
    \end{tabular}
 \end{table}
 
+% 5.4
 \section{The Agentic Autoformalization Pipeline}
 \label{sec:the_agentic_autoformalization_pipeline}
 
@@ -353,6 +357,7 @@ The result of processing each formalization unit is classified into one of six o
 
 The distribution of outcomes across categories, reported for each experimental condition, provides a diagnostic profile of the pipeline's capabilities that is substantially more informative than a single aggregate success rate.
 
+% 5.5
 \section{Reinforcement Learning and Expert Iteration}
 \label{sec:reinforcement_learning_expert_iteration}
 
@@ -411,6 +416,7 @@ Stage C executes three Expert Iteration rounds with a fixed iteration count, rat
 
 After each Improve phase, the following metrics are computed on the validation set and recorded: Lean 4 compilation success rate (CSR), mean agent turns to success (MATS), failure rate by category (as defined in Section 5.5.3), and benchmark performance on miniF2F-lean4. These per-round measurements constitute the primary evidence for or against Experimental Hypothesis H1.
 
+% 5.6
 \section{Evaluation Design}
 \label{sec:evaluation_design}
 
@@ -539,6 +545,7 @@ Category F6 — Dependency failure: The agent fails to construct a valid proof b
 
 Category F7 — Context overflow: The agent's accumulated conversation history — comprising the original statement, all prior proof attempts, and all compiler error messages — exceeds the model's context window, causing the agent to lose track of earlier proof state and produce incoherent output. Context overflow is detected by monitoring token count against the backbone model's declared context limit at each turn.
 
+% 5.7
 \section{Chapter Summary}
 \label{sec:chapter5_summary}
 
