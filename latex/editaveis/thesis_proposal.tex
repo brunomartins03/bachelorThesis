@@ -218,35 +218,6 @@ General-purpose coding and mathematics models such as \textbf{Qwen2.5-Math-32B} 
 
 The proposed pipeline adopted \textbf{Goedel-Prover-V2-32B} as its backbone model. At the time of writing, Goedel-Prover-V2-32B is the strongest open-source theorem prover in its parameter class and the strongest across all parameter classes when self-correction is enabled. Moreover, the model was trained exclusively on Lean 4 formal data and Mathlib4-derived proof pairs through multiple stages of expert iteration and RL with verifier feedback. Therefore, the fine-tuning performed in Stage C is a domain adaptation procedure --- shifting the model's distribution toward university-level algebra, analysis, and number theory from its existing competition-level baseline --- rather than a first-principles formal language acquisition task. Finally, Goedel-Prover-V2 models are compatible with LoRA fine-tuning and release under the Apache 2.0 license.
 
-%. 5.3.3
-\subsection{Baseline Definition}
-
-Three baselines were defined, corresponding to successively richer configurations of the proposed architecture:
-
-\begin{itemize}
-    \item \textbf{Baseline 1 (B1) — Zero-shot single-pass.} The Goedel-Prover-V2-32B backbone, with no fine-tuning and no agentic loop, is prompted with the \LaTeX\ representation of each dependency bundle and asked to produce a complete formalization in a single generation pass. No compiler feedback is provided. The output is submitted to the compiler once and the result is recorded. This baseline establishes the raw performance of the backbone on the DEPMAT/UnB distribution prior to any pipeline contribution, and thereby quantifies the total improvement delivered by the pipeline in aggregate.
-    \item \textbf{Baseline 2 (B2) — Agentic loop, no fine-tuning.} The Goedel-Prover-V2-32B backbone, still without fine-tuning, is deployed in the full agentic compiler-feedback loop with the retry budget and stopping criteria. Compiler error messages are injected back into the model's context at each turn, and the agent is permitted to query the Lean language server and Mathlib4 retrieval tools. This baseline isolates the contribution of the agentic interaction loop independently of any fine-tuning signal.
-    \item \textbf{Baseline 3 (B3) — Agentic loop with fine-tuning, no Expert Iteration.} The backbone is fine-tuned via LoRA on the Herald and FormL4 training corpus in a single supervised fine-tuning pass and then deployed in the full agentic loop. This baseline isolates the incremental contribution of the Expert Iteration self-improvement cycle over and above a static, one-shot fine-tuning procedure.
-\end{itemize}
-
-Table~\ref{tab:experiments_summary} summarises the five experimental conditions and the component factors each one activates. The full pipeline constitutes the experimental condition (EC).
-
-\begin{table}[htbp]
-   \centering
-   \caption{Summary of experiments and their conditions.}
-   \label{tab:experiments_summary}
-   \begin{tabularx}{\textwidth}{X X X X X}
-        \toprule
-        \textbf{Condition} & \textbf{Agentic Loop} & \textbf{Fine-tuning} & \textbf{Expert Iteration} & \textbf{Primary Purpose} \\
-        \midrule
-        B1 (Zero-shot) & -- & -- & -- & Backbone raw ceiling \\
-        B2 (Agentic, no FT) & Yes & -- & -- & Isolate agentic loop contribution \\
-        B3 (Agentic + FT) & Yes & Yes (SFT only) & -- & Isolate static fine-tuning contribution \\
-        EC (Full pipeline) & Yes & Yes & Yes & Primary experimental condition \\
-        \bottomrule
-   \end{tabularx}
-\end{table}
-
 % 5.4
 \section{The Agentic Autoformalization Pipeline}
 \label{sec:the_agentic_autoformalization_pipeline}
@@ -336,6 +307,7 @@ The retry budget for Stage B is defined at the subgoal level for items processed
 
 % 5.4.6.2
 \subsubsection{Failure Taxonomy}
+\label{subsubsec:failure_taxonomy}
 
 The result of processing each formalization unit is classified into one of six outcome categories, forming a hierarchical failure taxonomy. The taxonomy is structured to attribute each outcome to the correct pipeline stage and failure mechanism, thus providing a diagnostic profile of the pipeline's capabilities that is substantially more informative than a single aggregate success rate.
 
@@ -377,11 +349,6 @@ The primary reward signal for Stage C is binary compilation success, evaluated w
 
 A proof that compiles correctly may formalize a subtly different mathematical statement than the one expressed in the original \LaTeX\ source (i.e. reward hacking). To mitigate this risk, a statement-level faithfulness filter will be applied as a necessary precondition for entry into the positive pool: for each candidate proof, the theorem declaration line is extracted and submitted, alongside the corresponding \LaTeX\ source statement, to a prompted instance of the backbone LLM acting as a binary judge. The judge is instructed to determine whether the formal declaration faithfully represents the mathematical content of the LaTeX source at the level of quantifier structure, domain of discourse, hypotheses, and conclusion. Candidate proofs for which the judge returns a negative verdict are excluded from the pool.
 
-% 5.5.2.3
-\subsubsection{Semantic Faithfulness as a Post-Hoc Evaluation Metric}
-
-The deeper question of whether a formalization correctly captures the full mathematical intent of the original statement cannot be reliably assessed by automated means at the current state of the art, and no validated automated metric for full semantic faithfulness in the LaTeX-to-Lean4 translation task has been established in the literature. Therefore, semantic faithfulness is evaluated exclusively as a post-hoc metric applied to a curated sample of the test set, constituting an independent validity check on the pipeline's output.
-
 % 5.5.3
 \subsection{Positive Example Pool Construction and Management}
 
@@ -409,7 +376,7 @@ Stage C executes three Expert Iteration rounds with a fixed iteration count, rat
 \section{Evaluation Design}
 \label{sec:evaluation_design}
 
-The evaluation design of this study serves a dual purpose: to measure the performance of the proposed pipeline under controlled conditions, and to provide the empirical evidence necessary to answer the research questions stated in Section 1.2. Three primary claims structure the evaluation: (i) the full pipeline produces a meaningfully higher rate of successful formalizations than a zero-shot baseline; (ii) fine-tuning and reinforcement learning each contribute independently measurable gains beyond the agentic loop alone; (iii) The third, the degradation claim, holds that the performance of the pipeline on dependency-chained, heterogeneous thesis content is characterizably lower than on isolated statement-proof pairs from the same corpus, and that the nature of this degradation can be attributed to specific, identifiable failure categories rather than to an undifferentiated loss of model capability. Each of these claims requires a distinct comparison structure. The evaluation design presented below is organized accordingly.
+The evaluation design of this study serves a dual purpose: to measure the performance of the proposed pipeline under controlled conditions, and to provide the empirical evidence necessary to answer the research questions (Section~\ref{sec:research_question}).
 
 % 5.6.1
 \subsection{Units of Analysis}
@@ -417,16 +384,11 @@ The evaluation design of this study serves a dual purpose: to measure the perfor
 Two units of analysis are employed in this study, reflecting the two levels at which formalization can meaningfully succeed or fail in the DEPMAT/UnB thesis corpus:
 
 \begin{itemize}
-    \item \textbf{Statement-proof pair} (primary unit): a single theorem, lemma, or definition extracted from a thesis, together with its associated proof body where applicable. That's the standard unit of analysis in the autoformalization environment and allows direct, principled comparison of the pipeline's performance against published results. Compilation success rate and all derivative metrics defined in Section 5.8.3 are computed at this level.
-    \item \textbf{Dependency-chained section} (secondary unit): a contiguous cluster of definitions, lemmas, and a concluding theorem within a single thesis chapter, in which the final theorem's proof depends, either directly or transitively, on the definitions and intermediate results established in the same cluster. Success at this level requires the entire cluster to compile as a single Lean 4 project without errors. This unit is the primary instrument for the degradation claim, as it is precisely the level at which the structural challenges of thesis-level mathematics manifest most acutely.
+    \item \textbf{Statement-proof pair --- primary unit.} A single theorem, lemma, or definition extracted from a thesis, together with its associated proof body where applicable. This constitutes the standard unit of analysis in the autoformalization environment and allows direct, principled comparison of the pipeline's performance against published results.
+    \item \textbf{Dependency-chained section --- secondary unit.} A contiguous cluster of definitions, lemmas, and a concluding theorem within a single thesis chapter, in which the final theorem's proof depends, either directly or transitively, on the definitions and intermediate results established in the same cluster.
 \end{itemize}
 
 % 5.6.2
-\subsection{Definition of Compilation Success}
-
-A formalization is classified as \textbf{successfully compiled} if and only if the corresponding Lean 4 source file satisfies Level 2 compilation: the file is accepted by the Lean 4 compiler with zero errors, zero warnings that indicate logical incompleteness (e.g. no use of \textit{sorry}, \textit{native_decide} without justification, or \textit{#check}), and no axioms beyond those declared in the standard mathlib4 prelude. This definition follows the convention adopted by the majority of recent autoformalization studies (XIN et al., 2025; LU et al., 2025) and constitutes the necessary condition for any result to be counted as a success in the quantitative analysis.
-
-% 5.6.3
 \subsection{Primary Evaluation Metrics}
 
 The following metrics are computed at the primary unit of analysis, defined prior to any data collection, and remain fixed throughout all experimental conditions:
@@ -434,91 +396,71 @@ The following metrics are computed at the primary unit of analysis, defined prio
 \subsubsection{Compilation Success Rate (CSR)}
 
 CSR is the primary dependent variable of this study, defined by Equation~\ref{tp:csr}:
-
 \begin{equation}
 \label{tp:csr}
-    $$\text{CSR} = \frac{|{p \in \mathcal{T} : \text{compiles}(p) = \text{true}}|}{|\mathcal{T}|}$$
+\text{CSR} = \frac{\left|\{p \in \mathcal{T} : \text{compiles}(p) = \text{true}\}\right|}{|\mathcal{T}|}
 \end{equation}
-
-where
-\begin{equation}
-    $\mathcal{T}$
-\end{equation}
-denotes the held-out test set of statement-proof pairs and
-\begin{equation}
-    $\text{compiles}(p)$
-\end{equation}
-denotes satisfaction of the Level 2 compilation criterion defined in Section 5.8.2. CSR is reported separately for each experimental condition, thus enabling direct cross-condition comparison.
+where $\mathcal{T}$ denotes the held-out test set of statement-proof pairs and $\text{compiles}(p)$ denotes full compilation success: the file is accepted by the compiler with zero errors, zero warnings that indicate logical incompleteness, and no axioms beyond those declared in the standard mathlib4 prelude.
 
 \subsubsection{Pass@k}
 
-Pass@k estimates the probability that at least one of $k$ independently sampled candidates successfully compiles. It is reported alongside single-attempt CSR to ensure fair comparison between the zero-shot baseline and the agentic pipeline (Equation ~\ref{tp:pass_k}). 
-
+Pass@k estimates the probability that at least one of $k$ independently sampled candidates successfully compiles. It is reported alongside single-attempt CSR to ensure fair comparison between the zero-shot baseline and the agentic pipeline (Equation~\ref{tp:pass_k}).
 \begin{equation}
 \label{tp:pass_k}
-    $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
+\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}
 \end{equation}
-where $n$ is the total number of candidate proofs generated per theorem and $c$ is the number of those candidates that satisfy the Level 2 criterion. The retry budget $k$ is set to $k = 8$ across all conditions.
+where $n$ is the total number of candidate proofs generated per theorem and $c$ is the number of those candidates that satisfy full compilation success. The retry budget $k$ is set to $k = 8$ across all conditions.
 
 \subsubsection{Mean Agent Turns to Success (MATS)}
 
-MATS measures the computational efficiency of the pipeline. It is defined as the mean number of agent-compiler interaction cycles required across all statement-proof pairs that achieve successful compilation (Equation~\ref{}):
-
+MATS measures the computational efficiency of the pipeline. It is defined as the mean number of agent-compiler interaction cycles required across all statement-proof pairs that achieve successful compilation (Equation~\ref{tp:mats}):
 \begin{equation}
 \label{tp:mats}
-    $$\text{MATS} = \frac{1}{|\mathcal{S}|} \sum_{p \in \mathcal{S}} \text{turns}(p)$$
+\text{MATS} = \frac{1}{|\mathcal{S}|} \sum_{p \in \mathcal{S}} \text{turns}(p)
 \end{equation}
-where $\mathcal{S} \subseteq \mathcal{T}$ is the subset of pairs for which $\text{compiles}(p) = \text{true}$. MATS is reported as a secondary efficiency metric and is not used as a criterion for comparing pipeline conditions; it serves instead to characterize the operational cost of successful formalization under each condition.
+where $\mathcal{S} \subseteq \mathcal{T}$ is the subset of pairs for which $\text{compiles}(p) = \text{true}$. MATS is reported as a secondary efficiency metric and is not used as a criterion for comparing pipeline conditions: it serves instead to characterize the operational cost of successful formalization under each condition.
 
 \subsubsection{Failure Rate by Category (FRC)}
 
-FRC disaggregates unsuccessful compilation attempts into the pre-specified failure taxonomy defined in Section 5.8.7. For each failure category $f_i$, the failure rate is defined as above (Equation~\ref{}):
-
+FRC disaggregates unsuccessful compilation attempts into the specified failure taxonomy (Subsubsection~\ref{subsubsec:failure_taxonomy}). For each failure category $f_i$, the failure rate is defined as follows (Equation~\ref{tp:frc}):
 \begin{equation}
 \label{tp:frc}
-    $$\text{FRC}(f_i) = \frac{|{p \in \mathcal{T} \setminus \mathcal{S} : \text{category}(p) = f_i}|}{|\mathcal{T} \setminus \mathcal{S}|}$$
+\text{FRC}(f_i) = \frac{\left|\{p \in \mathcal{T} \setminus \mathcal{S} : \text{category}(p) = f_i\}\right|}{|\mathcal{T} \setminus \mathcal{S}|}
 \end{equation}
+
+% 5.6.3
+\subsection{Semantic Faithfulness as a Post-Hoc Evaluation Metric}
+
+The deeper question of whether a formalization correctly captures the full mathematical intent of the original statement cannot be reliably assessed by automated means at the current state of the art, and no validated automated metric for full semantic faithfulness in the LaTeX-to-Lean4 translation task has been established in the literature. Therefore, semantic faithfulness is evaluated exclusively as a post-hoc metric applied to a curated sample of the test set, constituting an independent validity check on the pipeline's output.
 
 % 5.6.4
-\subsection{Semantic Faithfulness Evaluation}
+\subsection{Baseline Definition}
 
-Semantic faithfulness is evaluated through an automated structural correspondence check, applied to all compiled outputs. The check operates exclusively on the Lean 4 theorem statement and compares it structurally to the original LaTeX source along three dimensions:
-
-\begin{itemize}
-    \item \textbf{Quantifier correspondence.} The logical quantifier structure of the Lean 4 statement (e.g. universally quantified, existentially quantified, or propositional) is compared against the quantifier structure parsed from the LaTeX source.
-    \item \textbf{Object correspondence.} The named mathematical objects appearing in the Lean 4 statement (e.g. types, sets, algebraic structures, functions) are matched against those in the LaTeX source.
-    \item \textbf{Logical connective correspondence.} The principal logical connective of the Lean 4 statement (e.g. implication, biconditional, conjunction, disjunction) is compared against that of the LaTeX source.
-\end{itemize}
-
-Each compiled proof receives a Structural Faithfulness Flag (SFF): a binary indicator set to 1 if no discrepancy is detected across all three dimensions, and 0 if at least one discrepancy is flagged. The Structural Faithfulness Rate (SFR) is then defined as the proportion of compiled proofs receiving $SFF = 1$ (Equation~\ref{tp:semantic_faithfulness}):
-
-\begin{equation}
-\label{tp:semantic_faithfulness}
-    $$\text{SFR} = \frac{|{p \in \mathcal{S} : \text{SFF}(p) = 1}|}{|\mathcal{S}|}$$
-\end{equation}
-
-However, it is acknowledged that this automated check is a conservative and imperfect proxy for true semantic faithfulness. It cannot detect subtler forms of unfaithfulness and it will produce false negatives when legitimate but notational divergence between the Lean 4 and \LaTeX\ representations triggers a flag. These limitations are explicitly recorded in the study's threat-to-validity discussion (Section x.x.x). The SFR is reported as a secondary metric and interpreted as a lower bound on the actual faithfulness rate, not as a definitive measure.
-
-% 5.6.5
-\subsection{Test Set Composition}
-
-The test set must contain a minimum of 100 statement-proof pairs, drawn from at least 5 distinct theses, to ensure sufficient breadth for the failure taxonomy analysis. If the extracted corpus yields fewer than 100 eligible pairs after applying the Level 2 compilation eligibility filter, the corpus will be expanded until this floor is met. 
-
-For the degradation claim (Section 5.8.6, Claim 3), the test set pairs are additionally annotated with a dependency label: each pair is classified as either isolated (no named mathematical objects in the pair's statement or proof depend on definitions or lemmas introduced elsewhere in the same thesis) or dependency-chained (at least one named object is defined in a prior section of the same thesis document). This annotation is performed manually prior to evaluation and is used to partition the test set for the within-corpus degradation analysis without requiring any external benchmark.
-
-% 5.6.6
-\subsection{Experimental Conditions and Ablation Structure}
-
-Five experimental conditions are defined to support the three primary claims of this evaluation.
+Three baselines were defined, corresponding to successively richer configurations of the proposed architecture:
 
 \begin{itemize}
-    \item \textbf{Condition 1 — Zero-shot baseline:} The backbone model receives the \LaTeX\ source of each statement-proof pair in a single-turn prompt and produces one Lean 4 candidate without compiler feedback. Pass@k is estimated from $k$ independent samples. This condition isolates the model's prior Lean 4 capability in the absence of any pipeline component beyond the backbone itself.
-    \item \textbf{Condition 2 — Agentic, un-fine-tuned}: The backbone model operates in the full Stage B compiler-feedback loop (Section 5.5) with a retry budget of $k = 8$ turns, but receives no LoRA fine-tuning and no RL refinement. This condition isolates the contribution of the agentic loop relative to Condition 1.
-    \item \textbf{Condition 3 — Agentic with LoRA fine-tuning, no RL:} The LoRA-fine-tuned model operates in the Stage B loop with the same retry budget as Condition 2, but without the Expert Iteration reinforcement learning loop. This condition isolates the contribution of fine-tuning relative to Condition 2.
-    \item \textbf{Condition 4 — Full pipeline (agentic + LoRA + Expert Iteration RL):} The fully trained model operates in the Stage B loop with all components active. This is the primary condition against which the added-value claim (Condition 4 > Condition 1) and the component-attribution claim (Condition 4 > Condition 3 > Condition 2 > Condition 1) are evaluated.
+    \item \textbf{Baseline 1 (B1) — Zero-shot single-pass.} The Goedel-Prover-V2-32B backbone, with no fine-tuning and no agentic loop, is prompted with the \LaTeX\ representation of each dependency bundle and asked to produce a complete formalization in a single generation pass. No compiler feedback is provided. The output is submitted to the compiler once and the result is recorded. This baseline establishes the raw performance of the backbone on the DEPMAT/UnB distribution prior to any pipeline contribution, and thereby quantifies the total improvement delivered by the pipeline in aggregate.
+    \item \textbf{Baseline 2 (B2) — Agentic loop, no fine-tuning.} The Goedel-Prover-V2-32B backbone, still without fine-tuning, is deployed in the full agentic compiler-feedback loop with the retry budget and stopping criteria. Compiler error messages are injected back into the model's context at each turn, and the agent is permitted to query the Lean language server and Mathlib4 retrieval tools. This baseline isolates the contribution of the agentic interaction loop independently of any fine-tuning signal.
+    \item \textbf{Baseline 3 (B3) — Agentic loop with fine-tuning, no Expert Iteration.} The backbone is fine-tuned via LoRA on the Herald and FormL4 training corpus in a single supervised fine-tuning pass and then deployed in the full agentic loop. This baseline isolates the incremental contribution of the Expert Iteration self-improvement cycle over and above a static, one-shot fine-tuning procedure.
 \end{itemize}
 
-The progression from Condition 1 to Condition 4 constitutes the primary ablation structure of the study. Each step in the progression adds exactly one pipeline component, allowing the CSR and FRC changes between adjacent conditions to be attributed unambiguously to that component.
+Table~\ref{tab:experiments_summary} summarises the five experimental conditions and the component factors each one activates. The full pipeline constitutes the experimental condition (EC).
+
+\begin{table}[htbp]
+   \centering
+   \caption{Summary of experiments and their conditions.}
+   \label{tab:experiments_summary}
+   \begin{tabularx}{\textwidth}{X X X X X}
+        \toprule
+        \textbf{Condition} & \textbf{Agentic Loop} & \textbf{Fine-tuning} & \textbf{Expert Iteration} & \textbf{Primary Purpose} \\
+        \midrule
+        B1 (Zero-shot) & -- & -- & -- & Backbone raw ceiling \\
+        B2 (Agentic, no FT) & Yes & -- & -- & Isolate agentic loop contribution \\
+        B3 (Agentic + FT) & Yes & Yes (SFT only) & -- & Isolate static fine-tuning contribution \\
+        EC (Full pipeline) & Yes & Yes & Yes & Primary experimental condition \\
+        \bottomrule
+   \end{tabularx}
+\end{table}
 
 % 5.7
 \section{Chapter Summary}
