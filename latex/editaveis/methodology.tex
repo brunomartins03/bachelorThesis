@@ -184,7 +184,7 @@ Each PoC and experiment in this study produces a result that must be interpreted
 \begin{enumerate}
    \item \textbf{Metric definition:} Before execution, the specific quantitative and/or qualitative criteria for evaluating the result are defined.
    \item \textbf{Execution and data collection:} The relevant pipeline stage is run on the defined sample, and all outputs, error messages, and intermediate artifacts are retained.
-   \item \textbf{Error categorization:} Failures are manually inspected and grouped into categories (e.g., symbol-level extraction error, structural/segmentation error, syntactic Lean 4 error, semantic mismatch). Error categories are assigned by the primary researcher; in the event of ambiguous cases, a second reviewer familiar with Lean 4 and formal mathematics is consulted. A formal inter-rater reliability check (e.g., Cohen's kappa on a representative subsample) lies beyond the scope of this study and is acknowledged as a limitation in Section~\ref{subsec:limitations}. This step allows a result to be attributed to the correct pipeline stage, which is essential as the pipeline comprises multiple sequential stages (extraction, autoformalization, and the reinforcement learning refinement loop).
+   \item \textbf{Error categorization:} Failures are manually inspected and grouped into categories, which are assigned by the author. This step allows a result to be attributed to the correct pipeline stage, which is essential as the pipeline comprises multiple sequential stages (extraction, autoformalization, and the RL loop).
    \item \textbf{Interpretation against the decision-making phase:} The categorized results are compared against the success measures defined in the planning phase (Section~\ref{sec:proof_of_concept}) to determine whether the studied pipeline stage is adequate, revisable, or itself constitutes an open problem.
    \item \textbf{Reporting:} Findings, including negative or partial results, are documented and carried forward, consistent with the exploratory and explanatory objectives.
 \end{enumerate}
@@ -338,7 +338,7 @@ Search strings are finalized and executed across all target databases (ACM, IEEE
 
 \subsubsection{Sprint 2 (August 10 -- 23): Screening and Extraction Proof of Concept}
 
-The PRISMA screening phase is completed, with exclusion counts and reasons documented. In parallel, the Stage~A proof of concept described in Section~\ref{subsec:proof_of_concept} is conducted: a sample of 10--20 theses (or 30--50 theorem/proof pairs) is processed through the chosen extraction tool and manually audited against source PDFs to build a failure taxonomy.
+The PRISMA screening phase is completed, with exclusion counts and reasons documented. In parallel, the Stage~A proof of concept described in Section~\ref{sec:the_agentic_autoformalization_pipeline} is conducted: a sample of 10--20 theses (or 30--50 theorem/proof pairs) is processed through the chosen extraction tool and manually audited against source PDFs to build a failure taxonomy.
 
 \textbf{Verifiable objectives:} documented PRISMA screening counts; a written extraction error-rate table by failure category; an explicit, dated decision-gate verdict on whether extraction can be treated as a fixed precondition for later stages.
 
