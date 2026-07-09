@@ -222,7 +222,7 @@ The proposed pipeline adopted \textbf{Goedel-Prover-V2-32B} as its backbone mode
 \section{The Agentic Autoformalization Pipeline}
 \label{sec:the_agentic_autoformalization_pipeline}
 
-Stage B receives as input the structured output of Stage A and produces, for each received item, a corresponding declaration whose compilation by the type checker serves as the primary formal source of correctness. The design of this stage was motivated by three problems commonly report in the literature:
+Stage B receives as input the structured output of Stage A and produces, for each received item, a corresponding declaration whose compilation by the type checker serves as the primary formal source of correctness. The design of this stage was motivated by three problems commonly reported in the literature:
 
 \begin{itemize}
     \item \textbf{Inadequacy of single-pass generation.} A naive application of an LLM to the autoformalization presents low compilation success rates (CSRs) across all levels of mathematical complexity. Without access to the formal compiler during generation, the model produces outputs that are syntactically plausible but semantically incorrect. These errors cannot be corrected without external symbolic feedback, because the model has no internal deductive state capable of tracking Lean's type-theoretic constraints.
@@ -235,7 +235,7 @@ The architecture of Stage B is designed to address all three of these constraint
 % 5.4.1
 \subsection{Formalization Order and Dependency Management}
 
-The first design question is the order in which items from the source document are presented to the agent. The approach adopted was the followig: Items from each source thesis are processed in four sequential layers: 
+The first design question is the order in which items from the source document are presented to the agent. The approach adopted was the following: Items from each source thesis are processed in four sequential layers: 
 
 \begin{enumerate}
     \item All definitions and notational conventions;
@@ -297,7 +297,7 @@ When the pinned core alone exceeds the model's effective context length, a secon
 % 5.4.6.1
 \subsubsection{Retry Budget and Stopping Conditions}
 
-The retry budget for Stage B is defined at the subgoal level for items processed via source-native decomposition, and at the whole-proof level for items processed via single-step whole-proof generation. In both cases, the initial retry budget is set at $N = 8$ turns per unit. Three stopping conditions were establish to terminate the retry sequence for a given unit before the budget is exhausted:
+The retry budget for Stage B is defined at the subgoal level for items processed via source-native decomposition, and at the whole-proof level for items processed via single-step whole-proof generation. In both cases, the initial retry budget is set at $N = 8$ turns per unit. Three stopping conditions were established to terminate the retry sequence for a given unit before the budget is exhausted:
 
 \begin{enumerate}
     \item \textbf{Compilation success.} The compiler accepts the submitted proof block with no errors and no remaining \textit{sorry} instances. This constitutes a successful formalization of the unit.

@@ -1,95 +1,146 @@
 \chapter[Technological Support]{Technological Support}
 \label{chapter:technological_support}
 
-This chapter presents the technological tools utilized throughout this project, categorized by their primary function. These tools are organized into four main sections: \hyperref[sec:research_support_tools]{Research Support Tools}, which facilitated the literature review and overall guidance of this study; \hyperref[sec:dev_support_tools]{Development Support Tools}, which were instrumental in the implementation of the proof-of-concept prototypes integral to this proposal; \hyperref[sec:thesis_support_tools]{Thesis Support Tools}, which assisted in the documentation and writing of this monograph; and \hyperref[sec:complementary_support_tools]{Complementary Support Tools}, which served as communication channels between the student and the advisor. The chapter concludes with a brief summary.
+The pipeline proposed in Chapter~\ref{chapter:thesis_proposal} spans three functionally distinct stages: extraction, agentic autoformalization, and RL-based self-improvement, each of which imposes its own technical requirements and, consequently, draws on a different segment of the current ML and formal verification tooling landscape. This chapter surveys the software tools, libraries, and frameworks selected to implement that pipeline, organized into the categories in which they are consumed: \hyperref[sec:doc_tools]{document processing and OCR} (Stage A); \hyperref[sec:lean_agentic_tools]{LM serving, agent orchestration, and Lean compiler interaction} (Stage B); \hyperref[sec:ft_tools]{fine-tuning, experiment configuration, and experiment tracking} (Stage C); and other \hyperref[sec:other_tools]{general supporting tools} used throughout the project.
 
-\section{Research Support Tools}
-\label{sec:research_support_tools}
+Tool selection was mainly guided by the open-source availability, license compatibility with derivative academic work, and demonstrated maturity within the Lean theorem-proving and LLM communities.
 
-This section enumerates the primary technological resources employed during the literature review process. These tools were also critical for managing project timelines and serving as a repository for preliminary notes. The following subsection details the main tools:
+\section{Document processing tools}
+\label{sec:doc_tools}
 
-\subsection{Apple Notes}
+\subsection{Python}
+ 
+\textbf{Python} \cite{tech_python} is a general-purpose, interpreted programming language widely used in ML and NLP due to its extensive ecosystem of scientific and AI-related libraries. Python serves as the primary implementation language of this project, providing the common runtime through which the extraction, agentic, and fine-tuning stages are implemented and integrated.
 
-A versatile application for creating detailed notes, offering features such as rich text formatting, checklist creation, table insertion, and embedding of files, web links, and media \cite{apple_notes}. In the context of this study, it was utilized for documenting quick notes and reminders.
+\textbf{Version:} 3.13
 
-\subsection{Apple Preview}
+\subsection{PyMuPDF}
 
-An application designed for viewing, editing, and managing Portable Document Format (PDF) files and images. It enables users to annotate documents, add signatures, and manipulate PDFs by combining, splitting, and rearranging pages \cite{apple_preview}. For image files, Preview includes functionalities for cropping, converting file types, background removal, and size adjustments. For this research, Apple Preview was employed for the critical review of theoretical materials, including books and scientific articles, and for the visualization of the final documentary product of the monograph.
+\textbf{PyMuPDF} \cite{tech_pymupdf} is a Python binding for the MuPDF library, providing programmatic access to PDF documents: page rasterization, text and layout extraction, and metadata inspection. In this project, PyMuPDF is used at the front end of Stage A to render thesis pages as images for OCR processing and to perform preliminary layout inspection prior to invoking Nougat, allowing the extraction pipeline to isolate page ranges or flag pages for fallback handling before any model inference is run.
 
-\subsection{Google Docs}
+\textbf{Version:} 1.28.0
 
-A cloud-based word processor providing extensive text formatting options, continuous automatic saving, and seamless integration within the Google ecosystem \cite{google_docs}. It was utilized for the primary drafting of this thesis and for textual and orthographic corrections.
+\subsection{Nougat}
 
-\subsection{Google Sheets}
+\textbf{Nougat} \cite{nougat_2023} is an open-source transformer-based OCR model trained specifically on scientific documents, which converts rasterized PDF pages into Markdown-formatted text while preserving mathematical expressions as \LaTeX{}. Nougat serves as the default OCR engine of Stage A, converting the DEPMAT/UnB corpus from PDF into machine-readable \LaTeX{}-annotated text, which constitutes the raw input to the subsequent environment segmentation and dependency bundle construction steps.
 
-A cloud-based spreadsheet application featuring a comprehensive repository of formulas, functions, and tools for creating pivot tables, conditional formatting, and interactive charts \cite{google_sheets}. Google Sheets was primarily employed during the literature review phase for the systematic analysis of bibliographic metrics, such as citation count, publication year, and authorship, for the selected articles.
+\textbf{Version:} 0.1.17
 
-\subsection{Google Drive}
+\subsection{Mathpix API}
 
-A cloud storage and file synchronization platform within the Google Workspace ecosystem \cite{google_drive}. Throughout the research, it was used for the secure storage of relevant files, including collected articles and preparatory drafts.
+\textbf{Mathpix} \cite{tech_mathpix} is a commercial OCR service specialized in recognizing mathematical notation and converting it into \LaTeX{}. It is used in this project as a high-accuracy fallback within Stage A, invoked selectively on pages where Nougat's output is detected to have degraded, in order to preserve symbol-level fidelity across the extraction pipeline without requiring the commercial service for the entire corpus.
 
-\subsection{Zotero}
+\textbf{Version:} latest (private source)
 
-An open-source, free reference management software extensively adopted within academia for the systematic collection, organization, citation, and sharing of research sources \cite{zotero}. It was deployed for article management, in-depth reading, and efficient citation retrieval.
+\subsection{pylatexenc}
 
-\section{Development Support Tools}
-\label{sec:dev_support_tools}
+\textbf{pylatexenc} \cite{tech_pylatexenc} is a Python library for parsing and validating \LaTeX{} source text. It is used as a lightweight sanity-checking layer immediately after OCR extraction, verifying that recovered \LaTeX{} strings are well-formed before they are passed to downstream LLM calls, which reduces the propagation of OCR artifacts into the environment segmentation and dependency bundle construction stages.
 
+\textbf{Version:} 2.10
 
-\section{Thesis Writing Support Tools}
-\label{sec:thesis_writing_tools}
+\subsection{Pydantic}
 
-This section outlines the principal tools employed in the drafting and final preparation of this monograph, specifically:
+\textbf{Pydantic} \cite{tech_pydantic} is a Python library for data validation based on type annotations, commonly used together with LLM structured-output or tool-calling interfaces to constrain model responses to a predefined schema. In this project, Pydantic schemas are used to enforce the structured JSON representation of extracted mathematical environments and dependency bundles, as well as the output format of the faithfulness judge in Stage C, ensuring that LLM outputs are machine-parseable at every stage of the pipeline.
 
-\subsection{Lucidchart}
+\textbf{Version:} 2.13.4
 
-A robust tool for generating various diagrams \cite{lucidchart}. It was utilized to illustrate the architecture of the proofs of concept.
+\section{Lean and agentic LM related tools}
+\label{sec:lean_agentic_tools}
 
-\subsection{LaTeX}
+\subsection{LeanDojo}
 
-A high-quality typesetting system specifically designed for technical and scientific documentation \cite{latex_docs}. It was used for the composition of the present document.
+\textbf{LeanDojo} \cite{leandojo_2023} is an open-source toolkit that extracts proof states, tactics, and premises from Lean and Mathlib repositories, and exposes a programmatic interface for interacting with the Lean compiler and its associated premise corpus. This project uses LeanDojo's interaction layer to communicate with the Lean 4 compiler during the agentic loop of Stage B, and reuses its premise extraction and retrieval infrastructure as the basis for the mathlib4 premise retrieval system described in the pipeline design.
 
-\subsection{Docker and docker-compose}
+\textbf{Version:} 4.20.0
 
-Docker is an open-source platform that enables the creation and management of isolated containers, while docker-compose is a tool used for defining and running multi-container applications \cite{docker_docs, docker_compose}. These tools were utilized to locally prepare and standardize the LaTeX document compilation environment, ensuring consistent builds across different systems.
+\subsection{Pantograph}
 
-\section{Complementary Support Tools}
-\label{sec:complementary_support_tools}
+\textbf{Pantograph} \cite{tech_pantograph} is a Lean 4 interaction library that exposes fine-grained, per-subgoal proof-state information to external programs, allowing an agent to submit tactics and receive structured feedback at the level of individual goals rather than whole-file compilation results. Pantograph will be used in Stage B to support the subgoal-level retry logic of the source-native proof decomposition strategy, in which each \texttt{have}-block placeholder is closed and verified independently of the surrounding proof skeleton.
 
-This section presents auxiliary tools essential for the project's execution. These tools primarily served as the communication channels between the advisor and the student:
+\textbf{Version:} 0.3.15
 
-\subsection{Google Meet}
+\subsection{LangGraph}
 
-A video conferencing service that allows for high-quality audio and video meetings \cite{google_meet}. In the context of this study, it was utilized to conduct scheduled meetings and discussions between the author and the advisor.
+\textbf{LangGraph} \cite{tech_pantograph} is a framework for building stateful, cyclic agent workflows on top of LMs, representing an agent's control flow as a graph of nodes and conditional edges rather than a linear chain. This project uses LangGraph to implement the Stage B agentic loop.
 
-\subsection{WhatsApp}
+\textbf{Version:} 1.2.8
 
-A widely used, cross-platform instant messaging application for sending text, voice messages, and media \cite{whatsapp}. It served as a direct and frequent communication channel for quick updates and clarifications between the author and the advisor.
+\subsection{vLLM}
+
+\textbf{vLLM} \cite{tech_vllm} is an open-source inference and serving engine for LLMs, optimized for high-throughput generation and supporting the dynamic loading of multiple LoRA adapters on top of a single served base model. In this project, vLLM is used to serve the Goedel-Prover-V2-32B backbone during Stages B and C.
+
+\textbf{Version:} 0.24.0
+
+\section{Fine-tuning related tools}
+\label{sec:ft_tools}
+
+\subsection{Hugging Face PEFT}
+
+\textbf{PEFT} \cite{tech_peft} is a Hugging Face library implementing parameter-efficient adaptation methods, including LoRA, on top of pretrained transformer models. This project uses PEFT to configure and apply the LoRA fine-tuning procedure described for Stage C.
+
+\textbf{Version:} 0.19.1
+
+\subsection{Axolotl}
+
+\textbf{Axolotl} \cite{tech_axolotl} is a configuration-driven fine-tuning framework built on top of Hugging Face Transformers and PEFT, allowing training runs, including LoRA fine-tuning, dataset mixing, and hyperparameter schedules, to be specified declaratively rather than through custom training scripts.
+
+\textbf{Version:} 0.17.0
+
+\subsection{Hugging Face TRL}
+
+\textbf{TRL} \cite{tech_trl} is a Hugging Face library providing training utilities for LMs, including SFT, reward modeling, and policy-gradient methods. This project uses TRL's supervised fine-tuning utilities in Stage C.
+
+\textbf{Version:} 1.7.1
+
+\section{Other supporting tools}
+\label{sec:other_tools}
+
+\subsection{Docker}
+
+\textbf{Docker} \cite{tech_docker} is a containerization platform that packages software and its dependencies into portable, reproducible runtime images. This project uses Docker to encapsulate the Lean 4 toolchain, the Mathlib4 dependency, and the Python environment used across all pipeline stages.
+
+\textbf{Version:} 26.6.1
+
+\subsection{Weights \& Biases}
+
+\textbf{Weights \& Biases} \cite{tech_wandb} is an experiment tracking platform that logs training metrics, hyperparameters, and artifacts across machine learning runs. This project uses Weights \& Biases to track the primary evaluation metrics.
+
+\textbf{Version:} 0.28.0
+
+\subsection{FAISS}
+
+\textbf{FAISS} \cite{tech_faiss} is an open-source library for efficient similarity search and dense vector indexing. This project uses FAISS to index the Mathlib4 declaration corpus for the dense premise retrieval system, supporting the top-$k$ retrieval of relevant declarations for each formalization target during the agentic loop of Stage B.
+
+\textbf{Version:} 1.14.3
 
 \section{Chapter Summary}
 
-This chapter outlined the technological tools selected to develop the proposed work. Table \ref{tab01} provides a summary of these tools, detailing the specific software version utilized for each.
+Table~\ref{tb:tool_summary} summarizes all the selected tools, alongside their use throughout this work and their version.
 
 \begin{table}[htbp]
-    \centering
-    \caption{Summary of Selected Tools}
-    \label{tab01}
-    \begin{tabular}{p{0.35\textwidth} p{0.40\textwidth} c}
-        \toprule
-        \textbf{Name} & \textbf{Category of the Tool} & \textbf{Version} \\
-        \midrule
-        Apple Notes & Research Support & 2026 \\
-        Apple Preview & Research Support & 2026 \\
-        Google Docs & Research Support & 2026 \\
-        Google Sheets & Research Support & 2026 \\
-        Google Drive & Research Support & 2026 \\
-        Zotero & Research Support & 2026 \\
-        LucidChart & Thesis Writing Support & 2026 \\
-        LaTeX & Thesis Writing Support & 2026 \\
-        Docker & Thesis Writing Support & 2026 \\
-        Docker Compose & Thesis Writing Support & 2026 \\
-        Google Meet & Complementary Support & 2026 \\
-        WhatsApp Compose & Complementary Support & 2026 \\
-        \bottomrule
-    \end{tabular}
+   \centering
+   \caption{Summary of tools}
+   \label{tb:tool_summary}
+   \begin{tabular}{p{0.22\textwidth} p{0.55\textwidth} p{0.13\textwidth}}
+       \toprule
+       \textbf{Name} & \textbf{Description} & \textbf{Version} \\
+       \midrule
+       Python      & General-purpose language; primary implementation runtime. & 3.13 \\
+       PyMuPDF     & PDF rendering and text extraction (Stage A front end). & 1.28.0 \\
+       Nougat      & Transformer-based OCR for scientific PDFs to \LaTeX{}. & 0.1.17 \\
+       Mathpix API & Commercial math OCR; high-accuracy fallback for Stage A. & latest \\
+       pylatexenc  & \LaTeX{} parsing and validation for OCR output checking. & 2.10 \\
+       Pydantic    & Schema-based data validation for structured LLM outputs. & 2.13.4 \\
+       LeanDojo    & Lean 4 interaction toolkit and premise extraction layer. & 4.20.0 \\
+       Pantograph  & Fine-grained per-subgoal proof-state interface for Lean 4. & 0.3.15 \\
+       LangGraph   & Framework for stateful, cyclic agentic workflows. & 1.2.8 \\
+       vLLM        & High-throughput LLM inference engine with LoRA support. & 0.24.0 \\
+       PEFT        & Hugging Face library for parameter-efficient fine-tuning (LoRA). & 0.19.1 \\
+       Axolotl     & Configuration-driven fine-tuning framework over PEFT. & 0.17.0 \\
+       TRL         & Hugging Face training utilities for SFT and RL methods. & 1.7.1 \\
+       Docker      & Containerization platform for reproducible environments. & 26.6.1 \\
+       Weights \& Biases & Experiment tracking for metrics, hyperparameters, and artifacts. & 0.28.0 \\
+       FAISS       & Dense vector indexing for Mathlib4 premise retrieval. & 1.14.3 \\
+       \bottomrule
+   \end{tabular}
 \end{table}
