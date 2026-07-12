@@ -80,6 +80,7 @@ Figure \ref{fig:prisma_diagram} presents the PRISMA Flow Diagram, which maps the
     \caption{PRISMA Flow Diagram for Systematic Literature Review. Source: \citeonline{prisma_framework}.}
     \label{fig:prisma_diagram}
 \end{figure}
+\FloatBarrier
 
 % 4.2.1
 \subsection{Search Strings}
@@ -97,9 +98,12 @@ The search strings are iteratively refined to select the most relevant literatur
         \midrule
         \multicolumn{4}{l}{\textit{Systematic PRISMA-governed strings (autoformalization literature):}} \\
         \midrule
-        autoformalization AND llm AND lean & ArXiv & April 13th 2026 & 14 \\
-        autoformalization & IEEE Xplore & April 13th 2026 & 6 \\
-        autoformalization AND llm AND math AND lean & Google Scholar & April 13th 2026 & 498 \\
+        autoformalization AND math\* & Scopus & June 6th & 26 \\ \hline
+        autoformalization AND math\* & Web of Science & June 6th & 10 \\ \hline
+        autoformalization & IEEE Xplore & June 6th & 7 \\ \hline
+        autoformalization AND (math OR mathematics OR mathematical) & ACM & June 6th & 18 \\ \hline
+        autoformalization AND (math OR mathematics OR mathematical) & arXiv & June 6th & 129 \\ \hline
+        autoformalization AND math* AND llm AND agent* & Google Scholar & June 6th & 379 \\
         \midrule
         \multicolumn{4}{l}{\textit{Contextual/historical strings (targeted search, outside PRISMA protocol):}} \\
         \midrule
@@ -107,6 +111,7 @@ The search strings are iteratively refined to select the most relevant literatur
         \bottomrule
     \end{tabularx}
 \end{table}
+\FloatBarrier
 
 % 4.2.2
 \subsection{Selection Criteria}
