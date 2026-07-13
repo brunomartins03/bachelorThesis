@@ -87,8 +87,6 @@ The intersection of immense technological potential and persistent translational
 
 While the global necessity for autoformalization is well-established, deploying these systems reliably requires moving beyond monolithic generative models. This project is substantially justified by the need to evaluate practical, fault-tolerant methodologies for formalizing localized, university-level mathematics. The specific contributions and justifications of this work are described below.
 
-\textbf{Methodological Validation of Agentic and HITL Workflows.} LLMs remain notorious for generating plausible but logically flawed mathematical arguments. While theoretical literature suggests that formal compiler feedback can eliminate these hallucinations, empirical evaluations of these systems on unstructured, graduate-level mathematics remain scarce. This project justifies its methodology by implementing an agentic workflow enhanced by an iterative self-improvement pipeline. Furthermore, by integrating a Human-in-the-Loop (HITL) protocol to resolve stalled formalization tasks, this research provides a pragmatic framework for overcoming the strict conceptual bottlenecks that currently paralyze fully autonomous systems.
-
 \textbf{Institutional Preservation and Academic Modernization at UnB.} A critical bottleneck in training mathematical AI is the severe shortage of high-quality, aligned formal data. Autoformalization serves as a vital data-generation engine. By specifically targeting recent dissertations and theses from the Department of Mathematics at the University of Brasília (DEPMAT/UnB), this project transcends theoretical exploration and delivers immediate institutional value. It initiates the creation of a formally verified, machine-readable repository of the department\rq s intellectual output. This not only preserves localized academic contributions with absolute rigor but also provides the broader community with a novel dataset of formalized algebra and number theory.
 
 \textbf{Democratizing Open-Source Mathematical AI.} The most advanced neuro-symbolic theorem provers are currently locked behind the proprietary infrastructure of major industry labs. This creates an accessibility barrier for academic researchers and students. By focusing on the fine-tuning of existing open-source reasoning models and explicitly committing to publishing the resulting model and formalization repository online, this project actively democratizes formal verification. It ensures that the tools and datasets required to accelerate scientific discovery and power next-generation educational systems remain accessible to the broader academic community.
@@ -101,25 +99,24 @@ The objectives of this project are divided into a primary general objective and 
 \subsection{General Objective}
 \label{subsec:general_objective}
 
-The general objective of this work is to develop and evaluate an agentic autoformalization pipeline capable of translating the informal mathematical content of university-level dissertations and theses into machine-verified Lean 4 code, and to empirically assess whether the pipeline's behavior changes when applied to real, dependency-chained document content rather than to the isolated, self-contained statements assumed by most existing autoformalization benchmarks.
+The general objective of this work is to develop and evaluate an agentic autoformalization pipeline capable of translating the informal mathematical content of university-level dissertations and theses into machine-verified Lean 4 code.
 
 \subsection{Specific Objectives}
 \label{subsec:specific_objectives}
 
 \begin{enumerate}
-  \item Synthesize the current literature on neuro-symbolic AI and autoformalization, and select a backbone model for the proposed pipeline on the basis of its demonstrated formal mathematical reasoning capability, open-source licensing, and compatibility with parameter-efficient fine-tuning.
-  \item Design and empirically validate an extraction architecture capable of recovering structured, dependency-linked mathematical content from heterogeneous, real-world thesis and dissertation PDFs, a document type not addressed by existing benchmark-oriented autoformalization studies.
-  \item Design and implement the agentic autoformalization pipeline itself: a compiler-feedback loop combining source-native proof decomposition, mathlib4 premise retrieval, and dependency-aware scheduling of document-level content, tailored to translate informal statements in algebra, number theory, and real analysis from \LaTeX{} to Lean 4.
-  \item Adapt the selected backbone model to the target mathematical domains via parameter-efficient (LoRA) fine-tuning, and implement an iterative self-training paradigm.
-  \item Apply the resulting pipeline to formalize selected definitions, lemmas, and theorems extracted from recent dissertations and theses at the Department of Mathematics of the University of Brasília (DEPMAT/UnB), evaluating outcomes both at the level of individual statements and at the level of dependency-chained sections, and subjecting a curated sample of the resulting formalizations to a post-hoc semantic-faithfulness review.
-  \item Publish successfully formalized results as an open-source repository, subject to institutional attribution and consent requirements at DEPMAT/UnB.
-  \item Release the resulting fine-tuned model checkpoints on an open model-sharing platform, such as HuggingFace, under a license compatible with that of the backbone model.
+  \item Synthesize the current literature on agentic and neuro-symbolic AI for autoformalization.
+  \item Publish the synthesized literature as a systematic literature review paper.
+  \item Design, implement, and validate an extraction architecture capable of recovering structured, dependency-linked mathematical content from heterogeneous, real-world thesis and dissertation PDFs.
+  \item Design and implement an agentic autoformalization pipeline tailored to translate informal statements in algebra, number theory, and real analysis from \LaTeX{} to Lean 4.
+  \item Apply the resulting pipeline to formalize selected definitions, lemmas, and theorems extracted from recent dissertations and theses at the Department of Mathematics of the University of Brasília (DEPMAT/UnB), evaluating outcomes both at the level of individual statements and at the level of dependency-chained sections.
+  \item Publish successfully formalized results as an open-source repository.
 \end{enumerate}
 
 \section{Methodology}
 \label{sec:methodology}
 
-This work is classified as both quantitative and qualitative in approach, applied in nature, and simultaneously exploratory and explanatory in its objectives, relying on four interdependent procedures — Bibliographic Review, Proof of Concept, Experimental Research, and Case Study — executed in a dependency-ordered sequence. This methodological framework is described in detail in Chapter~\ref{chapter:methodology}.
+This work is classified as both quantitative and qualitative in approach, applied in nature, exploratory and explanatory in its objectives, relying on four interdependent procedures --- Bibliographic Review, Proof of Concept, Experimental Research, and Case Study --- executed sequentially. The complete methodological framework is described in detail in Chapter~\ref{chapter:methodology}.
 
 \section{Thesis Organization}
 \label{sec:thesis_organization}
@@ -131,5 +128,4 @@ This work is structured as follows:
    \item \hyperref[chapter:technological_support]{Chapter 3 - Technological Support}: Details the technological tools and frameworks utilized to develop this work.
    \item \hyperref[chapter:methodology]{Chapter 4 - Methodology}: Outlines the methodological procedures established to conduct this research.
    \item \hyperref[chapter:thesis_proposal]{Chapter 5 - Thesis Proposal}: Provides a detailed presentation of the proposed approach for this project.
-   \item \hyperref[chapter:current_status]{Chapter 6 - Current Project Status}: Discusses the preliminary results, reviews the context, evaluates both completed and ongoing objectives, and outlines future directions.
 \end{itemize}

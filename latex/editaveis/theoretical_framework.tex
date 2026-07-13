@@ -1,6 +1,8 @@
 \chapter[Theoretical Framework]{Theoretical Framework}
 \label{chapter:theoretical_framework}
 
+This chapter presents fundamental concepts concerning the theme of this work. It starts with the Mathematical Foundations (Section~\ref{sec:mathematical_foundations}) of axiomatic proving, then proceeding with Formal Languages, Proof Assistants \& Autoformalization (Section~\ref{sec:formallanguages_autoformalization}), where the Lean 4 (Subsection~\ref{subsec:lean4}) and the Autoformalization (Subsection~\ref{subsec:autoformalization}) task are defined in detail. In the sequence, the fundamental components of language models are recalled, i.e. the Transformer Architecture \& Attention Mechanism (Section~\ref{sec:transformer_attention}), and the Neuro-Symbolic AI (Section~\ref{sec:nsy_ai}) is introduced. Finally, the theory that supports the pipeline is presented: Parameter-Efficient Fine-Tuning (Section~\ref{sec:peft}), Optical Character Recognition (Section~\ref{sec:ocr}), RAG \& Dense Premise Retrieval Mechanism (Section~\ref{sec:rag}), and Reinforcement Learning(Section~\ref{sec:rl}).
+
 \section{Mathematical Foundations}
 \label{sec:mathematical_foundations}
 
@@ -34,11 +36,11 @@ The concept of \textbf{definition} is given by \citeonline[p.~113-114]{hammack_2
 
 According to \citeonline[p.~113-114]{hammack_2009}, a \textbf{theorem} is a ``mathematical statement that is true and can be verified as true'' using accepted logical and mathematical arguments \cite[p.~7]{rossi_2006}. Following \citeonline[p.~113-114]{hammack_2009}, a \textbf{proof of a theorem} is ``a written verification that shows that the theorem is definitely and unequivocally true'' and also should be ``understandable and convincing to anyone who has the requisite background and knowledge.'' \textit{E.g.}
 
-\textbf{Theorem:} $\displaystyle \left| \int_{1}^{\infty} \frac{\cos(x)}{x^2} \, dx \right| < \infty.$
+\begin{theorem}
+    $\displaystyle \left| \int_{1}^{\infty} \frac{\cos(x)}{x^2} \, dx \right| < \infty.$
+\end{theorem}
 
-\vspace{1em}
-
-\textit{Proof.}
+\begin{proof}
 
 Since $\displaystyle \left| \frac{\cos(x)}{x^2} \right| \leq \frac{1}{x^2}$ on $[1, \infty)$ and
 \[
@@ -51,12 +53,14 @@ it follows that
 
 Thus, it is true that $\displaystyle \left| \int_{1}^{\infty} \frac{\cos(x)}{x^2} \, dx \right| < \infty.$
 
+\end{proof}
+
 \subsubsection{Proposition}
 
 A \textbf{proposition} or \textbf{statement} is a declarative sentence that is either true or false \cite[p.~17-18]{rossi_2006}. \textit{E.g.}
 
 \begin{citacao}
-$|x|$ is an everywhere differentiable function (false).
+    $|x|$ is an everywhere differentiable function (false).
 \end{citacao}
 
 \subsubsection{Lemma}
@@ -70,7 +74,8 @@ A \textbf{corollary} is ``a result that is an immediate consequence of a theorem
 \section{Formal Languages, Proof Assistants \& Autoformalization}
 \label{sec:formallanguages_autoformalization}
 
-\subsubsection{Lean 4}
+\subsection{Lean 4}
+\label{subsec:lean4}
 
 The \textbf{Lean theorem prover} is an open-source ITP and functional programming language designed to bridge the gap between interactive and automated theorem proving (ATP) by situating robust automated reasoning tools within a framework that requires fully specified, axiomatic proofs. The logical foundation of Lean rests on \textbf{dependent type theory}. The architecture is engineered around a small trusted kernel, which minimizes the potential for system bugs and guarantees logical soundness \cite[p.~1-2]{lean_2015}.
 
@@ -124,7 +129,10 @@ Lean 4 equivalent:
 	\label{fig:lean4_code_example}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{Autoformalization}
+\label{subsec:autoformalization}
 
 According to \citeonline{consistent_autoformalization_2024}, \textbf{Autoformalization} is the task of automatically translating mathematical content written in natural language to a formal language expression. Mathematically, autoformalization is a transformation function which maps an informal mathematical statement $s$ in the domain of natural language and \LaTeX{} symbols $\mathcal{S}$ into a formal mathematical statement $\phi$, under a formal language $\mathcal{F}$, $f: \mathcal{S} \to \mathcal{F}$, such that for every $s \in \mathcal{S}$, there exists a $\phi \in \mathcal{F}$ where $f(s) = \phi$.
 
@@ -150,7 +158,7 @@ Under these formal notations, LLM-based autoformalization is defined by the func
 
 $$f(s) = \text{LLM}(p_{\text{auto}}, \{(s_i, \phi_i)\}, s),$$
 
-where $p_{\text{auto}}$ is a prompt for autoformalization and $\{(s_i, \phi_i)\}$ is a set of exemplars. The initial attempt (Wu et al., 2022) defined subcategories $\mathcal{SC}_j$ in math and chose fixed examples $\{(s_i, \phi_i)\}_j \in \mathcal{SC}_j$ for each subcategory, where the transformation function becomes:
+where $p_{\text{auto}}$ is a prompt for autoformalization and $\{(s_i, \phi_i)\}$ is a set of exemplars. The initial attempt defined subcategories $\mathcal{SC}_j$ in math and chose fixed examples $\{(s_i, \phi_i)\}_j \in \mathcal{SC}_j$ for each subcategory, where the transformation function becomes:
 
 $$f(s) = \text{LLM}(p_{\text{auto}}, \{(s_i, \phi_i)\}_j, s), \text{ if } s \in \mathcal{SC}_j.$$
 
@@ -170,8 +178,8 @@ $$g_{k+1}(s) = \text{LLM}(p_{\text{err}}, \{(s_i, \phi_i)\}_s, e_{k,1}, g_k(s))$
 
 with initial state $g_0(s) = d(s)$ and $e_{k,1}$ is the first item in $\mathcal{TP}(g_k(s))$.
 
-\section{The Architecture of Understanding}
-\label{sec:the_architecture_of_understanding}
+\section{Transformer Architecture \& Attention Mechanism}
+\label{sec:transformer_attention}
 
 \subsection{The Transformer Architecture}
 
@@ -212,23 +220,8 @@ The \textbf{Positional Encoding} introduces the notion of ordering to the input 
 \end{aligned}
 \end{equation}
 
-\section{Parameter-Efficient Fine-Tuning (PEFT)}
-
-\textbf{Parameter-efficient fine-tuning (PEFT)} is a transfer learning method specifically developed to adapt the parameters of large pre-trained models to suit new tasks and scenarios dynamically, minimizing the introduction of additional parameters and the computational resources required \cite[p.~2]{xu_peft_2026}. \cite[p.~18]{xu_peft_2026} methodologically divide PEFT techniques into Additive, Reparameterized, Selective, Hybrid, Quantization, and Multi-task approaches. Reparameterized PEFT, in special, improves training efficiency by restructuring the model's parameters during the training phase through low-rank parameterization and then reverting to the original form for inference.
- 
-\subsection{Low-Rank Adaptation (LoRA)}
-
-\textbf{Low-Rank Adaptation (LoRA)} \cite{hu_lora_2022} operates under the hypothesis that the change in weights during model adaptation has a low ``intrinsic rank''. This is inspired by the observation that heavily over-parametrized neural networks exhibit low-rank properties after training and effectively reside on a low intrinsic dimension. LoRA constrains the update to a pre-trained weight matrix $W_0 \in \mathbb{R}^{d \times k}$ by representing the accumulated gradient update with a low-rank decomposition $W_0 + \Delta W = W_0 + BA$, where $B \in \mathbb{R}^{d \times r}$, $A \in \mathbb{R}^{r \times k}$, and the rank $r \ll \min(d, k)$. During the training phase, the pre-trained weights $W_0$ are kept frozen and do not receive gradient updates, while $A$ and $B$ contain the trainable parameters. Both $W_0$ and the update $\Delta W = BA$ are multiplied with the same input, yielding the modified forward pass $h = W_0 x + \Delta W x = W_0 x + BAx$. $A$ is initialized using a random Gaussian initialization and $B$ is initialized to zero, ensuring $\Delta W = BA$ is zero at the beginning of training. The update $\Delta W x$ is subsequently scaled by $\frac{\alpha}{r}$, where $\alpha$ is a constant in $r$, which reduces the need to retune hyperparameters when varying the rank. Within the Transformer architecture, LoRA is typically applied to the self-attention weights (specifically the query and value projection matrices, $W_q$ and $W_v$) while keeping the MLP modules frozen for simplicity and parameter-efficiency.
-
-The LoRA reparametrization possesses several critical operational advantages:
-
-\begin{itemize}
-    \item \textbf{No Additional Inference Latency:} By construction, the simple linear design allows the trainable matrices to be merged with the frozen weights when deployed in production. The system can explicitly compute and store $W = W_0 + BA$ and perform inference as usual. Switching to another downstream task merely requires subtracting $BA$ and adding a different $B'A'$, introducing zero inference latency compared to a fully fine-tuned model.
-    \item \textbf{Generalization of Full Fine-tuning:} As the number of trainable parameters increases, training LoRA roughly converges to training the original model. By setting the LoRA rank $r$ to the rank of the pre-trained weight matrices, it roughly recovers the expressiveness of full fine-tuning.
-    \item \textbf{Massive Reduction in Hardware and Storage Costs:} LoRA lowers the hardware barrier to entry by up to 3 times when using adaptive optimizers, as it circumvents the need to calculate gradients or maintain optimizer states for the vast majority of the parameters. On GPT-3 175B, VRAM consumption during training is reduced from 1.2TB to 350GB. Furthermore, checkpoint size drops by roughly 10,000 times (from 350GB to 35MB), allowing a pre-trained model to be shared and used to build many small LoRA modules that can be efficiently swapped in and out on the fly. It also yields a 25\% speedup during training on GPT-3 compared to full fine-tuning.
-\end{itemize}
-
 \section{Neuro-Symbolic AI}
+\label{sec:nsy_ai}
 
 \textbf{Neuro-symbolic AI} (NeSy) is paradigm in modern computing that bridges \textbf{connectionist learning} and \textbf{structured symbolic reasoning} \cite[p.~1-2]{nawaz_review_2025}. Connectionist models, specially deep neural networks, excel in inductive learning, perceiving hierarchical patterns within vast amounts of high-dimensional, unstructured data such as imagery or natural language. However, these models suffer from a lack of transparency, data inefficiency, an inability to execute complex compositional generalizations, and a pervasive fragility when confronted with out-of-distribution scenarios or adversarial noise \cite{wang_towards_2025}. Symbolic AI --- which encompasses knowledge graphs, formal logic, and rule-based expert systems --- operates on declarative knowledge and localist representations. Symbolic frameworks facilitate rigorous deductive and abductive inference, but they struggle with incomplete or ambiguous information, fail to process raw perceptual data effectively, and are critically bottlenecked by the effort required for manual knowledge acquisition and scaling \cite[p.~1]{wang_towards_2025}. By integrating these paradigms, NeSy AI seeks to harness the perceptual power and robust pattern recognition of neural networks alongside the logical rigor, compositional flexibility, and explicability of symbolic structures \cite[p.~37-38]{acharya_comprehensive_2026}.
 
@@ -242,12 +235,22 @@ NeSy architectures emerge from the need to build AI that marries the inductive l
     \item \textbf{Neuro | Symbolic.} Cooperative pipelines where neural modules extract abstract concepts from raw data and pass these representations to a symbolic solver, which then executes logical rules and feeds corrective signals back to the neural module;
     \item \textbf{Neuro: Symbolic $\rightarrow$ Neuro.}: Systems where symbolic knowledge is explicitly compiled into the topological structure or training regime of the neural network;
     \item \textbf{Neuro\_\{Symbolic\}}: Tightly integrated frameworks that translate discrete logical rules into continuous, differentiable spaces. By applying fuzzy logic and tensor calculus, these systems embed logical constraints directly into the neural loss function, forcing the neural network to optimize its parameters while adhering to mathematical symbolic axioms;
-    \item \textbf{Neuro\[Symbolic\].} Architectures where a symbolic reasoning engine is natively embedded within a neural substrate, capable of human-like combinatorial reasoning and bidirectional learning;
+    \item \textbf{Neuro[Symbolic].} Architectures where a symbolic reasoning engine is natively embedded within a neural substrate, capable of human-like combinatorial reasoning and bidirectional learning;
 \end{itemize}
 
 The present work adopts the \textbf{Neuro | Symbolic} configuration.
 
+\section{Parameter-Efficient Fine-Tuning (PEFT)}
+\label{sec:peft}
+
+\textbf{Parameter-efficient fine-tuning (PEFT)} is a transfer learning method specifically developed to adapt the parameters of large pre-trained models to suit new tasks and scenarios dynamically, minimizing the introduction of additional parameters and the computational resources required \cite[p.~2]{xu_peft_2026}. \citeonline[p.~18]{xu_peft_2026} methodologically divide PEFT techniques into Additive, Reparameterized, Selective, Hybrid, Quantization, and Multi-task approaches. Reparameterized PEFT, in special, improves training efficiency by restructuring the model's parameters during the training phase through low-rank parameterization and then reverting to the original form for inference.
+ 
+\subsection{Low-Rank Adaptation (LoRA)}
+
+\textbf{Low-Rank Adaptation (LoRA)} \cite{hu_lora_2022} operates under the hypothesis that the change in weights during model adaptation has a low ``intrinsic rank''. This is inspired by the observation that heavily over-parametrized neural networks exhibit low-rank properties after training and effectively reside on a low intrinsic dimension. LoRA constrains the update to a pre-trained weight matrix $W_0 \in \mathbb{R}^{d \times k}$ by representing the accumulated gradient update with a low-rank decomposition $W_0 + \Delta W = W_0 + BA$, where $B \in \mathbb{R}^{d \times r}$, $A \in \mathbb{R}^{r \times k}$, and the rank $r \ll \min(d, k)$. During the training phase, the pre-trained weights $W_0$ are kept frozen and do not receive gradient updates, while $A$ and $B$ contain the trainable parameters. Both $W_0$ and the update $\Delta W = BA$ are multiplied with the same input, yielding the modified forward pass $h = W_0 x + \Delta W x = W_0 x + BAx$. $A$ is initialized using a random Gaussian initialization and $B$ is initialized to zero, ensuring $\Delta W = BA$ is zero at the beginning of training. The update $\Delta W x$ is subsequently scaled by $\frac{\alpha}{r}$, where $\alpha$ is a constant in $r$, which reduces the need to retune hyperparameters when varying the rank. Within the Transformer architecture, LoRA is typically applied to the self-attention weights (specifically the query and value projection matrices, $W_q$ and $W_v$) while keeping the MLP modules frozen for simplicity and parameter-efficiency.
+
 \section{Optical Character Recognition \& Nougat}
+\label{sec:ocr}
 
 \textbf{Optical Character Recognition (OCR)} is an extensively researched field in computer vision applied to a variety of applications, such as document digitalization, handwriting recognition, and scene text recognition. Within this domain, recognizing mathematical expressions is a heavily researched subtopic \cite[p.~2]{nougat_2023}.
 
@@ -256,18 +259,17 @@ Because the relative positions of characters in mathematical notations are cruci
 To address the shortcomings of traditional OCR in processing scientific documents, \textbf{Nougat (Neural Optical Understanding for Academic Documents)} was introduced as a transformer-based model capable of converting images of document pages directly to formatted markup text. The model utilizes an encoder-decoder transformer architecture that builds on the Donut architecture, allowing for an end-to-end training procedure. The visual encoder receives a document image, crops the margins, and resizes it to fit a fixed rectangle. It employs a Swin Transformer, a hierarchical vision transformer that splits the image into non-overlapping windows of fixed size and applies a series of self-attention layers to aggregate information across these windows. This produces a sequence of embedded patches. The encoded image is then decoded into a sequence of tokens using the mBART transformer decoder architecture with cross-attention. The tokens are generated in an auto-regressive manner, utilizing self-attention and cross-attention to attend to different parts of the input sequence and encoder output \cite[p.~2-3]{nougat_2023}.
 
 \section{RAG \& Dense Premise Retrieval Mechanism}
+\label{sec:rag}
 
 Automated theorem proving depends critically on premise selection, as proving theorems fundamentally relies on external premises such as lemmas and definitions drawn from expansive mathematical libraries. Existing LLM based provers generate the subsequent proof step, or tactic, taking solely the current proof state as input \cite[p.~3]{leandojo_2023}. Because incorporating all possible premises into the limited context window of an LLM is practically impossible, these methods must learn to memorize the associations between proof states and specific premise names. While memorization functions when a premise has been utilized to solve similar goals within the training data, it fails to generalize to truly novel scenarios, such as theorems requiring lemmas that were unseen during training \cite[p.~3]{leandojo_2023}. To overcome this limitation, retrieval-augmented generation (RAG) paradigms explicitly complement neural memorization with dynamic premise selection.
 
 The dense retrieval mechanism driving premise selection is based on the Dense Passage Retriever (DPR) architecture \cite[p.~7]{leandojo_2023}. Given a proof state $s$ as the query and a vast library of candidate premises $\mathcal{P} = \{p_i\}_{i=1}^N$, the dense retriever extracts a ranked list of $m$ premises $\{p'_i\}_{i=1}^m$ from $\mathcal{P}$. Both the state and the premises are embedded into an $h$-dimensional vector space --- $f(s, \theta), f(p_i, \theta) \in \mathbb{R}^h$ --- utilizing a function $f$ parameterized by $\theta$. The retriever then selects premises that maximize the cosine similarity between the embedded state and the premise: $f(s, \theta)^T f(p_i, \theta) / (\Vert{}f(s, \theta)\Vert{}_2 \Vert{}f(p_i, \theta)\Vert{}_2)$. The embedding function $f$ is designed as a Transformer encoder followed by average pooling.
 
 \section{Reinforcement Learning (RL)}
+\label{sec:rl}
 
 \subsection{Reinforced Self-Training (ReST)}
 
 \textbf{Reinforced Self-Training (ReST)} is an algorithm designed to align LLMs with human preferences, framed fundamentally as a growing batch RL problem. It decouples the dataset growth and policy improvement stages into separate offline processes. The algorithm initiates with a base policy. In the first stage --- the "Grow" step --- this LM policy generates multiple output predictions for each context to augment the training dataset. This newly generated synthetic exploration data is aggregated with the original dataset to form an augmented dataset, ensuring that subsequent policies do not drastically diverge from the original data distribution. The augmented dataset is then evaluated and annotated using a scoring function, specifically a learned reward model that has been trained to approximate human preferences \cite[p.~2-3]{rest_2023}.
 
 Following the generation of the augmented dataset, the algorithm proceeds to the "Improve" step, where the current policy is fine-tuned. This phase relies on a filtering function that retains only those generated samples whose assigned rewards exceed a specific threshold. The LM is subsequently fine-tuned on this high-quality, filtered subset utilizing an offline RL objective. A critical architectural innovation of ReST is the repetition of the Improve step over the same static augmented dataset by sequentially applying strictly increasing filtering thresholds. This progressive filtering yields data subsets of increasing quality but of decreasing size \cite[p.~2-4]{rest_2023}.
-
-\section{Chapter Summary}
-
