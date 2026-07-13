@@ -1,8 +1,8 @@
 \chapter[Theoretical Framework]{Theoretical Framework}
 \label{chapter:theoretical_framework}
 
-\section{Logical Foundations}
-\label{sec:logical_foundations}
+\section{Mathematical Foundations}
+\label{sec:mathematical_foundations}
 
 \subsection{Axiomatic Mathematics}
 
@@ -32,9 +32,7 @@ The concept of \textbf{definition} is given by \citeonline[p.~113-114]{hammack_2
 
 \subsubsection{Theorem and Proof}
 
-According to \citeonline[p.~113-114]{hammack_2009}, a \textbf{theorem} is a ``mathematical statement that is true and can be verified as true'' using accepted logical and mathematical arguments \cite[p.~7]{rossi_2006}.
-
-Following \citeonline[p.~113-114]{hammack_2009}, a \textbf{proof of a theorem} is ``a written verification that shows that the theorem is definitely and unequivocally true'' and also should be ``understandable and convincing to anyone who has the requisite background and knowledge.'' \textit{E.g.}
+According to \citeonline[p.~113-114]{hammack_2009}, a \textbf{theorem} is a ``mathematical statement that is true and can be verified as true'' using accepted logical and mathematical arguments \cite[p.~7]{rossi_2006}. Following \citeonline[p.~113-114]{hammack_2009}, a \textbf{proof of a theorem} is ``a written verification that shows that the theorem is definitely and unequivocally true'' and also should be ``understandable and convincing to anyone who has the requisite background and knowledge.'' \textit{E.g.}
 
 \textbf{Theorem:} $\displaystyle \left| \int_{1}^{\infty} \frac{\cos(x)}{x^2} \, dx \right| < \infty.$
 
@@ -69,7 +67,8 @@ A \textbf{lemma} is ``a theorem whose main purpose is to help prove another theo
 
 A \textbf{corollary} is ``a result that is an immediate consequence of a theorem or proposition.'' \cite[p.~114]{hammack_2009}.
 
-\subsection{Proof Assistants, Formal Languages and Lean}
+\section{Formal Languages, Proof Assistants \& Autoformalization}
+\label{sec:formallanguages_autoformalization}
 
 \subsubsection{Lean 4}
 
@@ -85,6 +84,91 @@ Users construct proofs terms through two mixable methodologies:
 \end{enumerate}
 
 Because Lean 4 is written in Lean itself, users have access to the internal data structures of the prover. Mathematical proofs and domain-specific automation can be programmed natively using a hygienic macro system custom-built for interactive theorem provers, thus allowing mathematicians to define complex, arbitrary syntax and embedded domain-specific languages without needing to modify the underlying C++ source code \cite{lean4_2021}.
+
+Simple example in Lean 4:
+
+\begin{theorem}
+For all $n \in \mathbb{N}$,
+\[
+\sum_{k=1}^{n} k = \frac{n(n+1)}{2}.
+\]
+\end{theorem}
+
+\begin{proof}
+
+We proceed by induction on $n$.
+
+\textbf{Base case ($n = 0$):} The empty sum is $0$, and $\frac{0 \cdot 1}{2} = 0$. So the identity holds.
+
+\textbf{Inductive step:} Suppose the identity holds for some $n$, i.e.,
+\[
+\sum_{k=1}^{n} k = \frac{n(n+1)}{2}.
+\]
+Then
+\[
+\sum_{k=1}^{n+1} k = \sum_{k=1}^{n} k + (n+1) = \frac{n(n+1)}{2} + (n+1)
+= \frac{n(n+1) + 2(n+1)}{2} = \frac{(n+1)(n+2)}{2}.
+\]
+This is exactly the claimed formula with $n$ replaced by $n+1$.
+
+By the principle of mathematical induction, the identity holds for all $n \in \mathbb{N}$.
+
+\end{proof}
+
+Lean 4 equivalent:
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[keepaspectratio=true,scale=0.1]{figuras/lean_code_example.eps}
+	\caption{Lean 4 code example. Source: Author.}
+	\label{fig:lean4_code_example}
+\end{figure}
+
+\subsection{Autoformalization}
+
+According to \citeonline{consistent_autoformalization_2024}, \textbf{Autoformalization} is the task of automatically translating mathematical content written in natural language to a formal language expression. Mathematically, autoformalization is a transformation function which maps an informal mathematical statement $s$ in the domain of natural language and \LaTeX{} symbols $\mathcal{S}$ into a formal mathematical statement $\phi$, under a formal language $\mathcal{F}$, $f: \mathcal{S} \to \mathcal{F}$, such that for every $s \in \mathcal{S}$, there exists a $\phi \in \mathcal{F}$ where $f(s) = \phi$.
+
+A transformation $f(s) = \phi$ is \textbf{semantically correct} if there exists a model $\mathcal{M}$ such that:
+
+\[
+\exists \mathcal{M} : \quad \mathcal{M} \models s \quad \text{and} \quad \mathcal{M} \models \phi,
+\]
+
+where $\models$ denotes that the former item satisfies or correctly interprets the latter.
+
+Given a Knowledge Base ($\mathcal{KB}$) of formalized mathematical statements under a formal language $\mathcal{F}$, a \textbf{library-based autoformalization transformation function} $f_\Phi$ is defined such that the generated statement $\phi$ is semantically consistent with the set of statements $\Phi \in \mathcal{KB}$.
+
+A statement $\phi$ is semantically consistent with respect to $\mathcal{KB}$ if all terms in $\phi$ that have references in $\mathcal{KB}$ are used consistently with the terms in $\mathcal{KB}$. Formally, let $\phi$ be a statement and $\mathcal{KB}$ be a knowledge base. $\phi$ is semantically consistent with respect to $\mathcal{KB}$ if:
+
+\[
+\forall t \in \text{terms}(\phi) \cap \text{references}(\mathcal{KB}), \quad t_\phi = t_{\mathcal{KB}},
+\]
+
+where $\text{terms}(\phi)$ denotes the set of terms in $\phi$ and $\text{references}(\mathcal{KB})$ denotes the set of referenced terms in $\mathcal{KB}$.
+
+Under these formal notations, LLM-based autoformalization is defined by the function
+
+$$f(s) = \text{LLM}(p_{\text{auto}}, \{(s_i, \phi_i)\}, s),$$
+
+where $p_{\text{auto}}$ is a prompt for autoformalization and $\{(s_i, \phi_i)\}$ is a set of exemplars. The initial attempt (Wu et al., 2022) defined subcategories $\mathcal{SC}_j$ in math and chose fixed examples $\{(s_i, \phi_i)\}_j \in \mathcal{SC}_j$ for each subcategory, where the transformation function becomes:
+
+$$f(s) = \text{LLM}(p_{\text{auto}}, \{(s_i, \phi_i)\}_j, s), \text{ if } s \in \mathcal{SC}_j.$$
+
+Assuming the existence of a knowledge base $\mathcal{KB}$, it is possible to first retrieve a set of samples based on a most-similarity relevance function $\mathcal{MS}(s) \in \mathcal{KB}$ and then define the transformation function as:
+
+$$f_\phi(s) = \text{LLM}(p_{\text{auto}}, \{(s_i, \phi_i)\}_s, s),$$
+
+where $(s_i, \phi_i) \in \mathcal{MS}(s)$.
+
+The validity of a formal code $\phi$ can be checked by a theorem prover $\mathcal{TP}$ that supports its written formal language $\mathcal{F}$. If the formal code is not valid, the theorem prover can output a set of syntax errors $\{e_k\} = \mathcal{TP}(\phi)$. Using reported syntax errors as feedback, a prompt $p_{\text{err}}$ adds an auto-correction component to let LLMs recognize previously produced errors and correct mistakes. To maintain semantic consistency, retrieved examples are also used and the generation becomes:
+
+$$g(s) = \text{LLM}(p_{\text{err}}, \{(s_i, \phi_i)\}_s, \{e_k\}, d(s)).$$
+
+where $\{e_k\} = \mathcal{TP}(d(s))$ for some denoising function $d(s)$. Within this setting, an iterative process emerges:
+
+$$g_{k+1}(s) = \text{LLM}(p_{\text{err}}, \{(s_i, \phi_i)\}_s, e_{k,1}, g_k(s))$$
+
+with initial state $g_0(s) = d(s)$ and $e_{k,1}$ is the first item in $\mathcal{TP}(g_k(s))$.
 
 \section{The Architecture of Understanding}
 \label{sec:the_architecture_of_understanding}
@@ -140,135 +224,9 @@ The LoRA reparametrization possesses several critical operational advantages:
 
 \begin{itemize}
     \item \textbf{No Additional Inference Latency:} By construction, the simple linear design allows the trainable matrices to be merged with the frozen weights when deployed in production. The system can explicitly compute and store $W = W_0 + BA$ and perform inference as usual. Switching to another downstream task merely requires subtracting $BA$ and adding a different $B'A'$, introducing zero inference latency compared to a fully fine-tuned model.
-
     \item \textbf{Generalization of Full Fine-tuning:} As the number of trainable parameters increases, training LoRA roughly converges to training the original model. By setting the LoRA rank $r$ to the rank of the pre-trained weight matrices, it roughly recovers the expressiveness of full fine-tuning.
-
     \item \textbf{Massive Reduction in Hardware and Storage Costs:} LoRA lowers the hardware barrier to entry by up to 3 times when using adaptive optimizers, as it circumvents the need to calculate gradients or maintain optimizer states for the vast majority of the parameters. On GPT-3 175B, VRAM consumption during training is reduced from 1.2TB to 350GB. Furthermore, checkpoint size drops by roughly 10,000 times (from 350GB to 35MB), allowing a pre-trained model to be shared and used to build many small LoRA modules that can be efficiently swapped in and out on the fly. It also yields a 25\% speedup during training on GPT-3 compared to full fine-tuning.
 \end{itemize}
-
-\section{Inference Paradigms: From Generation to Reasoning}
-\label{sec:inference_paradigms}
-
-\subsection{Large Language Models and Large Reasoning Models}
-
-\subsection{Chain-of-Thought}
-
-\textbf{Chain-of-thought (CoT)} prompting is a methodology designed to significantly enhance the ability of large language models (LLMs) to perform complex reasoning tasks by generating a coherent series of intermediate natural language reasoning steps before outputting a final answer. While standard few-shot prompting maps inputs directly to outputs, CoT prompting augments the in-context exemplars into a tripartite structure: 〈input, chain of thought, output. This approach essentially mimics the cognitive processes of a human decomposing and solving a multi-step problem \cite[p.~1-2]{chain_of_thought}.
-
-\citeonline[p.~3]{chain_of_thought} in their original NeurIPS 2022 paper present four advantages of the CoT prompting:
-
-\begin{itemize}
-    \item It allows models to decompose complex, multi-step problems into manageable intermediate steps, effectively allocating additional computational resources (represented by intermediate tokens) to harder problems that require more extensive reasoning.
-    \item It provides an interpretable window into the model's inference process, which illustrates how a model may have arrived at a specific conclusion and facilitates the debugging of logical errors in the reasoning path.
-    \item Its reliance on natural language makes it highly versatile, theoretically applicable to any task that humans can solve via language.
-    \item CoT reasoning can be elicited simply by embedding a few demonstrations within the prompt of an off-the-shelf, pre-trained model.
-\end{itemize}
-
-A critical finding in the empirical analysis of CoT prompting is that its efficacy is an emergent property of model scale. Performance gains are entirely absent in smaller models, which tend to generate fluent but fundamentally illogical reasoning chains, thereby performing worse than standard prompting baselines. However, when applied to models exceeding approximately 100 billion parameters, CoT prompting yields dramatic performance improvements. Furthermore, the magnitude of these improvements correlates positively with problem complexity, exhibiting the most striking gains on highly complex datasets while showing minimal or no improvement on simple, single-step problems \cite[p.~4-5]{chain_of_thought}.
-
-However, CoT prompting exhibits notable limitations: There is no guarantee that the reasoning paths generated are logically correct, and models may still hallucinate, make minor calculator errors, miss reasoning steps, or occasionally arrive at correct answers via flawed reasoning. Furthermore, while it successfully emulates human-like step-by-step thinking, this behavioral mimicry does not definitively resolve the deeper theoretical question of whether the neural network is genuinely engaging in true "reasoning". Finally, because robust CoT capabilities only emerge at massive parameter scales, deploying this methodology in real-world applications remains computationally expensive, highlighting an open need to induce comparable reasoning abilities in smaller models \cite[p.~9]{chain_of_thought}.
-
-\subsection{Tree of thoughts}
-
-The \textbf{Tree of Thoughts (ToT)} framework introduces a paradigm for deliberate, heuristic-guided problem solving. While CoT provides a linear, sequential reasoning path, it fundamentally lacks the capacity for strategic lookahead, the exploration of diverse alternatives, and the ability to backtrack from logical dead ends [1, 3]. ToT addresses these structural deficits by drawing on human cognitive architecture, specifically the "dual process" model, which contrasts fast, associative "System 1" thinking with slow, deliberate, and exploratory "System 2" planning [4]. Furthermore, ToT conceptualizes problem-solving as a search through a combinatorial problem space, operationalizing foundational cognitive science frameworks explored in the 1950s \cite[p.~1-2]{tree_of_thoughts}.
-
-The ToT framework structuralizes inference by maintaining a tree where each node represents a state, defined as a partial solution encompassing the input alongside the sequence of reasoning "thoughts" generated thus far. A "thought" acts as a coherent linguistic and semantic unit serving as an intermediate step toward the final solution \cite[p.~2-3]{tree_of_thoughts}.
-
-\citeonline[p.~3-4]{tree_of_thoughts} define four modular, highly adaptable components to implement ToT:
-
-\begin{enumerate}
-    \item \textbf{Thought Decomposition:} ToT scales thoughts depending on the topological nature of the problem. Thoughts must be small enough to allow the LM to generate diverse and promising variations, but substantial enough for the LM to accurately evaluate their utility toward reaching the final goal.
-    \item \textbf{Thought Generation:} To navigate the branches of the problem tree, the LM serves as a discrete thought generator exploring candidate continuations. It achieves this by either sampling independent and identically distributed (i.i.d.) thoughts from a CoT prompt or proposing multiple thoughts sequentially using a targeted prompt, which minimizes duplication in constrained combinatorial spaces.
-    \item \textbf{State Evaluation:} The search heuristic in ToT is uniquely driven by the LM's internal capacity for self-evaluation and deliberation. The LM actively reasons about the frontier states to determine their viability, circumventing the need to train specialized value models or program rigid external rules. Evaluation is executed either by independently valuing a state or by voting across multiple concurrent states to isolate the most promising partial solution.
-    \item \textbf{Search Algorithm:} The evaluated tree is systematically traversed using classical search algorithms tailored to the underlying tree's architecture. Breadth-first search (BFS) is deployed for shallower trees, actively maintaining a set of the most promising states at each step to prevent early failure. Conversely, depth-first search (DFS) is utilized for deeper exploration, prioritizing the most promising state until a solution is reached or a subtree is heuristically evaluated as "impossible," triggering the model to prune the branch and backtrack to a parent node.
-\end{enumerate}
-
-Conceptually, ToT offers immense generality, and its modular architecture allows researchers to independently optimize the base LM, the decomposition strategy, the evaluation heuristics, and the search algorithms without requiring secondary model fine-tuning \cite[p.~4]{tree_of_thoughts}.
-
-Despite these advantages, the ToT framework exhibits clear limitations: The advanced deliberative capacity is computationally expensive; ToT inference relies on significantly more sampling, requiring more generated tokens than standard CoT, resulting in substantially higher financial and temporal inference costs \cite[p.~9]{tree_of_thoughts}
-
-\subsection{ReAct}
-
-The \textbf{Reasoning and Acting (ReAct)} framework is a comprehensive prompt-based paradigm designed to synergize the generation of verbal reasoning traces with task-specific actions within large language models (LLMs) \cite[p.~1-2]{react}. It operates by augmenting the agent's traditional action space to include a language space. At any given time step, the model formulates a context-aware decision by generating either an action that interfaces with an external environment (yielding a corresponding observation) or a natural language "thought". These thoughts do not impact the external environment directly; rather, they serve as reasoning traces that synthesize environmental observations, track subgoal completion, inject commonsense knowledge, and restructure action plans. Because the language space is theoretically unbounded, ReAct relies heavily on the strong language priors of pre-trained LLMs, utilizing human-annotated few-shot in-context examples to demonstrate the optimal interleaving of thoughts, actions, and observations \cite[p.~3]{react}.
-
-In summary, the ReAct paradigm introduces a highly generalizable, robust, and interpretable architecture for autonomous agents \cite[p.~4]{react}.
-
-\subsection{Self-consistency}
-
-\textbf{Self-consistency} is inspired by the fundamental cognitive intuition that complex reasoning tasks naturally admit multiple, diverse reasoning trajectories that ultimately converge on a single correct answer. By explicitly modeling this diversity, self-consistency emulates the human phenomenological experience wherein arriving at identical conclusions through multiple independent analytical frameworks yields significantly higher confidence in the final outcome \cite[p.~1]{self_consistency}.
-
-The framework is architected around a three-step "sample-and-marginalize" procedure \cite[p.~1-2]{self_consistency}:
-
-\begin{enumerate}
-    \item The language model is prompted using standard CoT examples.
-    \item Rather than greedily decoding the optimal path (which is susceptible to local-optimality and repetitiveness) the model’s decoder is used to generate a diverse set of candidate reasoning paths using stochastic sampling techniques, such as temperature sampling, top-k sampling, or nucleus sampling.
-    \item The model aggregates these generated outputs by marginalizing out the latent reasoning paths to select the most "consistent" answer. In practice, this is operationalized efficiently by parsing the final answers from the generated paths and taking an unweighted majority vote, which empirical analyses reveal is practically as effective as taking a normalized probability-weighted sum.
-\end{enumerate}
-
-The utility of self-consistency is anchored in several distinct theoretical and structural advantages. Unlike prior approaches that attempt to improve generation quality by training auxiliary verifier models, implementing post-hoc re-rankers, or amassing additional human-annotated datasets, self-consistency is entirely unsupervised and functions off-the-shelf. It effectively acts as a "self-ensemble" operating atop a single pre-trained language model, avoiding the complexities of traditional multi-model ensembling while heavily outperforming it \cite[p.~2]{self_consistency}. 
-
-\section{Foundations of Intelligent Systems}
-\label{sec:foundations_of_intelligent_systems}
-
-\subsection{AI Agents}
-
-\citeonline{ai_modern_approach} conceptually define \textbf{agent} as an entity that acts autonomously, perceive their environment, persist over prolonged temporal periods, adapt to changing circumstances, and formulate and pursue specific goals \cite[p.~22-23]{ai_modern_approach}. Structurally, an agent is analyzed as a system that continuously interacts with its environment, receiving inputs through sensors and exerting influence upon that environment through actuators. The specific physical or computational instantiation of these components depends entirely on the domain: A robotic agent might employ cameras, infrared range finders, torque sensors for perception, and rely on electric or hydraulic motors for actuation, whereas a software agent perceives its virtual environment by reading file contents or network packets, and it acts by writing files, transmitting data, or displaying information \cite[p.~54]{ai_modern_approach}.
-
-Mathematically, the behavior of an agent is formalized by the "agent function," which is an abstract mapping from any given percept sequence to a chosen action \cite[p.~54]{ai_modern_approach}. In practical applications, this theoretical function is concretely implemented by an \textbf{agent program} \cite[p.~55]{ai_modern_approach}, which executes upon a physical or computational substrate known as the agent architecture \cite[p.~65]{ai_modern_approach}. Therefore, the total entity is understood as agent = architecture + program [9].
-Agent programs are typically structured into several architectural classes, progressing in complexity and expressive power:
-
-\begin{itemize}
-    \item \textbf{Simple reflex agents:} Select actions based exclusively on the current percept, disregarding the historical percept sequence, typically utilizing condition-action rules \cite[p.~67-68]{ai_modern_approach}.
-    \item \textbf{Model-based reflex agents:} To navigate partially observable environments, these agents maintain an internal state that relies on a transition model (i.e. how the world evolves independently) and a sensor model (i.e. how the world state reflects in percepts) to track unobserved aspects of reality \cite[p.~69-70]{ai_modern_approach}.
-    \item \textbf{Goal-based agents:} Going beyond immediate reactions, these agents pair their environmental model with explicit goal information, allowing them to project into the future and utilize search and planning algorithms to find action sequences that achieve desirable states \cite[p.~71-72]{ai_modern_approach}.
-    \item \textbf{Utility-based agents:} Because binary goals are often insufficient to resolve conflicting objectives or handle uncertainty, utility-based agents map world states to a continuous numerical measure of "happiness" or utility, subsequently selecting actions that maximize their expected utility \cite[p.~72-73]{ai_modern_approach}.
-\end{itemize}
-
-Any of these fundamental architectures can be embedded within a \textbf{learning agent} framework. A learning agent incorporates a \textbf{performance element}, the core decision-making program), and a \textbf{learning element}, that utilizes feedback from an external critic to systematically modify and improve the performance element's future behavior \cite[p.~74]{ai_modern_approach}.
-
-\subsection{Environment}
-
-An \textbf{environment} is defined as the external domain with which an agent interacts. Environments are situated as the "problems" to which rational agents are the "solutions", thus constituting a core component of the \textbf{task environment}, which is formally specified using the \textbf{PEAS framework}—an acronym denoting Performance measure, Environment, Actuators, and Sensors \cite[p.~54]{ai_modern_approach}. The instantiation of an environment can be physical or purely virtual.
-\citeonline[p.~61-64]{ai_modern_approach} classify environments into the following categories:
-
-\begin{itemize}
-    \item \textbf{Fully Observable versus Partially Observable:} An environment is \textbf{fully observable} if the agent's sensors provide access to the complete state of the environment at each point in time, rendering internal state tracking unnecessary. If sensors are noisy, inaccurate, or blind to certain aspects of the state, the environment is \textbf{partially observable}. \textit{In this project:}
-    \item \textbf{Single-agent versus Multiagent:} This dimension depends on whether an agent must treat other entities in the environment as objects governed by the laws of physics, or as other agents. An entity is treated as \textbf{an agent} if its behavior is best described as maximizing a performance measure that depends on the primary agent's behavior. \textbf{Multiagent} environments can be further classified as competitive or cooperative. \textit{In this project:}
-    \item \textbf{Deterministic versus Nondeterministic:} An environment is \textbf{deterministic} if the next state is completely determined by the current state and the action executed by the agent. If an environment is partially observable, it may appear \textbf{nondeterministic} to the agent. When an environment's nondeterminism is modeled using explicit probabilities, it is \textbf{stochastic}. \textit{In this project:}
-    \item \textbf{Episodic versus Sequential:} In an \textbf{episodic environment}, the agent's experience is divided into atomic, independent episodes wherein it receives a percept and performs a single action; crucially, the next episode does not depend on actions taken in previous episodes. On the other hand, in \textbf{sequential environments}, current decisions can have profound long-term consequences on future states. \textit{In this project:}
-    \item \textbf{Static versus Dynamic:} If the environment can change while the agent is deliberating, it is \textbf{dynamic}. \textbf{Static environments} are vastly simpler because the agent does not need to continuously observe the world while deciding, nor does it need to worry about the passage of time. \textit{In this project:}
-    \item \textbf{Discrete versus Continuous:} This distinction applies to the state of the environment, the handling of time, and the percepts and actions of the agent. \textit{In this project:}
-    \item \textbf{Known versus Unknown:} This dimension characterizes the agent's state of knowledge regarding the "laws of physics" of the environment, rather than the environment itself. In a \textbf{known environment}, the outcomes for all actions are given, whereas in an \textbf{unknown environment}, the agent must learn how the environment works in order to formulate good decisions. \textit{In this project:}
-\end{itemize}
-
-\subsection{Perception}
-
-\textbf{Perception} is understood as the mechanism through which an agent receives information from its environment via sensors. The specific content that an agent's sensors capture at any given instant is formally termed a \textbf{percept}. Over time, these individual instances of stimuli accumulate to form a \textbf{percept sequence}, which constitutes the exhaustive historical record of everything the agent has perceived \cite[p.~54]{ai_modern_approach}. Because the environment only supplies the \textit{current percept} at any given moment, the agent program must take just the current percept as its immediate input and translate past percepts into an internal memory or state \cite[p.~66]{ai_modern_approach}. Incoming percepts may also contain specific reward or penalty signals, which serve as a performance standard or direct feedback allowing the agent to evaluate its behavioral quality \cite[p.~75]{ai_modern_approach}.
-
-\subsection{Actions}
-
-Fundamentally, within the framework of artificial intelligence, an "action" represents the mechanism through which an intelligent agent exerts physical or computational influence upon its environment via its actuators [1]. The specific instantiation of an action depends entirely on the nature of the task environment [1-3].
-
-To cope with the overwhelming complexity and high dimensionality of real-world environments, actions are often subjected to hierarchical decomposition. In this context, agents distinguish between low-level primitive actions and high-level actions, which represent abstract behaviors that can be recursively refined into diverse sequences of primitive actions [10-12]. The process of action abstraction fundamentally relies on removing granular details from the representation, ensuring that the selected abstract actions remain conceptually valid while rendering the search for a solution computationally tractable [13, 14].
-
-\subsection{Goals}
-
-A goal is defined as a formal representation of desirable situations or states that an agent seeks to achieve [1, 2]. Mathematically and algorithmically, a goal is codified as a subset of the task environment's state space, known as goal states [6, 7].
-
-Rigid goals possess theoretical limitations. A standard goal provides only a crude, binary distinction between "happy" (goal achieved) and "unhappy" (goal not achieved) states [13]. This binary nature renders pure goal-based architectures inadequate when an agent is faced with conflicting goals that cannot be simultaneously satisfied, or when environmental uncertainty means no sequence of actions can achieve the goal with absolute certainty [14, 15]. To resolve these limitations, modern AI theory translates the binary concept of a goal into a continuous mathematical measure known as utility [13]. An agent's utility function acts as an internalization of its performance measure, allowing it to evaluate exactly how desirable a state is, thereby enabling the agent to handle uncertainty by maximizing its expected utility over a range of probabilistic outcomes [15, 16].
-
-\subsection{Rationality}
-
-In the study of artificial intelligence, rationality provides an abstract, formal, and mathematically well-defined standard for intelligence that is distinct from empirical fidelity to human thought or behavior [1-3]. The rationality of an agent at any given moment is strictly determined by four factors: the performance measure defining the criterion of success, the agent's prior knowledge of the environment, the set of actions the agent can perform, and the agent's complete percept sequence to date [9]. So, a rational agent is defined as one that consistently selects an action expected to maximize a predefined performance measure, evaluated sequentially based on the evidence provided by its percept sequence and any built-in prior knowledge it possesses. To achieve this, a rational agent must not only act upon its percepts but also actively engage in information gathering and learning to compensate for partial observability and incorrect prior knowledge, thereby achieving true autonomy \cite[p.~58-60]{ai_modern_approach}.
-
-Perfect rationality, i.e. invariably calculating and executing the exact optimal action, is rarely feasible in complex, real-world environments due to immense computational demands. Consequently, artificial intelligence must grapple with limited rationality, which involves acting appropriately when time and computational resources are simply insufficient to perform all theoretically desirable optimization computations [8]. Moreover, true rationality requires an agent to be autonomous, leveraging learning to compensate for partial or incorrect prior knowledge, which allows a single rational agent to eventually succeed across a vast variety of initially unknown environments [16, 17]. That is better explored in the next subsection.
-
-
-\subsection{Autonomous Behavior}
-
-An agent's autonomy is defined by the degree to which its behavior is determined by its own perceptual experiences and learning processes rather than relying exclusively on the fixed, prior knowledge embedded by its designer [1]. While basic computer programs merely execute instructions, intelligent agents are distinguished by their capacity to operate autonomously, adapt to environmental changes, and formulate and pursue independent goals over extended temporal periods [2]. As the agent accumulates sufficient experience, its decision-making can become effectively independent of its initial programming, allowing a single rational agent to succeed across a vast and diverse range of environments [5]. Consequently, a knowledge-based agent equipped with these self-improving mechanisms can achieve full autonomy over its operational lifetime [4].
-
-However, in practical agent design, demanding complete autonomy from the moment of initialization is rarely computationally feasible or desirable. An agent thrust into an environment with neither prior experience nor built-in knowledge would be relegated to taking random, uninformed actions. To bridge this gap, engineers typically supply the artificial agent with foundational knowledge and basic reactive reflexes which allow the agent to survive long enough to learn independently [5].
 
 \section{Neuro-Symbolic AI}
 
@@ -289,10 +247,27 @@ NeSy architectures emerge from the need to build AI that marries the inductive l
 
 The present work adopts the \textbf{Neuro | Symbolic} configuration.
 
-\section{Reinforcement Learning}
+\section{Optical Character Recognition \& Nougat}
 
-% reinforcement learning foundations
+\textbf{Optical Character Recognition (OCR)} is an extensively researched field in computer vision applied to a variety of applications, such as document digitalization, handwriting recognition, and scene text recognition. Within this domain, recognizing mathematical expressions is a heavily researched subtopic \cite[p.~2]{nougat_2023}.
 
-\subsection{Iterative Reinforcement \& Expert Iteration}
+Because the relative positions of characters in mathematical notations are crucial, the semantic information of mathematical expressions is frequently lost when highly specialized documents, such as scientific research papers, are processed into other formats \cite[p.~1]{nougat_2023}. Historically, grammar-based methods for mathematical expressions were improved upon by different encoder-decoder models, and recently, the field has seen both the decoder and the encoder replaced with the Transformer architecture \cite[p.~2]{nougat_2023}.
 
-% Reinforcement Self-Training
+To address the shortcomings of traditional OCR in processing scientific documents, \textbf{Nougat (Neural Optical Understanding for Academic Documents)} was introduced as a transformer-based model capable of converting images of document pages directly to formatted markup text. The model utilizes an encoder-decoder transformer architecture that builds on the Donut architecture, allowing for an end-to-end training procedure. The visual encoder receives a document image, crops the margins, and resizes it to fit a fixed rectangle. It employs a Swin Transformer, a hierarchical vision transformer that splits the image into non-overlapping windows of fixed size and applies a series of self-attention layers to aggregate information across these windows. This produces a sequence of embedded patches. The encoded image is then decoded into a sequence of tokens using the mBART transformer decoder architecture with cross-attention. The tokens are generated in an auto-regressive manner, utilizing self-attention and cross-attention to attend to different parts of the input sequence and encoder output \cite[p.~2-3]{nougat_2023}.
+
+\section{RAG \& Dense Premise Retrieval Mechanism}
+
+Automated theorem proving depends critically on premise selection, as proving theorems fundamentally relies on external premises such as lemmas and definitions drawn from expansive mathematical libraries. Existing LLM based provers generate the subsequent proof step, or tactic, taking solely the current proof state as input \cite[p.~3]{leandojo_2023}. Because incorporating all possible premises into the limited context window of an LLM is practically impossible, these methods must learn to memorize the associations between proof states and specific premise names. While memorization functions when a premise has been utilized to solve similar goals within the training data, it fails to generalize to truly novel scenarios, such as theorems requiring lemmas that were unseen during training \cite[p.~3]{leandojo_2023}. To overcome this limitation, retrieval-augmented generation (RAG) paradigms explicitly complement neural memorization with dynamic premise selection.
+
+The dense retrieval mechanism driving premise selection is based on the Dense Passage Retriever (DPR) architecture \cite[p.~7]{leandojo_2023}. Given a proof state $s$ as the query and a vast library of candidate premises $\mathcal{P} = \{p_i\}_{i=1}^N$, the dense retriever extracts a ranked list of $m$ premises $\{p'_i\}_{i=1}^m$ from $\mathcal{P}$. Both the state and the premises are embedded into an $h$-dimensional vector space --- $f(s, \theta), f(p_i, \theta) \in \mathbb{R}^h$ --- utilizing a function $f$ parameterized by $\theta$. The retriever then selects premises that maximize the cosine similarity between the embedded state and the premise: $f(s, \theta)^T f(p_i, \theta) / (\Vert{}f(s, \theta)\Vert{}_2 \Vert{}f(p_i, \theta)\Vert{}_2)$. The embedding function $f$ is designed as a Transformer encoder followed by average pooling.
+
+\section{Reinforcement Learning (RL)}
+
+\subsection{Reinforced Self-Training (ReST)}
+
+\textbf{Reinforced Self-Training (ReST)} is an algorithm designed to align LLMs with human preferences, framed fundamentally as a growing batch RL problem. It decouples the dataset growth and policy improvement stages into separate offline processes. The algorithm initiates with a base policy. In the first stage --- the "Grow" step --- this LM policy generates multiple output predictions for each context to augment the training dataset. This newly generated synthetic exploration data is aggregated with the original dataset to form an augmented dataset, ensuring that subsequent policies do not drastically diverge from the original data distribution. The augmented dataset is then evaluated and annotated using a scoring function, specifically a learned reward model that has been trained to approximate human preferences \cite[p.~2-3]{rest_2023}.
+
+Following the generation of the augmented dataset, the algorithm proceeds to the "Improve" step, where the current policy is fine-tuned. This phase relies on a filtering function that retains only those generated samples whose assigned rewards exceed a specific threshold. The LM is subsequently fine-tuned on this high-quality, filtered subset utilizing an offline RL objective. A critical architectural innovation of ReST is the repetition of the Improve step over the same static augmented dataset by sequentially applying strictly increasing filtering thresholds. This progressive filtering yields data subsets of increasing quality but of decreasing size \cite[p.~2-4]{rest_2023}.
+
+\section{Chapter Summary}
+

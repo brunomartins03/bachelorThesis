@@ -12,7 +12,7 @@ For millenia, mathematical proofs have been esteemed for their capacity to yield
 
 \begin{citacao}
 
-The essential value usually attached to mathematical proof - topmost for its wide cultivation and esteem outside the sphere of mathematics - is that, as the word \lq proof\rq itself indicates, it yields certainty: the conclusion which has been proved can (hopefully) be accepted as true. Securing the truth of a piece of knowledge and convincing an opponent of the incontrovertibility of an assertion seem to be what mathematical proof offers and the ideal it embodies. \cite[p.~13]{chemla_history_update}.
+The essential value usually attached to mathematical proof - topmost for its wide cultivation and esteem outside the sphere of mathematics - is that, as the word \lq proof\rq  itself indicates, it yields certainty: the conclusion which has been proved can (hopefully) be accepted as true. Securing the truth of a piece of knowledge and convincing an opponent of the incontrovertibility of an assertion seem to be what mathematical proof offers and the ideal it embodies. \cite[p.~13]{chemla_history_update}.
 
 \end{citacao}
 
@@ -79,7 +79,7 @@ The intersection of immense technological potential and persistent translational
 
 \begin{itemize}
   \item \textit{(RQ1):} To what extent can neuro-symbolic and agentic AI architectures accurately translate informal mathematical proofs (\LaTeX) into formal Lean 4 code within the domains of algebra and number theory?
-  \item \textit{(RQ2):} To what extent does an agentic, fine-tuned autoformalization pipeline degrade in fidelity and compilation success rate when applied to heterogeneous, dependency-chained university theses relative to its performance on curated benchmark statements — and can a Human-in-the-Loop (HITL) protocol recover a meaningful fraction of that degradation?
+  \item \textit{(RQ2):} To what extent does an agentic, fine-tuned autoformalization pipeline degrade in fidelity and compilation success rate when applied to heterogeneous, dependency-chained university theses relative to its performance on curated benchmark statements?
 \end{itemize}
 
 \section{Justifications}
@@ -101,21 +101,20 @@ The objectives of this project are divided into a primary general objective and 
 \subsection{General Objective}
 \label{subsec:general_objective}
 
-The general objective consists in developing and evaluating an agentic autoformalization pipeline, utilizing fine-tuned reasoning models and human-in-the-loop protocols, to translate informal mathematical definitions, lemmas, and foundational theorems into the formal Lean 4 language.
+The general objective of this work is to develop and evaluate an agentic autoformalization pipeline capable of translating the informal mathematical content of university-level dissertations and theses into machine-verified Lean 4 code, and to empirically assess whether the pipeline's behavior changes when applied to real, dependency-chained document content rather than to the isolated, self-contained statements assumed by most existing autoformalization benchmarks.
 
 \subsection{Specific Objectives}
 \label{subsec:specific_objectives}
 
 \begin{enumerate}
-  \item Synthesize current literature on neuro-symbolic AI and evaluate existing agentic architectures to determine optimal baseline models for autoformalization.
-  \item Develop an agentic autoformalization pipeline centered on the fine-tuning of existing large reasoning models, specifically tailored to translate informal algebra and number theory statements from \LaTeX{} to Lean 4.
-  \item Implement an iterative reinforcement learning paradigm---akin to Expert Iteration---whereby successfully compiled Lean 4 proofs are fed back into the model for continuous self-improvement.
-  \item Establish a human-in-the-loop (HITL) protocol to resolve complex formalization bottlenecks, utilizing human intervention to complete stalled tasks and subsequently enriching the model\rq s training data.
-  \item Use the model to formalize selected definitions, lemmas, and foundational theorems extracted from recent dissertations and theses at the Department of Mathematics of the University of Brasília (DEPMAT/UnB), then systematically evaluate and validate the resulting formalizations in consultation with domain experts at DEPMAT/UnB and FCTE/UnB.
-  \item Publish successful formalizations online, establishing a foundational open-source repository of selected recent work from the Department of Mathematics.
-  \item Open-source the developed model in online platforms, like HuggingFace.
+  \item Synthesize the current literature on neuro-symbolic AI and autoformalization, and select a backbone model for the proposed pipeline on the basis of its demonstrated formal mathematical reasoning capability, open-source licensing, and compatibility with parameter-efficient fine-tuning.
+  \item Design and empirically validate an extraction architecture capable of recovering structured, dependency-linked mathematical content from heterogeneous, real-world thesis and dissertation PDFs, a document type not addressed by existing benchmark-oriented autoformalization studies.
+  \item Design and implement the agentic autoformalization pipeline itself: a compiler-feedback loop combining source-native proof decomposition, mathlib4 premise retrieval, and dependency-aware scheduling of document-level content, tailored to translate informal statements in algebra, number theory, and real analysis from \LaTeX{} to Lean 4.
+  \item Adapt the selected backbone model to the target mathematical domains via parameter-efficient (LoRA) fine-tuning, and implement an iterative self-training paradigm.
+  \item Apply the resulting pipeline to formalize selected definitions, lemmas, and theorems extracted from recent dissertations and theses at the Department of Mathematics of the University of Brasília (DEPMAT/UnB), evaluating outcomes both at the level of individual statements and at the level of dependency-chained sections, and subjecting a curated sample of the resulting formalizations to a post-hoc semantic-faithfulness review.
+  \item Publish successfully formalized results as an open-source repository, subject to institutional attribution and consent requirements at DEPMAT/UnB.
+  \item Release the resulting fine-tuned model checkpoints on an open model-sharing platform, such as HuggingFace, under a license compatible with that of the backbone model.
 \end{enumerate}
-
 
 \section{Methodology}
 \label{sec:methodology}
@@ -128,7 +127,7 @@ This work is classified as both quantitative and qualitative in approach, applie
 This work is structured as follows:
 
 \begin{itemize}
-   \item \hyperref[chapter:theoretical_framework]{Chapter 2 - Theoretical Framework}: Presents the theoretical foundations that support this work, including the Calculus of Inductive Constructions, the Curry-Howard correspondence, the Lean ecosystem, agentic AI architectures, and reinforcement learning strategies.
+   \item \hyperref[chapter:theoretical_framework]{Chapter 2 - Theoretical Framework}: Presents the theoretical foundations that support this work, including autoformalization, proof assistants, AI agents, neuro-symbolic AI and reinforcement learning.
    \item \hyperref[chapter:technological_support]{Chapter 3 - Technological Support}: Details the technological tools and frameworks utilized to develop this work.
    \item \hyperref[chapter:methodology]{Chapter 4 - Methodology}: Outlines the methodological procedures established to conduct this research.
    \item \hyperref[chapter:thesis_proposal]{Chapter 5 - Thesis Proposal}: Provides a detailed presentation of the proposed approach for this project.

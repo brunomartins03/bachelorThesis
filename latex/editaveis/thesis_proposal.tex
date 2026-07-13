@@ -28,38 +28,7 @@ The proposed pipeline is a three-stage neuro-symbolic system designed to transla
 
 These three stages are not independent modules that could be rearranged without loss of coherence. Actually, they constitute a single ordered system in which the output fidelity of each stage is a precondition for the meaningfulness of the next. The pipeline operates on a single fixed evaluation corpus (Section~\ref{subsec:depmat_corpus}), and is trained and fine-tuned exclusively on the supplementary datasets (Section~\ref{subsec:sup_corpus}).
 
-% 5.1.2
-% \subsection{Design Decisions and Justification}
-% \label{subsec:design_decisions_justifications}
-
-% % 5.1.2.1
-% \subsubsection{Situating the Proposed Pipeline Relative to Prior Work}
-
-% The technical decisions embodied in the proposed pipeline are best understood in relation to the three classes of prior system that most directly address the same problem. MerLean \cite{merlean_2026} is the closest architectural ancestor: it introduces a fully automated agentic framework in which a frontier language model engages in multi-turn interactions with the Lean 4 compiler, has access to Lean language server tools for proof state inspection and Mathlib semantic search, and performs a faithfulness check after each successful compilation to guard against the well-documented failure mode of proofs that type-check but misrepresent the intended mathematics. FormaRL \cite{formarl_2025} demonstrates that reinforcement learning with a hybrid reward signal — compiler syntax checking combined with LLM-based semantic consistency assessment — can achieve four to six times improvements in pass@1 autoformalization accuracy on undergraduate-level proof problems using fewer than one thousand unlabeled training examples, establishing that data-efficient RL is a viable training paradigm even when labelled formal data is scarce. DeepSeek-Prover-V1.5 \cite{deepseek_prover_rlpaf_2025} introduced Reinforcement Learning from Proof Assistant Feedback (RLPAF) as a principled mechanism for using the binary compiler verdict as a reward signal for policy optimization, demonstrated alongside an Expert Iteration procedure in which successfully verified proofs are fed back into the model as supervised fine-tuning examples between RL iterations, achieving state-of-the-art results on the miniF2F and ProofNet benchmarks.
-
-% Taken together, these three systems establish the general feasibility of the architectural paradigm the proposed pipeline adopts. However, each was designed and evaluated under conditions that differ materially from those of the present work. MerLean operates on curated arXiv papers in a specific sub-domain of physics and relies on a proprietary frontier model, neither of which is transferable to an open-source, university-mathematics setting. FormaRL addresses statement-only autoformalization and does not target the full definition-statement-proof dependency chains that constitute the formalization unit of the present work. DeepSeek-Prover-V1.5 fine-tunes on clean, pre-curated competition-level data and evaluates on equally clean benchmarks, leaving open the question of how RLPAF-style training behaves when the input corpus consists of heterogeneous, real-world thesis documents with author-specific notation and long dependency chains. The present work therefore does not claim to introduce any of these component mechanisms as novel contributions in isolation: it claims, rather, to be the first to combine them into a pipeline explicitly designed for the document-level, dependency-chained, open-source formalization of localized university mathematics — a regime that the literature reviewed in Chapter 1 has not addressed and that the Proofs of Concept in Chapter 4 treat as genuinely open empirical territory.
-
-% % 5.1.2.2
-% \subsubsection{Why an Agentic Multi-Turn Loop Rather than Single-Pass Generation}
-
-% The most fundamental architectural decision in Stage B is the choice to deploy the language model as a dynamic agent operating in a multi-turn interaction loop with the Lean 4 compiler, rather than as a static generator producing a single whole-proof attempt per input. This decision is grounded in a property of formal proof that distinguishes it sharply from most other natural language generation tasks: the correctness of a proof attempt is not a matter of degree but a binary verdict delivered by the compiler with exact diagnostic precision. When the compiler rejects a proof attempt, it returns a structured error message that identifies the precise location of the failure and specifies its syntactic or type-theoretic cause. A single-pass generator discards this information entirely, producing its next attempt from the same prior distribution regardless of what went wrong. An agentic loop, by contrast, injects the compiler's diagnostic output back into the model's context, enabling it to reason about the specific failure and attempt a targeted correction — a mode of operation that closely mirrors the interactive workflow human mathematicians use when working with proof assistants \cite[p.~5]{pantsar2024theorem}. As discussed in Section 1.1.3, this tight integration with the symbolic verifier is precisely what grounds the model in actual logical structure rather than mere linguistic association with the surface patterns of formal mathematics \cite[p.~28]{asperti_thinking_2026}, and it is the property that distinguishes neuro-symbolic architectures from naive LLM applications to formal verification tasks.
-
-% % 5.1.2.3
-% \subsubsection{Why Lean 4 Rather than Coq or Isabelle}
-
-% The choice of Lean 4 as the target formal language, rather than the historically dominant alternatives Coq or Isabelle/HOL, reflects both the current trajectory of the autoformalization research community and practical considerations specific to this project. At the level of the research community, Lean 4 has rapidly become the standard for new autoformalization work: the most significant recent systems — including AlphaProof \cite{google_alphaproof}, DeepSeek-Prover-V1.5 \cite{deepseek_prover_rlpaf_2025}, FormaRL \cite{formarl_2025}, and MerLean \cite{merlean_2026} — all target Lean 4, and the largest training datasets currently available (Herald, FormL4, Lean Workbook, FineLeanCorpus) are built on the Lean 4 version of Mathlib. Training on these datasets and evaluating in a different proof assistant would require either a cross-language translation step of non-trivial difficulty or a severe reduction in available training data — neither of which is justified when the research question concerns pipeline performance rather than cross-system transfer. At the level of mathematical coverage, Mathlib4 — Lean 4's unified mathematical library — provides comprehensive, actively maintained formalizations of the algebraic structures, analytic foundations, and number-theoretic results that constitute the mathematical context of the DEPMAT/UnB theses, making it the most complete library against which university-level algebra and analysis content can be formalized. Finally, Lean 4 provides a programmatic REPL interface that enables the agentic loop of Stage B to interact with the compiler via subprocess calls in a reproducible, automatable fashion, which is a practical prerequisite for the automated evaluation harness described in Section 5.8.
-
-% % 5.1.2.4
-% \subsubsection{Why LoRA Fine-Tuning Rather than Full Fine-Tuning or Prompt Engineering Alone}
-
-% The decision to fine-tune the backbone model using Low-Rank Adaptation (LoRA) rather than either full parameter fine-tuning or pure in-context-learning reflects the specific constraints of this project at the intersection of model scale and available compute. At the 14-32B parameter scale targeted by this work, full fine-tuning would require gradient computation and optimizer state storage across all model parameters simultaneously, demanding GPU memory resources that exceed what cloud-based training budgets can sustain for a project of this scope. LoRA addresses this constraint by restricting gradient updates to a small set of low-rank decomposition matrices inserted into the attention layers of the model, reducing the number of trainable parameters by several orders of magnitude while preserving the model's general mathematical reasoning capabilities accumulated during pretraining \cite{lora_2022}. This parameter efficiency is not merely a computational convenience: it also mitigates the risk of catastrophic forgetting, whereby aggressive fine-tuning on a narrow formal language corpus degrades the model's broader linguistic and mathematical reasoning abilities — abilities that the agentic loop of Stage B actively relies upon when the model must reason about compiler error messages, retrieve relevant Mathlib4 lemmas, and decompose complex proof goals into tractable subgoals.
-
-% The alternative of relying on prompt engineering alone was considered and rejected on the grounds that the domain gap between the model's pretraining distribution and the specific mathematical register of DEPMAT/UnB theses is sufficiently large that in-context learning alone is unlikely to produce the syntactic precision and Mathlib4 lemma coverage that successful compilation requires. This judgement is consistent with the finding of \citeonline[p.~20-21]{lu2024processdrivenautoformalizationlean4} that process-driven fine-tuning on Lean 4 proof data produces significantly better autoformalization outcomes than prompting-only approaches, and with the empirical trajectory of the field more broadly, where every state-of-the-art system cited above employs some form of weight updating rather than relying on prompting alone.
-
-% % 5.1.2.5
-% \subsubsection{Why Expert Iteration Rather than Online RL Methods Such as GRPO}
-
-% The self-improvement loop of Stage C is implemented as Expert Iteration rather than an online policy-gradient method such as Group Relative Policy Optimization (GRPO), which is the RL algorithm adopted by FormaRL \cite{formarl_2025} and DeepSeek-Prover-V2 \cite{deepseek_prover_rlpaf_2025}. Expert Iteration — the procedure of generating candidate proofs with the current model, retaining those that the Lean 4 compiler verifies, and using the verified set as supervised fine-tuning data for the next model iteration — was chosen for two reasons that are specific to the constraints of this project. First, Expert Iteration is more compute-efficient than online RL for the training budget available: GRPO requires sampling multiple rollouts per input, computing group-relative reward normalisation, and updating model weights via policy gradients at each step, whereas Expert Iteration amortises the cost of proof search over time by accumulating a growing pool of verified positive examples and performing standard SFT on them. Second, Expert Iteration produces a naturally interpretable training signal — a set of proofs that are, by definition, formally correct — whereas GRPO's reward signal is binary and sparse, a property that can slow convergence when the initial model's compilation success rate on difficult mathematical content is low. This consideration is directly relevant to the present setting, where the pipeline is applied to graduate-level university mathematics rather than the competition problems for which GRPO-based systems were originally developed and benchmarked.
+It is important to state precisely where the contribution of this work lies within this architecture. The constituent techniques deployed at each stage are established in the autoformalization literature and are adopted here rather than proposed as novel; their feasibility has already been demonstrated on curated benchmarks. The contribution of this thesis is twofold: (i) an extraction architecture empirically validated against heterogeneous, real-world thesis and dissertation PDFs —-- a document type not addressed by existing benchmark-oriented autoformalization studies; and (ii) a document-level dependency-management design integrated into Stage B —-- dependency bundle construction, the thesis context file, and dependency-aware scheduling —-- together with an evaluation methodology (Section~\ref{sec:evaluation_design}) capable of empirically testing whether pipeline behavior changes meaningfully when applied to full, interconnected sections of a thesis rather than isolated statements, as nearly all reported autoformalization results assume.
 
 % 5.2
 \section{Corpus Definition and Data Preparation}
@@ -80,6 +49,7 @@ Documents are selected according to the following inclusion criteria:
     \item \textbf{Recency.} The dissertation/thesis defense date must have been between January 2024 and June 2026, ensuring that the corpus reflects the department's contemporary output and minimizes overlap with any mathematical content that may have appeared in the training corpora of the backbone model.
     \item \textbf{Mathematical density.} The document must contain a minimum of five named mathematical environments (definitions, lemmas, theorems, propositions, or corollaries accompanied by proofs), ensuring that each selected document contributes a meaningful number of extractable formalization targets.
     \item \textbf{Availability.} The full-text PDF must be retrievable from the institutional repository without access restrictions.
+    \item \textbf{Language.} The dissertation or thesis must be written in English.
 \end{enumerate}
 
 Applying these criteria, the target corpus comprises \textbf{between ten and twenty dissertations or theses}, yielding an estimated \textbf{one hundred to two hundred individual mathematical environments} distributed across the three domains. This range is set deliberately: it is large enough to surface a representative and domain-diverse failure taxonomy across the extraction and autoformalization stages, while remaining small enough for the manual audit to be executed rigorously within the timeline. As discussed previously (Subsection~\ref{subsec:research_procedures}), this constitutes a purposive rather than a random sample: documents are selected to maximize coverage across the three target domains rather than to represent the full statistical distribution of DEPMAT/UnB's output.
@@ -97,6 +67,7 @@ Because the dissertations and thesis do not have a public \LaTeX\ code available
 
 % 5.2.2.2
 \subsubsection{Dependency Bundle Construction}
+\label{subsubsec:dependency_bundle_construction}
 
 Formalizing a given mathematical statement in isolation is rarely sufficient --- as it typically presupposes definitions, notation, and prior results established earlier in the document, resulting in formally meaningless expressions or causing the agent model to hallucinate. Therefore, the fundamental unit of formalization in this pipeline must not be an individual environment but a dependency bundle: the minimal set of definitions, prior lemmas, and notation conventions required to render a given target statement self-contained.
 
@@ -106,6 +77,7 @@ The output of this procedure is a structured dependency bundle per target enviro
 
 % 5.2.2.3
 \subsubsection{Audit Procedure}
+\label{subsubsec:audit_procedure}
 
 The audit procedure compares each extracted environment against its source with respect to three criteria:
 
@@ -170,7 +142,7 @@ A clear and strictly enforced data governance protocol is required to prevent co
         Herald & Yes & Yes & Yes & -- & -- \\
         FormL4 & Yes & Yes & Yes & -- & -- \\
         ProofNet & -- & -- & -- & Yes & -- \\
-        DEPMAT/UnB corpus & -- & Yes & -- & -- & Yes \\
+        DEPMAT/UnB corpus & -- & -- & -- & -- & Yes \\
         \bottomrule
    \end{tabularx}
 \end{table}
@@ -235,20 +207,23 @@ The architecture of Stage B is designed to address all three of these constraint
 
 % 5.4.1
 \subsection{Formalization Order and Dependency Management}
+\label{subsec:formalization_order_dependency_management}
 
-The first design question is the order in which items from the source document are presented to the agent. The approach adopted was the following: Items from each source thesis are processed in four sequential layers: 
+The first design question is the order in which items from the source document are presented to the agent. A naive strategy would order environments by syntactic type — processing all definitions, then all lemmas, then all theorems, then all corollaries, in a fixed sequence of four layers. This strategy is inadequate for the present corpus: mathematical writing in dissertations and theses does not reliably respect a strict type hierarchy of this kind. A definition may explicitly presuppose a previously established theorem for its well-definedness (e.g., ``let $f$ denote the isomorphism guaranteed by Theorem 3.2''), and a corollary stated early in one section may be invoked as an ordinary lemma within a later, structurally unrelated one. A type-based ordering would schedule such a definition before its true prerequisite is available, forcing an avoidable fallback to the local-hypothesis mechanism (Subsubsection~\ref{subsubsec:dependency_chain_integrity}) even in cases where the genuine dependency could, in principle, have been resolved.
 
-\begin{enumerate}
-    \item All definitions and notational conventions;
-    \item Auxiliary lemmas and propositions, processed in the order determined by their internal dependency graph;
-    \item Main theorems and their proofs;
-    \item Corollaries and consequences.
-\end{enumerate}
-    
-Within each step, items are ordered by dependency depth, so items with no dependencies are formalized before items that depend on them. When an item in a given layer cannot be formalized successfully within the allotted retry budget, a \textit{sorry}-stub declaration is inserted into the running context in its place. The running context is maintained as a Lean source file that is updated after each item is processed. This file will serve as the thesis-internal premise source.
+The approach adopted instead is a global topological sort over the thesis's extracted dependency graph, independent of item type. Formally, let $G = (V, E)$ be a directed graph in which $V$ is the set of mathematical environments recovered from the thesis by Stage A (Subsection~\ref{subsec:mathematical_content_extraction}), and each edge $(u, v) \in E$ denotes that environment $v$ was identified, during dependency bundle construction (Subsubsection~\ref{subsubsec:dependency_bundle_construction}), as an antecedent required by environment $u$. This graph requires no additional extraction effort beyond what Stage A already produces: each dependency bundle already records an ordered list of antecedent definitions and lemmas together with a provenance link to their source environment (Subsubsection~\ref{subsubsec:dependency_bundle_construction}), and these provenance-linked antecedent lists constitute precisely the edge set of $G$.
+
+Stage B processes environments in an order consistent with a topological sort of $G$, computed via Kahn's algorithm: at each step, any environment whose antecedents have all already been processed --- successfully or via a \textit{sorry}-stub --- becomes eligible for formalization; among environments that are simultaneously eligible, ties are broken by original document order, preserving the author's expository structure as a secondary heuristic whenever the dependency graph itself does not impose a stricter constraint. This guarantees, by construction, that no environment is presented to the agent before every environment it depends on according to the extracted graph, regardless of whether those antecedents are definitions, lemmas, theorems, or corollaries, and regardless of their position in the document.
+
+Because $G$ is constructed by an LLM-based extraction procedure rather than parsed from a formally verified source, it is not guaranteed to be acyclic: a hallucinated or spurious dependency edge could, in principle, introduce a cycle. Kahn's algorithm detects this case directly, as a non-empty residual set of environments whose in-degree never reaches zero once all resolvable environments have been scheduled. When a cycle is detected, it is treated as a Stage A extraction anomaly rather than a Stage B scheduling failure: the environments involved are scheduled among themselves by document order as a conservative fallback, and are flagged for inclusion in the audit procedure's error-rate table (Subsubsection~\ref{subsubsec:audit_procedure}) under the dependency completeness criterion, since a cycle in the extracted graph is itself evidence of a dependency-extraction fault rather than a genuine property of the source mathematics.
+
+When an environment cannot be formalized successfully within the allotted retry budget, a \textit{sorry}-stub declaration is inserted into the running context in its place, and the topological sort proceeds by treating that environment as resolved for scheduling purposes, permitting environments that depend on it to become eligible in turn; this is precisely the mechanism that gives rise to the Dependency-Compromised Success category defined in Subsubsection~\ref{subsubsec:failure_taxonomy}. The running context is maintained as a Lean source file that is updated after each environment is processed. This file will serve as the thesis-internal premise source.
+
+The choice of generation strategy for a given environment is an orthogonal design axis, determined by item type rather than by scheduling position. Items with an associated proof text (lemmas, theorems, corollaries) are processed via source-native decomposition (Subsection~\ref{subsec:source_native_proof_decomposition}). Items without a proof body --- definitions and notational conventions --- are processed via single-step whole-declaration generation, since decomposition presupposes a proof text to decompose. This distinction determines \emph{how} an environment is formalized once it becomes eligible; it does not affect \emph{when} it becomes eligible, which is governed exclusively by the topological order described above.
 
 % 5.4.2
 \subsection{Source-Native Proof Decomposition}
+\label{subsec:source_native_proof_decomposition}
 
 The second major design decision concerns the generation strategy the agent employs when attempting to formalize a given theorem and its proof. Given a LaTeX theorem statement $S$ and its associated LaTeX proof text $P$, the agent is instructed to perform two sequential tasks in a single structured generation.
 
@@ -297,6 +272,7 @@ When the pinned core alone exceeds the model's effective context length, a secon
 
 % 5.4.6.1
 \subsubsection{Retry Budget and Stopping Conditions}
+\label{subsubsec:retry_budget_stopping_conditions}
 
 The retry budget for Stage B is defined at the subgoal level for items processed via source-native decomposition, and at the whole-proof level for items processed via single-step whole-proof generation. In both cases, the initial retry budget is set at $N = 8$ turns per unit. Three stopping conditions were established to terminate the retry sequence for a given unit before the budget is exhausted:
 
@@ -356,17 +332,18 @@ A proof that compiles correctly may formalize a subtly different mathematical st
 % 5.5.3.1
 \subsubsection{Distribution Shift Mitigation}
 
-Iterative self-training on a fixed, narrow-domain corpus carries a risk of overfitting: as the model is fine-tuned on its own successful outputs across multiple rounds, it may converge toward a restricted set of proof strategies that perform well on the target corpus while losing the general mathematical reasoning capability that makes it effective on diverse inputs. To counteract this tendency, every Expert Iteration fine-tuning batch is composed according to a fixed replay ratio: 80\% of each batch is drawn from primary corpus (Subsection~\ref{subsec:depmat_corpus}) positive pool, and the remaining 20\% is drawn from the secondary corpus (Subsection~\ref{subsec:sup_corpus}).
+Iterative self-training on a fixed, narrow-domain corpus carries a risk of overfitting: as the model is fine-tuned on its own successful outputs across multiple rounds, it may converge toward a restricted set of proof strategies that perform well on the target corpus while losing the general mathematical reasoning capability that makes it effective on diverse inputs. To counteract this tendency, each Expert Iteration fine-tuning batch is composed of positive-pool examples harvested from the current round's Grow phase --- conducted exclusively over the Herald/FormL4 training split (excluding the fixed held-out test split) —-- combined with a fixed replay of 20\% original SFT examples drawn from the same training split, to mitigate catastrophic forgetting of the initial fine-tuning distribution across successive rounds.
 
 % 5.5.3.2
 \subsubsection{Dependency Chain Integrity}
+\label{subsubsec:dependency_chain_integrity}
 
 The strategy adopted to mitigate the dependency management problem is the following: Each mathematical object is formalized as a self-contained declaration. Dependencies on other objects from the same thesis are resolved according to one of two rules: (i) if the dependency has already been successfully formalized and admitted to the positive pool, it is referenced in the current declaration as a named import, establishing a genuine formal dependency in the Lean development; (ii) if the dependency has not yet been formalized its content is stated explicitly as a local hypothesis in the current theorem's declaration, rather than as an imported result. This converts what would otherwise be a blocking graph dependency into a logically conservative but compilable local assumption. 
 
 % 5.5.4
 \subsection{LoRA Fine-Tuning Configuration}
 
-LoRA is applied with rank is set to $r = 16$ and the scaling factor to $\alpha = 32$, yielding an effective scaling of $\alpha / r = 2$. A dropout rate of $p = 0.05$ is applied to the LoRA layers during training to reduce overfitting on the small early-iteration positive pools. The optimizer is AdamW with a cosine learning rate schedule, a peak learning rate of $2 \times 10^{-4}$, and a linear warmup over the first 5\% of training steps. The number of training epochs per Improve phase is set to 3. The batch size will be determined by the available GPU memory and is reported alongside all experimental results for reproducibility. At the conclusion of each Improve phase, the checkpoint achieving the highest compilation success rate on the validation split.
+LoRA is applied with rank $r = 16$ and the scaling factor set to $\alpha = 32$, yielding an effective scaling of $\alpha / r = 2$. A dropout rate of $p = 0.05$ is applied to the LoRA layers during training to reduce overfitting on the small early-iteration positive pools. The optimizer is AdamW with a cosine learning rate schedule, a peak learning rate of $2 \times 10^{-4}$, and a linear warmup over the first 5\% of training steps. The number of training epochs per Improve phase is set to 3. The batch size will be determined by the available GPU memory and is reported alongside all experimental results for reproducibility. At the conclusion of each Improve phase, the checkpoint achieving the highest compilation success rate on the validation split is retained as that round's output checkpoint and serves as the starting point for the subsequent Grow phase.
 
 % 5.5.5
 \subsection{Iteration Schedule and Stopping Criterion}
@@ -381,6 +358,7 @@ The evaluation design of this study serves a dual purpose: to measure the perfor
 
 % 5.6.1
 \subsection{Units of Analysis}
+\label{subsec:units_of_analysis}
 
 Two units of analysis are employed in this study, reflecting the two levels at which formalization can meaningfully succeed or fail in the DEPMAT/UnB thesis corpus:
 
@@ -396,6 +374,7 @@ Two units of analysis are employed in this study, reflecting the two levels at w
 The following metrics are computed at the primary unit of analysis, defined prior to any data collection, and remain fixed throughout all experimental conditions:
 
 \subsubsection{Compilation Success Rate (CSR)}
+\label{subsubsec:compilation_success_rate}
 
 CSR is the primary dependent variable of this study, defined by Equation~\ref{tp:csr}:
 \begin{equation}
@@ -404,14 +383,20 @@ CSR is the primary dependent variable of this study, defined by Equation~\ref{tp
 \end{equation}
 where $\mathcal{T}$ denotes the held-out test set of statement-proof pairs and $\text{compiles}(p)$ denotes full compilation success: the file is accepted by the compiler with zero errors, zero warnings that indicate logical incompleteness, and no axioms beyond those declared in the standard mathlib4 prelude.
 
+The held-out test set $\mathcal{T}$ is partitioned into three disjoint sets: $\mathcal{S}$, the set of items achieving Full Success; $\mathcal{D}$, the set of items achieving Dependency-Compromised Success; and $\mathcal{F} = \mathcal{T} \setminus (\mathcal{S} \cup \mathcal{D})$, the set of items falling into one of the four remaining failure categories. CSR (Equation~\ref{tp:csr}) is computed as $|\mathcal{S}|/|\mathcal{T}|$; Dependency-Compromised items are reported separately as a diagnostic rate $|\mathcal{D}|/|\mathcal{T}|$, distinct from CSR, since they reflect upstream chain fragility rather than a failure of the current item's own formalization. FRC (Equation~\ref{tp:frc}) is computed over $\mathcal{F}$ only, using $|\mathcal{F}|$ as the denominator.
+
 \subsubsection{Pass@k}
 
-Pass@k estimates the probability that at least one of $k$ independently sampled candidates successfully compiles. It is reported alongside single-attempt CSR to ensure fair comparison between the zero-shot baseline and the agentic pipeline (Equation~\ref{tp:pass_k}).
+Pass@k estimates the probability that at least one of $k$ independently sampled candidates successfully compiles (Equation~\ref{tp:pass_k}).
 \begin{equation}
 \label{tp:pass_k}
 \text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}
 \end{equation}
-where $n$ is the total number of candidate proofs generated per theorem and $c$ is the number of those candidates that satisfy full compilation success. The retry budget $k$ is set to $k = 8$ across all conditions.
+where $n$ is the total number of candidate proofs generated per theorem and $c$ is the number of those candidates that satisfy full compilation success.
+
+Pass@k is reported exclusively for Baseline 1. For each item in the test set, $n = 16$ independent completions are sampled from the zero-shot backbone at a fixed non-zero sampling temperature — distinct from, and in addition to, the single greedy-decoded attempt used to compute B1's own CSR (Subsubsection~\ref{subsubsec:compilation_success_rate}) — and $k = 8$ is used, satisfying $k < n$ as required for the estimator in Equation~\ref{tp:pass_k} to be well defined.
+
+Pass@k is not computed for B2, B3, EC, or EC-Isolated. These conditions consume the retry budget $N = 8$ (Subsubsection~\ref{subsubsec:retry_budget_stopping_conditions}) as a sequence of compiler-conditioned turns, each generated in response to the previous turn's error message, rather than as independent samples; the independence assumption underlying Equation~\ref{tp:pass_k} therefore does not hold for these turns. Moreover, since $N$ already coincides with a candidate budget of size 8, the event ``at least one of the $N$ turns compiles'' is definitionally identical to $\text{compiles}(p)$ as used in CSR (Equation~\ref{tp:csr}): setting $n = k = N = 8$ collapses Equation~\ref{tp:pass_k} to the same binary outcome CSR already reports, per item, for these conditions. Reporting pass@8 for the agentic conditions would therefore reproduce CSR under a different name rather than contribute independent information. Pass@k is retained solely as a measure of the backbone's raw, non-agentic sampling ceiling, providing a point of reference against which the improvement delivered by the agentic loop, fine-tuning, and Expert Iteration — captured by CSR across B2 through EC-Isolated — can be contextualized.
 
 \subsubsection{Mean Agent Turns to Success (MATS)}
 
@@ -423,12 +408,15 @@ MATS measures the computational efficiency of the pipeline. It is defined as the
 where $\mathcal{S} \subseteq \mathcal{T}$ is the subset of pairs for which $\text{compiles}(p) = \text{true}$. MATS is reported as a secondary efficiency metric and is not used as a criterion for comparing pipeline conditions: it serves instead to characterize the operational cost of successful formalization under each condition.
 
 \subsubsection{Failure Rate by Category (FRC)}
+\label{subsubsec:failure_rate_by_category}
 
 FRC disaggregates unsuccessful compilation attempts into the specified failure taxonomy (Subsubsection~\ref{subsubsec:failure_taxonomy}). For each failure category $f_i$, the failure rate is defined as follows (Equation~\ref{tp:frc}):
 \begin{equation}
 \label{tp:frc}
 \text{FRC}(f_i) = \frac{\left|\{p \in \mathcal{T} \setminus \mathcal{S} : \text{category}(p) = f_i\}\right|}{|\mathcal{T} \setminus \mathcal{S}|}
 \end{equation}
+
+At the secondary unit of analysis, Chain Success Rate (ChainSR) is defined as the fraction of dependency-chained sections whose terminal theorem is classified as Full Success. Chain Recovery Rate (ChainRR) is defined as the fraction of sections whose terminal theorem achieves at least Dependency-Compromised Success, capturing cases where the pipeline's formalization strategy for the terminal theorem is structurally sound even though an upstream item remains unresolved.
 
 % 5.6.3
 \subsection{Semantic Faithfulness as a Post-Hoc Evaluation Metric}
@@ -445,22 +433,25 @@ Three baselines were defined, corresponding to successively richer configuration
     \item \textbf{Baseline 1 (B1) — Zero-shot single-pass.} The Goedel-Prover-V2-32B backbone, with no fine-tuning and no agentic loop, is prompted with the \LaTeX\ representation of each dependency bundle and asked to produce a complete formalization in a single generation pass. No compiler feedback is provided. The output is submitted to the compiler once and the result is recorded. This baseline establishes the raw performance of the backbone on the DEPMAT/UnB distribution prior to any pipeline contribution, and thereby quantifies the total improvement delivered by the pipeline in aggregate.
     \item \textbf{Baseline 2 (B2) — Agentic loop, no fine-tuning.} The Goedel-Prover-V2-32B backbone, still without fine-tuning, is deployed in the full agentic compiler-feedback loop with the retry budget and stopping criteria. Compiler error messages are injected back into the model's context at each turn, and the agent is permitted to query the Lean language server and Mathlib4 retrieval tools. This baseline isolates the contribution of the agentic interaction loop independently of any fine-tuning signal.
     \item \textbf{Baseline 3 (B3) — Agentic loop with fine-tuning, no Expert Iteration.} The backbone is fine-tuned via LoRA on the Herald and FormL4 training corpus in a single supervised fine-tuning pass and then deployed in the full agentic loop. This baseline isolates the incremental contribution of the Expert Iteration self-improvement cycle over and above a static, one-shot fine-tuning procedure.
+    \item \textbf{EC-Isolated — Full pipeline, document-level context withheld.} The fully trained EC checkpoint is deployed in the same agentic loop, retry budget, and stopping criteria as EC, but the thesis context file (Subsection~\ref{subsec:formalization_order_dependency_management}) is withheld at inference time: each environment is presented using only its own dependency bundle, with no access to previously formalized Lean declarations from earlier in the same thesis and no topological cross-environment scheduling. Every other component of EC — backbone, fine-tuning, Expert Iteration, retrieval, and prompting — is held fixed. Since B1, B2, and B3 are themselves evaluated using each environment's dependency bundle (Subsection~\ref{subsec:mathematical_content_extraction}) rather than isolated statements, none of the four preceding conditions varies document-level integration; the EC-vs-EC-Isolated comparison is therefore the only point in the experimental design that isolates the marginal contribution of the thesis-level dependency machinery described in Subsection~\ref{subsec:formalization_order_dependency_management}, and constitutes the primary empirical test of contribution~(ii) stated in Subsection~\ref{subsec:high_level_architecture}. This comparison is evaluated at the dependency-chained section (Subsection~\ref{subsec:units_of_analysis}) using ChainSR and ChainRR (Subsubsection~\ref{subsubsec:failure_rate_by_category}), since the manipulation is only meaningful where a genuine chain of upstream dependencies exists.
 \end{itemize}
 
 Table~\ref{tab:experiments_summary} summarises the five experimental conditions and the component factors each one activates. The full pipeline constitutes the experimental condition (EC).
 
 \begin{table}[htbp]
    \centering
+   \small
    \caption{Summary of experiments and their conditions.}
    \label{tab:experiments_summary}
-   \begin{tabularx}{\textwidth}{X X X X X}
+   \begin{tabularx}{\textwidth}{X X X X X X}
         \toprule
-        \textbf{Condition} & \textbf{Agentic Loop} & \textbf{Fine-tuning} & \textbf{Expert Iteration} & \textbf{Primary Purpose} \\
+        \textbf{Condition} & \textbf{Agentic Loop} & \textbf{Fine-tuning} & \textbf{Expert Iteration} & \textbf{Thesis Context File} & \textbf{Primary Purpose} \\
         \midrule
-        B1 (Zero-shot) & -- & -- & -- & Backbone raw ceiling \\
-        B2 (Agentic, no FT) & Yes & -- & -- & Isolate agentic loop contribution \\
-        B3 (Agentic + FT) & Yes & Yes (SFT only) & -- & Isolate static fine-tuning contribution \\
-        EC (Full pipeline) & Yes & Yes & Yes & Primary experimental condition \\
+        B1 (Zero-shot) & -- & -- & -- & Yes (bundle only) & Backbone raw ceiling \\
+        B2 (Agentic, no FT) & Yes & -- & -- & Yes & Isolate agentic loop contribution \\
+        B3 (Agentic + FT) & Yes & Yes (SFT only) & -- & Yes & Isolate static fine-tuning contribution \\
+        EC (Full pipeline) & Yes & Yes & Yes & Yes & Primary experimental condition \\
+        EC-Isolated & Yes & Yes & Yes & No & Isolate document-level dependency contribution \\
         \bottomrule
    \end{tabularx}
 \end{table}
@@ -468,4 +459,3 @@ Table~\ref{tab:experiments_summary} summarises the five experimental conditions 
 % 5.7
 \section{Chapter Summary}
 \label{sec:chapter5_summary}
-
