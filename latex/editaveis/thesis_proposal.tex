@@ -17,18 +17,7 @@ The proposed pipeline is a three-stage neuro-symbolic system designed to transla
     \item \textbf{Stage C --- self-improvement.} Implements an Expert Iteration RL loop that uses compiler-verified proofs produced by Stage B as SFT signal, iteratively refining the model's formalization capability.
 \end{itemize}
 
-% This is diagramatically represented in Figure \ref{fig:system_overview}.
-
-% \begin{figure}[h]
-% 	\centering
-% 	\includegraphics[keepaspectratio=true,scale=0.3]{figuras/schedule_first_stage.eps}
-% 	\caption{Overview diagram of the proposed solution. Source: Author.}
-% 	\label{fig:system_overview}
-% \end{figure}
-
 These three stages are not independent modules that could be rearranged without loss of coherence. Actually, they constitute a single ordered system in which the output fidelity of each stage is a precondition for the meaningfulness of the next. The pipeline operates on a single fixed evaluation corpus (Section~\ref{subsec:depmat_corpus}), and is trained and fine-tuned exclusively on the supplementary datasets (Section~\ref{subsec:sup_corpus}).
-
-It is important to state precisely where the contribution of this work lies within this architecture. The constituent techniques deployed at each stage are established in the autoformalization literature and are adopted here rather than proposed as novel; their feasibility has already been demonstrated on curated benchmarks. The contribution of this thesis is twofold: (i) an extraction architecture empirically validated against heterogeneous, real-world thesis and dissertation PDFs —-- a document type not addressed by existing benchmark-oriented autoformalization studies; and (ii) a document-level dependency-management design integrated into Stage B —-- dependency bundle construction, the thesis context file, and dependency-aware scheduling —-- together with an evaluation methodology (Section~\ref{sec:evaluation_design}) capable of empirically testing whether pipeline behavior changes meaningfully when applied to full, interconnected sections of a thesis rather than isolated statements, as nearly all reported autoformalization results assume.
 
 % 5.2
 \section{Corpus Definition and Data Preparation}
@@ -52,7 +41,7 @@ Documents are selected according to the following inclusion criteria:
     \item \textbf{Language.} The dissertation or thesis must be written in English.
 \end{enumerate}
 
-Applying these criteria, the target corpus comprises \textbf{between ten and twenty dissertations or theses}, yielding an estimated \textbf{one hundred to two hundred individual mathematical environments} distributed across the three domains. This range is set deliberately: it is large enough to surface a representative and domain-diverse failure taxonomy across the extraction and autoformalization stages, while remaining small enough for the manual audit to be executed rigorously within the timeline. As discussed previously (Subsection~\ref{subsec:research_procedures}), this constitutes a purposive rather than a random sample: documents are selected to maximize coverage across the three target domains rather than to represent the full statistical distribution of DEPMAT/UnB's output.
+Applying these criteria, the target corpus comprises \textbf{between ten and twenty dissertations or theses}, yielding an estimated \textbf{one hundred to two hundred individual mathematical environments} distributed across the three domains. This range is set deliberately: it is large enough to surface a representative and domain-diverse failure taxonomy across the extraction and autoformalization stages, while remaining small enough for the manual audit to be executed rigorously within the timeline.
 
 % 5.2.2
 \subsection{Mathematical Content Extraction}
@@ -63,7 +52,7 @@ Translating a dissertation or thesis into a machine-processable collection of fo
 % 5.2.2.1
 \subsubsection{OCR-Based Extraction}
 
-Because the dissertations and thesis do not have a public \LaTeX\ code available, the pipeline will need to use OCR. Nougat \cite{nougat_2023} is an open-source neural model trained specifically on academic scientific documents that outputs content in Mathpix Markdown format, preserving mathematical expressions as \LaTeX\ within \verb|$...$| and \verb|$$...$$| delimiters. For pages where Nougat output degrades unacceptably, Mathpix OCR\footnote{Mathpix is a private, robust, OCR tool designed for academic documents. Available at: \url{https://mathpix.com}.} is employed as a high-accuracy commercial fallback. Both tools produce \LaTeX\-formatted output from which structure extraction proceeds in the following step.
+Because the dissertations and thesis do not have a public \LaTeX\ code available, the pipeline will need to use OCR. Nougat outputs content in Mathpix Markdown format, preserving mathematical expressions as \LaTeX\ within \verb|$...$| and \verb|$$...$$| delimiters. For pages where Nougat output degrades unacceptably, Mathpix OCR\footnote{Mathpix is a private, robust, OCR tool designed for academic documents. Available at: \url{https://mathpix.com}.} is employed as a high-accuracy commercial fallback. Both tools produce \LaTeX\-formatted output from which structure extraction proceeds in the following step.
 
 % 5.2.2.2
 \subsubsection{Dependency Bundle Construction}
@@ -195,32 +184,21 @@ The proposed pipeline adopted \textbf{Goedel-Prover-V2-32B} as its backbone mode
 \section{The Agentic Autoformalization Pipeline}
 \label{sec:the_agentic_autoformalization_pipeline}
 
-Stage B receives as input the structured output of Stage A and produces, for each received item, a corresponding declaration whose compilation by the type checker serves as the primary formal source of correctness. The design of this stage was motivated by three problems commonly reported in the literature:
-
-\begin{itemize}
-    \item \textbf{Inadequacy of single-pass generation.} A naive application of an LLM to the autoformalization presents low compilation success rates (CSRs) across all levels of mathematical complexity. Without access to the formal compiler during generation, the model produces outputs that are syntactically plausible but semantically incorrect. These errors cannot be corrected without external symbolic feedback, because the model has no internal deductive state capable of tracking Lean's type-theoretic constraints.
-    \item \textbf{Effectiveness of compiler-grounded agentic loops.} Feeding the compiler error messages back into the model's context at each retry turn can substantially improve CSR relative to non-interactive baselines. The compiler functions not merely as a post-hoc validator but as an active reasoning partner.
-    \item \textbf{Structural mismatch between existing benchmark assumptions and the properties of the present corpus.} Most benchmarks consider each theorem/proof pair as an entirely self-contained unit. The DEPMAT/UnB dissertations and theses are structurally incompatible with this assumption.
-\end{itemize}
-
-The architecture of Stage B is designed to address all three of these constraints simultaneously.
+Stage B receives as input the structured output of Stage A and produces, for each received item, a corresponding declaration whose compilation by the type checker serves as the primary formal source of correctness.
 
 % 5.4.1
 \subsection{Formalization Order and Dependency Management}
 \label{subsec:formalization_order_dependency_management}
 
-The first design question is the order in which items from the source document are presented to the agent. A naive strategy would order environments by syntactic type — processing all definitions, then all lemmas, then all theorems, then all corollaries, in a fixed sequence of four layers. This strategy is inadequate for the present corpus: mathematical writing in dissertations and theses does not reliably respect a strict type hierarchy of this kind. A definition may explicitly presuppose a previously established theorem for its well-definedness (e.g., ``let $f$ denote the isomorphism guaranteed by Theorem 3.2''), and a corollary stated early in one section may be invoked as an ordinary lemma within a later, structurally unrelated one. A type-based ordering would schedule such a definition before its true prerequisite is available, forcing an avoidable fallback to the local-hypothesis mechanism (Subsubsection~\ref{subsubsec:dependency_chain_integrity}) even in cases where the genuine dependency could, in principle, have been resolved.
+The first design question is the order in which items from the source document are presented to the agent. The approach adopted was the following: Items from each source thesis are processed in four sequential layers:
 
-The approach adopted instead is a global topological sort over the thesis's extracted dependency graph, independent of item type. Formally, let $G = (V, E)$ be a directed graph in which $V$ is the set of mathematical environments recovered from the thesis by Stage A (Subsection~\ref{subsec:mathematical_content_extraction}), and each edge $(u, v) \in E$ denotes that environment $v$ was identified, during dependency bundle construction (Subsubsection~\ref{subsubsec:dependency_bundle_construction}), as an antecedent required by environment $u$. This graph requires no additional extraction effort beyond what Stage A already produces: each dependency bundle already records an ordered list of antecedent definitions and lemmas together with a provenance link to their source environment (Subsubsection~\ref{subsubsec:dependency_bundle_construction}), and these provenance-linked antecedent lists constitute precisely the edge set of $G$.
-
-Stage B processes environments in an order consistent with a topological sort of $G$, computed via Kahn's algorithm: at each step, any environment whose antecedents have all already been processed --- successfully or via a \textit{sorry}-stub --- becomes eligible for formalization; among environments that are simultaneously eligible, ties are broken by original document order, preserving the author's expository structure as a secondary heuristic whenever the dependency graph itself does not impose a stricter constraint. This guarantees, by construction, that no environment is presented to the agent before every environment it depends on according to the extracted graph, regardless of whether those antecedents are definitions, lemmas, theorems, or corollaries, and regardless of their position in the document.
-
-Because $G$ is constructed by an LLM-based extraction procedure rather than parsed from a formally verified source, it is not guaranteed to be acyclic: a hallucinated or spurious dependency edge could, in principle, introduce a cycle. Kahn's algorithm detects this case directly, as a non-empty residual set of environments whose in-degree never reaches zero once all resolvable environments have been scheduled. When a cycle is detected, it is treated as a Stage A extraction anomaly rather than a Stage B scheduling failure: the environments involved are scheduled among themselves by document order as a conservative fallback, and are flagged for inclusion in the audit procedure's error-rate table (Subsubsection~\ref{subsubsec:audit_procedure}) under the dependency completeness criterion, since a cycle in the extracted graph is itself evidence of a dependency-extraction fault rather than a genuine property of the source mathematics.
-
-When an environment cannot be formalized successfully within the allotted retry budget, a \textit{sorry}-stub declaration is inserted into the running context in its place, and the topological sort proceeds by treating that environment as resolved for scheduling purposes, permitting environments that depend on it to become eligible in turn; this is precisely the mechanism that gives rise to the Dependency-Compromised Success category defined in Subsubsection~\ref{subsubsec:failure_taxonomy}. The running context is maintained as a Lean source file that is updated after each environment is processed. This file will serve as the thesis-internal premise source.
-
-The choice of generation strategy for a given environment is an orthogonal design axis, determined by item type rather than by scheduling position. Items with an associated proof text (lemmas, theorems, corollaries) are processed via source-native decomposition (Subsection~\ref{subsec:source_native_proof_decomposition}). Items without a proof body --- definitions and notational conventions --- are processed via single-step whole-declaration generation, since decomposition presupposes a proof text to decompose. This distinction determines \emph{how} an environment is formalized once it becomes eligible; it does not affect \emph{when} it becomes eligible, which is governed exclusively by the topological order described above.
-
+\begin{enumerate}
+    \item All definitions and notational conventions;
+    \item Auxiliary lemmas and propositions, processed in the order determined by their internal dependency graph;
+    \item Main theorems and their proofs;
+    \item Corollaries and consequences.
+\end{enumerate}
+    
 % 5.4.2
 \subsection{Source-Native Proof Decomposition}
 \label{subsec:source_native_proof_decomposition}
@@ -317,28 +295,28 @@ This alternation between generation and refinement constitutes a single Expert I
 \subsection{Reward Signal Design}
 
 % 5.5.2.1
-\subsubsection{Compilation Success as the Primary Reward}
+% \subsubsection{Compilation Success as the Primary Reward}
 
 The primary reward signal for Stage C is binary compilation success, evaluated without recourse to the \textit{sorry} tactic: A proof attempt is classified as a positive example —-- and therefore eligible for inclusion in the Expert Iteration training pool --- if and only if the compiler accepts the complete proof without any \textit{sorry} invocations and without any unresolved goals at the proof's conclusion.
 
 % 5.5.2.2
-\subsubsection{Reward Hacking Detection and Mitigation}
+% \subsubsection{Reward Hacking Detection and Mitigation}
 
-A proof that compiles correctly may formalize a subtly different mathematical statement than the one expressed in the original \LaTeX\ source (i.e. reward hacking). To mitigate this risk, a statement-level faithfulness filter will be applied as a necessary precondition for entry into the positive pool: for each candidate proof, the theorem declaration line is extracted and submitted, alongside the corresponding \LaTeX\ source statement, to a prompted instance of the backbone LLM acting as a binary judge. The judge is instructed to determine whether the formal declaration faithfully represents the mathematical content of the LaTeX source at the level of quantifier structure, domain of discourse, hypotheses, and conclusion. Candidate proofs for which the judge returns a negative verdict are excluded from the pool.
+% A proof that compiles correctly may formalize a subtly different mathematical statement than the one expressed in the original \LaTeX\ source (i.e. reward hacking). To mitigate this risk, a statement-level faithfulness filter will be applied as a necessary precondition for entry into the positive pool: for each candidate proof, the theorem declaration line is extracted and submitted, alongside the corresponding \LaTeX\ source statement, to a prompted instance of the backbone LLM acting as a binary judge. The judge is instructed to determine whether the formal declaration faithfully represents the mathematical content of the LaTeX source at the level of quantifier structure, domain of discourse, hypotheses, and conclusion. Candidate proofs for which the judge returns a negative verdict are excluded from the pool.
 
 % 5.5.3
-\subsection{Positive Example Pool Construction and Management}
+% \subsection{Positive Example Pool Construction and Management}
 
 % 5.5.3.1
-\subsubsection{Distribution Shift Mitigation}
+% \subsubsection{Distribution Shift Mitigation}
 
-Iterative self-training on a fixed, narrow-domain corpus carries a risk of overfitting: as the model is fine-tuned on its own successful outputs across multiple rounds, it may converge toward a restricted set of proof strategies that perform well on the target corpus while losing the general mathematical reasoning capability that makes it effective on diverse inputs. To counteract this tendency, each Expert Iteration fine-tuning batch is composed of positive-pool examples harvested from the current round's Grow phase --- conducted exclusively over the Herald/FormL4 training split (excluding the fixed held-out test split) —-- combined with a fixed replay of 20\% original SFT examples drawn from the same training split, to mitigate catastrophic forgetting of the initial fine-tuning distribution across successive rounds.
+% Iterative self-training on a fixed, narrow-domain corpus carries a risk of overfitting: as the model is fine-tuned on its own successful outputs across multiple rounds, it may converge toward a restricted set of proof strategies that perform well on the target corpus while losing the general mathematical reasoning capability that makes it effective on diverse inputs. To counteract this tendency, each Expert Iteration fine-tuning batch is composed of positive-pool examples harvested from the current round's Grow phase --- conducted exclusively over the Herald/FormL4 training split (excluding the fixed held-out test split) —-- combined with a fixed replay of 20\% original SFT examples drawn from the same training split, to mitigate catastrophic forgetting of the initial fine-tuning distribution across successive rounds.
 
 % 5.5.3.2
-\subsubsection{Dependency Chain Integrity}
-\label{subsubsec:dependency_chain_integrity}
+% \subsubsection{Dependency Chain Integrity}
+% \label{subsubsec:dependency_chain_integrity}
 
-The strategy adopted to mitigate the dependency management problem is the following: Each mathematical object is formalized as a self-contained declaration. Dependencies on other objects from the same thesis are resolved according to one of two rules: (i) if the dependency has already been successfully formalized and admitted to the positive pool, it is referenced in the current declaration as a named import, establishing a genuine formal dependency in the Lean development; (ii) if the dependency has not yet been formalized its content is stated explicitly as a local hypothesis in the current theorem's declaration, rather than as an imported result. This converts what would otherwise be a blocking graph dependency into a logically conservative but compilable local assumption. 
+% The strategy adopted to mitigate the dependency management problem is the following: Each mathematical object is formalized as a self-contained declaration. Dependencies on other objects from the same thesis are resolved according to one of two rules: (i) if the dependency has already been successfully formalized and admitted to the positive pool, it is referenced in the current declaration as a named import, establishing a genuine formal dependency in the Lean development; (ii) if the dependency has not yet been formalized its content is stated explicitly as a local hypothesis in the current theorem's declaration, rather than as an imported result. This converts what would otherwise be a blocking graph dependency into a logically conservative but compilable local assumption. 
 
 % 5.5.4
 \subsection{LoRA Fine-Tuning Configuration}
@@ -383,20 +361,20 @@ CSR is the primary dependent variable of this study, defined by Equation~\ref{tp
 \end{equation}
 where $\mathcal{T}$ denotes the held-out test set of statement-proof pairs and $\text{compiles}(p)$ denotes full compilation success: the file is accepted by the compiler with zero errors, zero warnings that indicate logical incompleteness, and no axioms beyond those declared in the standard mathlib4 prelude.
 
-The held-out test set $\mathcal{T}$ is partitioned into three disjoint sets: $\mathcal{S}$, the set of items achieving Full Success; $\mathcal{D}$, the set of items achieving Dependency-Compromised Success; and $\mathcal{F} = \mathcal{T} \setminus (\mathcal{S} \cup \mathcal{D})$, the set of items falling into one of the four remaining failure categories. CSR (Equation~\ref{tp:csr}) is computed as $|\mathcal{S}|/|\mathcal{T}|$; Dependency-Compromised items are reported separately as a diagnostic rate $|\mathcal{D}|/|\mathcal{T}|$, distinct from CSR, since they reflect upstream chain fragility rather than a failure of the current item's own formalization. FRC (Equation~\ref{tp:frc}) is computed over $\mathcal{F}$ only, using $|\mathcal{F}|$ as the denominator.
+% The held-out test set $\mathcal{T}$ is partitioned into three disjoint sets: $\mathcal{S}$, the set of items achieving Full Success; $\mathcal{D}$, the set of items achieving Dependency-Compromised Success; and $\mathcal{F} = \mathcal{T} \setminus (\mathcal{S} \cup \mathcal{D})$, the set of items falling into one of the four remaining failure categories. CSR (Equation~\ref{tp:csr}) is computed as $|\mathcal{S}|/|\mathcal{T}|$; Dependency-Compromised items are reported separately as a diagnostic rate $|\mathcal{D}|/|\mathcal{T}|$, distinct from CSR, since they reflect upstream chain fragility rather than a failure of the current item's own formalization. FRC (Equation~\ref{tp:frc}) is computed over $\mathcal{F}$ only, using $|\mathcal{F}|$ as the denominator.
 
-\subsubsection{Pass@k}
+% \subsubsection{Pass@k}
 
-Pass@k estimates the probability that at least one of $k$ independently sampled candidates successfully compiles (Equation~\ref{tp:pass_k}).
-\begin{equation}
-\label{tp:pass_k}
-\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}
-\end{equation}
-where $n$ is the total number of candidate proofs generated per theorem and $c$ is the number of those candidates that satisfy full compilation success.
+% Pass@k estimates the probability that at least one of $k$ independently sampled candidates successfully compiles (Equation~\ref{tp:pass_k}).
+% \begin{equation}
+% \label{tp:pass_k}
+% \text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}
+% \end{equation}
+% where $n$ is the total number of candidate proofs generated per theorem and $c$ is the number of those candidates that satisfy full compilation success.
 
-Pass@k is reported exclusively for Baseline 1. For each item in the test set, $n = 16$ independent completions are sampled from the zero-shot backbone at a fixed non-zero sampling temperature — distinct from, and in addition to, the single greedy-decoded attempt used to compute B1's own CSR (Subsubsection~\ref{subsubsec:compilation_success_rate}) — and $k = 8$ is used, satisfying $k < n$ as required for the estimator in Equation~\ref{tp:pass_k} to be well defined.
+% Pass@k is reported exclusively for Baseline 1. For each item in the test set, $n = 16$ independent completions are sampled from the zero-shot backbone at a fixed non-zero sampling temperature — distinct from, and in addition to, the single greedy-decoded attempt used to compute B1's own CSR (Subsubsection~\ref{subsubsec:compilation_success_rate}) — and $k = 8$ is used, satisfying $k < n$ as required for the estimator in Equation~\ref{tp:pass_k} to be well defined.
 
-Pass@k is not computed for B2, B3, EC, or EC-Isolated. These conditions consume the retry budget $N = 8$ (Subsubsection~\ref{subsubsec:retry_budget_stopping_conditions}) as a sequence of compiler-conditioned turns, each generated in response to the previous turn's error message, rather than as independent samples; the independence assumption underlying Equation~\ref{tp:pass_k} therefore does not hold for these turns. Moreover, since $N$ already coincides with a candidate budget of size 8, the event ``at least one of the $N$ turns compiles'' is definitionally identical to $\text{compiles}(p)$ as used in CSR (Equation~\ref{tp:csr}): setting $n = k = N = 8$ collapses Equation~\ref{tp:pass_k} to the same binary outcome CSR already reports, per item, for these conditions. Reporting pass@8 for the agentic conditions would therefore reproduce CSR under a different name rather than contribute independent information. Pass@k is retained solely as a measure of the backbone's raw, non-agentic sampling ceiling, providing a point of reference against which the improvement delivered by the agentic loop, fine-tuning, and Expert Iteration — captured by CSR across B2 through EC-Isolated — can be contextualized.
+% Pass@k is not computed for B2, B3, EC, or EC-Isolated. These conditions consume the retry budget $N = 8$ (Subsubsection~\ref{subsubsec:retry_budget_stopping_conditions}) as a sequence of compiler-conditioned turns, each generated in response to the previous turn's error message, rather than as independent samples; the independence assumption underlying Equation~\ref{tp:pass_k} therefore does not hold for these turns. Moreover, since $N$ already coincides with a candidate budget of size 8, the event ``at least one of the $N$ turns compiles'' is definitionally identical to $\text{compiles}(p)$ as used in CSR (Equation~\ref{tp:csr}): setting $n = k = N = 8$ collapses Equation~\ref{tp:pass_k} to the same binary outcome CSR already reports, per item, for these conditions. Reporting pass@8 for the agentic conditions would therefore reproduce CSR under a different name rather than contribute independent information. Pass@k is retained solely as a measure of the backbone's raw, non-agentic sampling ceiling, providing a point of reference against which the improvement delivered by the agentic loop, fine-tuning, and Expert Iteration — captured by CSR across B2 through EC-Isolated — can be contextualized.
 
 \subsubsection{Mean Agent Turns to Success (MATS)}
 
@@ -416,7 +394,7 @@ FRC disaggregates unsuccessful compilation attempts into the specified failure t
 \text{FRC}(f_i) = \frac{\left|\{p \in \mathcal{T} \setminus \mathcal{S} : \text{category}(p) = f_i\}\right|}{|\mathcal{T} \setminus \mathcal{S}|}
 \end{equation}
 
-At the secondary unit of analysis, Chain Success Rate (ChainSR) is defined as the fraction of dependency-chained sections whose terminal theorem is classified as Full Success. Chain Recovery Rate (ChainRR) is defined as the fraction of sections whose terminal theorem achieves at least Dependency-Compromised Success, capturing cases where the pipeline's formalization strategy for the terminal theorem is structurally sound even though an upstream item remains unresolved.
+% At the secondary unit of analysis, Chain Success Rate (ChainSR) is defined as the fraction of dependency-chained sections whose terminal theorem is classified as Full Success. Chain Recovery Rate (ChainRR) is defined as the fraction of sections whose terminal theorem achieves at least Dependency-Compromised Success, capturing cases where the pipeline's formalization strategy for the terminal theorem is structurally sound even though an upstream item remains unresolved.
 
 % 5.6.3
 \subsection{Semantic Faithfulness as a Post-Hoc Evaluation Metric}
@@ -433,29 +411,23 @@ Three baselines were defined, corresponding to successively richer configuration
     \item \textbf{Baseline 1 (B1) — Zero-shot single-pass.} The Goedel-Prover-V2-32B backbone, with no fine-tuning and no agentic loop, is prompted with the \LaTeX\ representation of each dependency bundle and asked to produce a complete formalization in a single generation pass. No compiler feedback is provided. The output is submitted to the compiler once and the result is recorded. This baseline establishes the raw performance of the backbone on the DEPMAT/UnB distribution prior to any pipeline contribution, and thereby quantifies the total improvement delivered by the pipeline in aggregate.
     \item \textbf{Baseline 2 (B2) — Agentic loop, no fine-tuning.} The Goedel-Prover-V2-32B backbone, still without fine-tuning, is deployed in the full agentic compiler-feedback loop with the retry budget and stopping criteria. Compiler error messages are injected back into the model's context at each turn, and the agent is permitted to query the Lean language server and Mathlib4 retrieval tools. This baseline isolates the contribution of the agentic interaction loop independently of any fine-tuning signal.
     \item \textbf{Baseline 3 (B3) — Agentic loop with fine-tuning, no Expert Iteration.} The backbone is fine-tuned via LoRA on the Herald and FormL4 training corpus in a single supervised fine-tuning pass and then deployed in the full agentic loop. This baseline isolates the incremental contribution of the Expert Iteration self-improvement cycle over and above a static, one-shot fine-tuning procedure.
-    \item \textbf{EC-Isolated — Full pipeline, document-level context withheld.} The fully trained EC checkpoint is deployed in the same agentic loop, retry budget, and stopping criteria as EC, but the thesis context file (Subsection~\ref{subsec:formalization_order_dependency_management}) is withheld at inference time: each environment is presented using only its own dependency bundle, with no access to previously formalized Lean declarations from earlier in the same thesis and no topological cross-environment scheduling. Every other component of EC — backbone, fine-tuning, Expert Iteration, retrieval, and prompting — is held fixed. Since B1, B2, and B3 are themselves evaluated using each environment's dependency bundle (Subsection~\ref{subsec:mathematical_content_extraction}) rather than isolated statements, none of the four preceding conditions varies document-level integration; the EC-vs-EC-Isolated comparison is therefore the only point in the experimental design that isolates the marginal contribution of the thesis-level dependency machinery described in Subsection~\ref{subsec:formalization_order_dependency_management}, and constitutes the primary empirical test of contribution~(ii) stated in Subsection~\ref{subsec:high_level_architecture}. This comparison is evaluated at the dependency-chained section (Subsection~\ref{subsec:units_of_analysis}) using ChainSR and ChainRR (Subsubsection~\ref{subsubsec:failure_rate_by_category}), since the manipulation is only meaningful where a genuine chain of upstream dependencies exists.
+    % \item \textbf{EC-Isolated — Full pipeline, document-level context withheld.} The fully trained EC checkpoint is deployed in the same agentic loop, retry budget, and stopping criteria as EC, but the thesis context file (Subsection~\ref{subsec:formalization_order_dependency_management}) is withheld at inference time: each environment is presented using only its own dependency bundle, with no access to previously formalized Lean declarations from earlier in the same thesis and no topological cross-environment scheduling. Every other component of EC — backbone, fine-tuning, Expert Iteration, retrieval, and prompting — is held fixed. Since B1, B2, and B3 are themselves evaluated using each environment's dependency bundle (Subsection~\ref{subsec:mathematical_content_extraction}) rather than isolated statements, none of the four preceding conditions varies document-level integration; the EC-vs-EC-Isolated comparison is therefore the only point in the experimental design that isolates the marginal contribution of the thesis-level dependency machinery described in Subsection~\ref{subsec:formalization_order_dependency_management}, and constitutes the primary empirical test of contribution~(ii) stated in Subsection~\ref{subsec:high_level_architecture}. This comparison is evaluated at the dependency-chained section (Subsection~\ref{subsec:units_of_analysis}) using ChainSR and ChainRR (Subsubsection~\ref{subsubsec:failure_rate_by_category}), since the manipulation is only meaningful where a genuine chain of upstream dependencies exists.
 \end{itemize}
 
 Table~\ref{tab:experiments_summary} summarises the five experimental conditions and the component factors each one activates. The full pipeline constitutes the experimental condition (EC).
 
 \begin{table}[htbp]
    \centering
-   \small
    \caption{Summary of experiments and their conditions.}
    \label{tab:experiments_summary}
-   \begin{tabularx}{\textwidth}{X X X X X X}
+   \begin{tabularx}{\textwidth}{X X X X X}
         \toprule
-        \textbf{Condition} & \textbf{Agentic Loop} & \textbf{Fine-tuning} & \textbf{Expert Iteration} & \textbf{Thesis Context File} & \textbf{Primary Purpose} \\
+        \textbf{Condition} & \textbf{Agentic Loop} & \textbf{Fine-tuning} & \textbf{Expert Iteration} & \textbf{Primary Purpose} \\
         \midrule
-        B1 (Zero-shot) & -- & -- & -- & Yes (bundle only) & Backbone raw ceiling \\
-        B2 (Agentic, no FT) & Yes & -- & -- & Yes & Isolate agentic loop contribution \\
-        B3 (Agentic + FT) & Yes & Yes (SFT only) & -- & Yes & Isolate static fine-tuning contribution \\
-        EC (Full pipeline) & Yes & Yes & Yes & Yes & Primary experimental condition \\
-        EC-Isolated & Yes & Yes & Yes & No & Isolate document-level dependency contribution \\
+        B1 (Zero-shot) & -- & -- & -- & Backbone raw ceiling \\
+        B2 (Agentic, no FT) & Yes & -- & -- & Isolate agentic loop contribution \\
+        B3 (Agentic + FT) & Yes & Yes (SFT only) & -- & Isolate static fine-tuning contribution \\
+        EC (Full pipeline) & Yes & Yes & Yes & Primary experimental condition \\
         \bottomrule
    \end{tabularx}
 \end{table}
-
-% 5.7
-\section{Chapter Summary}
-\label{sec:chapter5_summary}
