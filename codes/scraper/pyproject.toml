@@ -9,6 +9,7 @@ dependencies = [
     "beautifulsoup4>=4.12",
     "lxml>=5.0",
     "tqdm>=4.66",
+    "pymupdf>=1.28.2",
 ]
 
 [project.scripts]
@@ -43,3 +44,8 @@ strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# pymupdf ships without type hints.
+[[tool.mypy.overrides]]
+module = ["repo_scraper.render", "test_render"]
+disallow_untyped_calls = false
