@@ -1,10 +1,12 @@
 from pathlib import Path
 
+import pymupdf
 import responses
 
 from repo_scraper.config import Settings
 from repo_scraper.http import HttpClient
 from repo_scraper.pipeline import run
+from repo_scraper.render import PageSelection
 from repo_scraper.storage import ResultStore
 
 BROWSE = "https://repo.example/browse?rpp=100"
@@ -85,3 +87,18 @@ def test_limit_caps_records(tmp_path: Path) -> None:
     with HttpClient(delay=0, retries=0) as client:
         counts = run(_settings(tmp_path, limit=1), client)
     assert sum(counts.values()) == 1
+
+
+@responses.activate
+def test_run_renders_downloaded_pdfs(tmp_path: Path) -> None:
+    doc = pymupdf.open()
+    doc.new_page()
+    doc.new_page()
+    pdf_bytes = doc.tobytes()
+    _mock_site()
+    responses.replace(responses.GET, "https://repo.example/bitstream/1/1/1/a.pdf", body=pdf_bytes)
+    with HttpClient(delay=0, retries=0) as client:
+        counts = run(_settings(tmp_path, render=PageSelection(count=1), dpi=50), client)
+    assert counts["rendered"] == 1
+    assert (tmp_path / "images" / "1-1_a" / "page_001.png").exists()
+    assert not (tmp_path / "images" / "1-1_a" / "page_002.png").exists()

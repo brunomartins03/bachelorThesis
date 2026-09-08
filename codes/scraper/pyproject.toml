@@ -47,5 +47,5 @@ testpaths = ["tests"]
 
 # pymupdf ships without type hints.
 [[tool.mypy.overrides]]
-module = ["repo_scraper.render", "test_render"]
+module = ["repo_scraper.render", "test_render", "test_pipeline"]
 disallow_untyped_calls = false

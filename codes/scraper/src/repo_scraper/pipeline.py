@@ -15,6 +15,7 @@ from repo_scraper.http import HttpClient
 from repo_scraper.listing import iter_papers
 from repo_scraper.models import Paper
 from repo_scraper.parser import parse_pdf_links
+from repo_scraper.render import render_all
 from repo_scraper.storage import Result, ResultStore
 
 log = logging.getLogger(__name__)
@@ -38,7 +39,8 @@ def process_paper(client: HttpClient, paper: Paper, settings: Settings) -> Resul
 
 
 def run(settings: Settings, client: HttpClient | None = None) -> Counter[str]:
-    """Run the scraper and return a count of results by status (plus ``skipped``)."""
+    """Run the scraper and return counts by status, plus ``skipped`` and, when rendering,
+    ``rendered`` / ``render_error``."""
     owns_client = client is None
     client = client or HttpClient(delay=settings.delay, retries=settings.retries)
     store = ResultStore(settings.results_path)
@@ -54,6 +56,10 @@ def run(settings: Settings, client: HttpClient | None = None) -> Counter[str]:
             result = process_paper(client, paper, settings)
             store.append(result)
             counts[result.status] += 1
+        if settings.render:
+            counts.update(
+                render_all(settings.pdf_dir, settings.image_dir, settings.render, settings.dpi)
+            )
     finally:
         store.export_csv(settings.csv_path)
         if owns_client:
