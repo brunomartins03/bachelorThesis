@@ -1,6 +1,6 @@
 # arxiv-scraper: implementation plan
 
-Status: **decisions settled (section 9), ready to implement**
+Status: **implemented**. Section 10 lists where the code departs from this plan.
 
 ## 1. Goal
 
@@ -99,12 +99,12 @@ arxiv-scraper ids --from-file ids.txt -o data/misc
   papers.csv                   same data flattened; lists joined with "; "
   pdfs/<id>v<n>.pdf
   sources/<id>v<n>/            source tree, extracted as uploaded (nothing rewritten)
-  sources/<id>v<n>.tar.gz      original archive (only with --keep-archives)
+  sources/<id>v<n>.src         source file as downloaded (only with --keep-archives)
 ```
 
 Ids are made filesystem-safe (`math/0501001` becomes `math_0501001`).
 
-Statuses: `ok`, `metadata_only`, `no_source` (PDF fetched, no TeX exists),
+Statuses: `ok`, `metadata_only`, `no_source` (no TeX exists; the PDF is still fetched),
 `error`. On re-run, final statuses are skipped and `error` is retried.
 `--no-resume` reprocesses everything. Exit code 1 if any record failed.
 
@@ -120,7 +120,7 @@ src/arxiv_scraper/
   identifiers.py  parse/validate/normalise arXiv ids (new and old style), safe names
   http.py         session with retries, backoff, Retry-After, enforced min delay
   api.py          arXiv API client: query builder, pagination, date windowing, Atom parsing
-  oai.py          OAI-PMH client: GetRecord / ListRecords, arXiv + arXivRaw parsing
+  oai.py          OAI-PMH client: GetRecord, arXivRaw parsing
   downloader.py   atomic, idempotent streaming download (.part then rename)
   source.py       detect source format, safe extraction, main .tex detection
   storage.py      Result, ResultStore (JSONL), CSV export
@@ -152,8 +152,8 @@ Design points:
 - **Failures are per paper.** One bad paper is logged and recorded as `error`;
   the run continues.
 
-Dependencies: `requests`, `lxml`, `tqdm`. Dev: `pytest`, `responses`, `ruff`,
-`mypy` and type stubs. Python >= 3.10, matching `unb_scraper`.
+Dependencies: `requests`, `tqdm`. Dev: `pytest`, `responses`, `ruff`, `mypy`
+and type stubs. Python >= 3.12.
 
 ## 7. CLI options
 
@@ -165,7 +165,7 @@ Common to both subcommands:
 | `--no-pdf` / `--no-source` | off | Skip one of the downloads |
 | `--metadata-only` | off | Skip both |
 | `--keep-archives` | off | Keep the original source archive next to the extracted tree |
-| `--require-source` | off | Drop papers without TeX source instead of recording `no_source` |
+| `--require-source` | off | Do not download the PDF of papers without TeX source |
 | `--enrich` | off | Add the OAI-PMH fields (licence, MSC/ACM class, version history); one extra request per paper |
 | `--limit N` | none | Stop after N papers |
 | `--delay S` | 3.0 | Seconds between requests; values under 3 are rejected |
@@ -212,3 +212,21 @@ Assumed, say so if wrong:
   scrapers costs more than it saves.
 - No PDF page rendering here; `unb_scraper` has it and it can be ported later.
 - Figures and other non-TeX files in the source archive are kept.
+
+## 10. Departures from the plan
+
+Decided during implementation:
+
+- **XML is parsed with the standard library**, not `lxml`. It is fully typed
+  and one dependency fewer; the responses are small.
+- **Python >= 3.12** instead of 3.10, because safe tar extraction (the `data`
+  filter) is only guaranteed from there.
+- **OAI-PMH is used for per-paper enrichment only.** Bulk harvesting with
+  `ListRecords` is not needed at the chosen scale and was left out.
+- **`--require-source` still records the paper** as `no_source`, so a resumed
+  run does not ask for it again. What it skips is the PDF download.
+- **The kept archive is named `<id>.src`**, not `.tar.gz`, because the file is
+  not always a tarball.
+- **Resuming looks at what each run asks for**, not only at the status: a
+  paper is fetched again when arXiv has a newer version, or when the earlier
+  run skipped something this one wants.
