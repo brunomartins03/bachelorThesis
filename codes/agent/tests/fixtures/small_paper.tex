@@ -1,0 +1,37 @@
+\documentclass{amsart}
+\usepackage{amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lem}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{defn}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb{N}}
+\DeclareMathOperator{\sq}{sq}
+\title{Squares of even numbers}
+\begin{document}
+\maketitle
+\section{Even numbers}
+We work with natural numbers throughout. % a comment that must vanish
+\begin{defn}\label{def:even}
+A number $n \in \N$ is \emph{even} if $n = 2k$ for some $k \in \N$.
+\end{defn}
+
+\begin{lem}[Sum]\label{lem:sum}
+If $m$ and $n$ are even (Definition~\ref{def:even}), then $m + n$ is even.
+\end{lem}
+\begin{proof}
+Write $m = 2a$ and $n = 2b$. Then $m + n = 2(a+b)$.
+\end{proof}
+
+\begin{remark}
+Odd numbers behave differently.
+\end{remark}
+
+\section{Squares}
+\begin{theorem}\label{thm:square}
+If $n$ is even, then $n^2$ is even. This uses Lemma~\ref{lem:sum} only for motivation.
+\end{theorem}
+\begin{proof}
+If $n = 2k$ then $n^2 = 2(2k^2)$.
+\end{proof}
+\end{document}
