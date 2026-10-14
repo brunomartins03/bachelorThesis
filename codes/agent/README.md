@@ -5,8 +5,10 @@ LangGraph. Input can be a snippet (one definition or lemma), a paper, or a
 multi-file thesis. The output is a Lean package whose definitions and statements
 compile, with proofs attempted afterwards, plus a report and a full trace.
 
-The design is in `PLAN.md`. Section 8 of that file lists where the code departs
-from the plan.
+Full documentation is in [`docs/`](docs/README.md): getting started, usage and
+configuration, architecture, the Lean service, development, the
+[current status](docs/status.md) and the [roadmap](docs/roadmap.md). The original
+design is in `PLAN.md`; its section 8 lists where the code departs from the plan.
 
 ## Setup
 
