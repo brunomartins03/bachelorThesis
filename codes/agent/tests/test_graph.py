@@ -9,7 +9,8 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from autoformalizer.config import ROLES, Role, Settings
 from autoformalizer.graph.document import build_document_graph
-from autoformalizer.graph.state import Deps, DocState, UnitState
+from autoformalizer.graph.prove import AUTOMATION, build_prove_graph, with_tactic
+from autoformalizer.graph.state import Deps, DocState, ProveState, UnitState
 from autoformalizer.graph.unit import build_unit_graph, unit_recursion_limit
 from autoformalizer.ingest.segment import Unit
 from autoformalizer.lean.checker import CheckResult, FakeLeanChecker, LeanMessage
@@ -142,8 +143,10 @@ def test_unit_skips_remarks_and_survives_garbage_plans() -> None:
 
 
 def test_document_graph_end_to_end_with_fakes() -> None:
-    def rule(code: str) -> CheckResult:
-        return CheckResult(ok=True, sorries=code.count("sorry"))
+    def rule(code: str) -> CheckResult:  # automation never works here
+        return CheckResult(
+            ok=not any(f"by {t}" in code for t in AUTOMATION), sorries=code.count("sorry")
+        )
 
     deps, checker = make_deps(
         {
@@ -155,7 +158,7 @@ def test_document_graph_end_to_end_with_fakes() -> None:
             ],
             "judge": [FAITHFUL],
             "prover": [
-                lean("theorem sum_even (m n : ℕ) : IsEven (m + n) := by omega"),
+                lean("theorem sum_even (m n : ℕ) : IsEven (m + n) := by exact foo"),
                 lean("theorem other : True := trivial"),  # changes the statement: rejected
             ],
         },
@@ -177,7 +180,7 @@ def test_document_graph_end_to_end_with_fakes() -> None:
     assert out.results["u002"].proved and out.results["u002"].sorries == 0
     assert not out.results["u004"].proved
     assert out.lean_file.startswith("import Mathlib\nset_option autoImplicit false")
-    assert "by omega" in out.lean_file and "## Remark" not in out.lean_file
+    assert "by exact foo" in out.lean_file and "## Remark" not in out.lean_file
     assert out.final is not None and out.final.ok
     # The theorem is checked after the definition and the (unproved) lemma.
     sq_call = next(ctx for code, ctx in checker.calls if code.startswith("theorem sq_even"))
@@ -253,3 +256,22 @@ def test_unit_falls_back_to_sorry_proofs_and_rejects_repetition() -> None:
     out = run_unit(deps, unit("theorem"))
     assert out.status == "accepted" and "degenerate" in out.errors[0]
     assert [c for c, _ in checker.calls] == ["def A : ℕ := 1"]
+
+
+def test_prove_tries_automation_before_the_model() -> None:
+    deps, checker = make_deps(
+        {"prover": [lean("theorem t (a b : ℕ) : a + b = b + a := by exact Nat.add_comm a b")]},
+        rule=lambda code: CheckResult(ok="by simp" in code),
+    )
+    state = ProveState(
+        unit=unit("lemma"), statement="theorem t (a b : ℕ) : a + b = b + a := by sorry"
+    )
+    out = ProveState.model_validate(build_prove_graph(deps).invoke(state))
+    assert out.proved and out.draft == "theorem t (a b : ℕ) : a + b = b + a := by simp"
+    assert [c.split(":= ")[1] for c, _ in checker.calls] == ["by omega", "by simp"]
+
+
+def test_with_tactic() -> None:
+    assert with_tactic("theorem a : P := by sorry\ntheorem b : Q := sorry", "simp") == (
+        "theorem a : P := by simp\ntheorem b : Q := (by simp)"
+    )
