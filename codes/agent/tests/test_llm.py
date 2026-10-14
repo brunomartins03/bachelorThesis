@@ -41,3 +41,11 @@ def test_settings_yaml_env_and_roles(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert s.models.for_role("judge").provider == "openai"
     assert s.budgets.repairs == 5 and s.budgets.redrafts == 4
     assert s.prove is False
+
+
+def test_extract_json_tolerates_latex_in_strings() -> None:
+    reply = r'{"back_translation": "$n \in \mathbb{N}$, \frac{a}{b} \neq 0", "faithful": true}'
+    data = extract_json(reply)
+    assert data is not None and data["faithful"] is True
+    assert data["back_translation"] == r"$n \in \mathbb{N}$, \frac{a}{b} \neq 0"
+    assert extract_json(r'{"a": "line\nbreak \"q\""}') == {"a": 'line\nbreak "q"'}

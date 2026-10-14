@@ -33,9 +33,21 @@ def extract_lean(text: str) -> str:
     return code.strip()
 
 
+_LATEX_BACKSLASH = re.compile(r"\\(?=[A-Za-z]{2,})|\\(?![\"\\/bfnrtu])")
+
+
 def extract_json(text: str) -> dict[str, Any] | None:
-    """The first JSON object in a reply (fenced or bare), or ``None``."""
+    """The first JSON object in a reply (fenced or bare), or ``None``.
+
+    LaTeX inside strings (``"$n \\in \\mathbb{N}$"``) is invalid JSON; when strict
+    parsing finds nothing, backslashes that start LaTeX commands are escaped and
+    parsing is retried.
+    """
     text = strip_thinking(text)
+    return _first_object(text) or _first_object(_LATEX_BACKSLASH.sub(r"\\\\", text))
+
+
+def _first_object(text: str) -> dict[str, Any] | None:
     candidates = [body for _, body in _FENCE.findall(text)] + [text]
     for candidate in candidates:
         start = candidate.find("{")
