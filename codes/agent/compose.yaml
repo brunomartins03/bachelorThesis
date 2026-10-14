@@ -1,0 +1,15 @@
+services:
+  lean-service:
+    build: ./docker/lean-service
+    image: autoformalizer/lean-service:v4.35.0
+    ports:
+      - "127.0.0.1:${LEAN_SERVICE_PORT:-8765}:8000"
+    environment:
+      POOL_SIZE: ${LEAN_POOL_SIZE:-4}
+    mem_limit: ${LEAN_MEM_LIMIT:-48g}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 300s
