@@ -1,6 +1,6 @@
 # autoformalizer: implementation plan
 
-Status: **draft, awaiting review**. Nothing implemented yet.
+Status: **implemented** (first end-to-end phase). Section 8 lists where the code departs from this plan.
 
 ## 1. Goal
 
@@ -283,3 +283,52 @@ local Ollama model and the Docker Lean service.
 - **Not in scope now:** fine-tuning, RAG over Mathlib docs with embeddings,
   benchmark evaluation (miniF2F/ProofNet). The architecture leaves hooks for
   these (the retrieval node and the trace data).
+
+## 8. Departures from the plan
+
+Found while implementing, or prompted by live runs with `qwen3:8b`:
+
+- **Lean service state.** REPL env ids only exist inside one process, so
+  environments are not pickled between workers. Requests are stateless and carry
+  `context` (the accepted chunks) plus `code`. Each worker caches the env of
+  every context prefix it has elaborated and reuses the longest match, so
+  incremental checks still only elaborate the new code. The `/env` endpoint was
+  dropped.
+- **Lean header.** The service header is `import Mathlib` plus
+  `set_option autoImplicit false`. With auto-implicits on, an unknown identifier
+  silently became a variable and nonsense statements compiled.
+- **Worker restarts.** `lake env` runs the REPL as a child process. Workers run
+  in their own process group, and a timeout kills the whole group; otherwise the
+  orphaned REPL kept the pipe open and the restart hung.
+- **No `pylatexenc`/`networkx`.** A small environment scanner and Kahn's
+  algorithm (with a heap for source-order ties) were enough.
+- **Planning is per unit.** There is no document-level `plan` node. Remarks,
+  examples, exercises, notation, questions and problems are skipped based on
+  their environment. Every other unit gets an `analyze` step (name, search terms,
+  which earlier units it uses). The model may only mark untyped `auto` text as
+  not formal.
+- **Failed units.** A failed unit isn't replaced by an `opaque`/`axiom` stub,
+  because a stub with a guessed type would be silently wrong. Its last draft is
+  kept, commented out, and later units are told it is unavailable. `axiom` in a
+  draft is rejected.
+- **One Lean file.** The package has a single `Autoformalized.lean`, with
+  chapters and sections in comments, rather than one module per chapter. The
+  REPL can't import the package's own modules, so the file that is shipped is
+  exactly the one that is checked.
+- **Final check.** The assembled file is checked through the REPL, not with
+  `lake build`. It was also verified once standalone with `lake env lean`.
+- **Robustness additions** (none were planned; each fixes a failure seen live):
+  - an output token cap (`num_predict`), after one 97k-character repetitive
+    reply took 9 minutes
+  - rejection of degenerate, repetitive drafts before calling Lean
+  - dropping declarations a draft repeats from earlier units
+  - a retry with theorem proofs replaced by `sorry`, since this stage is about
+    statements
+  - keeping the last compiling draft if a judge-requested redraft fails
+  - JSON parsing that tolerates LaTeX backslashes in strings
+  - an unparsable verdict counts as "unknown", not faithful
+- **Automation before the prover.** The prove graph first tries
+  `omega`, `simp`, `norm_num`, `ring`, `linarith`, `positivity`, `decide` and
+  `aesop`, each on its own. The 8B model failed even on `a + b = b + a`.
+- **Compose has no Ollama profile.** Ollama already runs on the host as a
+  systemd service, with its models on `/mnt/sda4/ollama`.

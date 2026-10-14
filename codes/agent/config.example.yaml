@@ -1,0 +1,47 @@
+# Copy to config.yaml and pass with `-c config.yaml` (or AF_CONFIG=config.yaml for langgraph dev).
+# Every key is optional; env vars override it, e.g. AF_MODELS__DEFAULT__MODEL=qwen3:14b.
+
+models:
+  # Used for every role that has no entry of its own.
+  default:
+    provider: ollama            # any provider of langchain's init_chat_model
+    model: qwen3:8b
+    base_url: http://localhost:11434
+    temperature: 0.2
+    extra:                      # passed as-is to the chat model class
+      reasoning: false          # qwen3: no <think> phase (faster)
+      num_ctx: 16384
+      num_predict: 4096         # caps runaway generations
+
+  # Per-role overrides: planner, formalizer, repairer, judge, prover.
+  # Any OpenAI-compatible server (vLLM, llama.cpp, LM Studio, OpenRouter...):
+  # prover:
+  #   provider: openai
+  #   model: deepseek-prover-v2
+  #   base_url: http://localhost:8000/v1
+  #   api_key_env: VLLM_API_KEY   # name of the env var holding the key
+  #   extra: {}
+  #
+  # Hosted models (install the extra first: `uv sync --extra anthropic`):
+  # judge:
+  #   provider: anthropic
+  #   model: claude-sonnet-5-5
+  #   base_url: null
+  #   api_key_env: ANTHROPIC_API_KEY
+  #   extra: {}
+
+lean:
+  url: http://127.0.0.1:8765    # the lean-service from compose.yaml
+  timeout: 120                  # seconds per check
+
+budgets:
+  repairs: 3                    # repair attempts after a failed compile
+  redrafts: 1                   # new drafts after the judge says "unfaithful"
+  proof_attempts: 2             # model attempts per unit in the proving stage
+  context_chars: 6000           # dependency Lean code shown in prompts
+  prose_chars: 1500             # surrounding LaTeX prose shown in prompts
+  search_hits: 8                # Mathlib names per search term
+
+judge: true                     # back-translate and check faithfulness
+prove: true                     # try to replace sorries after formalizing
+output_dir: /mnt/sda4/runs/autoformalizer
