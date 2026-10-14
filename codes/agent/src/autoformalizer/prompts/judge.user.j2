@@ -1,0 +1,14 @@
+{% if dep_code %}
+Lean definitions available to the code:
+```lean
+{{ dep_code }}
+```
+
+{% endif %}
+LaTeX ({{ unit.kind }}):
+{{ unit.body }}
+
+Lean:
+```lean
+{{ draft }}
+```

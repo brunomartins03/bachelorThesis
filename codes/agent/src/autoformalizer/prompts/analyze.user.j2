@@ -1,0 +1,12 @@
+{% if earlier %}
+Earlier pieces:
+{% for e in earlier %}
+- {{ e.id }} ({{ e.name }}, {{ e.status }}): {{ e.summary }}
+{% endfor %}
+{% endif %}
+{% if macros %}
+LaTeX macros of the document:
+{{ macros }}
+{% endif %}
+Piece {{ unit.id }} ({{ unit.kind }}{% if unit.title %}, "{{ unit.title }}"{% endif %}):
+{{ unit.body }}

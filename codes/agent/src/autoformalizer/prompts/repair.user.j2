@@ -1,0 +1,23 @@
+{% if dep_code %}
+Lean code already available before this code:
+```lean
+{{ dep_code }}
+```
+
+{% endif %}
+{% if hits %}
+Possibly relevant Mathlib declarations: {{ hits | join(", ") }}
+
+{% endif %}
+Original LaTeX ({{ unit.kind }}):
+{{ unit.body }}
+
+Lean code:
+```lean
+{{ draft }}
+```
+
+Lean errors (line numbers count from the first line of this code):
+{{ errors }}
+
+Return the complete fixed code.

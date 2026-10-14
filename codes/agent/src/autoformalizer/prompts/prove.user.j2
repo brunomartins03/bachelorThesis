@@ -1,0 +1,25 @@
+{% if dep_code %}
+Lean code already available before this code:
+```lean
+{{ dep_code }}
+```
+
+{% endif %}
+{% if proof %}
+Informal proof from the text:
+{{ proof }}
+
+{% endif %}
+Code to prove:
+```lean
+{{ statement }}
+```
+{% if draft %}
+
+Your previous attempt:
+```lean
+{{ draft }}
+```
+failed with:
+{{ errors }}
+{% endif %}

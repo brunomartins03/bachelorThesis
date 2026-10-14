@@ -8,6 +8,8 @@ from typing import Any, Protocol
 import httpx
 from pydantic import BaseModel, Field
 
+from autoformalizer.llm.trace import Tracer
+
 
 class LeanMessage(BaseModel):
     severity: str
@@ -114,3 +116,30 @@ class FakeLeanChecker:
 
     def health(self) -> dict[str, Any]:
         return {"status": "ok", "fake": True}
+
+
+class TracedChecker:
+    """Wraps a checker and logs every check to a :class:`Tracer`."""
+
+    def __init__(self, inner: LeanChecker, tracer: Tracer) -> None:
+        self.inner = inner
+        self.tracer = tracer
+
+    def check(self, code: str, context: Sequence[str] = ()) -> CheckResult:
+        result = self.inner.check(code, context)
+        self.tracer.log(
+            "lean",
+            code=code,
+            context_chunks=len(context),
+            ok=result.ok,
+            sorries=result.sorries,
+            errors=result.error_text(),
+            elapsed=result.elapsed,
+        )
+        return result
+
+    def search(self, query: str, limit: int = 10) -> list[str]:
+        return self.inner.search(query, limit)
+
+    def health(self) -> dict[str, Any]:
+        return self.inner.health()

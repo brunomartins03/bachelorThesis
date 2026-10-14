@@ -1,0 +1,206 @@
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from langchain_core.language_models import BaseChatModel
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
+from langchain_core.runnables import RunnableConfig
+from langgraph.checkpoint.memory import InMemorySaver
+
+from autoformalizer.config import ROLES, Role, Settings
+from autoformalizer.graph.document import build_document_graph
+from autoformalizer.graph.prove import statements
+from autoformalizer.graph.state import Deps, DocState, UnitState
+from autoformalizer.graph.unit import build_unit_graph, unit_recursion_limit
+from autoformalizer.ingest.segment import Unit
+from autoformalizer.lean.checker import CheckResult, FakeLeanChecker, LeanMessage
+from autoformalizer.llm.models import LLM
+
+FIXTURES = Path(__file__).parent / "fixtures"
+PLAN = '{"formalize": true, "name": "IsEven", "uses": [], "search": ["Even"], "notes": ""}'
+FAITHFUL = '{"faithful": true, "score": 0.9, "critique": ""}'
+UNFAITHFUL = '{"faithful": false, "score": 0.2, "critique": "wrong quantifier"}'
+ERROR = CheckResult(ok=False, messages=[LeanMessage(severity="error", data="boom", line=1)])
+
+
+def lean(code: str) -> str:
+    return f"Here you go:\n```lean\n{code}\n```"
+
+
+def make_deps(
+    replies: dict[str, list[str]],
+    rule: Callable[[str], CheckResult] | None = None,
+    **settings: Any,
+) -> tuple[Deps, FakeLeanChecker]:
+    models: dict[Role, BaseChatModel] = {
+        role: FakeListChatModel(responses=replies.get(role, ["{}"])) for role in ROLES
+    }
+    checker = FakeLeanChecker(rule, names=["Even", "Nat.even_add"])
+    return Deps(LLM(models), checker, Settings(**settings)), checker
+
+
+def unit(kind: str = "definition", body: str = "n is even if n = 2k") -> Unit:
+    return Unit(id="u001", kind=kind, env=kind, body=body)
+
+
+def run_unit(deps: Deps, u: Unit | None = None) -> UnitState:
+    graph = build_unit_graph(deps)
+    out = graph.invoke(UnitState(unit=u or unit()), {"recursion_limit": unit_recursion_limit(deps)})
+    return UnitState.model_validate(out)
+
+
+def test_unit_accepted_first_try() -> None:
+    deps, checker = make_deps(
+        {
+            "planner": [PLAN],
+            "formalizer": [lean("def IsEven (n : ℕ) : Prop := ∃ k, n = 2 * k")],
+            "judge": [FAITHFUL],
+        }
+    )
+    out = run_unit(deps)
+    assert out.status == "accepted"
+    assert out.draft == "def IsEven (n : ℕ) : Prop := ∃ k, n = 2 * k"
+    assert out.hits == ["Even", "Nat.even_add"]
+    assert out.judge is not None and out.judge.faithful
+    assert len(checker.calls) == 1
+
+
+def test_unit_repairs_then_accepts() -> None:
+    deps, checker = make_deps(
+        {
+            "planner": [PLAN],
+            "formalizer": [lean("bad")],
+            "repairer": [lean("def IsEven (n : ℕ) : Prop := True")],
+            "judge": [FAITHFUL],
+        },
+        rule=lambda code: ERROR if code == "bad" else CheckResult(ok=True),
+    )
+    out = run_unit(deps)
+    assert out.status == "accepted"
+    assert out.repairs == 1 and out.attempts == 2
+    assert out.errors == ["error: line 1, col None: boom"]
+
+
+def test_unit_fails_after_budget() -> None:
+    deps, checker = make_deps(
+        {"planner": [PLAN], "formalizer": [lean("bad")], "repairer": [lean("bad")]},
+        rule=lambda code: ERROR,
+    )
+    out = run_unit(deps)
+    assert out.status == "failed"
+    assert out.repairs == deps.settings.budgets.repairs
+    assert len(checker.calls) == deps.settings.budgets.repairs + 1
+    assert "boom" in out.reason
+
+
+def test_unit_rejects_axioms_and_empty_replies_without_lean() -> None:
+    deps, checker = make_deps(
+        {
+            "planner": [PLAN],
+            "formalizer": [lean("axiom cheat : False")],
+            "repairer": ["<think>no code</think>", lean("def X : ℕ := 1")],
+            "judge": [FAITHFUL],
+        }
+    )
+    out = run_unit(deps)
+    assert out.status == "accepted"
+    assert [c for c, _ in checker.calls] == ["def X : ℕ := 1"]
+    assert out.repairs == 2
+
+
+def test_unit_redrafts_after_unfaithful_verdict() -> None:
+    deps, _ = make_deps(
+        {
+            "planner": [PLAN],
+            "formalizer": [lean("def A : ℕ := 1"), lean("def B : ℕ := 2")],
+            "judge": [UNFAITHFUL, FAITHFUL],
+        }
+    )
+    out = run_unit(deps)
+    assert out.status == "accepted"
+    assert out.redrafts == 1 and out.draft == "def B : ℕ := 2"
+
+
+def test_unit_accepts_unfaithful_when_out_of_redrafts() -> None:
+    deps, _ = make_deps(
+        {"planner": [PLAN], "formalizer": [lean("def A : ℕ := 1")], "judge": [UNFAITHFUL]},
+        budgets={"redrafts": 0},
+    )
+    out = run_unit(deps)
+    assert out.status == "accepted"
+    assert out.judge is not None and not out.judge.faithful
+
+
+def test_unit_skips_remarks_and_survives_garbage_plans() -> None:
+    deps, checker = make_deps({})
+    assert run_unit(deps, unit(kind="remark")).status == "skipped"
+    assert checker.calls == []
+
+    deps, _ = make_deps(
+        {"planner": ["not json"], "formalizer": [lean("def A : ℕ := 1")]}, judge=False
+    )
+    assert run_unit(deps).status == "accepted"
+
+
+def test_document_graph_end_to_end_with_fakes() -> None:
+    def rule(code: str) -> CheckResult:
+        return CheckResult(ok=True, sorries=code.count("sorry"))
+
+    deps, checker = make_deps(
+        {
+            "planner": [PLAN],
+            "formalizer": [
+                lean("def IsEven (n : ℕ) : Prop := ∃ k, n = 2 * k"),
+                lean("theorem sum_even (m n : ℕ) : IsEven (m + n) := by sorry"),
+                lean("theorem sq_even (n : ℕ) : IsEven (n ^ 2) := by sorry"),
+            ],
+            "judge": [FAITHFUL],
+            "prover": [
+                lean("theorem sum_even (m n : ℕ) : IsEven (m + n) := by omega"),
+                lean("theorem other : True := trivial"),  # changes the statement: rejected
+            ],
+        },
+        rule=rule,
+        budgets={"proof_attempts": 1},
+    )
+    graph = build_document_graph(deps, InMemorySaver())
+    config: RunnableConfig = {"configurable": {"thread_id": "t"}, "recursion_limit": 200}
+    out = DocState.model_validate(
+        graph.invoke(DocState(source=str(FIXTURES / "small_paper.tex")), config)
+    )
+    statuses = {r.name: r.status for r in out.results.values()}
+    assert statuses == {
+        "Definition def:even": "accepted",
+        "Lemma lem:sum": "accepted",
+        "Remark u003": "skipped",
+        "Theorem thm:square": "accepted",
+    }
+    assert out.results["u002"].proved and out.results["u002"].sorries == 0
+    assert not out.results["u004"].proved
+    assert out.lean_file.startswith("import Mathlib\nset_option autoImplicit false")
+    assert "by omega" in out.lean_file and "## Remark" not in out.lean_file
+    assert out.final is not None and out.final.ok
+    # The theorem is checked after the definition and the (unproved) lemma.
+    sq_call = next(ctx for code, ctx in checker.calls if code.startswith("theorem sq_even"))
+    assert len(sq_call) == 2
+
+
+def test_document_records_failed_units_as_comments() -> None:
+    deps, _ = make_deps(
+        {"planner": [PLAN], "formalizer": [lean("def Broken := oops")], "repairer": [lean("x")]},
+        rule=lambda code: ERROR if "oops" in code or code == "x" else CheckResult(ok=True),
+        prove=False,
+    )
+    graph = build_document_graph(deps)
+    out = DocState.model_validate(
+        graph.invoke(DocState(source="<snippet>", text=(FIXTURES / "snippet_def.tex").read_text()))
+    )
+    assert out.results["u001"].status == "failed"
+    assert "/- FAILED: error: line 1, col None: boom" in out.lean_file
+
+
+def test_statements_ignore_proofs() -> None:
+    a = "theorem t (n : ℕ) :\n  n = n := by sorry\ndef f : ℕ := 1"
+    b = "theorem t (n : ℕ) : n = n := by\n  rfl\ndef f : ℕ := 1"
+    assert statements(a) == statements(b) == ["theorem t (n : ℕ) : n = n", "def f : ℕ"]
+    assert statements("theorem t (n : ℤ) : n = n := rfl") != statements(a)[:1]

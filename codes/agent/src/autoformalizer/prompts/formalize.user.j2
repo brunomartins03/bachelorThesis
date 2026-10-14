@@ -1,0 +1,40 @@
+{% if macros %}
+LaTeX macros of the document:
+{{ macros }}
+
+{% endif %}
+{% if dep_code %}
+Lean code already available (you may use these declarations; do not repeat them):
+```lean
+{{ dep_code }}
+```
+
+{% endif %}
+{% if failed_deps %}
+These earlier pieces could not be formalized, so they are NOT available; formalize without them (use Mathlib notions instead): {{ failed_deps | join(", ") }}
+
+{% endif %}
+{% if hits %}
+Possibly relevant Mathlib declarations: {{ hits | join(", ") }}
+
+{% endif %}
+{% if notes %}
+Plan: {{ notes }}
+
+{% endif %}
+{% if prose %}
+Surrounding text:
+{{ prose }}
+
+{% endif %}
+Formalize this {{ unit.kind }}{% if unit.title %} ("{{ unit.title }}"){% endif %}{% if name %}, main declaration name `{{ name }}`{% endif %}:
+{{ unit.body }}
+{% if critique %}
+
+A previous formalization was judged unfaithful:
+```lean
+{{ previous }}
+```
+Critique: {{ critique }}
+Write a corrected formalization.
+{% endif %}

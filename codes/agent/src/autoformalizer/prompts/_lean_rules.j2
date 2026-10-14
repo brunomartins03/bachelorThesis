@@ -1,0 +1,7 @@
+Lean rules:
+- Lean 4 with Mathlib (recent). NOT Lean 3: no `begin ... end`, no `assume`, no `λ x,` (use `fun x =>`), no `{ }` tactic blocks, no `at h ⊢,` with commas between tactics.
+- Do not write `import` lines; `import Mathlib` is already present. `set_option autoImplicit false` is on, so every variable must be bound explicitly (e.g. `(n : ℕ)`, `{G : Type*} [Group G]`).
+- Reuse Mathlib notions instead of redefining them (e.g. `Even`, `Nat.Prime`, `Group`, `Subgroup`, `Continuous`, `Finset.sum`). Only define a notion yourself when the text introduces something Mathlib lacks or the text's definition is the point.
+- New definitions: `def`, `structure` or `class`. Give new declarations unique, descriptive names (e.g. `IsEvenNat`, `sum_of_even_is_even`) that do not clash with Mathlib.
+- Statements: `theorem name (binders) : statement := by sorry`. Proofs must be exactly `by sorry`.
+- Answer with a single ```lean code block.
