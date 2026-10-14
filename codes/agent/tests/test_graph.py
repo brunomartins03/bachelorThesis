@@ -9,7 +9,6 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from autoformalizer.config import ROLES, Role, Settings
 from autoformalizer.graph.document import build_document_graph
-from autoformalizer.graph.prove import statements
 from autoformalizer.graph.state import Deps, DocState, UnitState
 from autoformalizer.graph.unit import build_unit_graph, unit_recursion_limit
 from autoformalizer.ingest.segment import Unit
@@ -199,8 +198,58 @@ def test_document_records_failed_units_as_comments() -> None:
     assert "/- FAILED: error: line 1, col None: boom" in out.lean_file
 
 
-def test_statements_ignore_proofs() -> None:
-    a = "theorem t (n : ℕ) :\n  n = n := by sorry\ndef f : ℕ := 1"
-    b = "theorem t (n : ℕ) : n = n := by\n  rfl\ndef f : ℕ := 1"
-    assert statements(a) == statements(b) == ["theorem t (n : ℕ) : n = n", "def f : ℕ"]
-    assert statements("theorem t (n : ℤ) : n = n := rfl") != statements(a)[:1]
+def test_unit_keeps_compiling_draft_when_redraft_fails() -> None:
+    deps, _ = make_deps(
+        {
+            "planner": [PLAN],
+            "formalizer": [lean("def A : ℕ := 1"), lean("bad")],
+            "repairer": [lean("bad")],
+            "judge": [UNFAITHFUL],
+        },
+        rule=lambda code: ERROR if code == "bad" else CheckResult(ok=True),
+    )
+    out = run_unit(deps)
+    assert out.status == "accepted"
+    assert out.draft == "def A : ℕ := 1"
+    assert out.judge is not None and out.judge.faithful is False
+    assert "kept the earlier draft" in out.reason
+
+
+def test_unit_drops_repeated_earlier_declarations() -> None:
+    deps, checker = make_deps(
+        {
+            "planner": [PLAN],
+            "formalizer": [
+                lean(
+                    "/-- even -/\ndef IsEven (n : ℕ) : Prop := True\ntheorem t : IsEven 2 := sorry"
+                )
+            ],
+        },
+        judge=False,
+    )
+    graph = build_unit_graph(deps)
+    state = UnitState(unit=unit("theorem"), context=["def IsEven (n : ℕ) : Prop := True"])
+    out = UnitState.model_validate(graph.invoke(state))
+    assert out.status == "accepted"
+    assert checker.calls[0][0] == "theorem t : IsEven 2 := sorry"
+
+
+def test_unit_falls_back_to_sorry_proofs_and_rejects_repetition() -> None:
+    proof = "theorem t (n : ℕ) : n = n := by\n  cases n with a b"
+    deps, checker = make_deps(
+        {"planner": [PLAN], "formalizer": [lean(proof)]},
+        rule=lambda code: CheckResult(ok="cases" not in code, sorries=code.count("sorry")),
+        judge=False,
+    )
+    out = run_unit(deps, unit("theorem"))
+    assert out.status == "accepted" and out.draft == "theorem t (n : ℕ) : n = n := by sorry"
+    assert len(checker.calls) == 2
+
+    junk = "theorem t : True := by\n  rw [" + "mul_eq, " * 500
+    deps, checker = make_deps(
+        {"planner": [PLAN], "formalizer": [lean(junk)], "repairer": [lean("def A : ℕ := 1")]},
+        judge=False,
+    )
+    out = run_unit(deps, unit("theorem"))
+    assert out.status == "accepted" and "degenerate" in out.errors[0]
+    assert [c for c, _ in checker.calls] == ["def A : ℕ := 1"]

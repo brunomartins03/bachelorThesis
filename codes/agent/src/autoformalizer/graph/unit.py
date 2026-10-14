@@ -10,6 +10,7 @@ analyze ─▶ gather ─▶ draft ─▶ check ─┬─ ok ──▶ judge ─
 
 from __future__ import annotations
 
+import zlib
 from typing import Any
 
 from langgraph.graph import END, START, StateGraph
@@ -17,6 +18,7 @@ from langgraph.graph.state import CompiledStateGraph
 
 from autoformalizer.graph.state import Analysis, Deps, Judgement, UnitState
 from autoformalizer.lean.checker import CheckResult, LeanMessage
+from autoformalizer.lean.decls import declared_names, drop_redeclared, sorry_proofs
 from autoformalizer.llm.extract import extract_json, extract_lean
 
 Update = dict[str, Any]
@@ -87,13 +89,22 @@ def build_unit_graph(deps: Deps) -> CompiledStateGraph[UnitState, None, UnitStat
         return {"draft": extract_lean(reply), "attempts": state.attempts + 1, "judge": None}
 
     def check(state: UnitState) -> Update:
-        problem = _sanity(state.draft)
+        # Small models often repeat the earlier code they were shown.
+        draft = drop_redeclared(state.draft, declared_names("\n".join(state.context)))
+        problem = _sanity(draft)
         if problem:
             result = CheckResult(ok=False, messages=[LeanMessage(severity="error", data=problem)])
         else:
-            result = lean.check(state.draft, state.context)
+            result = lean.check(draft, state.context)
+            # Proofs belong to the proving stage: a statement that compiles with
+            # `sorry` proofs is a success here.
+            sorried = sorry_proofs(draft)
+            if not result.ok and sorried != draft:
+                retry = lean.check(sorried, state.context)
+                if retry.ok:
+                    draft, result = sorried, retry
         errors = state.errors if result.ok else [*state.errors, result.error_text()]
-        return {"check": result, "errors": errors}
+        return {"draft": draft, "check": result, "errors": errors}
 
     def after_check(state: UnitState) -> str:
         assert state.check is not None
@@ -127,6 +138,13 @@ def build_unit_graph(deps: Deps) -> CompiledStateGraph[UnitState, None, UnitStat
             verdict = Judgement.model_validate(data) if data else Judgement(critique="no verdict")
         except ValueError:
             verdict = Judgement(critique="unparsable verdict")
+        if verdict.faithful is False:
+            return {
+                "judge": verdict,
+                "best": state.draft,
+                "best_check": state.check,
+                "best_judge": verdict,
+            }
         return {"judge": verdict}
 
     def after_judge(state: UnitState) -> str:
@@ -142,6 +160,14 @@ def build_unit_graph(deps: Deps) -> CompiledStateGraph[UnitState, None, UnitStat
         return {"status": "accepted"}
 
     def fail(state: UnitState) -> Update:
+        if state.best:
+            return {
+                "status": "accepted",
+                "draft": state.best,
+                "check": state.best_check,
+                "judge": state.best_judge,
+                "reason": "redraft did not compile; kept the earlier draft judged unfaithful",
+            }
         reason = state.check.error_text(3) if state.check else "no draft"
         return {"status": "failed", "reason": reason}
 
@@ -182,6 +208,8 @@ def _sanity(code: str) -> str:
     """A reason to reject ``code`` without running Lean, or an empty string."""
     if not code.strip():
         return "the reply contained no Lean code"
+    if len(code) > 2000 and len(zlib.compress(code.encode())) < len(code) / 12:
+        return "the reply was degenerate (the same text repeated over and over); write it again"
     if any(line.lstrip().startswith("axiom ") for line in code.splitlines()):
         return "`axiom` is not allowed; state results as `theorem ... := by sorry`"
     return ""

@@ -22,7 +22,9 @@ class ModelSpec(BaseModel):
     api_key_env: str | None = None
     temperature: float = 0.2
     max_tokens: int | None = None
-    extra: dict[str, Any] = Field(default_factory=lambda: {"reasoning": False, "num_ctx": 16384})
+    extra: dict[str, Any] = Field(
+        default_factory=lambda: {"reasoning": False, "num_ctx": 16384, "num_predict": 4096}
+    )
 
 
 class ModelsConfig(BaseModel):

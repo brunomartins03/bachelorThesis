@@ -9,6 +9,8 @@ from autoformalizer.ingest.segment import Document
 
 MATHLIB_REV = "v4.35.0"
 LEAN_TOOLCHAIN = "leanprover/lean4:v4.35.0"
+MAX_FAILED_DRAFT = 3000
+"""Characters of a failed unit's last draft kept (commented out) in the Lean file."""
 
 
 def accepted_chunks(order: list[str], results: dict[str, UnitResult]) -> list[str]:
@@ -30,8 +32,8 @@ def assemble_body(doc: Document, order: list[str], results: dict[str, UnitResult
         if r.status == "accepted":
             parts.append(f"{doc_comment}\n{r.lean}")
         else:
-            reason = r.reason.replace("-/", "- /")
-            draft = r.lean.replace("-/", "- /")
+            reason = _uncomment(r.reason)
+            draft = _uncomment(r.lean[:MAX_FAILED_DRAFT])
             parts.append(f"{doc_comment}\n/- FAILED: {reason}\n\n{draft}\n-/")
     return "\n\n".join(parts) + "\n"
 
@@ -53,3 +55,8 @@ def write_package(out: Path, file_text: str) -> Path:
     main = out / "Autoformalized.lean"
     main.write_text(file_text)
     return main
+
+
+def _uncomment(text: str) -> str:
+    """Make ``text`` safe inside a Lean block comment (they nest, so break both delimiters)."""
+    return text.replace("/-", "/ -").replace("-/", "- /")

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
 from langgraph.graph import END, START, StateGraph
@@ -11,15 +10,10 @@ from langgraph.graph.state import CompiledStateGraph
 from autoformalizer.graph.state import Deps, ProveState
 from autoformalizer.graph.unit import fit_tail
 from autoformalizer.lean.checker import CheckResult, LeanMessage
+from autoformalizer.lean.decls import statements
 from autoformalizer.llm.extract import extract_lean
 
 Update = dict[str, Any]
-
-_DECL = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable)\s+)*"
-    r"(theorem|lemma|def|abbrev|instance|structure|class|inductive|example)\b",
-    re.MULTILINE,
-)
 
 
 def build_prove_graph(deps: Deps) -> CompiledStateGraph[ProveState, None, ProveState, ProveState]:
@@ -61,15 +55,3 @@ def build_prove_graph(deps: Deps) -> CompiledStateGraph[ProveState, None, ProveS
     g.add_edge("attempt", "check")
     g.add_conditional_edges("check", after_check, ["attempt", END])
     return g.compile()
-
-
-def statements(code: str) -> list[str]:
-    """Each declaration's header up to its first ``:=``, whitespace-normalized."""
-    out = []
-    starts = [m.start() for m in _DECL.finditer(code)]
-    for i, start in enumerate(starts):
-        end = starts[i + 1] if i + 1 < len(starts) else len(code)
-        decl = code[start:end]
-        header = decl.split(":=", 1)[0]
-        out.append(" ".join(header.split()))
-    return out

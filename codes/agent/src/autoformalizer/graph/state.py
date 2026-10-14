@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from autoformalizer.config import Settings
 from autoformalizer.ingest.segment import Document, Unit
-from autoformalizer.lean.checker import CheckResult, LeanChecker
+from autoformalizer.lean.checker import CheckResult, LeanChecker, LeanMessage
 from autoformalizer.llm.models import LLM
 
 Status = Literal["pending", "accepted", "failed", "skipped"]
@@ -68,6 +68,10 @@ class UnitState(BaseModel):
     redrafts: int = 0
     attempts: int = 0
     judge: Judgement | None = None
+    best: str = ""
+    """Last draft that compiled but was judged unfaithful: the fallback if redrafting fails."""
+    best_check: CheckResult | None = None
+    best_judge: Judgement | None = None
     errors: list[str] = Field(default_factory=list)
     status: Status = "pending"
     reason: str = ""
@@ -111,3 +115,22 @@ class DocState(BaseModel):
     prove_queue: list[str] | None = None
     lean_file: str = ""
     final: CheckResult | None = None
+
+
+CHECKPOINT_TYPES = [
+    (cls.__module__, cls.__name__)
+    for cls in (
+        Analysis,
+        CheckResult,
+        DocState,
+        Document,
+        EarlierUnit,
+        Judgement,
+        LeanMessage,
+        ProveState,
+        Unit,
+        UnitResult,
+        UnitState,
+    )
+]
+"""Our types that LangGraph may deserialize from checkpoints."""
