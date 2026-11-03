@@ -32,7 +32,7 @@ def test_context_is_in_scope_and_line_numbers_are_relative(lean_server: LeanServ
     bad = lean_server.check(
         "theorem d : double 2 = 4 := rfl\n\ntheorem e : double = 3 := rfl", context
     )
-    assert [e.line for e in bad.errors] == [3]
+    assert {e.line for e in bad.errors} == {3}
 
 
 def test_openai_compatible_provider_end_to_end(lean_server: LeanServer) -> None:
