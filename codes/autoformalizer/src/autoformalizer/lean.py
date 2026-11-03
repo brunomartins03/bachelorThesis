@@ -62,7 +62,8 @@ class CheckResult:
 
     @property
     def uses_sorry(self) -> bool:
-        return any(_SORRY_RE.search(d.message) for d in self.diagnostics)
+        """Whether the candidate itself uses ``sorry`` (earlier statements in the context may)."""
+        return any(_SORRY_RE.search(d.message) for d in self.diagnostics if d.line >= 1)
 
     def feedback(self, max_chars: int = 4000) -> str:
         """Errors (else warnings) formatted for the LLM, truncated to ``max_chars``."""

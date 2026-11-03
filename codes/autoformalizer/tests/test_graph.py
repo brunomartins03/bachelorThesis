@@ -81,3 +81,10 @@ def test_empty_document(stub_checker: StubChecker) -> None:
     )
     assert out.get("results", []) == []
     assert out["lean_file"].startswith("import Mathlib")
+
+
+def test_sorry_in_context_does_not_count_against_the_unit(stub_checker: StubChecker) -> None:
+    graph = build_unit_graph(_llm("def r : ℕ := 1"), stub_checker)
+    task = Task(latex="x", level="definition", lean_context="theorem s : True := sorry")
+    record = run_unit(graph, task, max_attempts=1)
+    assert record["status"] == "success"
