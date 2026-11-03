@@ -1,0 +1,34 @@
+\chapter{Groups}
+
+\section{Basic facts}
+
+Let $G$ be a group with identity $e$.
+
+\begin{lemma}\label{lem:inverse-unique}
+For all $a, b \in G$, if $ab = e$ then $b = a^{-1}$.
+\end{lemma}
+\begin{proof}
+Multiply $ab = e$ on the left by $a^{-1}$.
+\end{proof}
+
+\begin{lemma}
+For all $a, b \in G$, $(ab)^{-1} = b^{-1} a^{-1}$.
+\end{lemma}
+\begin{proof}
+We have $(ab)(b^{-1}a^{-1}) = e$, so the claim follows from Lemma~\ref{lem:inverse-unique}.
+\end{proof}
+
+\section{Exponent two}
+
+\begin{definition}
+A group $G$ has \emph{exponent two} if $g^2 = e$ for every $g \in G$.
+\end{definition}
+
+\begin{proposition}\label{prop:exp-two-abelian}
+Every group of exponent two is abelian.
+\end{proposition}
+\begin{proof}
+Every element is its own inverse, so $ab = (ab)^{-1} = b^{-1}a^{-1} = ba$.
+\end{proof}
+
+\input{chapters/groups_finite}

@@ -1,0 +1,26 @@
+\chapter{Sequences of real numbers}
+
+\begin{definition}
+A sequence $(a_n)$ of real numbers \emph{converges} to $L \in \R$ if for every $\varepsilon > 0$
+there is $N$ such that $\abs{a_n - L} < \varepsilon$ for all $n \ge N$.
+\end{definition}
+
+\begin{lemma}
+If $(a_n)$ converges to $L$ and to $M$, then $L = M$.
+\end{lemma}
+\begin{proof}
+For $\varepsilon > 0$ pick $n$ large enough that $\abs{a_n - L} < \varepsilon/2$ and
+$\abs{a_n - M} < \varepsilon/2$. Then $\abs{L - M} < \varepsilon$. Since $\varepsilon$ was arbitrary, $L = M$.
+\end{proof}
+
+\begin{theorem}
+If $(a_n)$ converges to $L$ and $(b_n)$ converges to $M$, then $(a_n + b_n)$ converges to $L + M$.
+\end{theorem}
+\begin{proof}
+Given $\varepsilon > 0$, choose $N$ such that $\abs{a_n - L} < \varepsilon/2$ and
+$\abs{b_n - M} < \varepsilon/2$ for $n \ge N$, and use the triangle inequality.
+\end{proof}
+
+\begin{theorem}[Monotone convergence]
+Every bounded, non-decreasing sequence of real numbers converges.
+\end{theorem}

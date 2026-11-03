@@ -1,0 +1,23 @@
+\documentclass{report}
+\usepackage{amsmath,amssymb,amsthm}
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+
+\title{A Miniature Thesis}
+\author{Test Author}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\include{chapters/groups}
+\include{chapters/sequences}
+
+\end{document}
