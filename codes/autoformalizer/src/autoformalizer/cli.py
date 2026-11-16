@@ -86,16 +86,21 @@ def _cmd_check_env(args: argparse.Namespace) -> int:
 def _cmd_formalize(args: argparse.Namespace) -> int:
     latex = sys.stdin.read() if args.latex == "-" else args.latex
     task = Task(latex=latex, level=args.level, proof=args.proof)
+    start = time.monotonic()
     with _checker(args) as checker:
         record = run_unit(
             build_unit_graph(make_llm(_llm_spec(args)), checker), task, args.max_attempts
         )
+    seconds = time.monotonic() - start
+    llm_seconds = sum(a["llm_seconds"] for a in record["attempts"])
+    lean_seconds = sum(a["lean_seconds"] for a in record["attempts"])
     if args.json:
         print(json.dumps(record, indent=2, ensure_ascii=False))
     else:
         print(record["code"] or record.get("error", ""))
         print(
-            f"-- status: {record['status']} after {len(record['attempts'])} attempt(s)",
+            f"-- status: {record['status']} after {len(record['attempts'])} attempt(s) "
+            f"in {seconds:.1f}s (llm {llm_seconds:.1f}s, lean {lean_seconds:.1f}s)",
             file=sys.stderr,
         )
     return 0 if record["status"] == "success" else 1
