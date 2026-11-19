@@ -103,8 +103,7 @@ List anything I should double-check or might easily miss, such as:
 - fields where categorization was difficult
 
 OUTPUT FORMAT
-Return a single JSON object and nothing else. Use this structure for each extracted field:
-{"value": ..., "basis": "stated" | "inferred", "evidence": "...", "location": "...", "confidence": "high" | "medium" | "low", "justification": "..."}
+Return a single markdown file in @results using the template described in @template.md 
 
 Top-level keys:
 bibliographic (title, authors, year_first_version, venue, venue_type, peer_review_status, arxiv_id, doi),
