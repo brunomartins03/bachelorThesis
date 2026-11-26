@@ -98,17 +98,31 @@ missing ones tell us the string needs revision.
 - Written in English
 - Full text accessible
 
-### Exclusion
-- Not about translating informal → formal mathematics (e.g., NL-to-code synthesis unrelated to math,
-  general theorem-proving without a formalization/translation component)
-- Purely *informalization* (formal → informal) with no autoformalization component
-- Duplicate/overlapping publications — keep the most complete version; if a preprint has a later
-  peer-reviewed version, keep the peer-reviewed one but note the preprint's earlier date if relevant
-  to timeline analysis (RQ3)
-- Secondary/tertiary studies (existing surveys/SoKs on autoformalization) — tracked separately for
-  your Related Work section, not counted as primary studies
-- Non-English studies
-- Full text unavailable
+### Exclusion (codes used in the extraction files)
+- **E1** — Not about translating informal → formal mathematics (e.g., NL-to-code synthesis unrelated
+  to math, translation of non-mathematical reasoning into logic programs, general theorem-proving
+  without a formalization/translation component)
+- **E2** — Purely *informalization* (formal → informal) with no autoformalization component
+- **E3** — Autoformalization appears only as an unevaluated pipeline step (e.g., a prover paper that
+  autoformalizes statements to create training data but never evaluates or describes that step)
+- **E4** — Secondary/tertiary studies (existing surveys/SoKs/reviews on autoformalization) — tracked
+  separately in a **Related Work list**, not counted as primary studies and not mixed into the
+  primary-study tables
+- **E5** — Outside the date range (first version before Jan 2022 or after the search date)
+- **E6** — Non-English studies
+- **E7** — Full text unavailable
+
+Every screened record, including those excluded at title/abstract or full-text level, is logged with
+its exclusion code so the PRISMA-ScR flow counts are complete.
+
+### Duplicates and versions
+Duplicate/overlapping publications — keep the most complete version. If a preprint has a later
+peer-reviewed version, keep the peer-reviewed one, but record the preprint's earlier date as
+`year_first_version` (RQ3 timeline). Because extraction is restricted to the attached PDF (see
+Section 7), **version resolution is a separate researcher step done before extraction**: check
+DBLP / OpenReview / ACL Anthology / publisher page, attach the peer-reviewed PDF to Zotero when one
+exists, and correct the Zotero record (item type, venue, date, DOI). Venue and peer-review status in
+the extraction file must then agree with the attached PDF.
 
 ### Borderline case — resolved
 Papers that introduce *only* a dataset/benchmark for autoformalization (e.g., a new formalized
@@ -133,38 +147,131 @@ evaluation.
 
 ## 7. Data Extraction Form
 
-| Data item | Value | Maps to |
-|---|---|---|
-| Study ID | Integer | — |
-| Title / Authors / Year | — | RQ3 |
-| Venue + type (journal/conference/workshop/preprint) | — | RQ3 |
-| Peer-review status | Peer-reviewed / Preprint-only | RQ3 |
-| AI strategy | Prompting / Fine-tuning / Agentic / RAG / RL / Neuro-symbolic / Hybrid | RQ1 |
-| Granularity level | Expression / Lemma / Theorem / Proof / Section / Full paper-thesis | RQ2 |
-| Target formal system | Lean 4 / Lean 3 / Isabelle/HOL / Coq / Rocq / Metamath / HOL Light / ACL2 / Other | RQ4 |
-| Dataset(s)/benchmark(s) used | e.g., MiniF2F, ProofNet, custom | RQ4 |
-| Evaluation metric(s) | Compilation success, pass@k, similarity, human eval | RQ4 |
-| Human-in-the-loop degree | Fully automatic / Semi-automatic / Human-verified | RQ4 |
-| Research type (Wieringa) | Evaluation / Validation / Solution proposal / Philosophical / Experience / Opinion | classification |
-| Research method | Case study / Experiment / Survey / Simulation / Math. analysis / Prototyping | classification |
-| Quality checklist score | (see Section 6) | quality |
-| Notes / identified gaps | free text | RQ5 |
+Extraction is done per paper into `results/<StudyID>_<slug>.md` following `instructions.md`
+(codebook) and `template.md`. The attached PDF is the **only** source: no outside knowledge about
+the paper, its authors or later versions (version questions are resolved beforehand, Section 5).
+Every field records value, stated/inferred, evidence (excerpt + location) and confidence.
+
+**Cell rule:** a field holds only values from its controlled set (one per cell; multi-valued fields
+list several). Qualifiers such as "(inferred)", "(training only)", "(leaning include)" go in the
+evidence/notes column, never inside the value. Values that fit no category use
+`Other: <short description>`.
+
+### 7.1 Fields and controlled values
+
+| Data item | Controlled values | Multi | Maps to |
+|---|---|---|---|
+| Study ID | Integer = numeric prefix of the results file (stable, never renumbered) | — | — |
+| Title / Authors / `year_first_version` | free text / year | — | RQ3 |
+| Venue | free text (e.g., "ICLR 2024", "EMNLP 2024 (main)") | — | RQ3 |
+| `venue_type` | journal \| conference \| workshop \| preprint | — | RQ3 |
+| `peer_review_status` | peer-reviewed \| preprint-only | — | RQ3 |
+| arXiv ID / DOI | identifier or "not reported" (check Zotero record too) | — | — |
+| Eligibility decision | include \| exclude \| borderline (+ exclusion codes E1–E7) | — | selection |
+| `paper_type` | method \| resource \| method+resource \| evaluation-only | — | classification |
+| `ai_strategy` | prompting \| fine-tuning \| reinforcement-learning \| retrieval-augmented \| fixed-pipeline-with-feedback \| agentic \| multi-agent \| neuro-symbolic \| pre-LLM neural | ✓ | RQ1 |
+| Models used | name; open \| closed \| not reported; size | ✓ | RQ1 |
+| `feedback_signals` | none \| compiler/type-checker errors \| back-translation consistency \| semantic equivalence check \| proof search/prover result \| LLM critic/judge \| human feedback | ✓ | RQ1 |
+| `context_handling` | free text, or "none" | — | RQ1/RQ5 |
+| `formalized_object` | expression/formula \| definition \| theorem/lemma statement \| proof \| Other | ✓ | RQ2 |
+| `scope` | single item \| set of independent problems \| section/chapter \| whole document | — | RQ2 |
+| **`granularity_level`** (derived) | see Section 7.2 | ✓ | RQ2 |
+| `input_domain` | competition math \| textbook/undergraduate \| graduate/research-level \| mixed \| other | — | RQ2 |
+| `input_format` | natural language \| LaTeX \| PDF \| other | ✓ | RQ2 |
+| `target_formal_system` | Lean 4 \| Lean 3 \| Isabelle/HOL \| Coq/Rocq \| Metamath \| HOL Light \| ACL2 \| Other | ✓ | RQ4 |
+| `libraries_used` | e.g., Mathlib, Archive of Formal Proofs, "none" | ✓ | RQ4 |
+| `datasets_benchmarks` | canonical name (Section 7.3) + existing \| introduced by this paper | ✓ | RQ4 |
+| `evaluation_types` | syntactic \| semantic-automatic \| semantic-human \| downstream | ✓ | RQ4 |
+| `metrics` | free text list (e.g., compilation rate, pass@k, BEq, BLEU-4) | ✓ | RQ4 |
+| `headline_results` | free text, with benchmark | — | RQ4 |
+| `human_in_the_loop` | fully automatic \| human assists during generation \| human only in evaluation | — | RQ4 |
+| `research_type` (Wieringa) | validation research \| evaluation research \| solution proposal \| philosophical \| opinion \| experience report | — | classification |
+| `research_method` | controlled experiment/benchmark evaluation \| case study \| survey \| simulation \| mathematical analysis \| prototyping \| other | — | classification |
+| `quality_checklist` | q1 yes\|partial\|no; q2 yes\|no; q3 yes\|no (Section 6) | — | quality |
+| `artifacts_released` | code / data / models with URL, or "not released" | ✓ | quality |
+| Limitations / future work / `document_level_relevance` / reviewer flags | free text | — | RQ5 |
+| `candidate_keywords` | 5–10 keywords | ✓ | Section 8 |
+
+**Correspondence with the original RQ1/RQ4 categories** (used when reporting):
+
+| Original category | Codebook value(s) |
+|---|---|
+| Prompting | prompting |
+| Fine-tuning | fine-tuning |
+| RL | reinforcement-learning |
+| RAG | retrieval-augmented |
+| Agentic | agentic, multi-agent (reported separately and jointly) |
+| Neuro-symbolic | neuro-symbolic |
+| *(new)* Fixed pipeline | fixed-pipeline-with-feedback |
+| *(new)* Pre-LLM neural | pre-LLM neural |
+| Hybrid | **derived, not coded**: a study with ≥ 2 `ai_strategy` values |
+| HITL: Fully automatic | fully automatic **and** human only in evaluation (generation is automatic in both) |
+| HITL: Semi-automatic | human assists during generation |
+| Research method: Experiment | controlled experiment/benchmark evaluation |
+
+### 7.2 Granularity level (derived field)
+
+The original single "Granularity level" mixed two independent things: *what* is formalized (unit)
+and *how much* of a source is formalized together (scope). They are coded separately as
+`formalized_object` and `scope`, and `granularity_level` is **derived** from them by a fixed rule,
+so it is never coded by hand:
+
+1. If `scope` = **whole document** → `granularity_level` = **Document** (paper/thesis/book).
+2. Else if `scope` = **section/chapter** → `granularity_level` = **Section**.
+3. Else (single item / set of independent problems), map each `formalized_object` value:
+   expression/formula → **Expression**; definition → **Definition**;
+   theorem/lemma statement → **Statement**; proof → **Proof**; Other → **Other**.
+   A study formalizing several object types gets several levels.
+
+Ordered scale: Expression < Definition < Statement < Proof < Section < Document.
+"Lemma" and "Theorem" from the original scale are merged into **Statement** (papers do not
+distinguish them systematically). Section and Document are the levels relevant to RQ5.
+
+### 7.3 Coding rules (consistency decisions)
+
+- **Resource flag:** `paper_type` includes *resource* when the paper presents a new dataset or
+  benchmark as a named contribution, whether or not it is released; release status goes in
+  `artifacts_released`.
+- **Syntactic vs. downstream:** checking that a produced artifact (statement *or* proof)
+  compiles/type-checks is *syntactic*; using a prover to try to prove a produced statement, or
+  using the formalization for another task, is *downstream*.
+- **Neuro-symbolic** (ai_strategy) requires a symbolic reasoning component inside the *generation
+  method* (e.g., symbolic equivalence used for candidate selection, grammar-constrained decoding,
+  a solver). Symbolic equivalence used only as an evaluation metric (e.g., BEq, BEq+) is coded in
+  `evaluation_types` (semantic-automatic), not in `ai_strategy`. Heuristic text/rule post-fixes
+  are not neuro-symbolic (record in notes).
+- **Retrieval-augmented** requires automatic retrieval. Context the authors select by hand is
+  recorded in `context_handling`, and a human choosing context during generation sets
+  `human_in_the_loop` = human assists during generation.
+- **Model openness:** record open/closed only when the paper states it or links weights;
+  otherwise "not reported".
+- **Fixed pipeline vs. agentic:** agentic only if the model itself decides its next action/tool
+  call over multiple steps while keeping state; otherwise fixed-pipeline-with-feedback.
+- **Canonical dataset names:** miniF2F, ProofNet, Lean Workbook, ProofNet#, FormL4, Con-NF,
+  MATH, GSM8K, … (use the spelling of the original paper; add new ones to this list).
+- **Cross-references:** extraction files refer to other studies by Study ID *and* short name;
+  claims about other papers are not allowed in extraction fields (only the attached paper is a source).
+- **Date range** for E5: Jan 2022 – search date (2026).
 
 ## 8. Classification Scheme
 
 **Topic-independent facets** (per guideline recommendation): venue type, research type, research method.
 
-**Topic-specific facets** (emergent via keywording on abstracts — open coding, then grouped):
-- Granularity level (expression → whole document)
-- AI strategy/technique category
+**Topic-specific facets** (initial categories fixed in Section 7; refined through keywording of
+`candidate_keywords`, open coding, then grouped — new categories are added to Section 7 and
+re-applied to all studies):
+- Granularity level (derived from formalized object × scope, Section 7.2)
+- AI strategy/technique category (Section 7.1, with derived "Hybrid")
 - Target formal system
 - Human-in-the-loop degree
 - Dataset/benchmark
-- "Resource paper" flag (see Section 5 borderline case)
+- Paper type (method / resource / method+resource / evaluation-only); "resource" implements the
+  Section 5 borderline rule
 
 ## 9. Visualization Plan
 - **Bar plots**: publications per year, per granularity level, per formal system
-- **Bubble plot**: granularity level × AI strategy (directly supports RQ1/RQ2 and highlights the
+- **Bubble plot**: derived `granularity_level` × `ai_strategy` (multi-valued: a study counts once in
+  every cell it occupies; directly supports RQ1/RQ2 and highlights the
   gap your thesis targets — e.g., if "full paper/thesis" × "agentic" is sparsely populated, that's
   your evidence-backed research gap for RQ5)
 - **Pie chart**: peer-reviewed vs. preprint-only ratio (RQ3)
@@ -203,6 +310,13 @@ paper's proposed reporting structure (Section 5.3 of the source). Practical mapp
    you want to move to actually running the search and I can help build the query/script.
 
 *(Dataset-only papers, quality assessment, and RQ5 are now resolved — see Sections 5, 6, and 2.)*
+
+## 13. Revision Log
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | — | Initial draft. |
+| 1.1 | 2026-11-24 | After verification of the first 22 extractions (`verification_summary.md`): adopted the `instructions.md` codebook as the controlled vocabulary of Section 7, with a correspondence table to the original categories; replaced the single granularity field by `formalized_object` + `scope` with a derived `granularity_level` (Section 7.2); added coding rules (Section 7.3); added exclusion codes E1–E7, incl. E3 (unevaluated pipeline step); added version-resolution step and separate Related Work list for secondary studies (Section 5). |
 
 ---
 *Next update to this document should fill in: actual search string test results, PRISMA-ScR flow

@@ -6,6 +6,7 @@
 
 | Field | Value | Basis | Confidence | Location |
 |---|---|---|---|---|
+| Study ID | 11 | stated | high | File prefix (`11_multilanguage_af.md`) |
 | Title | Multi-language Diversity Benefits Autoformalization | stated | high | Title, p.1 |
 | Authors | Albert Q. Jiang; Wenda Li; Mateja Jamnik | stated | high | Author block, p.1 |
 | Year first version | 2024 | stated | medium | Footer, p.1 |
@@ -18,7 +19,8 @@
 Notes:
 
 - **Authors:** University of Cambridge (Jiang, Jamnik), University of Edinburgh (Li). File name is multilanguage_af.pdf.
-- **Year first version:** The PDF is the NeurIPS 2024 camera-ready version. The authors say Llemma and DeepSeekMath "were published after our experiments", and both are cited as 2024, which suggests the experiments, and possibly a preprint, came earlier. The PDF does not give a preprint date. E5 is satisfied either way, because the range starts in 2022.
+- **Year first version:** The PDF is the NeurIPS 2024 camera-ready version. The authors say Llemma and DeepSeekMath "were published after our experiments", and both are cited as 2024, which suggests the experiments, and possibly a preprint, came earlier. The PDF does not give a preprint date. E5 does not apply either way, because the range is Jan 2022 – search date (2026).
+- **arXiv ID / DOI:** neither is in the PDF, and the Zotero record (DK2SR7QZ) has neither.
 - **Peer review status:** NeurIPS main-conference paper. The included NeurIPS Paper Checklist confirms the conference submission format.
 
 ## Eligibility
@@ -26,13 +28,13 @@ Notes:
 **Decision:** include  
 **Exclusion codes:** none
 
-**Reason:** Builds a parallel informal–formal dataset (MMA) by informalizing Isabelle AFP and Lean 4 mathlib4 statements with GPT-4, then fine-tunes LLMs on it for NL → Isabelle / Lean 4 autoformalization and evaluates them on miniF2F and ProofNet. Published 2024, which is inside the protocol range (Jan 2022–2026). English.
+**Reason:** Builds a parallel informal–formal dataset (MMA) by informalizing Isabelle AFP and Lean 4 mathlib4 statements with GPT-4, then fine-tunes LLMs on it for NL → Isabelle / Lean 4 autoformalization and evaluates them on miniF2F and ProofNet. English. E5: published 2024 (NeurIPS 2024), inside the protocol range Jan 2022 – search date (2026), so E5 does not apply.
 
 **Basis:** stated · **Confidence:** high · **Location:** Abstract, p.1
 
 > we create MMA, a large, flexible, multi-language, and multi-domain dataset of informal-formal pairs, by using a language model to translate in the reverse direction
 
-*Justification:* Informalization (formal → informal) is only the way the training data is made. The paper trains and evaluates autoformalization models, so E2 does not apply. The date range comes from `mapping-protocol.md`, because `instructions.md` still has the placeholders.
+*Justification:* Informalization (formal → informal) is only the way the training data is made. The paper trains and evaluates autoformalization models, so E2 does not apply.
 
 ## Paper type
 
@@ -47,7 +49,7 @@ method+resource
 ## AI strategy
 
 - fine-tuning
-- Other: LLM-based back-translation (informalization) to synthesize parallel training data ("distilled back-translation")
+- Other: LLM back-translation (informalization) for training-data synthesis
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 1 p.2; Sec. 2 p.3; Sec. 3 p.4; Sec. 4 p.6
 
@@ -55,7 +57,8 @@ method+resource
 
 *Justification:*
 - **Fine-tuning:** supervised fine-tuning of LLaMA-33B and Mistral 7B on MMA. Full-parameter vs LoRA is not stated explicitly; the hyperparameters suggest full fine-tuning, but that is my inference.
-- **Prompting:** used only to create data (GPT-4 informalization, greedy decoding) and for the not-fine-tuned baselines. The baselines get the same zero-shot instruction, not few-shot.
+- **Other (back-translation):** GPT-4 informalizes formal statements to build the parallel corpus ("distilled back-translation"). It is kept as `Other` because no codebook value covers LLM data synthesis in the formal → informal direction.
+- **Prompting (not coded):** used only to create data (GPT-4 informalization, greedy decoding) and for the not-fine-tuned baselines. The baselines get the same zero-shot instruction, not few-shot.
 - **Not included:** no RL, no retrieval, no repair loop, no agents, no symbolic component. Fine-tuned models generate once, zero-shot.
 
 ## Models used
@@ -70,7 +73,7 @@ method+resource
 
 > We take LLaMA [Touvron et al., 2023] 33B (under the LLaMA license) and Mistral [Jiang et al., 2023a] 7B (under an Apache 2 license) as the base models
 
-*Justification:* The authors call LLaMA and Mistral "open-weights". GPT-4 is accessed through the OpenAI API. Codex is mentioned only as prior work.
+*Justification:* The authors call LLaMA and Mistral "open-weights". GPT-4 is "closed" because the paper states it "is proprietary" (Sec. 7, p.10). Codex is mentioned only as prior work.
 
 ## Feedback signals
 
@@ -84,13 +87,13 @@ method+resource
 
 ## Context handling
 
-none (each statement is informalized and autoformalized in isolation)
+none
 
 **Basis:** inferred · **Confidence:** high · **Location:** Sec. 3 "Analysis", p.4
 
 > Since formal statements are precise and rooted in exact underlying definitions and complex contexts, the LLM informalisation process may sometimes fail to capture this precision.
 
-*Justification:* Statements are extracted from AFP and mathlib4 with Portal to Isabelle and LeanDojo and informalized without their surrounding theory. The authors put the most common informalization error, "Misunderstanding concept" (29/200), down partly to context that "is not enough to determine it". Prompts contain only the single statement.
+*Justification:* Each statement is informalized and autoformalized in isolation. Statements are extracted from AFP and mathlib4 with Portal to Isabelle and LeanDojo and informalized without their surrounding theory. The authors put the most common informalization error, "Misunderstanding concept" (29/200), down partly to context that "is not enough to determine it". Prompts contain only the single statement.
 
 ## Formalized object
 
@@ -110,15 +113,23 @@ set of independent problems
 
 > In our evaluations, we randomly selected 50 problems from miniF2F and 50 from ProofNet.
 
+## Granularity level (derived)
+
+- Statement
+
+**Basis:** inferred · **Confidence:** high · **Location:** —
+
+*Justification:* derived per protocol §7.2 from formalized_object = theorem/lemma statement and scope = set of independent problems (rule 3: theorem/lemma statement → Statement).
+
 ## Input domain
 
-mixed (evaluation: competition + undergraduate; training data: library statements up to advanced mathematics and verification)
+mixed
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 4 p.6; Sec. 3 p.4
 
 > consisting of high-school mathematical competition and undergraduate-level mathematical exercise problems respectively.
 
-*Justification:* Training data covers "a wide range of topics, from advanced mathematics to software, hardware, and cryptography verification" (p.4). Evaluation is only on miniF2F (competition) and ProofNet (undergraduate).
+*Justification:* Evaluation is competition + undergraduate; training data is library statements up to advanced mathematics and verification. Training data covers "a wide range of topics, from advanced mathematics to software, hardware, and cryptography verification" (p.4). Evaluation is only on miniF2F (competition) and ProofNet (undergraduate).
 
 ## Input format
 
@@ -143,34 +154,33 @@ natural language
 
 ## Libraries used
 
-Archive of Formal Proofs (Isabelle) and mathlib4 (Lean 4), both as data sources for MMA
+- Archive of Formal Proofs
+- Mathlib
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 1 p.1; Sec. 3 p.4
 
 > we used it to translate the two largest formal corpora, Archive of Formal Proofs in the language of Isabelle, and mathlib4 in the language of Lean4, into natural language.
 
-*Justification:* Library versions are not given, only "as of May 2024" for the line count. The paper does not say which imports or library versions were used for the compilation check.
+*Justification:* Both are used as data sources for MMA (AFP for Isabelle; Mathlib in its Lean 4 version, which the paper calls "mathlib4"). Library versions are not given, only "as of May 2024" for the line count. The paper does not say which imports or library versions were used for the compilation check.
 
 ## Datasets / benchmarks
 
 | Name | Status |
 |---|---|
-| MMA (332K pairs: 244,238 AFP/Isabelle + 88,536 mathlib4/Lean 4) | introduced by this paper |
-| MMA Isabelle and Lean 4 validation sets | introduced by this paper (split sizes not reported) |
-| miniF2F (50 random problems) | existing |
-| ProofNet (50 random problems) | existing |
-| Archive of Formal Proofs; mathlib4 | existing (source corpora) |
-| MATH | existing (discussed only, via prior work's results) |
+| MMA | introduced by this paper |
+| miniF2F | existing |
+| ProofNet | existing |
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 1 p.2; Table 2 p.5; Sec. 5 pp.6–7
 
 > created a parallel dataset of 332K informal-formal pairs, which we refer to as the MMA (Multi-language Mathematical Autoformalization) dataset.
 
+*Justification:* MMA has 332K pairs (244,238 AFP/Isabelle + 88,536 mathlib4/Lean 4), with Isabelle and Lean 4 validation sets (split sizes not reported). miniF2F and ProofNet: 50 random problems each. The source corpora (Archive of Formal Proofs, mathlib4) are recorded under libraries. MATH is only discussed via prior work's results and is not used, so it is not listed.
+
 ## Evaluation types
 
 - syntactic
 - semantic-human
-- semantic-automatic (proxy only: validation loss and teacher-forced token accuracy on MMA validation sets)
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 5, pp.6–9
 
@@ -179,8 +189,7 @@ Archive of Formal Proofs (Isabelle) and mathlib4 (Lean 4), both as data sources 
 *Justification:*
 - **Syntactic:** compilation rate on the sampled benchmark problems.
 - **Semantic-human:** two blinded experts rate correction effort on a 0–4 Likert scale.
-- **Semantic-automatic:** loss and token accuracy are reference-matching proxies on MMA's own validation data, not on the benchmarks. The authors call them unreliable.
-- **Not included:** no downstream (provability) evaluation.
+- **Not included:** no downstream (provability) evaluation. Not semantic-automatic: validation loss and teacher-forced token accuracy are training-time likelihood proxies on MMA's own validation sets (Sec. 5 p.6; Fig. 1 p.7), not equivalence checks, BLEU-type scores or LLM judges on generated formalizations; the authors call them "proxy metrics" and note "the unreliability of the proxy metrics". They are kept under metrics only.
 - **Dataset quality:** a separate human study checks the informalizations themselves (200 pairs), not the autoformalizations.
 
 ## Metrics
@@ -320,10 +329,26 @@ minimal (indirect)
 2. THE ABSTRACT CLAIM IS STRONGER THAN THE STATISTICS: "fine-tuning on multi-language formal data results in more capable autoformalization models even on single-language tasks". The confidence intervals separate joint from single-language training only for Isabelle; for Lean 4 they overlap (2.318–2.672 vs 2.501–2.839). Compilation rates go the other way for Isabelle: Isabelle-only 36% / 30% vs joint 24% / 18% (the authors attribute this to untyped variables). The abstract's "29–31%" pools miniF2F and ProofNet and splits by formal language, not by benchmark as the wording suggests. It also counts "trivial correction" as acceptable; fully correct outputs (effort 0) are far fewer (my reading of Fig. 2: about 7–11 of 100 for Mistral joint). *(Abstract p.1; Table 3 p.9; Sec. 5 p.7; Fig. 2 p.8)*
 3. THE PROMPT CONTRADICTS THE TEXT: Sec. 3 says the box shows "the instruction prompt below for informalisations", but the box reads "Statement in natural language: … Translate the statement in natural language to {Isabelle|Lean}", which is the autoformalization direction. Sec. 4 then says fine-tuning used the Sec. 3 format "with reversed input/output languages". One of the two descriptions must be wrong. *(Sec. 3 p.4; Sec. 4 p.6)*
 4. SMALL, POOLED HUMAN EVALUATION: 50 problems per benchmark, 100 outputs per model × language × regime, two raters. No inter-rater agreement is reported, and it is not clear whether each item was rated by one or both experts. The 95% CIs pool LLaMA and Mistral, and the CI method is not described; the base-model CI [3.985–4.005] goes beyond the scale maximum of 4, which suggests a normal approximation on ordinal data. *(Sec. 5 pp.8–9; Table 3 p.9)*
-5. POSSIBLE CONFOUND IN "MULTI-LANGUAGE TRANSFER": at a fixed step budget the single-language models repeat their smaller data much more (Lean 4-only: 13.2 epochs; Isabelle-only: 4.4; joint: 3.3). Single-language validation loss rises after about 20K steps, which looks like overfitting, yet final checkpoints were used ("the final checkpoints of models are the strongest ones"). The joint model's advantage may partly reflect less overfitting rather than cross-language transfer. The authors do not test this. *(Sec. 4 p.6; Sec. 5 p.6; Fig. 1 p.7)*
+5. POSSIBLE CONFOUND IN "MULTI-LANGUAGE TRANSFER": at a fixed step budget the single-language models repeat their smaller data much more (Lean 4-only: 13.2 epochs; Isabelle-only: 4.4; joint: 3.3). Single-language validation loss rises after about 20K steps (Fig. 1, LLaMA only), which looks like overfitting, yet final checkpoints were used ("the final checkpoints of models are the strongest ones"). The joint model's advantage may partly reflect less overfitting rather than cross-language transfer. The authors do not test this. *(Sec. 4 p.6; Sec. 5 p.6; Fig. 1 p.7)*
 6. WEAK BASELINE: the base models are given the zero-shot instruction only, with no few-shot exemplars, and output LaTeX/Python or repeat the prompt, so "up from 0%" is a low bar. The comparison with few-shot Codex uses numbers from other papers and other settings, not a controlled run. *(Sec. 5 p.9; Appendix A–B pp.15–21)*
 7. LIMITED CONTAMINATION CHECK: the check covers only base-LLaMA outputs, by manual inspection. There is no explicit check that miniF2F/ProofNet statements are absent from MMA's AFP/mathlib4 sources. The authors argue it is unlikely: "it is rare that exercise problems get formalised and accepted by major formal libraries". *(Sec. 5 p.7; Sec. 6 pp.9–10)*
 8. APPLES-TO-ORANGES QUALITY CLAIM: "MMA … is 3x more accurate" compares MMA's informalization accuracy (74%) with the autoformalization accuracy (25.3%) of Wu et al.'s data. *(Sec. 3 p.5; Sec. 7 p.10)*
 9. AMBIGUOUS COMPILATION RESULTS: the rates (36/30, 24/18, 14/6, 20/4) do not say whether they are for LLaMA, Mistral, or both. *(Sec. 5, p.7)*
 10. CHECKLIST INCONSISTENCY: NeurIPS checklist Q13 says new assets are only "derivatives of the LLaMA and Mistral models", but the paper releases the new MMA dataset. *(Checklist Q13, p.27; Sec. 1 p.2)*
-11. AUTHOR OVERLAP: Wenda Li also co-authored the earlier extraction "Don't Trust: Verify". MASA (this batch) cites this paper as Jiang et al. (2024). *(—)*
+11. CLUSTERING CROSS-REFERENCES: Study 9 (Don't Trust) and Study 10 (MASA) are related (author overlap / citation); the relation is recorded in those files, since only this PDF is a source here. *(—)*
+
+## Revision log (protocol v1.1, 2026-11-24)
+
+1. Study ID: (none) → 11. Reason: protocol §7.1 explicit Study ID = file prefix.
+2. Year-first-version note: "E5 is satisfied either way, because the range starts in 2022" → "E5 does not apply either way … Jan 2022 – search date (2026)"; added arXiv/DOI note (absent from PDF and Zotero record DK2SR7QZ). Reason: §5/§7.3 date range; §7.1 Zotero check.
+3. Eligibility reason: "Published 2024, which is inside the protocol range (Jan 2022–2026)" → "E5: published 2024 … inside Jan 2022 – search date (2026), E5 does not apply"; removed the sentence about `instructions.md` placeholders (no longer true). Decision unchanged (include).
+4. ai_strategy: "Other: LLM-based back-translation (informalization) to synthesize parallel training data ("distilled back-translation")" → "Other: LLM back-translation (informalization) for training-data synthesis"; quote and reason for using Other moved to justification. Final values: fine-tuning, Other: LLM back-translation (informalization) for training-data synthesis. Reason: §7.1 cell rule.
+5. Models used: GPT-4 stays "closed", justification now cites the paper's own statement "GPT-4 … is proprietary" (Sec. 7 p.10) instead of API use. Reason: §7.3 model openness only when stated.
+6. Context handling: "none (each statement … in isolation)" → "none"; qualifier moved to justification. Reason: §7.1 cell rule.
+7. granularity_level (new derived field): Statement. Reason: §7.2 rule 3 from formalized_object = theorem/lemma statement and scope = set of independent problems.
+8. Input domain: "mixed (evaluation: …; training data: …)" → "mixed"; qualifier moved to justification. Reason: §7.1 cell rule.
+9. Libraries used: "Archive of Formal Proofs (Isabelle) and mathlib4 (Lean 4), both as data sources for MMA" → two values "Archive of Formal Proofs", "Mathlib"; roles and the paper's spelling "mathlib4" moved to justification. Reason: §7.1 cell rule; §7.3 canonical names.
+10. Datasets: "MMA (332K pairs: …)" → "MMA"; merged the "MMA … validation sets" row into MMA; "miniF2F (50 random problems)" → "miniF2F"; "ProofNet (50 random problems)" → "ProofNet"; removed the "Archive of Formal Proofs; mathlib4" row (libraries, recorded under libraries_used) and the "MATH (discussed only)" row (not used by this paper); details moved to justification. Reason: §7.1 cell rule; §7.3 canonical names.
+11. Evaluation types: removed "semantic-automatic (proxy only: validation loss and teacher-forced token accuracy …)"; values now syntactic, semantic-human; validation loss / token accuracy kept under metrics. Reason: verification report; re-confirmed in PDF (Sec. 5 p.6: loss and token accuracy with teacher forcing on MMA validation sets, "proxy metrics"; Fig. 1 p.7) — training-time likelihood proxies, not semantic checks of generated formalizations.
+12. Reviewer flag 5: added "(Fig. 1, LLaMA only)". Reason: verification report; confirmed in PDF Sec. 5 p.6 ("for the LLaMA model").
+13. Reviewer flag 11: "Wenda Li also co-authored the earlier extraction 'Don't Trust: Verify'. MASA (this batch) cites this paper …" → cross-reference to Study 9 (Don't Trust) and Study 10 (MASA) without claims taken from other papers. Reason: §7.3 cross-references by Study ID + short name; only this PDF is a source.

@@ -6,6 +6,7 @@
 
 | Field | Value | Basis | Confidence | Location |
 |---|---|---|---|---|
+| Study ID | 19 | stated | high | File prefix (protocol §7.1) |
 | Title | Towards Autoformalization of Mathematics and Code Correctness: Experiments with Elementary Proofs | stated | high | Title, p.1 (proc. p.25) |
 | Authors | Garett Cunningham; Razvan C. Bunescu; David Juedes | stated | high | Author block, p.1 |
 | Year first version | 2022 | stated | medium | Page footer, p.1 ("December 8, 2022") |
@@ -13,12 +14,13 @@
 | Venue type | workshop | stated | high | Page footer, p.1 |
 | Peer review status | peer-reviewed | inferred | medium | Page footer, p.1 |
 | arXiv ID | not reported | stated | high | — |
-| DOI | not reported | stated | high | — |
+| DOI | 10.18653/v1/2022.mathnlp-1.4 | stated | medium | Zotero record RQ8ALJNK (not printed in the PDF) |
 
 Notes:
 
 - **Authors:** Ohio University (Cunningham, Juedes) and UNC Charlotte (Bunescu). File name is towards_af_math_code_correctness.pdf.
 - **Year first version:** Only the workshop version is visible. An earlier preprint may exist, which cannot be checked from the PDF. December 2022 is inside the protocol range (Jan 2022–2026) either way, but it is close to the lower bound.
+- **DOI:** The DOI is not printed in the PDF. It is taken from the Zotero record, which protocol §7.1 says to check. That record (conferencePaper, MathNLP 2022, ACL) is consistent with the PDF footer and venue.
 - **Peer review status:** Inferred from publication in ACL workshop proceedings. The PDF does not mention reviewers.
 
 ## Eligibility
@@ -26,7 +28,7 @@ Notes:
 **Decision:** include  
 **Exclusion codes:** none
 
-**Reason:** The paper presents and evaluates a neural method that translates LaTeX theorem–proof pairs (elementary arithmetic and Hoare-logic program-correctness proofs) into Coq. This is informal → formal translation of mathematics, at the level of statements, definitions and proofs. English, December 2022, inside the range.
+**Reason:** The paper presents and evaluates a neural method that translates LaTeX theorem–proof pairs (elementary arithmetic and Hoare-logic program-correctness proofs) into Coq. This is informal → formal translation of mathematics, at the level of statements, definitions and proofs. English. E5: first version December 2022, which is inside the protocol range Jan 2022 – search date (2026), so E5 does not apply.
 
 **Basis:** stated · **Confidence:** high · **Location:** Abstract, p.1
 
@@ -61,14 +63,14 @@ method+resource
 
 | Name | Weights | Size | Role |
 |---|---|---|---|
-| Universal-Transformer-style encoder–decoder with copying (arithmetic model) | not reported (trained from scratch; code released) | parameter count not reported; embedding/state 32, FF 256, 4 blocks × 4 recurrent passes, 4 heads | Translates EVEN-ODD + COMPOSITES + POWERS |
+| Universal-Transformer-style encoder–decoder with copying (arithmetic model) | not reported | parameter count not reported; embedding/state 32, FF 256, 4 blocks × 4 recurrent passes, 4 heads | Translates EVEN-ODD + COMPOSITES + POWERS |
 | Same architecture (POLY model) | not reported | parameter count not reported; embedding/state 32, FF 256, 8 blocks × 8 recurrent passes, 8 heads | Translates Hoare-logic code-correctness proofs |
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 4.1, p.6; Sec. 4.2, p.7
 
 > We tune a model with embedding and state sizes of 32, a feed forward width of 256, 4 encoder and decoder blocks with 4 recurrent passes, 4 attention heads
 
-*Justification:* No pretrained model is used. All runs used one NVIDIA RTX-A6000 (48 GB).
+*Justification:* No pretrained model is used. Both models are trained from scratch; code is released, but no weights are linked. Weights are therefore "not reported" (protocol §7.3). All runs used one NVIDIA RTX-A6000 (48 GB).
 
 ## Feedback signals
 
@@ -82,26 +84,32 @@ method+resource
 
 ## Context handling
 
-none (each LaTeX theorem–proof pair, including any definition it introduces, is translated in isolation; Coq imports are part of the target sequence)
+none
 
 **Basis:** inferred · **Confidence:** high · **Location:** Sec. 2, p.2; Figs. 1–5, pp.3–5
 
 > POWERS and COMPOSITES examples may define useful terminology to make the theorems shorter, e.g. proving that 4 is a square
 
 *Justification:*
+- **Each item in isolation:** Each LaTeX theorem–proof pair, including any definition it introduces, is translated in isolation. Coq imports are part of the target sequence.
 - **Within-item dependencies only:** Definitions and sublemmas (e.g. assertion H3 in Fig. 2) are used inside a single item, never across items.
 - **No library retrieval:** Library use is limited to fixed imports (`Arith`, `Lia`, `Imp`, `Hoare`) that the model generates as tokens.
 
 ## Formalized object
 
-- definition (e.g. `Definition composite`, `Definition square`)
+- definition
 - theorem/lemma statement
-- proof (full Coq tactic proofs, including in-proof sublemmas)
-- Other: Hoare-logic correctness proofs of short Imp programs
+- proof
+- Other: Hoare-logic correctness proofs of Imp programs
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 1, p.2; Figs. 3–5, pp.4–5
 
 > In contrast to prior work, we address the autoformalization of both theorems and their proofs, and extend the scope to proofs of code correctness.
+
+*Justification:*
+- **Definition:** e.g. `Definition composite`, `Definition square`.
+- **Proof:** full Coq tactic proofs, including in-proof sublemmas.
+- **Other:** Hoare-logic correctness proofs of short Imp programs.
 
 ## Scope
 
@@ -113,23 +121,36 @@ set of independent problems
 
 *Justification:* Each example is a self-contained (definition +) theorem + proof.
 
+## Granularity level (derived)
+
+- Definition
+- Statement
+- Proof
+- Other
+
+**Basis:** inferred · **Confidence:** high · **Location:** —
+
+*Justification:* Derived per protocol §7.2 from formalized_object=definition, theorem/lemma statement, proof, Other and scope=set of independent problems.
+
 ## Input domain
 
-Other: synthetic elementary arithmetic (parity, compositeness, integer powers) and correctness proofs of short imperative programs (polynomial evaluation in Imp)
+Other: synthetic elementary arithmetic and program-correctness proofs
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 2.1–2.2, pp.3–4
 
 > The programs represent various algorithms for evaluating a polynomial, and their proofs of correctness verify that the programs correctly model the polynomial as a mathematical function.
 
-*Justification:* The level is below textbook/undergraduate: the inputs come from a grammar. The 45 hand-written examples use the same vocabulary with unseen grammatical structures.
+*Justification:* The arithmetic covers parity, compositeness and integer powers. The program-correctness proofs concern short imperative programs (polynomial evaluation in Imp). The level is below textbook/undergraduate: the inputs come from a grammar. The 45 hand-written examples use the same vocabulary with unseen grammatical structures.
 
 ## Input format
 
-LaTeX (natural-language theorem and proof text typeset in LaTeX)
+LaTeX
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 2, p.2
 
 > In each example, the input theorem-proof pair is given in LaTeX, whereas the formalized output is represented in Coq.
+
+*Justification:* The input is natural-language theorem and proof text typeset in LaTeX.
 
 ## Target formal system
 
@@ -141,40 +162,46 @@ LaTeX (natural-language theorem and proof text typeset in LaTeX)
 
 ## Libraries used
 
-Coq standard library (`Arith`, `Lia`, `String`) and the Software Foundations *Programming Language Foundations* modules `Imp` and `Hoare` (versions not reported)
+- Coq standard library
+- Software Foundations: Programming Language Foundations (PLF)
 
 **Basis:** stated · **Confidence:** medium · **Location:** Figs. 1–5, pp.3–5; Sec. 2.2, p.4
 
 > From PLF Require Import Imp.
 > From PLF Require Import Hoare.
 
-*Justification:* These libraries appear only in the code listings. The text cites Imp from Pierce et al. (2018).
+*Justification:* The Coq standard library modules used are `Arith`, `Lia` and `String`. From PLF, the modules `Imp` and `Hoare` are used. Versions are not reported. These libraries appear only in the code listings. The text cites Imp from Pierce et al. (2018).
 
 ## Datasets / benchmarks
 
 | Name | Status |
 |---|---|
-| EVEN-ODD (5,000), COMPOSITES (5,000), POWERS (2,000) arithmetic LaTeX–Coq pairs, grammar-generated | introduced by this paper |
-| POLY (5,000 Imp programs with Hoare-logic proofs), grammar-generated | introduced by this paper |
-| 45 hand-written LaTeX theorem–proof pairs (15 per arithmetic class) | introduced by this paper |
+| EVEN-ODD | introduced by this paper |
+| COMPOSITES | introduced by this paper |
+| POWERS | introduced by this paper |
+| POLY | introduced by this paper |
+| Other: 45 hand-written LaTeX theorem–proof pairs (unnamed) | introduced by this paper |
 
 **Basis:** stated · **Confidence:** medium · **Location:** Sec. 2.1–2.2, pp.3–4
 
 > We also created a small collection of 45 humanwritten LaTeX theorem-proof pairs to evaluate performance on examples outside of our manually generated grammar.
 
-*Justification:* Confidence is medium because "For both training and testing, we generate 5,000 …" does not say how the examples are split between training and test (flag 4). No existing benchmark is used.
+*Justification:* EVEN-ODD (5,000), COMPOSITES (5,000) and POWERS (2,000) are grammar-generated arithmetic LaTeX–Coq pairs. POLY is 5,000 grammar-generated Imp programs with Hoare-logic proofs. The hand-written set has 15 pairs per arithmetic class. Confidence is medium because "For both training and testing, we generate 5,000 …" does not say how the examples are split between training and test (flag 4). No existing benchmark is used.
 
 ## Evaluation types
 
-- syntactic (Coq checks that the generated proof proves the generated theorem)
-- semantic-automatic (exact token match against the reference Coq theorem and proof)
-- semantic-human (manual check of the 45 hand-written examples)
+- syntactic
+- semantic-automatic
+- semantic-human
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 4, p.6; Sec. 4.3, p.7
 
 > This is done by manually verifying that the generated Coq theorem corresponds to the LaTeX version and that the subsequent proof is correct according to the Coq interpreter.
 
 *Justification:*
+- **Syntactic:** Coq checks that the generated proof proves the generated theorem. Under protocol §7.3, checking that a produced proof type-checks is syntactic. It is reported only inside the semantic-level accuracy, not as a separate rate.
+- **Semantic-automatic:** exact token match against the reference Coq theorem (and proof).
+- **Semantic-human:** manual check of the 45 hand-written examples.
 - **Sequence-level accuracy:** exact match of both theorem and proof with the ground truth.
 - **Semantic-level accuracy:** the theorem must match exactly, and the proof only needs to pass Coq. It combines a reference match with a checker.
 - **Hand-written set:** The 45 hand-written examples were checked by hand. Who did the check, and how many people, is not reported.
@@ -237,7 +264,7 @@ controlled experiment/benchmark evaluation
 
 | Question | Answer | Basis | Confidence | Location | Justification |
 |---|---|---|---|---|---|
-| Q1 method clearly described | yes | inferred | medium | Sec. 3 pp.4–6; Sec. 4.1–4.2 pp.6–7 | Architecture changes, copy-probability formula, hyperparameters and optimizer are given, and code and data are released. The train/test split sizes and number of epochs are unclear. |
+| Q1 method clearly described | partial | inferred | medium | Sec. 2.1–2.2 pp.3–4; Sec. 3 pp.4–6; Sec. 4.1–4.2 pp.6–7 | Architecture changes, copy-probability formula, hyperparameters, optimizer and early-stopping patience are given, and code and data are released. The train/test split sizes and per-length test denominators are ambiguous (flag 4), and the number of epochs actually run is not stated. |
 | Q2 empirical evidence | yes | stated | high | Table 1, p.6; Sec. 4.3, p.7 | Synthetic test sets plus 45 hand-written pairs. |
 | Q3 peer review status identifiable | yes | stated | high | p.1 footer | ACL workshop proceedings (MathNLP 2022). |
 
@@ -315,9 +342,25 @@ minimal: the method formalizes whole proofs (not just statements), including in-
    - *(Sec. 2 p.2; Sec. 4 p.6)*
 4. TRAIN/TEST SIZES ARE AMBIGUOUS: "For both training and testing, we generate 5,000 even-odd, 5,000 composites, and 2,000 powers examples" (and "5,000 examples" for POLY) does not say whether these counts are per split or in total, or how many examples fall at each length. Per-length denominators are not reported. *(Sec. 2.1 p.3; Sec. 2.2 p.4)*
 5. HUMAN CHECK UNDER-SPECIFIED: who verified the 45 hand-written outputs, and how many people did so, is not stated. *(Sec. 4.3 p.7)*
-6. DATE AT THE EDGE OF THE RANGE: December 2022, pre-LLM style. It is inside Jan 2022–2026, but check it against your RQ3 timeline. Wu et al. 2022 (LLM autoformalization) is cited as concurrent work. *(p.1 footer; Sec. 1 p.2)*
-7. CROSS-REFERENCE IN THIS BATCH: Paper 22 (Asperti et al. 2026, Sec. 6.3.1) summarizes this paper with some details that differ from the source:
-   - **"IMO-style":** Paper 22 calls the arithmetic data "inspired by IMO-style reasoning", but this paper says no such thing.
-   - **"About 80%":** Paper 22 says code-correctness accuracy "reaches about 80% for short programs", while Table 1 gives 100% at 2–3 lines.
-   - **Practical point:** Cite this paper's numbers from Table 1, not from the review. *(Paper 22, p.19)*
-8. ALSO CITED BY PAPER 21: Paper 21 (Mensfelt et al., AAAI-26) lists this paper among works that include machine-verifiability in their definition of autoformalization. *(Paper 21, p.2)*
+6. DATE AT THE EDGE OF THE RANGE: December 2022, pre-LLM style. It is inside Jan 2022 – search date (2026), but check it against the RQ3 timeline. Wu et al. (2022), who evaluated Codex and PaLM, is cited as more recent prior work ("More recently, Wu et al. (2022) evaluated Codex and PaLM…"). *(p.1 footer; Sec. 1 p.2)*
+7. RESEARCHER NOTE (cross-paper, not extracted from this PDF): an earlier version of this file contained claims about how #21 (common framework) and #22 (thinking machines) describe this study. They were removed under protocol §7.3, because only the attached paper is a source. During synthesis, check any secondary descriptions of this study against Table 1 of this PDF.
+
+## Revision log (protocol v1.1, 2026-11-24)
+
+| # | Field | Old → New | Reason |
+|---|---|---|---|
+| 1 | Study ID | (absent) → 19 | §7.1 requires Study ID = file prefix |
+| 2 | DOI | not reported → 10.18653/v1/2022.mathnlp-1.4 (source: Zotero record RQ8ALJNK; not printed in the PDF) | §7.1 "check Zotero record too"; verification report; Zotero metadata (MathNLP 2022, ACL) is consistent with the PDF footer |
+| 3 | Eligibility reason (E5) | "December 2022, inside the range" → explicit check against Jan 2022 – search date (2026): in range | §5/§7.3 date range |
+| 4 | Models used: weights | "not reported (trained from scratch; code released)" → not reported | cell rule; qualifier moved to justification |
+| 5 | context_handling | "none (…)" → none | qualifier moved to justification |
+| 6 | formalized_object | parenthetical examples in values → definition; theorem/lemma statement; proof; "Other: Hoare-logic correctness proofs of Imp programs" | cell rule; examples moved to justification |
+| 7 | Granularity level (derived) | (absent) → Definition; Statement; Proof; Other | §7.2, from formalized_object and scope=set of independent problems |
+| 8 | input_domain | long Other text → "Other: synthetic elementary arithmetic and program-correctness proofs" | cell rule; detail moved to justification |
+| 9 | input_format | "LaTeX (…)" → LaTeX | cell rule |
+| 10 | libraries_used | one combined free-text cell → Coq standard library; Software Foundations: Programming Language Foundations (PLF) | multi-valued field, one value per item; modules and versions moved to justification |
+| 11 | datasets_benchmarks | combined rows with sizes → EVEN-ODD; COMPOSITES; POWERS; POLY; "Other: 45 hand-written LaTeX theorem–proof pairs (unnamed)" | cell rule; sizes moved to justification |
+| 12 | evaluation_types | parenthetical qualifiers → syntactic; semantic-automatic; semantic-human | cell rule; syntactic kept per §7.3 (Coq checking that a produced proof type-checks = syntactic), not recoded to semantic-automatic as the verification report suggested |
+| 13 | Quality checklist Q1 | yes → partial | verification report; confirmed split sizes and per-length denominators are ambiguous (Sec. 2.1–2.2), consistent with flag 4 |
+| 14 | Reviewer flag 6 | "cited as concurrent work" → "cited as more recent prior work" (quoted) | verification report; confirmed Sec. 1, p.2 |
+| 15 | Reviewer flags 7–8 | claims about how #22 and #21 describe this paper → removed; replaced by a researcher note without asserting their content | §7.3: no claims about other papers in extraction fields |

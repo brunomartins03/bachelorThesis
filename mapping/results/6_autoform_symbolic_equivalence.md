@@ -6,9 +6,10 @@
 
 | Field | Value | Basis | Confidence | Location |
 |---|---|---|---|---|
+| Study ID | 6 | stated | high | Results file prefix (6_autoform_symbolic_equivalence.md) |
 | Title | Autoformalizing Mathematical Statements by Symbolic Equivalence and Semantic Consistency | stated | high | Title, p.1 |
 | Authors | Zenan Li; Yifan Wu; Zhaoyu Li; Xinming Wei; Fan Yang; Xian Zhang; Xiaoxing Ma | stated | high | Author block, p.1 |
-| Year first version | 2024 | stated | high | p.1 |
+| Year first version | 2024 | inferred | high | arXiv stamp, p.1 |
 | Venue | NeurIPS 2024 (38th Conference on Neural Information Processing Systems) | stated | high | Footer, p.1 |
 | Venue type | conference | stated | high | Footer, p.1 |
 | Peer review status | peer-reviewed | inferred | high | Acknowledgment, p.10 |
@@ -18,7 +19,7 @@
 Notes:
 
 - **Authors:** Nanjing University, Peking University, University of Toronto, Microsoft Research Asia. The file name has no year.
-- **Year first version:** This PDF is arXiv v2; the v1 date is not shown, but both versions are from 2024.
+- **Year first version:** This PDF is arXiv v2 ('arXiv:2410.20936v2 [cs.CL] 6 Dec 2024', p.1); the v1 date is not printed, so 2024 is inferred (v1 cannot be later than v2, and the arXiv ID prefix 2410 points to 2024).
 - **Peer review status:** NeurIPS main conference, and the paper includes the NeurIPS checklist.
 
 ## Eligibility
@@ -26,7 +27,7 @@ Notes:
 **Decision:** include  
 **Exclusion codes:** none
 
-**Reason:** Proposes and evaluates a method for selecting the best LLM autoformalization (NL → Isabelle/HOL statement) among sampled candidates. English. E5 cannot be checked because of the placeholder date range.
+**Reason:** Proposes and evaluates a method for selecting the best LLM autoformalization (NL → Isabelle/HOL statement) among sampled candidates. English. E5: in range (first version 2024, within Jan 2022 – search date 2026).
 
 **Basis:** stated · **Confidence:** high · **Location:** Abstract, p.1
 
@@ -40,47 +41,46 @@ method
 
 > introducing two self-consistency methods, symbolic equivalence and semantic consistency, and three combination strategies to enhance LLM autoformalization performance
 
-*Justification:* Existing datasets only, no new dataset.
+*Justification:* Existing datasets only, no new dataset, so the resource flag is no (protocol §7.3).
 
 ## AI strategy
 
 - prompting
 - neuro-symbolic
-- Other: sample-then-rerank (self-consistency selection over k=10 candidates)
 
 **Basis:** inferred · **Confidence:** high · **Location:** Abstract p.1; Sec. 3, pp.3–5; Sec. 4.1 p.6
 
 > symbolic equivalence identifies the logical homogeneity among autoformalization candidates using automated theorem provers, and semantic consistency evaluates the preservation of the original meaning by informalizing the candidates
 
-*Justification:* Prompting: 8-shot prompts at temperature 0.7, k=10 samples. Neuro-symbolic: ATPs (Isabelle tactics, Sledgehammer, Z3, CVC5) check logical equivalence between candidates, after statement standardization and bipartite variable matching. Semantic consistency back-translates each candidate with an LLM and compares BERT embeddings. There is no repair loop: candidates are scored and ranked once, so this is not fixed-pipeline-with-feedback (the checks select rather than regenerate) and not agentic.
+*Justification:* Prompting: 8-shot prompts at temperature 0.7, k=10 samples. Neuro-symbolic: ATPs (Isabelle tactics, Sledgehammer, Z3, CVC5) check logical equivalence between candidates, after statement standardization and bipartite variable matching. Semantic consistency back-translates each candidate with an LLM and compares BERT embeddings. Neuro-symbolic is coded because symbolic equivalence is used for candidate selection inside the generation method (protocol §7.3). The sample-then-rerank scheme (self-consistency selection over k=10 candidates) is a technique covered by these two codes, so it is not coded as 'Other'. There is no repair loop: candidates are scored and ranked once, so this is not fixed-pipeline-with-feedback (the checks select rather than regenerate) and not agentic.
 
 ## Models used
 
 | Name | Weights | Size |
 |---|---|---|
-| Mistral-7B | open | 7B |
-| Llemma-34B | open | 34B |
+| Mistral-7B | not reported | 7B |
+| Llemma-34B | not reported | 34B |
 | DeepSeek-v2 | not reported | not reported |
-| Codex (completion API) | closed | not reported |
-| GPT-4 (version 0710) | closed | not reported |
-| BERT (pretrained, for embeddings) | open | not reported |
+| Codex (completion API) | not reported | not reported |
+| GPT-4 (version 0710) | not reported | not reported |
+| BERT (pretrained, for embeddings) | not reported | not reported |
 
 **Basis:** stated · **Confidence:** medium · **Location:** Sec. 4.1, p.6
 
 > including Mistral-7B [69], Llemma-34B [45], DeepSeek-v2 [70], Codex (completion api) [22], and GPT-4 (version 0710) [71].
 
-*Justification:* The paper only says the five models are 'proprietary or open-source' and does not label each one. Open/closed for Mistral, Llemma, Codex and GPT-4 is inferred from the names and the 'completion api' remark. The model used for informalization is not explicitly named (presumably the same LLM).
+*Justification:* The paper only says the five models are 'proprietary and open-source' (Sec. 4.1, p.6) and does not label each one, so all weights are 'not reported' per protocol §7.3 (applied uniformly, incl. DeepSeek-v2 and BERT). Related hints, not used for coding: Codex and GPT-4 'do not provide access to log-probability' (Sec. 4.1 Baseline, p.7). Sizes 7B and 34B come from the model names. The model used for informalization is not explicitly named (presumably the same LLM).
 
 ## Feedback signals
 
 - semantic equivalence check
-- back-translation (informalization) consistency
+- back-translation consistency
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 3.1–3.2, pp.4–5
 
 > An autoformalization result is accurate if it can be re-informalized to a version consistent with the original statement in natural language.
 
-*Justification:* Both signals are used to rank and select candidates, not to regenerate them. The equivalence check compares candidates with each other, not with a reference.
+*Justification:* The back-translation is an informalization of each candidate. Both signals are used to rank and select candidates, not to regenerate them. The equivalence check compares candidates with each other, not with a reference.
 
 ## Context handling
 
@@ -109,6 +109,14 @@ set of independent problems
 **Basis:** inferred · **Confidence:** high · **Location:** Sec. 4.1, p.6
 
 > We randomly select a subset of 400 problems from the dataset to serve as our benchmark.
+
+## Granularity level (derived)
+
+- Statement
+
+**Basis:** inferred · **Confidence:** high · **Location:** —
+
+*Justification:* derived per protocol §7.2 from formalized_object=theorem/lemma statement and scope=set of independent problems (rule 3: theorem/lemma statement → Statement).
 
 ## Input domain
 
@@ -143,13 +151,13 @@ competition math
 
 ## Libraries used
 
-not reported (Isabelle/HOL standard library implied)
+not reported
 
 **Basis:** inferred · **Confidence:** low · **Location:** Appendix B, p.15
 
 > LLMs lack the knowledge of formal library.
 
-*Justification:* No imports or library setup are described; the examples use HOL constants (powr, dvd, real).
+*Justification:* No imports or library setup are described; the examples use HOL constants (powr, dvd, real), which implies the Isabelle/HOL standard library.
 
 ## Datasets / benchmarks
 
@@ -245,7 +253,7 @@ controlled experiment/benchmark evaluation
 
 > The data and code are available at https://github.com/Miracle-Messi/Isa-AutoFormal
 
-*Justification:* The NeurIPS checklist says 'The paper does not release new assets up to now', which conflicts with the abstract (see reviewer_flags).
+*Justification:* The NeurIPS checklist Q13 says 'The paper does not release new assets up to now', which conflicts with the abstract; checklist Q5 (p.25) answers '[Yes] We provide the code for our data generation framework, as well as a small part of the generated data, in the supplementary material', which partly reconciles the two (see reviewer_flags).
 
 ## Stated limitations
 
@@ -309,6 +317,25 @@ Low. Problems are independent competition statements. Indirectly relevant: (1) A
 6. Human labeling on MATH is not described (who, how many annotators, agreement), and the authors themselves show an expert mislabeling (Example 6). Labels are 'incorrect' for some miniF2F oracles too (Examples 7–8). *(Sec. 4.1 p.7; Appendix E pp.17–20)*
 7. Inconsistent baseline: log-probability ranking for open models, but prompting the model to rank for Codex and GPT-4. Baseline strength therefore differs by model. *(Sec. 4.1 Baseline, p.7)*
 8. Contamination: MATH and miniF2F (including the Isabelle oracle statements) are public; this is not discussed. *(Sec. 4.1, p.6)*
-9. Artifact inconsistency: the abstract gives a GitHub link, while the NeurIPS checklist says 'We will public the code' and 'The paper does not release new assets up to now'. *(Abstract p.1; Checklist Q4, Q13, pp.24, 28)*
+9. Artifact inconsistency: the abstract gives a GitHub link, while the NeurIPS checklist says 'We will public the code' (Q4) and 'The paper does not release new assets up to now' (Q13). Checklist Q5 partly reconciles this: code and 'a small part of the generated data' are provided in the supplementary material. *(Abstract p.1; Checklist Q4, Q5, Q13, pp.24, 25, 28)*
 10. Small single runs: k=10 at temperature 0.7, no repeated sampling or error bars (checklist Q7 'No'). MATH category and difficulty subsets have 32–111 problems. *(Tables 2, 4; Checklist Q7)*
-11. Categorization: coded as prompting + neuro-symbolic + Other (rerank). The ATP and back-translation checks select among candidates rather than feed back into regeneration, so I did not code fixed-pipeline-with-feedback. *(—)*
+11. Categorization: coded as prompting + neuro-symbolic (symbolic equivalence used for candidate selection; reranking is not coded separately). The ATP and back-translation checks select among candidates rather than feed back into regeneration, so I did not code fixed-pipeline-with-feedback. *(—)*
+
+## Revision log (protocol v1.1, 2026-11-24)
+
+Each change below was re-confirmed against the attached Zotero PDF (MAFKXCH6, attachment "Li et al. - Autoformalizing Mathematical Statements by Symbolic Equivalence and Semantic Consistency.pdf").
+
+| # | Field | Old → New | Reason |
+|---|---|---|---|
+| 1 | Study ID | (absent) → 6 | Protocol §7.1: Study ID = numeric file prefix |
+| 2 | Year first version, basis | stated → inferred | PDF is arXiv v2 (6 Dec 2024); v1 date not printed (verification report) |
+| 3 | Eligibility reason | "E5 cannot be checked because of the placeholder date range" → "E5: in range (first version 2024, within Jan 2022 – search date 2026)" | Protocol §5/§7.3 date range; decision unchanged (include) |
+| 4 | Paper type justification | added resource flag = no | Protocol §7.3 resource flag; value method unchanged |
+| 5 | AI strategy | prompting; neuro-symbolic; Other: sample-then-rerank → prompting; neuro-symbolic | Cell rule §7.1: reranking is a technique covered by the existing codes; neuro-symbolic kept since symbolic equivalence selects candidates (§7.3) |
+| 6 | Models used, weights | Mistral-7B, Llemma-34B, BERT open; Codex, GPT-4 closed; DeepSeek-v2 not reported → all not reported | §7.3 model openness: the PDF only says "proprietary and open-source" collectively (Sec. 4.1 p.6); fixes the inconsistent DeepSeek-v2 coding |
+| 7 | Libraries used | "not reported (Isabelle/HOL standard library implied)" → not reported | Cell rule: qualifier moved to justification |
+| 8 | Granularity level (new) | (absent) → Statement | Derived per §7.2 from formalized_object=theorem/lemma statement and scope=set of independent problems |
+| 9 | Artifacts justification | added checklist Q5 (p.25) | Verification report: Q5 partly reconciles abstract URL vs Q4/Q13; confirmed in PDF |
+| 10 | Reviewer flag 9 | added Q5 citation | Same as 9 |
+| 11 | Reviewer flag 11 | updated to the recoded AI strategy | Follows change 5 |
+| 12 | Feedback signals (2026-11-26) | "back-translation (informalization) consistency" → "back-translation consistency"; qualifier moved to justification | cell rule §7.1 |
