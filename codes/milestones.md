@@ -71,6 +71,17 @@ Last updated: 2026-11-26 (E1 code + pilot).
   gets a second rental. The local 8B judge keeps running (`critic_8b.jsonl`; 32B results go to
   `critic_32b.jsonl`) — 8B-vs-32B agreement is a side result.
 
+**Full run, S1/S2a/S2b (DeepSeek, 120 each; Haiku only — CriticLean pending)**
+
+| Cond. | Compiles | Compiles@1 | Compiles ∧ Haiku-ok | DeepSeek cost |
+|---|---|---|---|---|
+| S1 | 117 | 56 | 48 | ~$1.1 |
+| S2a | 116 | 70 | 45 | ~$1.1 |
+| S2b | 118 | 77 | 45 | $0.89 |
+
+S2a vs S2b on Haiku: tie (45/45; paired 13 vs 13 wins) → tie-break compile rate → **S3b**
+(started 2026-11-26). Balance before S3b: $1.69. Haiku spend so far ≈ $0.45.
+
 ## E0 — what exists
 
 | Item | State |
