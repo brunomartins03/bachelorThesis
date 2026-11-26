@@ -126,7 +126,9 @@ def run(ids: list[str]) -> None:
                 level="lean_proof",
                 kind="Lean file",
                 lean_context="set_option autoImplicit false\n\n"
-                + (_body(deps) if deps.exists() else ""),
+                # A section keeps ChallengeDeps' `universe` lines out of the attempt's scope,
+                # as the real (separate-module) import does.
+                + (f"section\n{_body(deps)}\nend\n" if deps.exists() else ""),
                 name=pid,
             )
             record = run_unit(graph, task, max_attempts=N_ATTEMPTS)
