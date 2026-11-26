@@ -3,12 +3,12 @@
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
 every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-26 (E1 started).
+Last updated: 2026-11-26 (E1 code + pilot).
 
 | Exp. | Status |
 |---|---|
 | E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
-| E1 — MathAtlas statements | **in progress**: decisions taken, `data/e1_ids.txt` frozen (120) |
+| E1 — MathAtlas statements | **in progress**: code done (S1–S3b, Haiku judge); 10-entity DeepSeek pilot done; full run awaiting go |
 | E2–E6 | not started |
 
 ---
@@ -39,6 +39,27 @@ Last updated: 2026-11-26 (E1 started).
   - *Sample:* depth strata 0 / 1-2 / 3+ (6+ has only 3 theorems), 25/25/10 per type, 60 defs +
     60 theorems, 20 from MA-Hard, text 50–2000 chars, seed 0 (`experiments/e1.py sample`).
     Depth ≥ 1 is oversampled, so rates are reported per stratum.
+
+## E1 — what exists
+
+- `search.py`: Loogle + LeanSearch, disk cache (`runs/search_cache`), `#check` filter
+  (`LeanChecker.existing`). `graph.py`: tool loop when `search=` is given (8 searches/unit,
+  earlier results carried into repair prompts). `prompts.py`: premise + dependency blocks.
+- `experiments/e1.py`: `sample | generate MODEL COND [--n N] | critic | backtrans | report`;
+  `--n` = N evenly spaced ids into `runs/E1_pilot/`.
+
+**Pilot (10 entities, DeepSeek, 2026-11-26, `runs/E1_pilot/`)**
+
+| Cond. | Compiles@1 | Compiles | Back-transl. ok (Haiku) | Searched | Mean searches | Hits dropped (version skew) |
+|---|---|---|---|---|---|---|
+| S1 | 5/10 | 10/10 | 3/10 | – | – | – |
+| S2b | 6/10 | 10/10 | 4/10 | 8/10 | 4.3 | 12 |
+
+- Cost: DeepSeek $0.07 for both conditions (≈ $0.0035 per entity-condition; balance $4.80);
+  Haiku judge $0.027 for 20 items. S2b sends ~10× more input tokens (136k vs 14k) but ~30% fewer
+  output tokens. Full E1 on DeepSeek (120 × 5 conditions) ≈ $2.1.
+- Haiku vs the E0 DeepSeek back-translation verdicts: 10/12 agree; vs CriticLean 8/12; $0.014.
+- CriticLean not yet run on the pilot (needs the local vLLM swap).
 
 ## E0 — what exists
 
@@ -84,11 +105,10 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 
 ## Next steps
 
-1. E1: `search.py` (Loogle + LeanSearch clients, disk cache, `#check` filter) + tests.
-2. E1: passive retrieval (S2a), tool-calling loop (S2b), dependency bundle (S3), `e1.py` phases.
-3. E1: pilot 10 entities × S2b on DeepSeek to measure token cost before the full run.
-4. Switch the back-translation judge to Claude Haiku; check the cost on the E0 rows.
-5. Still open: E2 decision (user); commit E0 + open PR to `develop`.
+1. User go for the full DeepSeek E1 run (S1, S2a, S2b; then S3a/S3b) ≈ $2.1.
+2. CriticLean pass (local vLLM) on everything generated; Haiku back-translation.
+3. Goedel S1/S2a/S3a: on the bf16 rental (date TBD by user).
+4. Still open: E2 decision (user); commit E0 + open PR to `develop`.
 
 ## Environment notes
 
