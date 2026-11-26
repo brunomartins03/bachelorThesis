@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import subprocess
 import tempfile
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -35,6 +35,7 @@ class LLMSpec:
     api_key: str | None = None
     temperature: float | None = None
     fake_responses: Sequence[str] = field(default_factory=tuple)
+    options: Mapping[str, Any] = field(default_factory=dict)  # extra chat-model kwargs
 
     def label(self) -> str:
         return f"{self.provider}:{self.model}" if self.model else self.provider
@@ -134,7 +135,7 @@ def make_llm(spec: LLMSpec) -> BaseChatModel:
 
     if not spec.model:
         raise ValueError(f"provider {spec.provider!r} needs a model name")
-    kwargs: dict[str, Any] = {}
+    kwargs: dict[str, Any] = dict(spec.options)
     if spec.base_url:
         kwargs["base_url"] = spec.base_url
     if spec.api_key:

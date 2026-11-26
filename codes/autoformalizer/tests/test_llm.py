@@ -25,6 +25,7 @@ def test_openai_compatible_provider_against_fake_server() -> None:
                 base_url=f"http://127.0.0.1:{server.server_port}/v1",
                 api_key="dummy",
                 temperature=0.0,
+                options={"top_p": 0.95, "max_tokens": 64},
             )
         )
         reply = llm.invoke([("system", "be brief"), ("human", "formalize")])
@@ -33,6 +34,7 @@ def test_openai_compatible_provider_against_fake_server() -> None:
     assert "theorem t" in reply.text
     request = server.requests[0]  # type: ignore[attr-defined]
     assert request["model"] == "local-model"
+    assert (request["top_p"], request["max_completion_tokens"]) == (0.95, 64)
     assert [m["role"] for m in request["messages"]] == ["system", "user"]
 
 
