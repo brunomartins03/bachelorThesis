@@ -7,6 +7,7 @@ such as ``claude -p`` behave exactly like chat APIs.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 
 SYSTEM = """\
@@ -57,6 +58,7 @@ class Task:
     section: str = ""
     informal_context: str = ""
     lean_context: str = ""  # Lean code already in scope (earlier units of the same document)
+    name: str = ""  # declaration name to use (required by the Goedel prompt)
 
     @property
     def sorry_allowed(self) -> bool:
@@ -93,9 +95,31 @@ def task_prompt(task: Task) -> str:
     return "\n\n".join(parts)
 
 
-def repair_prompt(task: Task, code: str, feedback: str) -> str:
+def goedel_prompt(task: Task) -> str:
+    """Goedel-Formalizer-V2's model-card prompt (sent with no system message).
+
+    The card only covers problem statements; definitions get "definition" in place of "problem
+    statement" and "theorem".
+    """
+    what, decl = (
+        ("definition", "definition")
+        if task.level == "definition"
+        else ("problem statement", "theorem")
+    )
     return (
-        task_prompt(task)
+        f"Please autoformalize the following natural language {what} in Lean 4. "
+        f"Use the following {decl} name: {task.name}\n"
+        f"The natural language statement is: \n"
+        f"{task.latex.strip()}"
+        f"Think before you provide the lean statement."
+    )
+
+
+def repair_prompt(
+    task: Task, code: str, feedback: str, base: Callable[[Task], str] = task_prompt
+) -> str:
+    return (
+        base(task)
         + "\n\nYour previous attempt was:\n```lean\n"
         + code.strip()
         + "\n```\n\nLean reported:\n"

@@ -103,3 +103,16 @@ def test_sorry_in_context_does_not_count_against_the_unit(stub_checker: StubChec
     record = run_unit(graph, task, max_attempts=1)
     assert record["status"] == "success"
 
+
+def test_goedel_style_sends_no_system_message(stub_checker: StubChecker) -> None:
+    seen: list[list[object]] = []
+
+    class Recorder:
+        def invoke(self, messages: list[object]) -> object:
+            seen.append(messages)
+            return type("M", (), {"text": "```lean4\ntheorem n : True := sorry\n```"})()
+
+    graph = build_unit_graph(Recorder(), stub_checker, style="goedel")  # type: ignore[arg-type]
+    record = run_unit(graph, Task(latex="x", level="statement", name="n"), max_attempts=1)
+    assert record["status"] == "success"
+    assert len(seen[0]) == 1 and "theorem name: n" in seen[0][0].content  # type: ignore[attr-defined]

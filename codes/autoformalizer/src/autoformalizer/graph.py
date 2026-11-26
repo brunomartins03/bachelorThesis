@@ -27,7 +27,14 @@ from langgraph.graph import END, START, StateGraph
 
 from autoformalizer.latex import Document, Unit
 from autoformalizer.lean import HEADER, CheckResult, LeanChecker
-from autoformalizer.prompts import SYSTEM, Task, extract_lean, repair_prompt, task_prompt
+from autoformalizer.prompts import (
+    SYSTEM,
+    Task,
+    extract_lean,
+    goedel_prompt,
+    repair_prompt,
+    task_prompt,
+)
 
 
 @dataclass
@@ -63,15 +70,19 @@ def _accepted(task: Task, check: CheckResult) -> bool:
     return check.compiles and (task.sorry_allowed or not check.uses_sorry)
 
 
-def build_unit_graph(llm: BaseChatModel, checker: LeanChecker) -> Any:
+def build_unit_graph(llm: BaseChatModel, checker: LeanChecker, style: str = "default") -> Any:
+    """``style="goedel"`` uses Goedel-Formalizer-V2's own prompt and no system message."""
+    base = goedel_prompt if style == "goedel" else task_prompt
+    system = [] if style == "goedel" else [SystemMessage(SYSTEM)]
+
     def generate(state: UnitState) -> UnitState:
         task, attempts = state["task"], state.get("attempts", [])
         if attempts:
-            prompt = repair_prompt(task, attempts[-1].code, attempts[-1].feedback)
+            prompt = repair_prompt(task, attempts[-1].code, attempts[-1].feedback, base)
         else:
-            prompt = task_prompt(task)
+            prompt = base(task)
         start = time.monotonic()
-        message = llm.invoke([SystemMessage(SYSTEM), HumanMessage(prompt)])
+        message = llm.invoke([*system, HumanMessage(prompt)])
         usage = dict(getattr(message, "usage_metadata", None) or {})
         return {
             "pending": (message.text, extract_lean(message.text), time.monotonic() - start, usage)

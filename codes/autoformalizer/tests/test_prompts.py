@@ -1,4 +1,4 @@
-from autoformalizer.prompts import Task, extract_lean, repair_prompt, task_prompt
+from autoformalizer.prompts import Task, extract_lean, goedel_prompt, repair_prompt, task_prompt
 
 
 def test_extract_last_lean_block_and_drop_imports() -> None:
@@ -46,3 +46,17 @@ def test_statement_prompt_omits_proof_and_repair_includes_feedback() -> None:
     assert task.sorry_allowed
     repair = repair_prompt(task, "theorem t : bad := sorry", "unknown identifier 'bad'")
     assert "theorem t : bad" in repair and "unknown identifier 'bad'" in repair
+
+
+def test_goedel_prompt_is_the_model_card_prompt_with_a_name() -> None:
+    stmt = Task(latex=" 3 is not a sum of two cubes. ", level="statement", name="e0_abc")
+    assert goedel_prompt(stmt) == (
+        "Please autoformalize the following natural language problem statement in Lean 4. "
+        "Use the following theorem name: e0_abc\n"
+        "The natural language statement is: \n"
+        "3 is not a sum of two cubes.Think before you provide the lean statement."
+    )
+    defn = goedel_prompt(Task(latex="x", level="definition", name="d"))
+    assert "natural language definition" in defn and "definition name: d" in defn
+    repair = repair_prompt(stmt, "theorem e0_abc : bad", "unknown identifier", goedel_prompt)
+    assert repair.startswith(goedel_prompt(stmt)) and "unknown identifier" in repair
