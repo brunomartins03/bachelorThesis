@@ -10,6 +10,10 @@ Document graph (a fragment, a paper or a whole thesis)::
 
     START -> formalize_unit --(more units)--> formalize_unit ... -> assemble -> END
 
+With a ``MathlibSearch`` (E1 S2b), ``generate`` is itself a tool loop: the model may call
+``loogle`` / ``leansearch`` (``max_searches`` per unit, over all attempts) before answering, and
+later attempts are shown the results of the earlier searches.
+
 Units are formalized in reading order; each accepted unit's Lean code becomes context (in scope
 when compiling, and shown to the LLM) for the following ones. ``assemble`` writes the whole
 document as one Lean file and compiles it.
@@ -22,7 +26,7 @@ from dataclasses import dataclass, field
 from typing import Any, TypedDict
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 
 from autoformalizer.latex import Document, Unit
@@ -35,6 +39,7 @@ from autoformalizer.prompts import (
     repair_prompt,
     task_prompt,
 )
+from autoformalizer.search import MathlibSearch, SearchResult
 
 
 @dataclass
@@ -45,6 +50,7 @@ class Attempt:
     llm_seconds: float
     feedback: str = ""
     usage: dict[str, Any] = field(default_factory=dict)
+    searches: list[SearchResult] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -52,6 +58,7 @@ class Attempt:
             "feedback": self.feedback,
             "llm_seconds": round(self.llm_seconds, 2),
             "usage": self.usage,
+            "searches": [r.to_dict() for r in self.searches],
             **self.check.to_dict(),
         }
 
@@ -60,7 +67,8 @@ class UnitState(TypedDict, total=False):
     task: Task
     max_attempts: int
     attempts: list[Attempt]
-    pending: tuple[str, str, float, dict[str, Any]]  # response, code, llm seconds, usage
+    pending: tuple[str, str, float, dict[str, Any], list[SearchResult]]
+    # ^ response, code, llm seconds, usage, searches
     status: str  # "retry" while looping; finally "success" | "partial" | "failed"
     stop_reason: str  # "success" | "repetition" (verbatim repeat of an attempt) | "budget"
     code: str  # best code: the success, else the last attempt that compiles, else the last one
@@ -70,10 +78,102 @@ def _accepted(task: Task, check: CheckResult) -> bool:
     return check.compiles and (task.sorry_allowed or not check.uses_sorry)
 
 
-def build_unit_graph(llm: BaseChatModel, checker: LeanChecker, style: str = "default") -> Any:
-    """``style="goedel"`` uses Goedel-Formalizer-V2's own prompt and no system message."""
+def loogle(query: str) -> str:
+    """Search Mathlib with Loogle (exact, structured search over names and types).
+
+    Query forms (combine with commas):
+    - a constant: `Real.sqrt`
+    - a name fragment, quoted: `"differ"`
+    - a type pattern with `_` / `?a` holes: `_ * (_ ^ _)`, `(?a -> ?b) -> List ?a -> List ?b`
+    - a conclusion: `|- tsum _ = _ * tsum _`
+    Example: `Real.sqrt, "mul"`. Returns matching declarations with their types.
+
+    Args:
+        query: a Loogle query.
+    """
+    raise NotImplementedError  # schema only; calls are dispatched to MathlibSearch
+
+
+def leansearch(query: str) -> str:
+    """Search Mathlib in natural language (semantic search with LeanSearch).
+
+    Describe the concept or result in words or LaTeX, e.g. `group of prime order is cyclic`.
+    Returns the closest declarations with their types and descriptions.
+
+    Args:
+        query: a natural-language description of a definition or theorem.
+    """
+    raise NotImplementedError  # schema only; calls are dispatched to MathlibSearch
+
+
+SEARCH_SYSTEM = """
+You can search Mathlib with the `loogle` and `leansearch` tools before answering, to find the \
+exact names and signatures of definitions and lemmas; results are from the Mathlib version used \
+to check your code. You have a limited number of searches per item. When you are done searching, \
+answer with the code block.
+"""
+
+_BUDGET_SPENT = "Search budget exhausted. Answer now with the Lean code block."
+
+
+def _add_usage(total: dict[str, Any], usage: dict[str, Any]) -> None:
+    for k, v in usage.items():
+        if isinstance(v, int):
+            total[k] = total.get(k, 0) + v
+
+
+def _earlier_searches(attempts: list[Attempt]) -> str:
+    seen: dict[tuple[str, str], SearchResult] = {}
+    for a in attempts:
+        for r in a.searches:
+            seen.setdefault((r.source, r.query), r)
+    return "\n\n".join(f"{r.source}({r.query!r}):\n{r.render()}" for r in seen.values())
+
+
+def build_unit_graph(
+    llm: BaseChatModel,
+    checker: LeanChecker,
+    style: str = "default",
+    search: MathlibSearch | None = None,
+    max_searches: int = 8,
+) -> Any:
+    """``style="goedel"`` uses Goedel-Formalizer-V2's own prompt and no system message.
+
+    ``search`` turns on the ``loogle`` / ``leansearch`` tools (needs a tool-calling model).
+    """
     base = goedel_prompt if style == "goedel" else task_prompt
-    system = [] if style == "goedel" else [SystemMessage(SYSTEM)]
+    system_text = SYSTEM + (SEARCH_SYSTEM if search else "")
+    system = [] if style == "goedel" else [SystemMessage(system_text)]
+    tooled = llm.bind_tools([loogle, leansearch]) if search else llm
+
+    def run_tools(
+        messages: list[BaseMessage], budget: int, usage: dict[str, Any]
+    ) -> tuple[BaseMessage, list[SearchResult]]:
+        """Invoke the model, answering its tool calls, until it replies without any."""
+        assert search is not None
+        searches: list[SearchResult] = []
+        spent_rounds = 0  # rounds answered with "budget exhausted"; 2 such rounds end the loop
+        while True:
+            message = tooled.invoke(messages)
+            _add_usage(usage, dict(getattr(message, "usage_metadata", None) or {}))
+            calls = getattr(message, "tool_calls", None) or []
+            if not calls or spent_rounds >= 2:
+                return message, searches
+            messages.append(message)
+            if len(searches) >= budget:
+                spent_rounds += 1
+            for call in calls:
+                if len(searches) < budget and call["name"] in ("loogle", "leansearch"):
+                    result = getattr(search, call["name"])(str(call["args"].get("query", "")))
+                    searches.append(result)
+                    content = result.render()
+                else:
+                    content = (
+                        _BUDGET_SPENT
+                        if call["name"] in ("loogle", "leansearch")
+                        else (f"Unknown tool {call['name']!r}.")
+                    )
+                messages.append(ToolMessage(content, tool_call_id=call["id"]))
 
     def generate(state: UnitState) -> UnitState:
         task, attempts = state["task"], state.get("attempts", [])
@@ -82,15 +182,30 @@ def build_unit_graph(llm: BaseChatModel, checker: LeanChecker, style: str = "def
         else:
             prompt = base(task)
         start = time.monotonic()
-        message = llm.invoke([*system, HumanMessage(prompt)])
-        usage = dict(getattr(message, "usage_metadata", None) or {})
+        usage: dict[str, Any] = {}
+        searches: list[SearchResult] = []
+        if search:
+            earlier = _earlier_searches(attempts)
+            if earlier:
+                prompt += "\n\nResults of your searches in earlier attempts:\n" + earlier
+            budget = max_searches - sum(len(a.searches) for a in attempts)
+            message, searches = run_tools([*system, HumanMessage(prompt)], budget, usage)
+        else:
+            message = llm.invoke([*system, HumanMessage(prompt)])
+            usage = dict(getattr(message, "usage_metadata", None) or {})
         return {
-            "pending": (message.text, extract_lean(message.text), time.monotonic() - start, usage)
+            "pending": (
+                message.text,
+                extract_lean(message.text),
+                time.monotonic() - start,
+                usage,
+                searches,
+            )
         }
 
     def check(state: UnitState) -> UnitState:
         task = state["task"]
-        response, code, llm_seconds, usage = state["pending"]
+        response, code, llm_seconds, usage, searches = state["pending"]
         result = checker.check(code, task.lean_context)
         feedback = result.feedback()
         if result.compiles and result.uses_sorry and not task.sorry_allowed:
@@ -100,7 +215,7 @@ def build_unit_graph(llm: BaseChatModel, checker: LeanChecker, style: str = "def
         repeated = any(a.code == code for a in state.get("attempts", []))
         attempts = [
             *state.get("attempts", []),
-            Attempt(response, code, result, llm_seconds, feedback, usage),
+            Attempt(response, code, result, llm_seconds, feedback, usage, searches),
         ]
 
         if _accepted(task, result):
