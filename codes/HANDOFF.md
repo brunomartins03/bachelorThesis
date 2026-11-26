@@ -15,7 +15,8 @@ tar -xzf results/runs_2026-11-26.tar.gz  # restores runs/ (git-ignored): E0, E1,
 ```
 
 Copy by hand (never committed, all git-ignored): `codes/deepseek_key`, `codes/anthropic_key`,
-`codes/vast/` (rental SSH key `bruno-vas` + `ssh_cmd`).
+`codes/vast/` (rental SSH key `bruno-vas` + `ssh_cmd`), and the MathAtlas data
+`codes/autoformalizer/data/benchmarks/mathatlas/` (61 MB; e1.py reads its parquet files).
 
 Verify: `uv run pytest -q` (36 fast tests) and `uv run pytest -m lean -q` (Lean tests; first run
 imports Mathlib, slow). `uv run ruff check . && uv run mypy src` should be clean.
@@ -41,7 +42,12 @@ Partial: local CriticLean-8B (`runs/E1/critic_8b.jsonl`) has S1 117, S2a 116, S2
 Side result only; finish with `uv run python experiments/e1.py critic --judge 8b` if a ≥16 GB GPU
 serves `criticlean` on `localhost:8000` (resumable — fills gaps only).
 
-## 3. Next step: rental #1 (exactly as `autoformalizer/infra/rental.md`)
+## 3. Next step: rental #1
+
+Automated: `cd codes/autoformalizer && infra/rental_launch.sh start HOST PORT` (Vast "Direct SSH"
+host/port), then `... status HOST PORT` until the log says DONE, then `... fetch HOST PORT` and
+stop the instance. Everything (vLLM, Lean, agent loop) runs on the rental. Afterwards refresh the
+snapshot (§6) and commit. Manual fallback: `autoformalizer/infra/rental.md`, i.e.:
 
 1 × 80 GB GPU. Serve Goedel-Formalizer-V2-8B bf16 as `goedel`, tunnel to `localhost:8000`, run
 ```bash
