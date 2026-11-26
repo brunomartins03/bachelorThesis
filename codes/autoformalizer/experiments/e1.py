@@ -4,12 +4,13 @@ Phases:
 
   sample                       -> data/e1_ids.txt (120 entities, frozen; seed 0)
   generate MODEL COND [--n N]  -> runs/E1/gen_<model>_<cond>.jsonl
-
-With --n N (any phase), only N evenly spaced ids are used and outputs go to runs/E1_pilot/.
   critic [--judge J]           -> runs/E1/critic_<J>.jsonl (CriticLeanGPT served as `criticlean`;
                                   J = 8b (default; local FP8) or 32b (rental), one file each)
   backtrans                    -> runs/E1/backtrans.jsonl  (Claude Haiku 5.5, two calls per item)
   report [--judge J]           -> runs/E1/e1.jsonl + summary.json, using critic_<J>.jsonl
+
+Any phase takes --workers N (parallel model requests; default 4 for generate, 8 for judging).
+With --n N (any phase), only N evenly spaced ids are used and outputs go to runs/E1_pilot/.
 
 MODEL is goedel (local vLLM) or deepseek. Conditions (S0 = attempt 1 of S1):
 
@@ -69,6 +70,7 @@ CONDITIONS = {  # name -> (passive premises, search tools, dependency bundle)
     "S3b": (False, True, True),
 }
 JUDGE = "8b"  # CriticLean size; set with --judge
+WORKERS = 0  # parallel requests (--workers); 0 = 4 for generate, 8 for judging
 HAIKU_PRICE = (0.10, 0.50)  # $ per 1M input / output tokens (prompts < 100K tokens)
 
 QUOTA = {"0": 25, "1-2": 25, "3+": 10}  # per entity type
@@ -201,7 +203,7 @@ def generate(model: str, cond: str, n: int | None) -> None:
                 f"attempts {len(record['attempts'])} searches {searches}"
             )
 
-        with ThreadPoolExecutor(4) as pool:
+        with ThreadPoolExecutor(WORKERS or 4) as pool:
             list(pool.map(one, [i for i in ids if i not in done]))
 
 
@@ -238,7 +240,7 @@ def judge(kind: str) -> None:
         append(out, {**ident, **verdict}, lock)
         print(*key(r), {k: v for k, v in verdict.items() if k[-3:] == "_ok"})
 
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(WORKERS or 8) as pool:
         list(pool.map(one, todo))
 
 
@@ -310,6 +312,8 @@ if __name__ == "__main__":
         OUT = ROOT / "runs/E1_pilot"
     if "--judge" in args:
         JUDGE = args[args.index("--judge") + 1]
+    if "--workers" in args:
+        WORKERS = int(args[args.index("--workers") + 1])
     OUT.mkdir(parents=True, exist_ok=True)
     if phase == "sample":
         sample()
