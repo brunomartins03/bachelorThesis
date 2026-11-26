@@ -9,7 +9,8 @@ Last updated: 2026-11-26 (E1 code + pilot).
 |---|---|
 | E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
 | E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b done + Haiku-judged; next: rental #1 (Goedel + CriticLean-32B) |
-| E2–E6 | not started |
+| E2 — AutoformBench proofs | **in progress**: 5-task low-budget run (branch `exp/e2`) |
+| E3–E6 | not started |
 
 ---
 
@@ -87,6 +88,20 @@ All DeepSeek E1 generation done 2026-11-26. DeepSeek balance $0.70; Haiku total 
 S2a vs S2b on Haiku: tie (45/45; paired 13 vs 13 wins) → tie-break compile rate → **S3b**
 (done 2026-11-26).
 
+## E2 — decisions and state (2026-11-26)
+
+- DeepSeek balance topped up to $20.70: **E2 ≤ $10 on 5 tasks, ≥ $10 kept for E3**; more data
+  later if funds are added.
+- Why so small: on the leaderboard, DeepSeek V4.1 Flash costs a median $13.6/task ($3.59 per solved
+  task, ~279 turns), so the planned 30 tasks × $3 was never feasible.
+- Tasks (`data/e2_ids.txt`): 5 single-target tasks from 5 different books (algebra / number theory /
+  analysis) that DeepSeek solved on the leaderboard for ≤ $0.12. **Selection bias:** report this as
+  "solve rate on the leaderboard's cheapest-solved tasks, at a very low budget", not as a
+  benchmark-level rate.
+- Agent = E1 S2b unit loop at level `lean_proof` (40 attempts, 8 searches); grading = the
+  benchmark's Comparator + nanoda, built natively by `autoformalizer/infra/build_grader.sh` into
+  `~/tools/autoformbench/bin`. Runner: `experiments/e2.py run | grade ID FILE | report`.
+
 ## E0 — what exists
 
 | Item | State |
@@ -125,8 +140,7 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 ## Open decisions
 
 1. ~~Formalizer prompt~~ — done 2026-11-26 (Goedel model-card prompt).
-2. **E2 / AutoformBench (user decides later):** building the grader is ~1 h; the $5 balance cannot fund E2 as planned
-   (30 tasks × $3 cap). Keep, shrink, or drop E2?
+2. ~~E2 scope~~ — decided 2026-11-26 (see E2 below).
 3. ~~Back-translation prompt~~ — decided 2026-11-26: keep §4.2 verbatim.
 
 ## Next steps
