@@ -134,8 +134,7 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 1. Rental #1 (runbook `autoformalizer/infra/rental.md`): Goedel S1/S2a/S3a + CriticLean-32B.
 2. E3 budget: only $0.70 DeepSeek left (≈ 1 condition × ~100 entities is not enough) — top up
    or shrink E3 (user decides).
-2. CriticLean pass (local vLLM) on everything generated; Haiku back-translation.
-3. Goedel S1/S2a/S3a: on the bf16 rental (date TBD by user).
+3. Local 8B CriticLean keeps judging in the background (`critic_8b.jsonl`; side result only).
 4. Still open: E2 decision (user); commit E0 + open PR to `develop`.
 
 ## Environment notes
