@@ -60,3 +60,14 @@ def test_goedel_prompt_is_the_model_card_prompt_with_a_name() -> None:
     assert "natural language definition" in defn and "definition name: d" in defn
     repair = repair_prompt(stmt, "theorem e0_abc : bad", "unknown identifier", goedel_prompt)
     assert repair.startswith(goedel_prompt(stmt)) and "unknown identifier" in repair
+
+
+def test_premises_and_dependencies_blocks() -> None:
+    task = Task(
+        latex="G is cyclic.", level="statement", premises="IsCyclic : Prop", dependencies="Def 1"
+    )
+    p = task_prompt(task)
+    assert p.index("earlier items") < p.index("IsCyclic : Prop") < p.index("G is cyclic.")
+    g = goedel_prompt(Task(latex="s.", level="statement", name="n", premises="P : Prop"))
+    assert g.startswith("Please autoformalize") and "s.\n\nPossibly relevant" in g
+    assert g.endswith("P : Prop\nThink before you provide the lean statement.")

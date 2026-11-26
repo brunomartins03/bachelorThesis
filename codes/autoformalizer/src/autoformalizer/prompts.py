@@ -59,6 +59,8 @@ class Task:
     informal_context: str = ""
     lean_context: str = ""  # Lean code already in scope (earlier units of the same document)
     name: str = ""  # declaration name to use (required by the Goedel prompt)
+    premises: str = ""  # retrieved Mathlib declarations, rendered (E1 S2a)
+    dependencies: str = ""  # LaTeX of the entities this one depends on (E1 S3)
 
     @property
     def sorry_allowed(self) -> bool:
@@ -71,6 +73,22 @@ MAX_MACROS = 4_000
 
 def _tail(text: str, limit: int) -> str:
     return text if len(text) <= limit else "-- ... (earlier code omitted)\n" + text[-limit:]
+
+
+PREMISES_INTRO = (
+    "Possibly relevant Mathlib declarations (found by a search; all exist in this Mathlib "
+    "version; use them only if they fit):"
+)
+DEPENDENCIES_INTRO = "The statement refers to these earlier items of the same source:"
+
+
+def _extra_blocks(task: Task) -> list[str]:
+    parts = []
+    if task.dependencies.strip():
+        parts.append(DEPENDENCIES_INTRO + "\n" + task.dependencies.strip())
+    if task.premises.strip():
+        parts.append(PREMISES_INTRO + "\n" + task.premises.strip())
+    return parts
 
 
 def task_prompt(task: Task) -> str:
@@ -88,6 +106,7 @@ def task_prompt(task: Task) -> str:
         parts.append(f"Section: {task.section}")
     if task.informal_context.strip():
         parts.append("Text preceding the statement:\n" + task.informal_context.strip())
+    parts += _extra_blocks(task)
     header = (task.kind or task.level).capitalize() + (f" ({task.title})" if task.title else "")
     parts.append(f"{header}:\n{task.latex.strip()}")
     if task.proof and task.level == "proof":
@@ -99,8 +118,10 @@ def goedel_prompt(task: Task) -> str:
     """Goedel-Formalizer-V2's model-card prompt (sent with no system message).
 
     The card only covers problem statements; definitions get "definition" in place of "problem
-    statement" and "theorem".
+    statement" and "theorem". Dependencies / premises (E1 S2a, S3), if any, go between the
+    statement and the final instruction.
     """
+    extra = "".join(f"\n\n{b}\n" for b in _extra_blocks(task))
     what, decl = (
         ("definition", "definition")
         if task.level == "definition"
@@ -111,6 +132,7 @@ def goedel_prompt(task: Task) -> str:
         f"Use the following {decl} name: {task.name}\n"
         f"The natural language statement is: \n"
         f"{task.latex.strip()}"
+        f"{extra}"
         f"Think before you provide the lean statement."
     )
 
