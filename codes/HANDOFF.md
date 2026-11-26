@@ -44,10 +44,12 @@ serves `criticlean` on `localhost:8000` (resumable — fills gaps only).
 
 ## 3. Next step: rental #1
 
-Automated: `cd codes/autoformalizer && infra/rental_launch.sh start HOST PORT` (Vast "Direct SSH"
-host/port), then `... status HOST PORT` until the log says DONE, then `... fetch HOST PORT` and
-stop the instance. Everything (vLLM, Lean, agent loop) runs on the rental. Afterwards refresh the
-snapshot (§6) and commit. Manual fallback: `autoformalizer/infra/rental.md`, i.e.:
+Automated: open the rental's terminal, start `tmux`, clone the repo, `git checkout exp/e1`, put
+`codes/anthropic_key` and `codes/autoformalizer/data/benchmarks/mathatlas/` in place, then
+`bash codes/autoformalizer/infra/rental_run.sh 2>&1 | tee rental.log`. When the log says DONE,
+commit + push the snapshot it wrote (`git add -f codes/autoformalizer/results/runs_*_rental1.tar.gz`)
+or copy it off, then stop the instance. Locally: untar it to get the updated `runs/`.
+Manual fallback: `autoformalizer/infra/rental.md`, i.e.:
 
 1 × 80 GB GPU. Serve Goedel-Formalizer-V2-8B bf16 as `goedel`, tunnel to `localhost:8000`, run
 ```bash
