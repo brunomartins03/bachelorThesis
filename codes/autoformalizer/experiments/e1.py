@@ -235,7 +235,7 @@ def judge(kind: str) -> None:
         append(out, {**ident, **verdict}, lock)
         print(*key(r), {k: v for k, v in verdict.items() if k[-3:] == "_ok"})
 
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(8) as pool:
         list(pool.map(one, todo))
 
 
