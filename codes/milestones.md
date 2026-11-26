@@ -7,7 +7,7 @@ Last updated: 2026-11-26.
 
 | Exp. | Status |
 |---|---|
-| E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); E2 and back-translation prompt decisions open |
+| E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
 | E1–E6 | not started |
 
 ---
@@ -20,6 +20,9 @@ Last updated: 2026-11-26.
   vLLM `--seed 0`. DeepSeek also gets `reasoning_effort = "low"` (budget).
 - **Branches:** `exp/eN` off `develop`. The old `experiments/e0`, `experiments/e1` branches (old
   E0–E8 plan, Lean v4.24) are abandoned.
+- **Back-translation prompt (2026-11-26):** kept verbatim as in plan §4.2. Its strictness on
+  Lean-only artifacts (e.g. `[DecidableEq F]` flagged as an extra hypothesis) is reported as a
+  finding, not fixed; the conservative "both judges agree" stays the headline.
 - **API model:** `deepseek-flash` (= DeepSeek-V4.1-Flash) at `https://api.deepseek.com`; key in
   `codes/deepseek_key` (git-ignored). Starting balance $5.00.
 
@@ -61,14 +64,13 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 ## Open decisions
 
 1. ~~Formalizer prompt~~ — done 2026-11-26 (Goedel model-card prompt).
-2. **E2 / AutoformBench:** building the grader is ~1 h; the $5 balance cannot fund E2 as planned
+2. **E2 / AutoformBench (user decides later):** building the grader is ~1 h; the $5 balance cannot fund E2 as planned
    (30 tasks × $3 cap). Keep, shrink, or drop E2?
-3. **Back-translation prompt:** add a line telling the comparer to ignore Lean-only artifacts
-   (instances, decidability, universe levels), or keep §4.2 verbatim and report its strictness.
+3. ~~Back-translation prompt~~ — decided 2026-11-26: keep §4.2 verbatim.
 
 ## Next steps
 
-1. Resolve open decisions 2–3. Consider using DeepSeek for definitions in E1 (Goedel is 0/5 on them).
+1. Wait for the user's E2 decision. Consider using DeepSeek for definitions in E1 (Goedel is 0/5 on them).
 2. Commit the E0 work on `exp/e0` (proposed commits in the session log), open the PR to `develop`.
 3. E1: freeze `data/e1_ids.txt` (~120 entities stratified by depth from `entity_links`).
 
