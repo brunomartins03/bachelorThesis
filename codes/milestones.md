@@ -8,7 +8,7 @@ Last updated: 2026-11-26 (E1 code + pilot).
 | Exp. | Status |
 |---|---|
 | E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
-| E1 — MathAtlas statements | **in progress**: code done (S1–S3b, Haiku judge); 10-entity DeepSeek pilot done; full run awaiting go |
+| E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b done + Haiku-judged; next: rental #1 (Goedel + CriticLean-32B) |
 | E2–E6 | not started |
 
 ---
@@ -78,9 +78,14 @@ Last updated: 2026-11-26 (E1 code + pilot).
 | S1 | 117 | 56 | 48 | ~$1.1 |
 | S2a | 116 | 70 | 45 | ~$1.1 |
 | S2b | 118 | 77 | 45 | $0.89 |
+| S3b | 119 | 75 | 47 | $0.99 |
+
+Depth ≥ 1 only (70 entities), compiles ∧ Haiku-ok: S1 26, S2a 24, S2b 24, S3b 22 — on Haiku
+alone the dependency bundle does not help (H2 not supported so far; CriticLean pending).
+All DeepSeek E1 generation done 2026-11-26. DeepSeek balance $0.70; Haiku total $0.67.
 
 S2a vs S2b on Haiku: tie (45/45; paired 13 vs 13 wins) → tie-break compile rate → **S3b**
-(started 2026-11-26). Balance before S3b: $1.69. Haiku spend so far ≈ $0.45.
+(done 2026-11-26).
 
 ## E0 — what exists
 
@@ -126,9 +131,9 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 
 ## Next steps
 
-1. Full DeepSeek run: S1, S2a done (120 each); S2b running. Balance $2.58 after S1+S2a
-   (~$1.1 per condition for S1/S2a; S2b ~half the output tokens). Judges running on S1/S2a.
-   Then: pick the better S2 by Correct, run only that S3 (~$0.9).
+1. Rental #1 (runbook `autoformalizer/infra/rental.md`): Goedel S1/S2a/S3a + CriticLean-32B.
+2. E3 budget: only $0.70 DeepSeek left (≈ 1 condition × ~100 entities is not enough) — top up
+   or shrink E3 (user decides).
 2. CriticLean pass (local vLLM) on everything generated; Haiku back-translation.
 3. Goedel S1/S2a/S3a: on the bf16 rental (date TBD by user).
 4. Still open: E2 decision (user); commit E0 + open PR to `develop`.
