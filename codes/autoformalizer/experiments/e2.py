@@ -9,8 +9,11 @@ first sorry-free attempt that compiles is graded with the benchmark's own Compar
 independent-kernel check (``verify.py``'s logic, run natively; tools from
 ``infra/build_grader.sh``).
 
-Budget (decided 2026-11-26): 5 tasks, $10 total. Tasks run one at a time and each one's cost is
-the DeepSeek balance difference; no new task starts once $10 is spent.
+Budget (decided 2026-11-26): 5 tasks, $10 total. Each task's cost is priced from its tokens (all
+input at the uncached rate, so an upper bound); no new task starts once $10 is spent.
+
+The benchmark lakefile sets ``autoImplicit = false``; the fast check does the same, else it
+accepts files (e.g. ones missing ``universe u v``) that the grader rejects.
 """
 
 from __future__ import annotations
@@ -25,7 +28,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from e0_smoke import append, deepseek_balance, read_jsonl, spec
+from e0_smoke import append, read_jsonl, spec
 from e1 import CACHE, LockedServer
 
 from autoformalizer.graph import build_unit_graph, run_unit
@@ -44,6 +47,9 @@ N_ATTEMPTS = 40  # plan §5 E2: 40 turns per task
 MAX_SEARCHES = 8  # as E1 S2b
 BUDGET_USD = 10.0
 GRADE_TIMEOUT = 1800
+# $ per 1M input / output tokens: exact least-squares fit (max error 0.14%) to the leaderboard's
+# deepseek-v4.1-flash.csv costs; cached input there is $0.006, here counted as uncached.
+PRICE = (0.30, 1.20)
 
 _spec = importlib.util.spec_from_file_location(
     "afb_verify", BENCH / "harbor/images/verifier/verify.py"
@@ -119,12 +125,14 @@ def run(ids: list[str]) -> None:
                 latex=_body(ws / "Submission.lean"),
                 level="lean_proof",
                 kind="Lean file",
-                lean_context=_body(deps) if deps.exists() else "",
+                lean_context="set_option autoImplicit false\n\n"
+                + (_body(deps) if deps.exists() else ""),
                 name=pid,
             )
-            before = float(deepseek_balance())
             record = run_unit(graph, task, max_attempts=N_ATTEMPTS)
-            cost = round(before - float(deepseek_balance()), 4)
+            usage = [a["usage"] for a in record["attempts"]]
+            tokens = [sum(u.get(k, 0) for u in usage) for k in ("input_tokens", "output_tokens")]
+            cost = round(sum(t * p for t, p in zip(tokens, PRICE, strict=True)) / 1e6, 4)
             verdict, reason = (
                 grade(pid, record["code"]) if record["status"] == "success" else ("unsolved", "")
             )
