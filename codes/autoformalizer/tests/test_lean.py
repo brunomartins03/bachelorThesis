@@ -79,3 +79,8 @@ def test_document_with_failed_unit_assembles_into_compiling_file(lean_server: Le
     out = run_document(build_document_graph(llm, lean_server), doc, max_attempts=1)
     assert [r["status"] for r in out["results"]] == ["success", "failed"]
     assert out["final_check"]["compiles"], out["final_check"]
+
+
+def test_existing_filters_unknown_names(lean_server: LeanServer) -> None:
+    names = ["Nat.Prime", "isCyclic_of_prime_card", "Nat.definitely_not_a_lemma"]
+    assert lean_server.existing(names) == {"Nat.Prime", "isCyclic_of_prime_card"}

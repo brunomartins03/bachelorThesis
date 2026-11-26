@@ -120,6 +120,20 @@ class LeanChecker:
         ]
         return CheckResult(shifted, time.monotonic() - start, timed_out)
 
+    def existing(self, names: list[str]) -> set[str]:
+        """The subset of ``names`` that are constants in this environment (one ``#check @n`` each).
+
+        Raises ``TimeoutError`` if Lean times out.
+        """
+        if not names:
+            return set()
+        offset = HEADER.count("\n")
+        diagnostics, timed_out = self._run(HEADER + "".join(f"#check @{n}\n" for n in names))
+        if timed_out:
+            raise TimeoutError("Lean timed out checking names")
+        bad = {d.line - offset for d in diagnostics if d.severity == "error"}
+        return {n for i, n in enumerate(names, 1) if i not in bad}
+
     def _run(self, text: str) -> tuple[list[Diagnostic], bool]:
         """Diagnostics (1-based absolute lines) for a whole file, and whether it timed out."""
         with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
