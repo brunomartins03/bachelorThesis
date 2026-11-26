@@ -21,3 +21,6 @@
 *.idx
 
 .DS_Store
+
+#secrets
+codes/deepseek_key
