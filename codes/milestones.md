@@ -1,14 +1,15 @@
 # Milestones
 
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
-every work session. Code lives in `autoformalizer/`. Branch: `exp/e0`.
+every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-26.
+Last updated: 2026-11-26 (E1 started).
 
 | Exp. | Status |
 |---|---|
 | E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
-| E1–E6 | not started |
+| E1 — MathAtlas statements | **in progress**: decisions taken, `data/e1_ids.txt` frozen (120) |
+| E2–E6 | not started |
 
 ---
 
@@ -25,6 +26,19 @@ Last updated: 2026-11-26.
   finding, not fixed; the conservative "both judges agree" stays the headline.
 - **API model:** `deepseek-flash` (= DeepSeek-V4.1-Flash) at `https://api.deepseek.com`; key in
   `codes/deepseek_key` (git-ignored). Starting balance $5.00.
+
+- **E1 decisions (2026-11-26):**
+  - *Rental:* develop/debug E1 locally (Goedel FP8); final Goedel generations on a bf16 rental later.
+  - *New hypothesis H5 (Mathlib search):* S2 splits into **S2a** = S1 + passive LeanSearch top-k
+    in the prompt (all models) and **S2b** = S1 + agentic `loogle`/`leansearch` tool calls (API
+    models only; Goedel cannot call tools). S3 builds on the better S2 variant. Every search hit is
+    filtered by `#check` on the pinned Mathlib (public indexes track newer Mathlib); queries are
+    cached on disk; MathAtlas `mathlib_links` never reach the prompt (oracle upper bound at most).
+  - *Anthropic key* (`codes/anthropic_key`, git-ignored, ~$5): Claude Haiku is the back-translation
+    judge (cross-family: DeepSeek never grades its own outputs). DeepSeek's budget goes to generation.
+  - *Sample:* depth strata 0 / 1-2 / 3+ (6+ has only 3 theorems), 25/25/10 per type, 60 defs +
+    60 theorems, 20 from MA-Hard, text 50–2000 chars, seed 0 (`experiments/e1.py sample`).
+    Depth ≥ 1 is oversampled, so rates are reported per stratum.
 
 ## E0 — what exists
 
@@ -70,9 +84,11 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 
 ## Next steps
 
-1. Wait for the user's E2 decision. Consider using DeepSeek for definitions in E1 (Goedel is 0/5 on them).
-2. Commit the E0 work on `exp/e0` (proposed commits in the session log), open the PR to `develop`.
-3. E1: freeze `data/e1_ids.txt` (~120 entities stratified by depth from `entity_links`).
+1. E1: `search.py` (Loogle + LeanSearch clients, disk cache, `#check` filter) + tests.
+2. E1: passive retrieval (S2a), tool-calling loop (S2b), dependency bundle (S3), `e1.py` phases.
+3. E1: pilot 10 entities × S2b on DeepSeek to measure token cost before the full run.
+4. Switch the back-translation judge to Claude Haiku; check the cost on the E0 rows.
+5. Still open: E2 decision (user); commit E0 + open PR to `develop`.
 
 ## Environment notes
 
