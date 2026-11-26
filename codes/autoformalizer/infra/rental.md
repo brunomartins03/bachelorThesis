@@ -1,5 +1,10 @@
 # Rental #1 runbook (E1: Goedel bf16 + CriticLean-32B)
 
+**Automated (preferred, 2026-11-26):** everything runs on the rental, no port tunnel needed.
+From your machine: `infra/rental_launch.sh start HOST PORT`, then `status` to watch and `fetch`
+to copy `runs/` back (see the script headers). `infra/rental_run.sh` overlaps setup, downloads and
+generation to minimise GPU idle time. The manual steps below are the fallback.
+
 The rented GPU only **serves models**. The agent loop, Lean, the search cache and all outputs stay
 on the local machine, which reaches the rented vLLM through an SSH tunnel on `localhost:8000`
 (the address `experiments/e1.py` already uses). Nothing besides vLLM and weights is installed on
