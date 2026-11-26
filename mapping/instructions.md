@@ -8,11 +8,11 @@ GROUND RULES
 - For every field, mark whether the value is "stated" (explicit in the paper) or "inferred" (your interpretation). Inferred values must include a one-line justification.
 - For every field, give evidence: a short verbatim excerpt (max ~25 words) plus its location (section, page, table, or figure). If the evidence is spread across the paper, give the most important location.
 - Give a confidence of high, medium, or low for each field.
-- Use the category values defined below. If none fits, use "Other: <short description>". Do not force a paper into a category.
+- Use the category values defined below, one value per cell; put qualifiers (e.g. "inferred", "training only") in the evidence, not in the value. Follow the coding rules in mapping-protocol.md Section 7.3. If none fits, use "Other: <short description>". Do not force a paper into a category.
 - Multi-valued fields can have several values. List all that apply.
 
 STEP 1: ELIGIBILITY
-Inclusion: the paper presents a method, system, tool, framework, dataset/benchmark, or empirical evaluation of an AI-based approach to autoformalizing mathematics (informal → formal), at any granularity; first version published between [START_YEAR] and [END_DATE]; written in English.
+Inclusion: the paper presents a method, system, tool, framework, dataset/benchmark, or empirical evaluation of an AI-based approach to autoformalizing mathematics (informal → formal), at any granularity; first version published between January 2022 and the search date (2026); written in English.
 
 Exclusion codes:
 - E1: not about translating informal mathematics into a formal representation (e.g., general code synthesis, theorem proving with no translation component)
@@ -21,6 +21,7 @@ Exclusion codes:
 - E4: secondary or tertiary study (survey, SoK, systematic review)
 - E5: outside the date range
 - E6: not in English
+- E7: full text unavailable
 
 Decide: "include", "exclude", or "borderline". If clearly excluded, fill only the bibliographic and eligibility fields and stop. If borderline, fill everything and explain the ambiguity.
 
@@ -48,7 +49,7 @@ feedback_signals (multi): none | compiler/type-checker errors | back-translation
 
 context_handling: how the method handles library premises (e.g., Mathlib), dependencies between definitions/lemmas, or context beyond a single statement. Write "none" if each item is formalized in isolation.
 
-formalized_object (multi): definition | theorem/lemma statement | proof | other
+formalized_object (multi): expression/formula | definition | theorem/lemma statement | proof | other
 
 scope: single item | set of independent problems | section/chapter (items depending on each other) | whole document (paper, thesis, book)
 
