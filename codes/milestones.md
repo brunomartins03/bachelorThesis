@@ -61,9 +61,15 @@ Last updated: 2026-11-26 (E1 code + pilot).
 - Haiku vs the E0 DeepSeek back-translation verdicts: 10/12 agree; vs CriticLean 8/12; $0.014.
 - CriticLean not yet run on the pilot (needs the local vLLM swap).
 
-- **S3 (2026-11-26):** run only the S3 variant built on the better S2, chosen by Correct (both
-  judges) over the 120 entities, compile rate as tie-break. Reason: the real DeepSeek cost is
+- **S3 (2026-11-26):** run only the S3 variant built on the better S2, chosen by compile rate +
+  Haiku back-translation (not CriticLean, so all DeepSeek generation finishes before the rental).
+  If the final Correct (32B + Haiku) favours the other S2, report it as a limitation. Reason: the real DeepSeek cost is
   ~1.4× the pilot estimate (S1/S2a reason ~14–15k output tokens/entity); E3 needs the rest.
+
+- **Rentals (2026-11-26):** rental #1 = Goedel bf16 (S1, S2a, S3a) + CriticLean-32B on all E1
+  outputs, after all DeepSeek generation is done; runbook `autoformalizer/infra/rental.md`. E3
+  gets a second rental. The local 8B judge keeps running (`critic_8b.jsonl`; 32B results go to
+  `critic_32b.jsonl`) — 8B-vs-32B agreement is a side result.
 
 ## E0 — what exists
 
