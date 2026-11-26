@@ -9,7 +9,7 @@ Last updated: 2026-11-26 (E1 code + pilot).
 |---|---|
 | E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
 | E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b done + Haiku-judged; next: rental #1 (Goedel + CriticLean-32B) |
-| E2 — AutoformBench proofs | **in progress**: 5-task low-budget run (branch `exp/e2`) |
+| E2 — AutoformBench proofs | **done** (5-task low-budget run): 3/5 accepted, $1.86 (branch `exp/e2`) |
 | E3–E6 | not started |
 
 ---
@@ -101,6 +101,23 @@ S2a vs S2b on Haiku: tie (45/45; paired 13 vs 13 wins) → tie-break compile rat
 - Agent = E1 S2b unit loop at level `lean_proof` (40 attempts, 8 searches); grading = the
   benchmark's Comparator + nanoda, built natively by `autoformalizer/infra/build_grader.sh` into
   `~/tools/autoformbench/bin`. Runner: `experiments/e2.py run | grade ID FILE | report`.
+
+**Result (2026-11-26, `runs/E2/runs_deepseek.jsonl`)** — cost from tokens, all input priced as
+uncached ($0.30 / $1.20 per 1M in / out, exact fit to the leaderboard CSV), so an upper bound.
+
+| Task | Ours | Attempts | Our cost | Leaderboard (DeepSeek, their scaffold) |
+|---|---|---|---|---|
+| noncomm_alg_proposition_6_5 | accepted | 1 | $0.011 | solved, $0.029, 15 turns |
+| diff_analysis_lemma_5_2 | unsolved (repetition stop) | 6 | $0.182 | solved, $0.061, 24 turns |
+| number_theory_Theorem18_29 | accepted | 4 | $0.135 | solved, $0.110, 30 turns |
+| arith_geom_quadraticForm_equivalent_diagonal | accepted | 1 | $0.003 | solved, $0.092, 35 turns |
+| lie_proposition_12_4 | unsolved (40 attempts, none compiled) | 40 | $1.529 | solved, $0.115, 45 turns |
+
+- Two fast-check/grader mismatches were found and fixed before the final numbers (both made the fast
+  check too lenient on a missing `universe u v`): `autoImplicit = false`, and ChallengeDeps'
+  `universe` lines leaking into the attempt. Buggy rows kept in `runs/E2/bug_*.jsonl`. Task 1 was
+  rerun after the second fix; task 5 was not (a more lenient check cannot cause a failure).
+- DeepSeek spend for E2: ~$1.9 (+ ~$0.03 on the buggy rows). ≥ $18 left; $10 stays reserved for E3.
 
 ## E0 — what exists
 
