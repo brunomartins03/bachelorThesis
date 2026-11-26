@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rental #1, run ON the rented GPU box (copied there by rental_launch.sh). Everything runs here:
+# Rental #1, run ON the rented GPU box from a checkout of this repo. Everything runs here:
 # vLLM, Lean, the agent loop. Overlaps every slow step so the GPU is busy as early as possible:
 #
 #   t=0  ┬ vLLM venv install ─────┐
@@ -8,11 +8,14 @@
 #        └ uv + elan + Mathlib cache + Lean check ─┘ (generation waits for this too)      └→ report
 #
 # Idempotent: re-running skips finished downloads/installs, and every e1.py phase resumes.
-# Layout expected (made by rental_launch.sh): ~/codes/{autoformalizer,anthropic_key}.
+# Usage (in the rental's terminal, inside a tmux/screen session so it survives disconnects):
+#   git clone <repo> && cd bachelorThesis && git checkout exp/e1
+#   # put codes/anthropic_key and codes/autoformalizer/data/benchmarks/mathatlas/ in place
+#   bash codes/autoformalizer/infra/rental_run.sh 2>&1 | tee rental.log
 set -euo pipefail
 
-CODES=~/codes
-AF=$CODES/autoformalizer
+AF=$(cd "$(dirname "$0")/.." && pwd)  # codes/autoformalizer
+CODES=$(dirname "$AF")
 MODELS=~/models
 VLLM_VENV=~/vllm-venv
 HF_VENV=~/hf-venv  # tiny venv so downloads start before vLLM is installed
@@ -31,6 +34,7 @@ log() { echo "[$(date +%H:%M:%S)] $*"; }
 mem=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -1)
 log "GPU: $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1), ${mem} MiB, $(nproc) CPUs, $(free -g | awk '/Mem/{print $2}') GB RAM"
 (( mem >= 75000 )) || { echo "need an 80 GB GPU (CriticLean-32B bf16 is ~65 GB)"; exit 1; }
+[[ -d $AF/runs/E1 ]] || tar -xzf "$AF/results/runs_2026-11-26.tar.gz" -C "$AF"  # DeepSeek outputs to judge
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # --- parallel setup -----------------------------------------------------------------------------
@@ -102,9 +106,10 @@ uv run python experiments/e1.py backtrans > "$LOGS/backtrans.log" 2>&1 &  P_BT=$
 uv run python experiments/e1.py critic --judge 32b --workers "$CRITIC_WORKERS" > "$LOGS/critic32.log" 2>&1
 uv run python experiments/e1.py critic --judge 32b --workers "$CRITIC_WORKERS" >> "$LOGS/critic32.log" 2>&1  # fill gaps
 pkill -f "[v]llm serve" || true
-log "GPU work finished — results can be fetched; the instance can be stopped after fetching"
+log "GPU work finished — copy runs/ off the box (or commit a snapshot), then stop the instance"
 wait $P_BT || log "backtrans failed, see $LOGS/backtrans.log (re-run locally, it needs no GPU)"
 
 uv run python experiments/e1.py report --judge 32b > "$LOGS/report.log" 2>&1
 grep -h "" "$LOGS"/dl_*.log | grep -E "^(Goedel|m-a-p)" > "$LOGS/revisions.txt" || true
-log "DONE"
+tar -czf "$AF/results/runs_$(date +%F)_rental1.tar.gz" -C "$AF" runs
+log "DONE — snapshot: results/runs_$(date +%F)_rental1.tar.gz (git add -f it, commit, push)"

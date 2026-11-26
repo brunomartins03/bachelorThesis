@@ -1,9 +1,10 @@
 # Rental #1 runbook (E1: Goedel bf16 + CriticLean-32B)
 
-**Automated (preferred, 2026-11-26):** everything runs on the rental, no port tunnel needed.
-From your machine: `infra/rental_launch.sh start HOST PORT`, then `status` to watch and `fetch`
-to copy `runs/` back (see the script headers). `infra/rental_run.sh` overlaps setup, downloads and
-generation to minimise GPU idle time. The manual steps below are the fallback.
+**Automated (preferred):** in the rental's terminal (inside tmux), from a checkout of `exp/e1`
+with `codes/anthropic_key` and the MathAtlas data in place, run
+`bash codes/autoformalizer/infra/rental_run.sh 2>&1 | tee rental.log`. Everything (vLLM, Lean,
+agent loop) runs on the rental; setup, downloads and generation overlap to minimise GPU idle time.
+It ends by writing `results/runs_<date>_rental1.tar.gz`. The manual steps below are the fallback.
 
 The rented GPU only **serves models**. The agent loop, Lean, the search cache and all outputs stay
 on the local machine, which reaches the rented vLLM through an SSH tunnel on `localhost:8000`
