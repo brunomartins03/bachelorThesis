@@ -6,9 +6,10 @@ Phases:
   generate MODEL COND [--n N]  -> runs/E1/gen_<model>_<cond>.jsonl
 
 With --n N (any phase), only N evenly spaced ids are used and outputs go to runs/E1_pilot/.
-  critic                       -> runs/E1/critic.jsonl     (CriticLeanGPT on local vLLM)
+  critic [--judge J]           -> runs/E1/critic_<J>.jsonl (CriticLeanGPT served as `criticlean`;
+                                  J = 8b (default; local FP8) or 32b (rental), one file each)
   backtrans                    -> runs/E1/backtrans.jsonl  (Claude Haiku 5.5, two calls per item)
-  report                       -> runs/E1/e1.jsonl + summary.json
+  report [--judge J]           -> runs/E1/e1.jsonl + summary.json, using critic_<J>.jsonl
 
 MODEL is goedel (local vLLM) or deepseek. Conditions (S0 = attempt 1 of S1):
 
@@ -67,6 +68,7 @@ CONDITIONS = {  # name -> (passive premises, search tools, dependency bundle)
     "S3a": (True, False, True),
     "S3b": (False, True, True),
 }
+JUDGE = "8b"  # CriticLean size; set with --judge
 HAIKU_PRICE = (0.10, 0.50)  # $ per 1M input / output tokens (prompts < 100K tokens)
 
 QUOTA = {"0": 25, "1-2": 25, "3+": 10}  # per entity type
@@ -223,7 +225,8 @@ def key(r: dict[str, Any]) -> tuple[str, str, str]:
 
 def judge(kind: str) -> None:
     ents, _ = load()
-    out, lock = OUT / f"{kind}.jsonl", threading.Lock()
+    name = f"critic_{JUDGE}" if kind == "critic" else kind
+    out, lock = OUT / f"{name}.jsonl", threading.Lock()
     done = {key(r) for r in read_jsonl(out)}
     llm = make_llm(spec("criticlean") if kind == "critic" else haiku())
     fn = critic if kind == "critic" else back_translate
@@ -244,7 +247,7 @@ def rate(rows: list[dict[str, Any]], field: str) -> str:
 
 
 def report() -> None:
-    crit = {key(r): r for r in read_jsonl(OUT / "critic.jsonl")}
+    crit = {key(r): r for r in read_jsonl(OUT / f"critic_{JUDGE}.jsonl")}
     bt = {key(r): r for r in read_jsonl(OUT / "backtrans.jsonl")}
     rows, haiku_tokens = [], [0, 0]
     for g in generations():
@@ -275,7 +278,11 @@ def report() -> None:
         )
     (OUT / "e1.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     haiku_usd = sum(t * p for t, p in zip(haiku_tokens, HAIKU_PRICE, strict=True)) / 1e6
-    summary: dict[str, Any] = {"haiku_tokens": haiku_tokens, "haiku_usd": round(haiku_usd, 4)}
+    summary: dict[str, Any] = {
+        "critic_judge": JUDGE,
+        "haiku_tokens": haiku_tokens,
+        "haiku_usd": round(haiku_usd, 4),
+    }
     for model, cond in sorted({(r["model"], r["condition"]) for r in rows}):
         rs = [r for r in rows if (r["model"], r["condition"]) == (model, cond)]
         fields = ("compiles_at_1", "compiles", "critic_ok", "backtrans_ok", "correct")
@@ -301,6 +308,8 @@ if __name__ == "__main__":
     phase = args[0] if args else ""
     if "--n" in args:
         OUT = ROOT / "runs/E1_pilot"
+    if "--judge" in args:
+        JUDGE = args[args.index("--judge") + 1]
     OUT.mkdir(parents=True, exist_ok=True)
     if phase == "sample":
         sample()
