@@ -134,8 +134,19 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 1. Rental #1 (runbook `autoformalizer/infra/rental.md`): Goedel S1/S2a/S3a + CriticLean-32B.
 2. E3 budget: only $0.70 DeepSeek left (≈ 1 condition × ~100 entities is not enough) — top up
    or shrink E3 (user decides).
-3. Local 8B CriticLean keeps judging in the background (`critic_8b.jsonl`; side result only).
+3. Local 8B CriticLean (side result only): `critic_8b.jsonl` has S1 117, S2a 116, S2b 118,
+   S3b 55/119 — stopped 2026-11-26; finish with `e1.py critic --judge 8b` (resumable).
 4. Still open: E2 decision (user); commit E0 + open PR to `develop`.
+
+## Moving machines / restoring results
+
+`runs/` is git-ignored. A snapshot (E0, E1, E1_pilot, search_cache, logs; 2026-11-26) is committed
+as `autoformalizer/results/runs_2026-11-26.tar.gz`. Restore with
+`cd autoformalizer && tar -xzf results/runs_2026-11-26.tar.gz` (recreates `runs/`).
+Keys (`deepseek_key`, `anthropic_key`) and `vast/` are not in git — copy them by hand.
+
+Rental #1 attempt 2026-11-26 failed: the university network blocks outbound high ports, so
+`ssh -p 55579` to Vast times out. Run the rental session from a network without that restriction.
 
 ## Environment notes
 
