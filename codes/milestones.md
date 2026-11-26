@@ -61,6 +61,10 @@ Last updated: 2026-11-26 (E1 code + pilot).
 - Haiku vs the E0 DeepSeek back-translation verdicts: 10/12 agree; vs CriticLean 8/12; $0.014.
 - CriticLean not yet run on the pilot (needs the local vLLM swap).
 
+- **S3 (2026-11-26):** run only the S3 variant built on the better S2, chosen by Correct (both
+  judges) over the 120 entities, compile rate as tie-break. Reason: the real DeepSeek cost is
+  ~1.4× the pilot estimate (S1/S2a reason ~14–15k output tokens/entity); E3 needs the rest.
+
 ## E0 — what exists
 
 | Item | State |
@@ -105,7 +109,9 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 
 ## Next steps
 
-1. User go for the full DeepSeek E1 run (S1, S2a, S2b; then S3a/S3b) ≈ $2.1.
+1. Full DeepSeek run: S1, S2a done (120 each); S2b running. Balance $2.58 after S1+S2a
+   (~$1.1 per condition for S1/S2a; S2b ~half the output tokens). Judges running on S1/S2a.
+   Then: pick the better S2 by Correct, run only that S3 (~$0.9).
 2. CriticLean pass (local vLLM) on everything generated; Haiku back-translation.
 3. Goedel S1/S2a/S3a: on the bf16 rental (date TBD by user).
 4. Still open: E2 decision (user); commit E0 + open PR to `develop`.
