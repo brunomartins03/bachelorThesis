@@ -42,6 +42,12 @@ LEVEL_INSTRUCTIONS = {
         "`abbrev`, `inductive`, ...) without `sorry`. If Mathlib already has the notion, define "
         "it in terms of the Mathlib notion."
     ),
+    "lean_proof": (
+        "Complete the following Lean file by replacing every `sorry` with a proof. Keep the "
+        "`open`, `universe` and `namespace` lines and every theorem name and statement exactly as "
+        "given (a checker compares them with the original). You may add auxiliary lemmas before "
+        "the theorem. Answer with the complete file."
+    ),
 }
 
 
