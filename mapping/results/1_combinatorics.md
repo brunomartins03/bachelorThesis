@@ -6,11 +6,12 @@
 
 | Field | Value | Basis | Confidence | Location |
 |---|---|---|---|---|
+| Study ID | 1 | stated | high | Results file prefix (`1_combinatorics.md`) |
 | Title | AI-Assisted Autoformalization of Combinatorics Problems in Proof Assistants | stated | high | Title, p.1 |
 | Authors | Long Doan; ThanhVu Nguyen | stated | high | Author block, p.1 |
 | Year first version | 2025 | inferred | medium | Header/footer, p.1 |
 | Venue | ICSE-NIER 2025 (2025 IEEE/ACM 47th International Conference on Software Engineering: New Ideas and Emerging Results) | stated | high | Header/footer, p.1 |
-| Venue type | conference (new-ideas / short-paper track) | inferred | high | Sec. I, p.1 |
+| Venue type | conference | inferred | high | Sec. I, p.1 |
 | Peer review status | peer-reviewed | inferred | high | Acknowledgment, p.4 |
 | arXiv ID | not reported | stated | high | — |
 | DOI | 10.1109/ICSE-NIER66352.2025.00006 | stated | high | Footer, p.1 |
@@ -18,7 +19,7 @@
 Notes:
 
 - **Year first version:** Only the 2025 proceedings version is visible in the PDF. Any earlier preprint is not reported, so first-version year = proceedings year.
-- **Venue type:** NIER is a track of the ICSE conference for short new-ideas papers.
+- **Venue type:** NIER is a track of the ICSE conference for short new-ideas papers (new-ideas / short-paper track; qualifier moved here from the value).
 - **Peer review status:** Published in IEEE ICSE-NIER proceedings, and the authors thank anonymous reviewers.
 - **arXiv ID:** No arXiv identifier appears in the PDF.
 
@@ -27,7 +28,7 @@ Notes:
 **Decision:** include  
 **Exclusion codes:** none
 
-**Reason:** Presents an LLM-based system that translates informal (English) combinatorics problems into Lean statements, with a small evaluation. English. E5 cannot be checked because the date range in instructions.md is still a placeholder; the 2025 publication is assumed to be in range.
+**Reason:** Presents an LLM-based system that translates informal (English) combinatorics problems into Lean statements, with a small evaluation. English; full text accessible. E5: the protocol date range is Jan 2022 – search date (2026); the paper (2025, ICSE-NIER proceedings) is in range.
 
 **Basis:** stated · **Confidence:** high · **Location:** Abstract, p.1
 
@@ -41,32 +42,31 @@ method+resource
 
 > this project seeks to provide a comprehensive collection of formalized combinatorics problems ... in the end, we obtain a dataset of 100 combinatorics problems.
 
-*Justification:* Main contribution is a method (AutoForm4Lean). It also includes a dataset-construction pipeline and a 100-problem dataset, but that dataset is unnamed, unreleased and described as preliminary. Labelling it plain 'method' would also be defensible.
+*Justification:* Main contribution is a method (AutoForm4Lean). Per the protocol §7.3 resource flag (a new dataset presented as a stated contribution, whether or not released), '+resource' is kept: the abstract and Sec. I present the dataset as a project contribution ('aims to provide a new dataset of combinatorics problems in LEAN'), and Sec. IV reports a 100-problem dataset. The dataset is unnamed, not released (see artifacts_released) and described as preliminary; plain 'method' would also be defensible if '+resource' is restricted to named datasets.
 
 ## AI strategy
 
 - prompting
 - fixed-pipeline-with-feedback
-- Other: LLM-generated synthetic problems filtered by an LLM-synthesized Python counterexample falsifier (dataset side, not translation side)
 
 **Basis:** inferred · **Confidence:** medium · **Location:** Sec. III-C(a), pp.3-4
 
 > AutoForm4Lean uses LLM to analyze the error message from LEAN and synthesize a repaired candidate ... The loop terminates when either the queue is empty or AutoForm4Lean reaches a maximum number of iterations.
 
-*Justification:* The authors fix the control flow: a queue of candidates goes compile → LLM repair → re-queue until the queue is empty or a maximum iteration count is reached. That makes it fixed-pipeline-with-feedback, not agentic: the LLM never chooses actions or tools. The best variant adds few-shot in-context examples ('iterative + ICL'), i.e. prompting. Fine-tuning is NOT listed: Sec. IV says the dataset 'is then used to train the underlying LLMs', but the experiments compare only oversampling, iterative and ICL, and the authors say training a specialized LLM is something for the future (see reviewer_flags). Several LLM roles exist (generator, falsifier, formalizer, verifier), but they run as sequential pipeline stages rather than interacting agents, so multi-agent is not listed. The LLM-critic filter is recorded under feedback_signals.
+*Justification:* The authors fix the control flow: a queue of candidates goes compile → LLM repair → re-queue until the queue is empty or a maximum iteration count is reached. That makes it fixed-pipeline-with-feedback, not agentic: the LLM never chooses actions or tools. The best variant adds few-shot in-context examples ('iterative + ICL'), i.e. prompting. Fine-tuning is NOT listed: Sec. IV says the dataset 'is then used to train the underlying LLMs', but the experiments compare only oversampling, iterative and ICL, and the authors say training a specialized LLM is something for the future (see reviewer_flags). Several LLM roles exist (generator, falsifier, formalizer, verifier), but they run as sequential pipeline stages rather than interacting agents, so multi-agent is not listed. The LLM-critic filter is recorded under feedback_signals. The dataset-side components (LLM-generated synthetic problems filtered by an LLM-synthesized Python counterexample falsifier, Sec. III-A/B) are not part of the informal→formal translation, so they are recorded here rather than as an ai_strategy value (previously 'Other: …').
 
 ## Models used
 
 | Name | Weights | Size | Role |
 |---|---|---|---|
-| GPT-4o | closed | not reported | Baseline in the motivating example only (64 candidates, 3 compile) |
+| GPT-4o | not reported | not reported | Baseline in the motivating example only (64 candidates, 3 compile) |
 | LLM used inside AutoForm4Lean (formalizer, repairer, verifier, problem generator, falsifier) | not reported | not reported | Model name not stated; Fig. 2 uses an OpenAI-style logo for each LLM component |
 
 **Basis:** stated · **Confidence:** low · **Location:** Sec. II-A, p.2; Fig. 2, p.3
 
 > we apply the latest LLM GPT-4o [26] from OpenAI (the maker of ChatGPT) to our counting example and ask it to candidate statements in LEAN.
 
-*Justification:* The only model named is GPT-4o, and only for the motivating baseline. The paper never says which LLM AutoForm4Lean uses in Table I. Treating the Fig. 2 logos as OpenAI models would be an inference, so it is not recorded as a value.
+*Justification:* The only model named is GPT-4o ('from OpenAI'), and only for the motivating baseline. The paper does not state its weight openness, so it is 'not reported' per protocol §7.3. The paper never says which LLM AutoForm4Lean uses in Table I. Treating the Fig. 2 logos as OpenAI models would be an inference, so it is not recorded as a value.
 
 ## Feedback signals
 
@@ -81,13 +81,13 @@ method+resource
 
 ## Context handling
 
-none (each problem formalized in isolation; helper definitions are generated inline within each formalization; no premise retrieval or library-context mechanism described)
+none
 
 **Basis:** inferred · **Confidence:** medium · **Location:** Sec. III-C(b), p.4; Fig. 1, p.3
 
 > Completeness: Are helper definitions (e.g., functions, abbreviations, constructions) properly formalized (with proofs where applicable)?
 
-*Justification:* No mechanism for retrieving Mathlib premises or managing cross-problem dependencies is described. Auxiliary definitions such as valid_subset_general are produced inside the candidate formalization.
+*Justification:* Each problem is formalized in isolation; helper definitions are generated inline within each formalization. No mechanism for retrieving Mathlib premises or managing cross-problem dependencies is described. Auxiliary definitions such as valid_subset_general are produced inside the candidate formalization.
 
 ## Formalized object
 
@@ -109,6 +109,15 @@ set of independent problems
 > we collect 10 combinatorics problems from math textbooks and contest forum
 
 *Justification:* Each problem is formalized separately, with no dependency between items.
+
+## Granularity level (derived)
+
+- Statement
+- Definition
+
+**Basis:** inferred · **Confidence:** medium · **Location:** —
+
+*Justification:* derived per protocol §7.2 from formalized_object=theorem/lemma statement, definition and scope=set of independent problems.
 
 ## Input domain
 
@@ -140,28 +149,26 @@ natural language
 
 ## Libraries used
 
-Mathlib (implicit)
+Mathlib
 
 **Basis:** inferred · **Confidence:** low · **Location:** Sec. I-II, pp.1-2; Fig. 1, p.3
 
 > We will contribute our results to the LEAN community, e.g., to enrich its mathlib library with formalized combinatorics concepts and theorems.
 
-*Justification:* Mathlib is discussed and Fig. 1 uses Mathlib identifiers, but the paper never says which imports or library version the pipeline compiles against.
+*Justification:* Implicit: Mathlib is discussed and Fig. 1 uses Mathlib identifiers, but the paper never says which imports or library version the pipeline compiles against.
 
 ## Datasets / benchmarks
 
 | Name | Status |
 |---|---|
-| AutoForm4Lean synthetic combinatorics dataset (unnamed, 100 problems generated from 10 seeds) | introduced by this paper |
-| 10 seed combinatorics problems from textbooks and AoPS forum (evaluation set, apparently) | introduced by this paper (collected, unnamed) |
-| MMA | existing (discussed only, not used) |
-| Lean Workbook | existing (discussed only, not used) |
+| Unnamed AutoForm4Lean combinatorics dataset (100 problems generated from 10 seeds) | introduced by this paper |
+| Unnamed set of 10 seed combinatorics problems (textbooks and AoPS forum) | introduced by this paper |
 
 **Basis:** stated · **Confidence:** medium · **Location:** Sec. III p.2; Sec. IV p.4
 
 > About 40% of the generated problems were falsified, and in the end, we obtain a dataset of 100 combinatorics problems.
 
-*Justification:* The paper does not say clearly which 10 problems make up the Table I test set. It may be the 10 seeds. See reviewer_flags.
+*Justification:* The 10 seed problems were collected (not created) by the authors; they apparently form the evaluation set, but the paper does not say clearly which 10 problems make up the Table I test set (see reviewer_flags). MMA and Lean Workbook are discussed in Sec. III only as motivation and are not used in any experiment, so they are not listed as datasets used.
 
 ## Evaluation types
 
@@ -201,7 +208,7 @@ human only in evaluation
 
 > the number of correct formalizations as judged by the LLM-based verifier and a human evaluator (us).
 
-*Justification:* Generation is automatic and the authors act as human judges. The ICL examples are added 'to manually guide the LLM's behaviors', which suggests manual choice of demonstrations. That is prompt design, not interaction during generation.
+*Justification:* Generation is automatic and the authors act as human judges. The ICL examples are added 'to manually guide the LLM's behaviors' (Sec. IV), i.e. a fixed set of demonstrations from the authors' dataset placed in the prompt. Under protocol §7.3 a human choosing context *during generation* would set 'human assists during generation'; here the paper describes no per-problem human choice or interaction while the system runs, only prompt design beforehand, so the value stays 'human only in evaluation' (confidence medium; recode if the demonstrations turn out to be picked per problem).
 
 ## Research type
 
@@ -310,3 +317,21 @@ Minimal. Problems are formalized independently. The only related point is the ob
 8. Loose use of 'correct': Sec. II-A says the prototype produced '2 correct LEAN statements', but Sec. II-B then says only one of the two is semantically correct. Sec. IV also uses 'generate formalizations (problem generation)' for generating informal problems. *(Sec. II-A/II-B p.2; Sec. IV p.4)*
 9. Lean version not stated; 'Lean 4' is inferred from Fig. 1 identifiers and the mathlib4 docs reference. *(Fig. 1 p.3; Ref [21] p.5)*
 10. Categorization difficulty: paper_type (method vs method+resource) and research_type (solution proposal vs validation research) are both borderline for a NIER paper with preliminary results. *(—)*
+
+## Revision log (protocol v1.1, 2026-11-24)
+
+All changes re-checked against the attached PDF (Zotero 7XF236C9). The eligibility decision (include) is unchanged.
+
+1. **Study ID:** (absent) → 1. Reason: protocol §7.1 (numeric file prefix).
+2. **Venue type:** "conference (new-ideas / short-paper track)" → "conference". Reason: cell rule §7.1; the qualifier was moved to the Notes.
+3. **Eligibility reason (E5):** "E5 cannot be checked … placeholder" → "in range (2025 ∈ Jan 2022 – 2026)", with full-text accessibility recorded. Reason: §5 / §7.3 date range.
+4. **Paper type justification:** method+resource kept and justified by the §7.3 resource flag (dataset presented as a contribution in the Abstract and Sec. I, release status in artifacts_released). Reason: §7.3. The value is unchanged.
+5. **AI strategy:** removed "Other: LLM-generated synthetic problems filtered by an LLM-synthesized Python counterexample falsifier". It is now described in the justification. Reason: it is dataset-side, not part of the informal→formal translation; §7.1 says to use "Other" only when nothing fits. Final values: prompting; fixed-pipeline-with-feedback.
+6. **Models used, GPT-4o weights:** closed → not reported. Reason: §7.3 model openness (the PDF only says "from OpenAI", Sec. II-A).
+7. **Context handling:** "none (each problem … described)" → "none". Reason: cell rule; the explanation was moved to the justification.
+8. **Granularity level (derived):** new field = Statement; Definition. Reason: §7.2, from formalized_object = theorem/lemma statement, definition and scope = set of independent problems.
+9. **Libraries used:** "Mathlib (implicit)" → "Mathlib". Reason: cell rule; "implicit" was moved to the justification.
+10. **Datasets / benchmarks:** the two introduced sets were renamed to "Unnamed …" names without qualifiers ("evaluation set, apparently", "collected, unnamed" were moved to the justification). The MMA and Lean Workbook rows ("existing (discussed only, not used)") were removed from the table and recorded in the justification. Reason: cell rule; canonical names (§7.3); these datasets are only mentioned in the PDF (Sec. III) and not used.
+11. **Human in the loop:** value unchanged ("human only in evaluation"). The justification was expanded with the §7.3 rule: the ICL demonstrations are fixed prompt design (Sec. IV) and there is no per-instance human choice during generation.
+12. **Not changed (could not be verified against the PDF):** the Models-used note that Fig. 2 shows an OpenAI-style logo per LLM component. Fig. 2 is image-only and page rendering is unavailable.
+13. **Not changed (decision left to the researcher):** research_type stays "solution proposal". The protocol has no rule for preliminary NIER evaluations, and the alternative (validation research) is flagged in reviewer flag 10.

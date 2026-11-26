@@ -6,11 +6,12 @@
 
 | Field | Value | Basis | Confidence | Location |
 |---|---|---|---|---|
+| Study ID | 13 | — | high | File prefix (`13_rlmeval.md`) |
 | Title | RLMEval: Evaluating Research-Level Neural Theorem Proving | stated | high | Title, p.1 (proc. p.10946) |
 | Authors | Auguste Poiroux; Antoine Bosselut; Viktor Kunčak | stated | high | Author block, p.1 |
 | Year first version | 2025 | stated | medium | Page header, p.1 |
 | Venue | Findings of the ACL: EMNLP 2025, pp. 10946–10957 | stated | high | Page header and footer, p.1 |
-| Venue type | conference (Findings volume) | stated | high | Page header, p.1 |
+| Venue type | conference | stated | high | Page header, p.1 (Findings volume) |
 | Peer review status | peer-reviewed | inferred | medium | Page header, p.1 |
 | arXiv ID | not reported | stated | high | — |
 | DOI | not reported | stated | high | — |
@@ -18,15 +19,18 @@
 Notes:
 
 - **Authors:** EPFL, Switzerland. File name is rlme_val.pdf.
-- **Year first version:** The PDF is the proceedings version and gives no preprint date. Any earlier version would still be inside the range (2022 onwards).
+- **Year first version:** The PDF is the proceedings version and gives no preprint date. Whether an earlier preprint exists is a researcher version-resolution step (protocol §5), not answerable from the PDF.
+- **Venue type:** The paper appears in the Findings volume of EMNLP 2025, coded as conference.
 - **Peer review status:** Findings papers go through the main-conference review. The PDF does not describe the process, so this is inferred.
 
 ## Eligibility
 
-**Decision:** borderline (leaning include)  
-**Exclusion codes:** none applied (E1 is the risk)
+**Decision:** borderline  
+**Exclusion codes:** none
 
-**Reason:** This is a benchmark for two tasks: neural theorem proving (formal statement → formal proof, with no translation) and *proof autoformalization* (informal proof + formal statement → formal Lean proof). The second task is informal → formal at the proof level, which your inclusion criterion covers ("any granularity"). English, 2025, inside the protocol range.
+*Notes:* leaning include; E1 is the risk (see justification). Decision left to the researcher.
+
+**Reason:** This is a benchmark for two tasks: neural theorem proving (formal statement → formal proof, with no translation) and *proof autoformalization* (informal proof + formal statement → formal Lean proof). The second task is informal → formal at the proof level, which your inclusion criterion covers ("any granularity"). English. E5 check: first version 2025 (per PDF), inside the protocol date range Jan 2022 – search date (2026).
 
 **Basis:** stated · **Confidence:** medium · **Location:** Sec. 3, p.3
 
@@ -50,30 +54,29 @@ resource
 
 ## AI strategy
 
-- prompting (existing provers used as released, with no weight updates)
-- Other: repeated sampling, scored as pass@k up to k = 128
+- prompting
 
 **Basis:** inferred · **Confidence:** medium · **Location:** Sec. 4 p.3; Appendix A.1 p.7
 
 > The evaluation of models for both Neural Theorem Proving (NTP) and Proof Autoformalization tasks was conducted using sampling-based decoding to compute pass@128.
 
-*Justification:* Evaluation-only paper. The models were fine-tuned or RL-trained by their original authors, but nothing is trained here. There is no repair loop, no agent, and no retrieval. Models get in-file context, which is provided rather than retrieved. The prompt format (how the informal proof and context are inserted) is not described.
+*Justification:* Existing provers are used as released, with no weight updates (prompting). Repeated sampling (pass@k up to k = 128) is an evaluation protocol, not a separate strategy, so it is recorded here rather than as an `Other` value. Evaluation-only paper. The models were fine-tuned or RL-trained by their original authors, but nothing is trained here. There is no repair loop, no agent, and no retrieval. Models get in-file context, which is provided rather than retrieved. The prompt format (how the informal proof and context are inserted) is not described.
 
 ## Models used
 
 | Name | Weights | Size | Role |
 |---|---|---|---|
-| Llemma 7B | open (inferred) | 7B | Baseline (math-pretrained, not a prover) |
-| DeepSeek-Prover-V1.5-RL | open (inferred) | not reported | Evaluated prover |
-| DeepSeek-Prover-V2-7B | open (inferred) | 7B | Evaluated prover (best model) |
-| Goedel-Prover-SFT | open (inferred) | not reported | Evaluated prover |
-| KiminaProver-Preview-7B | open (inferred) | 7B | Evaluated prover |
+| Llemma 7B | not reported | 7B | Baseline (math-pretrained, not a prover) |
+| DeepSeek-Prover-V1.5-RL | not reported | not reported | Evaluated prover |
+| DeepSeek-Prover-V2-7B | not reported | 7B | Evaluated prover (best model) |
+| Goedel-Prover-SFT | not reported | not reported | Evaluated prover |
+| KiminaProver-Preview-7B | not reported | 7B | Evaluated prover |
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 4 p.3; Table 4 p.8
 
 > Our baseline model is Llemma 7B (Azerbayev et al., 2023b), a model pretrained on mathematics, but not for proof-search specifically.
 
-*Justification:* Open weights are inferred from "accessed via a local vLLM server on H100 80GB GPUs" (A.1). Sizes come from the model names; the paper does not state the sizes of DeepSeek-Prover-V1.5-RL and Goedel-Prover-SFT.
+*Justification:* The paper never states weight openness or links weights; local serving ("accessed via a local vLLM server on H100 80GB GPUs", A.1) suggests open weights, but per protocol §7.3 openness is recorded as "not reported". Sizes come from the model names; the paper does not state the sizes of DeepSeek-Prover-V1.5-RL and Goedel-Prover-SFT.
 
 ## Feedback signals
 
@@ -109,13 +112,21 @@ In-file context, plus two library-access modes. Models receive everything preced
 
 ## Scope
 
-Other: individual blueprint theorems from six projects, each solved separately, each with the ground-truth project context that precedes it
+set of independent problems
 
 **Basis:** inferred · **Confidence:** medium · **Location:** Sec. 3 p.2–3; Sec. 4 p.3
 
 > RLMEval comprises 613 theorems from the 6 Lean projects detailed in Table 1.
 
-*Justification:* The items depend on each other in the source projects, but the model does not formalize a chain. Each theorem is attempted alone, given the human-written context. "Set of independent problems" undersells the dependency structure, and "section/chapter" oversells what the model does.
+*Justification:* Individual blueprint theorems from six projects, each solved separately with the ground-truth project context that precedes it. The items depend on each other in the source projects, but the model does not formalize a chain, so "section/chapter" would overstate what the model does. Coded like RLM25 in #15 (Reliable eval) for consistency; the dependency structure is recorded here and under Document-level relevance.
+
+## Granularity level (derived)
+
+- Proof
+
+**Basis:** inferred · **Confidence:** high · **Location:** —
+
+*Justification:* derived per protocol §7.2 from formalized_object=proof and scope=set of independent problems.
 
 ## Input domain
 
@@ -129,13 +140,14 @@ graduate/research-level
 
 ## Input format
 
-Other: natural-language informal proof from the project blueprint, plus the formal Lean statement and in-file Lean context
+- natural language
+- Other: formal Lean statement and in-file Lean context
 
 **Basis:** inferred · **Confidence:** medium · **Location:** Sec. 3 p.3; Appendix A.3 pp.11–12
 
 > RLMEval leverages existing Lean blueprint projects (Massot, 2025), which curate high-quality alignments between natural language mathematics and their formal counterparts.
 
-*Justification:* The appendix samples show informal proofs with mathematical notation and blueprint labels (e.g. `lmm:lambda_not_dvd_y`). The paper does not say whether the raw LaTeX or rendered text is passed to the model.
+*Justification:* The informal input is the natural-language proof from the project blueprint; the formal statement and preceding in-file Lean context are also given. The appendix samples show informal proofs with mathematical notation and blueprint labels (e.g. `lmm:lambda_not_dvd_y`). The paper does not say whether the raw LaTeX or rendered text is passed to the model.
 
 ## Target formal system
 
@@ -162,24 +174,22 @@ The six Lean blueprint projects (Carleson, FLT, PFR, PNT, FLT3, testing-lower-bo
 | Name | Status |
 |---|---|
 | RLMEval (613 blueprint theorems from 6 Lean projects) | introduced by this paper |
-| RLM25 (research-level statement autoformalization) | existing (same authors; design inspiration only) |
-| MiniF2F, ProofNet, PutnamBench, miniCTX | existing (discussed only) |
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 2 p.2; Sec. 3 p.2; Table 1 p.3
 
 > RLMEval comprises 613 theorems from the 6 Lean projects detailed in Table 1.
 
-*Justification:* Per-project counts in Table 1 sum to 613 (110 + 52 + 144 + 99 + 84 + 124).
+*Justification:* Per-project counts in Table 1 sum to 613 (110 + 52 + 144 + 99 + 84 + 124). RLM25 (research-level statement autoformalization; cited as Poiroux et al., 2024) is cited only as design inspiration for RLMEval, and miniF2F, ProofNet, PutnamBench and miniCTX are discussed only in related work (Sec. 2); none is used in any experiment, so they are not listed.
 
 ## Evaluation types
 
-- downstream (Lean-verified proof of the given statement)
+- syntactic
 
 **Basis:** inferred · **Confidence:** medium · **Location:** Sec. 4, p.3
 
 > Our primary metric is pass@k, which measures the percentage of problems solved with at least one successful proof among k generated attempts.
 
-*Justification:* A proof that Lean accepts is correct for the given statement. That is stronger than "it compiles" and is closest to your "downstream/provability" code. **No check of semantic alignment with the informal proof is done**, so for proof autoformalization this is proof validity only. Proof length is also analysed (Table 3, Fig. 3).
+*Justification:* The score is whether Lean accepts the generated proof of the given statement. Per protocol §7.3, checking that a produced artifact (statement or proof) compiles/type-checks is *syntactic*; for a proof, Lean acceptance also means the proof is valid for the given statement. **The paper evaluates ONLY syntactic validity in this sense.** **No check of semantic alignment with the informal proof is done**, so for proof autoformalization this is proof validity only. Proof length is also analysed (Table 3, Fig. 3).
 
 ## Metrics
 
@@ -193,7 +203,7 @@ The six Lean blueprint projects (Carleson, FLT, PFR, PNT, FLT3, testing-lower-bo
 ## Headline results
 
 - **Best model (DeepSeek-Prover-V2-7B), pass@128:** proof autoformalization 10.3% (normal) and 16.7% (easy); neural theorem proving 8.8% (normal) and 14.7% (easy).
-- **Per project:** up to 32.1% on FLT3, at most 2.73% on Carleson.
+- **Per project:** up to 32.1% on FLT3; Carleson at most 2.73% in normal mode (Table 5 shows 3.64% in easy mode, p@128; see flag 10).
 - **Value of the informal proof:** it adds about 1.5 points (8.8% → 10.3%, normal mode).
 
 **Basis:** stated · **Confidence:** high · **Location:** Abstract p.1; Sec. 4 p.4; Fig. 1 p.4; Table 5 p.8
@@ -308,9 +318,34 @@ direct
 1. HEADLINE IS A PROJECT AVERAGE: the "Total" column in Tables 5–6 is the unweighted mean of the six project scores, not the share of the 613 theorems. For DeepSeek-Prover-V2-7B (proof autoformalization, normal, pass@128) the per-project counts are 3/144, 27/84, 3/110, 6/52, 13/124, 3/99 = 55/613 = **9.0%** over theorems, while the mean of project percentages is 10.33%. The abstract reports "10.3% pass rate" next to "613 theorems". This is my arithmetic; the paper does not say how Total is computed. *(Abstract p.1; Table 5 p.8)*
 2. CONTRADICTION IN TEXT: "virtually all LLM-generated proofs are **longer** than the corresponding human proofs" contradicts Table 3 (models 2.5–6.0 lines vs 16.6 for humans) and the sentence's own conclusion (models succeed on theorems with "concise proof strategies"). It should probably read "shorter". *(Sec. 4, p.5)*
 3. THE "PROOF AUTOFORMALIZATION" SCORE ONLY CHECKS PROOF VALIDITY: any Lean-accepted proof counts, whether or not it follows the informal proof. The informal proof adds only about 1.5 points over plain NTP, and KiminaProver does better without project lemmas than with them (4.17 vs 3.59). The task is barely distinguishable from guided theorem proving. *(Sec. 4 p.4; Table 5 p.8)*
-4. CONTAMINATION RISK FOR RECENT PROVERS: blueprint projects (formal proofs included) are public on GitHub. DeepSeek-Prover-V2, Goedel and Kimina were released in 2025, after the projects started. The authors acknowledge this but give no overlap analysis. Their argument that contamination would only inflate already-low scores is fair. *(Limitations, p.5)*
+4. CONTAMINATION RISK FOR RECENT PROVERS: blueprint projects (formal proofs included) are public on GitHub. The paper says only that the other models "have been released more recently" than Llemma (it cites DeepSeek-Prover-V2, Goedel and Kimina as 2025 works; no release dates are given). The authors acknowledge this but give no overlap analysis. Their argument that contamination would only inflate already-low scores is fair. *(Limitations, p.5)*
 5. PROMPT NOT DESCRIBED: how the informal proof and in-file context are put into each model's prompt is not reported, and the provers were trained on different prompt formats. Differences between models may partly reflect formatting. *(Sec. 4; App. A.1)*
 6. COPY-PASTE ERROR: the Table 4 caption says "128 samples per **RLM25** entry"; RLM25 is the authors' separate statement-autoformalization benchmark. *(Table 4, p.8)*
-7. SAME PROJECTS AS RLM25, DIFFERENT COUNTS: the companion paper in this batch (Poiroux et al., "Reliable Evaluation…", file `reliable_eval_bench.pdf`) builds RLM25 from the same six projects with 619 items (Carleson 111, FLT 56, PFR 145) vs 613 here (110, 52, 144). The difference is not explained; it may come from filtering theorems that have proofs. *(Table 1 p.3; cross-paper)*
+7. CROSS-PAPER (not from this PDF; source: #15 Reliable eval, Table 3 p.5): #15 builds RLM25 from the same six projects with 619 items (Carleson 111, FLT 56, PFR 145) vs 613 here (110, 52, 144). This PDF does not explain the difference; it may come from filtering theorems that have proofs. *(Table 1 p.3)*
 8. BENCHMARK DETAILS ARE THIN: this is a Findings paper of about 5 pages. Extraction and alignment of blueprint items are not described here, apparently inherited from RLM25. *(Sec. 3, p.2)*
-9. CODING DIFFICULTY: scope and formalized object do not fit the categories well: proof-only formalization, with items that depend on each other but are evaluated one at a time with gold context. I used "Other" for scope. *(—)*
+9. CODING DIFFICULTY: scope and formalized object do not fit the categories well: proof-only formalization, with items that depend on each other but are evaluated one at a time with gold context. Scope is coded "set of independent problems" (protocol v1.1; previously "Other"). *(—)*
+10. INTERNAL INCONSISTENCY (CARLESON): Sec. 4 text says Carleson "presents a greater challenge (max 2.73 %)", which matches normal mode, but Table 5 (DeepSeek-Prover-V2-7B, easy, p@128) gives 3.64% on Carleson. *(Sec. 4 p.4; Table 5 p.8)*
+
+## Revision log (protocol v1.1, 2026-11-24)
+
+| # | Field | Old → New | Reason |
+|---|---|---|---|
+| 1 | Study ID | (absent) → 13 | §7.1: Study ID = file prefix |
+| 2 | Eligibility decision | "borderline (leaning include)" → "borderline"; "leaning include" moved to notes | §7 cell rule; decision unchanged (researcher has not decided) |
+| 3 | Exclusion codes | "none applied (E1 is the risk)" → "none"; E1 risk moved to notes | §7 cell rule |
+| 4 | Eligibility reason (E5) | "inside the protocol range" → explicit Jan 2022 – search date (2026), in range | §5 / §7.3 date range |
+| 5 | Year first version note | "any earlier version would be in range" → version resolution flagged as researcher step | §5 version rule |
+| 6 | AI strategy | prompting + "Other: repeated sampling" → prompting; qualifier and sampling moved to justification | §7 cell rule; repeated sampling is evaluation protocol, a fitting value exists |
+| 7 | Models used (weights, 5 models) | "open (inferred)" → "not reported" | §7.3 model openness: not stated, no weights linked |
+| 8 | Scope | "Other: individual blueprint theorems …" → "set of independent problems" | §7.1 controlled value fits; consistent with RLM25 coding in #15 |
+| 9 | Granularity level (derived) | (absent) → Proof | §7.2 from formalized_object=proof, scope=set of independent problems |
+| 10 | Input format | "Other: NL informal proof + formal statement + context" → natural language; Other: formal Lean statement and in-file Lean context | §7 cell rule, multi-valued |
+| 11 | Datasets | "MiniF2F" → "miniF2F"; RLM25 status qualifier "same authors" replaced by citation from this PDF | §7.3 canonical names |
+| 12 | Evaluation types | downstream → syntactic | §7.3: proof compile/type-check = syntactic |
+| 13 | Headline results | "at most 2.73% on Carleson" → normal mode 2.73%, easy mode 3.64% (Table 5) | Verification report; confirmed in PDF Table 5 p.8 |
+| 14 | Reviewer flag 4 | "released in 2025" → "cited as 2025 works; 'released more recently'" | Only the PDF is a source (Limitations p.5) |
+| 15 | Reviewer flag 7 | labelled as cross-paper (source #15 Reliable eval) | §7.3 cross-references |
+| 16 | Reviewer flag 9 | scope note updated | follows change 8 |
+| 17 | Reviewer flag 10 | (new) Carleson text vs Table 5 inconsistency | Verification report; confirmed in PDF |
+| 18 | Venue type (2026-11-26) | "conference (Findings volume)" → "conference"; Findings note moved to location/notes | cell rule §7.1 |
+| 19 | Datasets (2026-11-26) | removed RLM25 ("existing (design inspiration only)") and miniF2F, ProofNet, PutnamBench, miniCTX ("existing (discussed only)"); mentioned in justification | §7.3 consistency (datasets only discussed are not listed, as in #1, #2, #4, #11); cell rule §7.1 for the status qualifiers |

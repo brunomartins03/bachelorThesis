@@ -6,28 +6,29 @@
 
 | Field | Value | Basis | Confidence | Location |
 |---|---|---|---|---|
+| Study ID | 2 | stated | high | Results file prefix (`2_evaluation_benchmark.md`) |
 | Title | An Evaluation Benchmark for Autoformalization in Lean4 | stated | high | Title, p.1 |
 | Authors | Aryan Gulati; Devanshu Ladsaria; Shubhra Mishra; Jasdeep Sidhu; Brando Miranda | stated | high | Author block, p.1 |
 | Year first version | 2024 | stated | high | Header and arXiv stamp, p.1 |
 | Venue | ICLR 2024 Tiny Papers Track | stated | high | Header, p.1; URM statement, p.3 |
-| Venue type | conference (tiny-paper track) | inferred | high | URM Statement, p.3 |
-| Peer review status | peer-reviewed (short-paper track) | inferred | medium | Header, p.1 |
+| Venue type | conference | inferred | high | URM Statement, p.3 |
+| Peer review status | peer-reviewed | inferred | medium | Header, p.1 |
 | arXiv ID | 2406.06555v1 | stated | high | Margin stamp, p.1 |
 | DOI | not reported | stated | high | — |
 
 Notes:
 
 - **Authors:** Stanford University. The file name 'Klein et al. - 2018' is wrong; Klein et al. (2018) is a cited reference.
-- **Venue type:** Tiny Papers is a short-paper track of ICLR.
+- **Venue type:** Tiny Papers is a short-paper track of ICLR ("Published as a Tiny Paper at ICLR 2024", header pp.1–6; "ICLR 2024 Tiny Papers Track", URM statement p.3). Coded 'conference' because the PDF presents it as a track of the main conference, not as a workshop; 'workshop' is the alternative if Tiny Papers are treated as non-archival. The qualifier '(tiny-paper track)' was moved here from the value.
 - **Peer review status:** 'Published at ICLR' implies acceptance after review. The PDF does not describe the review process for this track.
-- **DOI:** No DOI in the PDF.
+- **DOI:** No DOI in the PDF. The Zotero record RVF3FSSZ lists Communications of the ACM 61(10):68–77, DOI 10.1145/3230627. That is the metadata of Klein et al. (2018), a reference cited in the paper (References, p.3), not of this paper, so it is not used here.
 
 ## Eligibility
 
 **Decision:** include  
 **Exclusion codes:** none
 
-**Reason:** Introduces a benchmark of informal→Lean 4 statement pairs and evaluates LLM autoformalization on it. English. E5 cannot be checked because of the placeholder date range; 2024 is assumed to be in range.
+**Reason:** Introduces a benchmark of informal→Lean 4 statement pairs and evaluates LLM autoformalization on it. English; full text accessible. E5: the protocol date range is Jan 2022 – search date (2026); the paper (arXiv v1 1 Jun 2024, ICLR 2024 Tiny Paper) is in range.
 
 **Basis:** stated · **Confidence:** high · **Location:** Abstract, p.1
 
@@ -57,15 +58,15 @@ resource
 
 | Name | Weights | Size |
 |---|---|---|
-| GPT-3.5 (gpt_3.5_turbo per Appendix C output keys) | closed | not reported |
-| GPT-4 | closed | not reported |
-| Gemini Pro (labelled 'Bard (Gemini)' in Fig. 1) | closed | not reported |
+| GPT-3.5 | not reported | not reported |
+| GPT-4 | not reported | not reported |
+| Gemini Pro | not reported | not reported |
 
-**Basis:** stated · **Confidence:** high · **Location:** Abstract p.1; Fig. 1 legend p.2; Appendix C p.4
+**Basis:** stated · **Confidence:** high · **Location:** Abstract p.1; Sec. 2 p.2; Appendix C pp.4–5
 
 > test the abilities of state-of-the-art LLMs, including GPT-3.5, GPT-4, and Gemini Pro.
 
-*Justification:* 'Closed weights' rests on the model names, since the paper does not discuss weights. Model versions, dates and decoding settings are not reported.
+*Justification:* The paper does not discuss weights, so openness is 'not reported' per protocol §7.3. GPT-3.5 appears as 'gpt_3.5_turbo' in the Appendix C output keys (p.4). Gemini Pro is called 'Bard' in the Appendix C problem-99 scoring text (p.5). Model versions, dates and decoding settings are not reported.
 
 ## Feedback signals
 
@@ -107,6 +108,14 @@ set of independent problems
 
 *Justification:* Each statement is formalized on its own.
 
+## Granularity level (derived)
+
+- Statement
+
+**Basis:** inferred · **Confidence:** medium · **Location:** —
+
+*Justification:* derived per protocol §7.2 from formalized_object=theorem/lemma statement and scope=set of independent problems.
+
 ## Input domain
 
 mixed
@@ -137,24 +146,25 @@ natural language
 
 ## Libraries used
 
-Mathlib (mathlib4) as the source of ground-truth statements; not provided to the models
+Mathlib
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 2, pp.1-2
 
 > we selected a dataset of 101 theorem statements from mathlib4, a comprehensive library of mathematical theorems formulated in Lean4.
 
+*Justification:* Mathlib (mathlib4) is the source of the ground-truth statements. It is not provided to the models: the prompt contains only the NL statement (Appendix C).
+
 ## Datasets / benchmarks
 
 | Name | Status |
 |---|---|
-| Lean4 autoformalization benchmark (unnamed; 101 NL–Lean 4 pairs, 17 topics, hosted on HuggingFace) | introduced by this paper |
-| mathlib4 | existing (source of formal statements) |
-| miniF2F | existing (mentioned only, not used) |
-| ProofNet | existing (mentioned only, not used) |
+| Unnamed Lean 4 autoformalization benchmark (101 NL–Lean 4 pairs, 17 topics) | introduced by this paper |
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 1 p.1; Appendix A p.3; References p.3
 
 > The evaluation benchmark can be accessed via HuggingFace here.
+
+*Justification:* The benchmark is hosted on HuggingFace (Appendix A). Mathlib (mathlib4) is the source of the formal statements; it is a library, so it is recorded under libraries_used, not here. miniF2F and ProofNet appear only in the introduction and references (perplexity-based evaluation) and are not used, so they are not listed.
 
 ## Evaluation types
 
@@ -278,7 +288,7 @@ Limited but non-zero. The benchmark includes graduate/research-level library the
 - human evaluation
 - correction effort
 - topic-wise analysis
-- closed LLMs
+- general-purpose LLMs (GPT, Gemini)
 
 **Basis:** inferred · **Confidence:** high · **Location:** Sec. 1, p.1
 
@@ -290,7 +300,7 @@ Limited but non-zero. The benchmark includes graduate/research-level library the
 
 1. WRONG FILE METADATA: the file name says 'Klein et al. - 2018', but the authors are Gulati et al. and the paper is from 2024 (ICLR 2024 Tiny Paper, arXiv:2406.06555). *(p.1)*
 2. No syntactic validation: outputs were never compiled. Appendix C outputs that got a score of 1 (e.g., problem 8: 'import data.list.basic', 'begin ... end', 'import data.nat.basic') look like Lean 3 / mathlib3 style, not Lean 4. This interpretation of the code is mine, not the paper's. If correct, 'near perfect' human scores may overstate Lean 4 validity. *(Appendix C, p.4)*
-3. Internal inconsistency: the text says GPT-4 and Gemini Pro 'surpass GPT-3.5', but the reported averages are identical for GPT-3.5 and GPT-4 (2.238), Gemini Pro is slightly worse (2.248), and GPT-4/Gemini have more score-4 failures. The architecture-based explanations (MoE, multimodality, 'monolithic architecture') are speculative and not tested. *(Sec. 2, p.2)*
+3. Internal inconsistency: the text says GPT-4 and Gemini Pro 'surpass GPT-3.5', but the reported averages do not show this. GPT-3.5 and GPT-4 are 'similar … averaging 2.238' (possibly each, possibly combined; see flag 8), Gemini Pro is slightly worse (2.248), and GPT-4/Gemini have more score-4 failures. The architecture-based explanations (MoE, multimodality, 'monolithic architecture') are speculative and not tested. *(Sec. 2, p.2)*
 4. Abstract claims a 'comprehensive analysis' and that LLMs struggle 'particularly in more complex areas'. Per-topic results rest on 3–9 items (e.g., Rep. Theory n=3), one grading pass, no statistics, and no difficulty control (which the authors acknowledge). *(Abstract p.1; Appendix B Table 1 p.3; Fig. 1 p.2)*
 5. Grading procedure not described: number of graders, whether they were blinded to the model, agreement, and whether proofs and auxiliary definitions in outputs were scored. Grading looks lenient in places, e.g., the problem 8 GPT-3.5 output formalizes Hamming distance on singleton lists [x] [x] and still got a score of 1. *(Sec. 2 p.2; Appendix C p.4)*
 6. High contamination risk: ground truths are public mathlib4 theorems. The paper itself says Gemini had 'recent training incorporating Lean4 data'. *(Sec. 2, pp.1-2)*
@@ -298,3 +308,22 @@ Limited but non-zero. The benchmark includes graduate/research-level library the
 8. The ambiguous phrase 'similar among GPT-3.5 and GPT-4, averaging 2.238' could mean each or combined. My approximate reading of the Appendix D histograms gives about 2.24 for each separately; please verify. *(Sec. 2 p.2; Appendix D p.6)*
 9. The benchmark URL is only a hyperlink ('HuggingFace' / 'here'); please extract it from the PDF link annotation. *(p.1; Appendix A p.3)*
 10. Categorization difficulty: research_type (validation vs evaluation research) for a paper that benchmarks existing models; paper_type resource vs evaluation-only. *(—)*
+
+## Revision log (protocol v1.1, 2026-11-24)
+
+All changes re-checked against the attached PDF (Zotero RVF3FSSZ). The Zotero metadata for this item (CACM 61(10), DOI 10.1145/3230627) is the record of the cited Klein et al. 2018 paper and was **not** used. The eligibility decision (include) is unchanged.
+
+1. **Study ID:** (absent) → 2. Reason: §7.1.
+2. **Venue type:** "conference (tiny-paper track)" → "conference". Reason: cell rule. The conference-vs-workshop choice and the qualifier are documented in the Notes.
+3. **Peer review status:** "peer-reviewed (short-paper track)" → "peer-reviewed". Reason: cell rule (§7.1 values).
+4. **DOI note:** added that the Zotero DOI/venue belong to Klein et al. 2018 (References, p.3) and are not used. Reason: verification report.
+5. **Eligibility reason (E5):** "cannot be checked … placeholder" → "in range (2024 ∈ Jan 2022 – 2026)", with full-text accessibility recorded. Reason: §5 / §7.3.
+6. **Models used:** weights for GPT-3.5, GPT-4 and Gemini Pro changed from closed to not reported. Reason: §7.3 model openness (the paper does not state it). The name qualifiers ("gpt_3.5_turbo per Appendix C", "labelled 'Bard (Gemini)' in Fig. 1") were moved to the justification. The Bard source was corrected from "Fig. 1 legend" to "Appendix C problem-99 scoring text, p.5", which was confirmed in the PDF text; the Fig. 1 legend is not in the text layer. The location was updated accordingly.
+7. **Granularity level (derived):** new field = Statement. Reason: §7.2, from formalized_object = theorem/lemma statement and scope = set of independent problems.
+8. **Libraries used:** "Mathlib (mathlib4) as the source …; not provided to the models" → "Mathlib". Reason: cell rule; the explanation was moved to the justification.
+9. **Datasets / benchmarks:** the benchmark row was renamed without inline qualifiers, and "mathlib4 / existing (source of formal statements)" became "Mathlib / existing". The miniF2F and ProofNet rows ("mentioned only, not used") were removed and noted in the justification. Reason: cell rule; canonical names (§7.3); these datasets are not used in the paper.
+10. **Reviewer flag 3:** "reported averages are identical for GPT-3.5 and GPT-4 (2.238)" → reworded to match the ambiguity of "similar … averaging 2.238" (Sec. 2, p.2), consistent with the headline note and flag 8. Reason: internal inconsistency (verification report).
+11. **Unchanged (verified):** ai_strategy = prompting; human_in_the_loop = human only in evaluation; paper_type = resource (the §5/§7.3 resource flag is satisfied).
+12. **Candidate keywords:** "closed LLMs" → "general-purpose LLMs (GPT, Gemini)". Reason: weight openness is not stated in the paper (§7.3).
+13. **Not changed (could not be verified against the PDF):** the approximate per-model histogram reading (~2.24 each) in the headline justification and flag 8. Appendix D histograms are images and page rendering is unavailable.
+14. **Datasets / benchmarks (2026-11-26):** "Mathlib / existing" → removed; Mathlib is already under libraries_used. Reason: §7.3 consistency (other studies record Mathlib as a library).
