@@ -19,6 +19,20 @@ def test_repairs_until_it_compiles(stub_checker: StubChecker) -> None:
     assert [a["compiles"] for a in record["attempts"]] == [False, True]
     assert "line 1" in record["attempts"][0]["feedback"]  # relative to the candidate code
     assert record["code"] == "theorem t : True := sorry"
+    assert record["stop_reason"] == "success"
+
+
+def test_verbatim_repeat_stops_early(stub_checker: StubChecker) -> None:
+    graph = build_unit_graph(_llm("theorem t : bad", "theorem t : bad", "x"), stub_checker)
+    record = run_unit(graph, Task(latex="x", level="statement"), max_attempts=8)
+    assert (record["status"], record["stop_reason"]) == ("failed", "repetition")
+    assert len(record["attempts"]) == 2
+
+
+def test_budget_exhausted(stub_checker: StubChecker) -> None:
+    graph = build_unit_graph(_llm("theorem a : bad", "theorem b : bad"), stub_checker)
+    record = run_unit(graph, Task(latex="x", level="statement"), max_attempts=2)
+    assert (record["status"], record["stop_reason"]) == ("failed", "budget")
 
 
 def test_proof_level_rejects_sorry_but_keeps_compiling_code(stub_checker: StubChecker) -> None:
@@ -88,3 +102,4 @@ def test_sorry_in_context_does_not_count_against_the_unit(stub_checker: StubChec
     task = Task(latex="x", level="definition", lean_context="theorem s : True := sorry")
     record = run_unit(graph, task, max_attempts=1)
     assert record["status"] == "success"
+

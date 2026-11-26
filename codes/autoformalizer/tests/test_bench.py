@@ -28,7 +28,8 @@ def test_benchmark_runs_all_levels_and_resumes(tmp_path: Path, stub_checker: Stu
     levels = summary["levels"]
     assert levels["expression"]["success"] == 1
     assert levels["statement"]["success_at_1"] == 1.0
-    assert levels["proof"] == {**levels["proof"], "partial": 1, "mean_attempts": 3.0}
+    # the fake model repeats itself, so the proof loop stops on attempt 2 (repetition)
+    assert levels["proof"] == {**levels["proof"], "partial": 1, "mean_attempts": 2.0}
     assert levels["document/statement"]["success"] == 1
     assert levels["document"]["final_file_compiles"] == 1
     assert (out / "d1.lean").read_text().startswith("import Mathlib")

@@ -55,6 +55,7 @@ class UnitState(TypedDict, total=False):
     attempts: list[Attempt]
     pending: tuple[str, str, float, dict[str, Any]]  # response, code, llm seconds, usage
     status: str  # "retry" while looping; finally "success" | "partial" | "failed"
+    stop_reason: str  # "success" | "repetition" (verbatim repeat of an attempt) | "budget"
     code: str  # best code: the success, else the last attempt that compiles, else the last one
 
 
@@ -85,19 +86,31 @@ def build_unit_graph(llm: BaseChatModel, checker: LeanChecker) -> Any:
             feedback = (
                 "The code compiles but uses `sorry`; a complete, sorry-free version is required."
             )
+        repeated = any(a.code == code for a in state.get("attempts", []))
         attempts = [
             *state.get("attempts", []),
             Attempt(response, code, result, llm_seconds, feedback, usage),
         ]
 
         if _accepted(task, result):
-            return {"attempts": attempts, "status": "success", "code": code}
-        if len(attempts) < state["max_attempts"]:
+            return {
+                "attempts": attempts,
+                "status": "success",
+                "code": code,
+                "stop_reason": "success",
+            }
+        if not repeated and len(attempts) < state["max_attempts"]:
             return {"attempts": attempts, "status": "retry"}
+        stop_reason = "repetition" if repeated else "budget"
         compiling = [a for a in attempts if a.check.compiles]
         if compiling:
-            return {"attempts": attempts, "status": "partial", "code": compiling[-1].code}
-        return {"attempts": attempts, "status": "failed", "code": code}
+            return {
+                "attempts": attempts,
+                "status": "partial",
+                "code": compiling[-1].code,
+                "stop_reason": stop_reason,
+            }
+        return {"attempts": attempts, "status": "failed", "code": code, "stop_reason": stop_reason}
 
     graph = StateGraph(UnitState)
     graph.add_node("generate", generate)
@@ -122,6 +135,7 @@ def run_unit(unit_graph: Any, task: Task, max_attempts: int) -> dict[str, Any]:
         return {
             **record,
             "status": "error",
+            "stop_reason": None,
             "error": f"{type(exc).__name__}: {exc}",
             "code": "",
             "attempts": [],
@@ -130,6 +144,7 @@ def run_unit(unit_graph: Any, task: Task, max_attempts: int) -> dict[str, Any]:
     return {
         **record,
         "status": out["status"],
+        "stop_reason": out["stop_reason"],
         "code": out["code"],
         "attempts": [a.to_dict() for a in attempts],
     }
