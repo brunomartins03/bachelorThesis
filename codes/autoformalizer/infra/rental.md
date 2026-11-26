@@ -11,7 +11,8 @@ on the local machine, which reaches the rented vLLM through an SSH tunnel on `lo
 (the address `experiments/e1.py` already uses). Nothing besides vLLM and weights is installed on
 the rental, and nothing has to be copied back.
 
-Hardware: 1× 80 GB GPU (A100/H100). Goedel-Formalizer-V2-8B bf16 is ~16 GB, CriticLeanGPT-32B
+Hardware: 1× 80 GB GPU (A100/H100), or a GB10 / DGX Spark (128 GB unified; use an image with
+vLLM preinstalled, see the header of `rental_run.sh`). Goedel-Formalizer-V2-8B bf16 is ~16 GB, CriticLeanGPT-32B
 bf16 is ~65 GB: they do not fit together, so they are served one after the other.
 
 ## 0. Before renting (local)
