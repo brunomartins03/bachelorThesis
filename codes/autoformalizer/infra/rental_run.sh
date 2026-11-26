@@ -10,7 +10,7 @@
 # Idempotent: re-running skips finished downloads/installs, and every e1.py phase resumes.
 # Usage (in the rental's terminal, inside a tmux/screen session so it survives disconnects):
 #   git clone <repo> && cd bachelorThesis && git checkout exp/e1
-#   # put codes/anthropic_key and codes/autoformalizer/data/benchmarks/mathatlas/ in place
+#   # put codes/anthropic_key in place (git-ignored)
 #   bash codes/autoformalizer/infra/rental_run.sh 2>&1 | tee rental.log
 set -euo pipefail
 
@@ -30,7 +30,7 @@ log() { echo "[$(date +%H:%M:%S)] $*"; }
 
 # --- preflight ----------------------------------------------------------------------------------
 [[ -f $CODES/anthropic_key ]] || { echo "missing $CODES/anthropic_key"; exit 1; }
-[[ -f $AF/data/benchmarks/mathatlas/data/test-00000-of-00001.parquet ]] || { echo "missing MathAtlas data"; exit 1; }
+[[ -f $AF/data/benchmarks/mathatlas/data/test-00000-of-00001.parquet ]] || { echo "missing MathAtlas data (git pull?)"; exit 1; }
 mem=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -1)
 log "GPU: $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1), ${mem} MiB, $(nproc) CPUs, $(free -g | awk '/Mem/{print $2}') GB RAM"
 (( mem >= 75000 )) || { echo "need an 80 GB GPU (CriticLean-32B bf16 is ~65 GB)"; exit 1; }

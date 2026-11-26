@@ -15,8 +15,8 @@ tar -xzf results/runs_2026-11-26.tar.gz  # restores runs/ (git-ignored): E0, E1,
 ```
 
 Copy by hand (never committed, all git-ignored): `codes/deepseek_key`, `codes/anthropic_key`,
-`codes/vast/` (rental SSH key `bruno-vas` + `ssh_cmd`), and the MathAtlas data
-`codes/autoformalizer/data/benchmarks/mathatlas/` (61 MB; e1.py reads its parquet files).
+`codes/vast/` (rental SSH key `bruno-vas` + `ssh_cmd`). MathAtlas (`data/benchmarks/mathatlas/`,
+revision in its `REVISION` file) is in git.
 
 Verify: `uv run pytest -q` (36 fast tests) and `uv run pytest -m lean -q` (Lean tests; first run
 imports Mathlib, slow). `uv run ruff check . && uv run mypy src` should be clean.
@@ -45,7 +45,7 @@ serves `criticlean` on `localhost:8000` (resumable — fills gaps only).
 ## 3. Next step: rental #1
 
 Automated: open the rental's terminal, start `tmux`, clone the repo, `git checkout exp/e1`, put
-`codes/anthropic_key` and `codes/autoformalizer/data/benchmarks/mathatlas/` in place, then
+`codes/anthropic_key` in place, then
 `bash codes/autoformalizer/infra/rental_run.sh 2>&1 | tee rental.log`. When the log says DONE,
 commit + push the snapshot it wrote (`git add -f codes/autoformalizer/results/runs_*_rental1.tar.gz`)
 or copy it off, then stop the instance. Locally: untar it to get the updated `runs/`.

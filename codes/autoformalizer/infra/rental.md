@@ -1,7 +1,7 @@
 # Rental #1 runbook (E1: Goedel bf16 + CriticLean-32B)
 
 **Automated (preferred):** in the rental's terminal (inside tmux), from a checkout of `exp/e1`
-with `codes/anthropic_key` and the MathAtlas data in place, run
+with `codes/anthropic_key` in place, run
 `bash codes/autoformalizer/infra/rental_run.sh 2>&1 | tee rental.log`. Everything (vLLM, Lean,
 agent loop) runs on the rental; setup, downloads and generation overlap to minimise GPU idle time.
 It ends by writing `results/runs_<date>_rental1.tar.gz`. The manual steps below are the fallback.
