@@ -101,8 +101,7 @@ S2a vs S2b on Haiku: tie (45/45; paired 13 vs 13 wins) → tie-break compile rat
   30 entities), 2611.13357 (algebra, commutators in free skew fields, 16), 2611.12688 (real
   analysis, second-order q-difference equations, 4; close to Aryel's time scales). Scraper output
   moved from `arxiv_scraper/data/` to `autoformalizer/data/corpus/arxiv/<area>/` (not in git).
-  The old `data/corpus/arx2611.*` folders are byte-identical duplicates of PDFs there (delete
-  by hand; removal was blocked by the permission classifier).
+  The old `data/corpus/arx2611.*` folders (byte-identical duplicates of PDFs there) were deleted.
 - Mathpix LaTeX in `data/corpus/<doc_id>/latex.tex` (not in git; PDFs git-ignored).
 - **Stage A** (`experiments/e3.py stageA`): `latex.parse_mathpix` splits on printed headers
   ("Theorem 1.2.4 (...)."), `Proof.` ... square; intro restatements ("Theorem A:", 0.0.x) skipped,
