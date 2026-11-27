@@ -67,6 +67,7 @@ class Unit:
     proof: str | None = None
     section: str = ""
     context: str = ""
+    start: int = 0  # offset of the environment in ``Document.body`` (LaTeX sources)
 
     @property
     def theorem_like(self) -> bool:
@@ -78,6 +79,7 @@ class Document:
     name: str
     macros: str
     units: list[Unit] = field(default_factory=list)
+    body: str = ""  # comment-free text between \begin{document} and \end{document}
 
 
 def strip_comments(text: str) -> str:
@@ -214,7 +216,7 @@ def parse_document(text: str, name: str = "document") -> Document:
         preamble, body = "", text
     body = body.split("\\end{document}")[0]
     envs = theorem_environments(preamble + body)
-    doc = Document(name=name, macros=extract_macros(preamble + "\n" + body))
+    doc = Document(name=name, macros=extract_macros(preamble + "\n" + body), body=body)
 
     sections: dict[str, str] = {}
     last_end = 0
@@ -268,6 +270,7 @@ def parse_document(text: str, name: str = "document") -> Document:
                 proof=proof,
                 section=" > ".join(sections[lvl] for lvl in SECTION_LEVELS if lvl in sections),
                 context=_clean(body[last_end : m.start()])[-CONTEXT_CHARS:],
+                start=m.start(),
             )
         )
         last_end = pos

@@ -140,3 +140,9 @@ def test_mathpix_units_titles_proofs_and_boundaries() -> None:
     assert a.latex == "A lettered main result."
     assert (p1.title, p1.latex) == ("[BS10], Theorem 1", "A cited result.")
     assert (p2.title, p2.latex) == ("[BS10]", "Another cited result.")
+
+
+def test_unit_start_offsets_into_body() -> None:
+    doc = parse_document(DOC)
+    for u in doc.units:
+        assert doc.body[u.start :].startswith("\\begin{")
