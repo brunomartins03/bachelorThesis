@@ -3,14 +3,15 @@
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
 every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-26 (E1 code + pilot).
+Last updated: 2026-11-27 (E3 Stage A).
 
 | Exp. | Status |
 |---|---|
 | E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
 | E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b done + Haiku-judged; next: rental #1 (Goedel + CriticLean-32B) |
 | E2 — AutoformBench proofs | **done** (5-task low-budget run): 3/5 accepted, $1.86 (branch `exp/e2`) |
-| E3–E6 | not started |
+| E3 — UnB theses case study | **in progress**: Stage A done (112 entities frozen, branch `exp/e3`); next: Stage B |
+| E4–E6 | not started |
 
 ---
 
@@ -88,6 +89,32 @@ All DeepSeek E1 generation done 2026-11-26. DeepSeek balance $0.70; Haiku total 
 S2a vs S2b on Haiku: tie (45/45; paired 13 vs 13 wins) → tie-break compile rate → **S3b**
 (done 2026-11-26).
 
+## E3 — decisions and state (2026-11-27)
+
+- **Corpus (user, 2026-11-27):** Bruno Zaban Silva (PhD 2025, algebra: self-similar abelian
+  groups) + Aryel Kathleen de Araújo Silva (MSc 2025, real analysis: Floquet theory on isolated
+  time scales). Screening of all 71 Drive PDFs: `autoformalizer/data/corpus/unb_screening.csv`.
+  The folder has no recent number theory (only a 2018 thesis); the arXiv math.NT papers in
+  `data/corpus/arx2611.*` can cover it.
+- Mathpix LaTeX in `data/corpus/<doc_id>/latex.tex` (not in git; PDFs git-ignored).
+- **Stage A** (`experiments/e3.py stageA`): `latex.parse_mathpix` splits on printed headers
+  ("Theorem 1.2.4 (...)."), `Proof.` ... square; intro restatements ("Theorem A:", 0.0.x) skipped,
+  lettered body theorems (Bruno's A–F) kept. Dependency bundle = thesis §5.2.2.2 full-context
+  mode: one DeepSeek call per entity, in reading order, sees the tagged text before it and returns
+  `statement_deps`, `proof_deps`, prose `notation`, and the statement's last words (statements are
+  cut there; the parser alone absorbs trailing commentary). Regex "Theorem 1.2.4" refs merged in;
+  citations "[2, Theorem 1.16]" excluded. Page = PDF page with the header.
+- **Result:** 112 entities (`data/e3/entities.jsonl`, ids `data/e3_ids.txt`): Bruno 32 (7 def,
+  4 lem, 5 prop, 14 thm, 2 cor; 14 proofs; max depth 6), Aryel 80 (24 def, 11 lem, 43 thm,
+  2 cor; 40 proofs; max depth 11). 111/112 statements cut, 112/112 pages found; spot check of
+  20 entities (seed 0): boundaries and dependencies all plausible. Cost $0.42 (DeepSeek prefix
+  cache hit ~95% of input; output/reasoning dominates). Raw answers: `runs/E3/stageA_llm.jsonl`.
+- **Finding:** 73/80 Aryel entities and 12/32 Bruno entities are cited background results
+  ("See [2, Theorem 1.16]"), often without proof; only Aryel ch. 3 (7 entities) is original.
+  Stratify by `provenance.title` containing a citation.
+- Statements refer to numbered equations ("assume (2.15)") that live in other entities or prose;
+  the bundle has them only if the dependency's statement carries the `\tag`.
+
 ## E2 — decisions and state (2026-11-26)
 
 - DeepSeek balance topped up to $20.70: **E2 ≤ $10 on 5 tasks, ≥ $10 kept for E3**; more data
@@ -163,8 +190,7 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 ## Next steps
 
 1. Rental #1 (runbook `autoformalizer/infra/rental.md`): Goedel S1/S2a/S3a + CriticLean-32B.
-2. E3 budget: only $0.70 DeepSeek left (≈ 1 condition × ~100 entities is not enough) — top up
-   or shrink E3 (user decides).
+2. E3 Stage B on the 112 frozen entities (DeepSeek balance ≈ $18.5 after Stage A).
 3. Local 8B CriticLean (side result only): `critic_8b.jsonl` has S1 117, S2a 116, S2b 118,
    S3b 55/119 — stopped 2026-11-26; finish with `e1.py critic --judge 8b` (resumable).
 4. Still open: E2 decision (user); commit E0 + open PR to `develop`.
