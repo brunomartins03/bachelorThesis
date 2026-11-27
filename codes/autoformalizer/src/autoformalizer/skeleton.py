@@ -23,6 +23,7 @@ STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 _TARGET_RE = re.compile(r"(?m)^(?:@\[[^\]]*\]\s*)?(?:theorem|lemma)\s+([^\s(:{\[]+)")
 _SORRY_END_RE = re.compile(r":=\s*(?:by\s+)?sorry\s*$")
+_END_LINES_RE = re.compile(r"(?:\n[ \t]*end(?:[ \t]+\S+)?[ \t]*)+\s*$")
 _SORRY_RE = re.compile(r"\bsorry\b")
 _EXTRACTED_RE = re.compile(r"^theorem\s+(\S+)(.*):=\s*sorry\s*$", re.S)
 _AXIOMS_RE = re.compile(r"depends on axioms: \[([^\]]*)\]")
@@ -34,26 +35,31 @@ def _norm(text: str) -> str:
 
 @dataclass(frozen=True)
 class Target:
-    prelude: str  # code before the target theorem (auxiliary definitions)
+    prelude: str  # code before the target theorem (auxiliary definitions, ``namespace``)
     name: str
     statement: str  # "theorem name binders : type" (no ":= ...")
+    suffix: str = ""  # ``end`` lines after the theorem (the prelude's namespaces/sections)
 
     def stub(self) -> str:
         return f"{self.statement} := by\n  sorry"
 
 
 def split_target(code: str) -> Target | None:
-    """The last theorem of ``code`` if it is a ``sorry`` stub, else None."""
+    """The last theorem of ``code`` if it is a ``sorry`` stub (possibly followed by ``end``
+    lines), else None."""
     matches = list(_TARGET_RE.finditer(code))
     if not matches:
         return None
     last = matches[-1]
     tail = code[last.start() :].rstrip()
+    ends = _END_LINES_RE.search(tail)
+    suffix = ends.group().strip() if ends else ""
+    tail = tail[: ends.start()] if ends else tail
     end = _SORRY_END_RE.search(tail)
     if end is None:
         return None
     statement = tail[: end.start()].rstrip()
-    return Target(code[: last.start()].rstrip(), last.group(1), statement)
+    return Target(code[: last.start()].rstrip(), last.group(1), statement, suffix)
 
 
 class Checker(Protocol):

@@ -25,6 +25,8 @@ def test_split_target() -> None:
         "theorem foo (a b : ℕ) (h : a ≤ b) :\n    myF a ≤ myF b",
     )
     assert split_target("theorem foo : True := trivial") is None
+    ns = split_target("namespace N\n\ntheorem bar : True := by\n  sorry\n\nend N\n")
+    assert ns == Target("namespace N", "bar", "theorem bar : True", "end N")
 
 
 class Ok:
