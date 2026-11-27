@@ -1,0 +1,98 @@
+from autoformalizer.lean import CheckResult, Diagnostic
+from autoformalizer.skeleton import (
+    FixedTargetChecker,
+    Target,
+    assemble,
+    axioms,
+    error_class,
+    extracted_goals,
+    mark_goals,
+    split_target,
+)
+
+CODE = """def myF (n : ℕ) : ℕ := n + 1
+
+theorem foo (a b : ℕ) (h : a ≤ b) :
+    myF a ≤ myF b := by
+  sorry"""
+
+
+def test_split_target() -> None:
+    t = split_target(CODE)
+    assert t == Target(
+        "def myF (n : ℕ) : ℕ := n + 1",
+        "foo",
+        "theorem foo (a b : ℕ) (h : a ≤ b) :\n    myF a ≤ myF b",
+    )
+    assert split_target("theorem foo : True := trivial") is None
+
+
+class Ok:
+    calls = 0
+
+    def check(self, code: str, context: str = "") -> CheckResult:
+        Ok.calls += 1
+        return CheckResult()
+
+
+def test_fixed_target_checker() -> None:
+    t = split_target(CODE)
+    assert t is not None
+    checker = FixedTargetChecker(Ok(), t.statement, need_have=True)
+    changed = checker.check("theorem foo (a b : ℕ) : myF a ≤ myF b := by\n  have := 1\n  sorry")
+    assert "statement was changed" in changed.errors[0].message
+    no_have = checker.check(t.stub())
+    assert "have" in no_have.errors[0].message
+    ok = checker.check(
+        "theorem foo (a b : ℕ) (h : a ≤ b) : myF a ≤ myF b := by\n  have x := h\n  sorry"
+    )
+    assert ok.compiles and Ok.calls == 1
+
+
+def test_mark_and_extract_goals() -> None:
+    marked, n = mark_goals("have h1 : p := by sorry\n  exact sorry")
+    assert n == 2 and marked.count("(extract_goal; sorry)") == 2
+    result = CheckResult(
+        [
+            Diagnostic("information", 7, 0, "theorem foo.extracted_1_3 (x : ℕ) : x = x := sorry"),
+            Diagnostic("information", 4, 0, "theorem foo.extracted_1_1 (a : ℕ) : a ≤ a := sorry"),
+            Diagnostic("warning", 3, 0, "declaration uses `sorry`"),
+        ]
+    )
+    assert extracted_goals(result, "foo") == [
+        "theorem foo_goal_1 (a : ℕ) : a ≤ a := by\n  sorry",
+        "theorem foo_goal_2 (x : ℕ) : x = x := by\n  sorry",
+    ]
+
+
+def test_assemble_closes_solved_goals_only() -> None:
+    t = split_target(CODE)
+    assert t is not None
+    skeleton = (
+        "lemma aux : True := trivial\n\n" + t.statement + " := by\n"
+        "  have h1 : a + 1 ≤ b + 1 := by sorry\n  have h2 : True := by sorry\n  simpa using h1"
+    )
+    out = assemble(skeleton, t, ["theorem foo_goal_1 (a b : ℕ) : a ≤ b := by omega", None], "foo")
+    assert out.startswith("lemma aux : True := trivial\n\ntheorem foo_goal_1")
+    assert "solve_by_elim [foo_goal_1]" in out and out.count("sorry") == 1
+    assert out.endswith("#print axioms foo")
+
+
+def test_axioms_and_error_class() -> None:
+    info = Diagnostic("information", 9, 0, "'foo' depends on axioms: [propext, Quot.sound]")
+    assert axioms(CheckResult([info])) == ["propext", "Quot.sound"]
+    assert axioms(CheckResult()) is None
+    assert (
+        error_class(CheckResult([Diagnostic("error", 1, 0, "unexpected token ':='")]))
+        == "syntactic"
+    )
+    assert (
+        error_class(CheckResult([Diagnostic("error", 1, 0, "unsolved goals\n⊢ p")]))
+        == "unsolved_goals"
+    )
+    assert (
+        error_class(CheckResult([Diagnostic("error", 1, 0, "unknown identifier 'x'")]))
+        == "semantic_type"
+    )
+    assert error_class(CheckResult(timed_out=True)) == "timeout"
+    assert error_class(CheckResult()) is None
