@@ -1,6 +1,6 @@
 """E3 -- case study on recent UnB theses and arXiv papers (plan §5, E3).
 
-Usage: ``python experiments/e3.py stageA | report``
+Usage: ``python experiments/e3.py stageA | report | statements [DOC_ID ...]``
 
 Stage A turns each document into one entity row per definition / lemma / proposition / theorem /
 corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id list
@@ -24,6 +24,15 @@ corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id
   of its statement, up to 40 characters apart (LaTeX; None when math-only).
 
 Raw LLM answers are logged to ``runs/E3/stageA_llm.jsonl``; re-running skips logged entities.
+
+Stage B, statements (``statements``): every entity is formalized by DeepSeek with E1's S3b setup
+(compile-repair loop, N = 8; agentic ``loogle``/``leansearch``, 8 searches; dependency bundle =
+the LaTeX of its ``statement_deps`` plus the prose notation). Definitions are formalized as
+definitions, results as theorems with ``sorry``. Documents run in reading order (dependencies
+always come earlier) with a context file: the Lean code of every earlier accepted unit, tagged
+``-- [entity_id]``, is in scope and shown to the model (plan §2.3; H4). Results go to
+``runs/E3/statements_deepseek.jsonl``; a restart resumes and rebuilds the context from it.
+Cost is priced from tokens with all input uncached (an upper bound, as in E2).
 """
 
 from __future__ import annotations
@@ -39,8 +48,10 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from e0_smoke import append, read_jsonl, spec
+from e1 import CACHE, MAX_DEP_CHARS, N_ATTEMPTS, TOP_K, LockedServer
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from autoformalizer.graph import build_unit_graph, run_unit
 from autoformalizer.latex import (
     MATHPIX_KINDS,
     Unit,
@@ -50,6 +61,8 @@ from autoformalizer.latex import (
     parse_mathpix,
 )
 from autoformalizer.llm import make_llm
+from autoformalizer.prompts import Task
+from autoformalizer.search import MathlibSearch
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "data/corpus"
@@ -338,6 +351,98 @@ def stage_a() -> None:
     report()
 
 
+def dependency_bundle(e: dict[str, Any], by_id: dict[str, dict[str, Any]]) -> str:
+    parts = []
+    for dep in e["statement_deps"]:
+        d = by_id[dep]
+        text = d["statement_tex"].strip()
+        text = text[:MAX_DEP_CHARS] + (" ..." if len(text) > MAX_DEP_CHARS else "")
+        title = f" ({d['provenance']['title']})" if d["provenance"]["title"] else ""
+        parts.append(f"[{dep}] {d['type'].capitalize()}{title}:\n{text}")
+    if e["notation"]:
+        parts.append(
+            "Notation from the surrounding text:\n" + "\n".join(f"- {n}" for n in e["notation"])
+        )
+    return "\n\n".join(parts)
+
+
+def statement_task(e: dict[str, Any], by_id: dict[str, dict[str, Any]], context: str) -> Task:
+    return Task(
+        latex=e["statement_tex"],
+        level="definition" if e["type"] == "definition" else "statement",
+        kind=e["type"],
+        title=e["provenance"]["title"],
+        macros=e["macros"],
+        section=e["provenance"]["section"],
+        lean_context=context,
+        dependencies=dependency_bundle(e, by_id),
+    )
+
+
+def usage_cost(attempts: list[dict[str, Any]]) -> tuple[int, int, float]:
+    tokens = [
+        sum(a["usage"].get(k, 0) for a in attempts) for k in ("input_tokens", "output_tokens")
+    ]
+    return tokens[0], tokens[1], (tokens[0] * PRICE[0] + tokens[1] * PRICE[2]) / 1e6
+
+
+def statements(docs: list[str]) -> None:
+    rows = read_jsonl(ENTITIES)
+    by_id = {r["entity_id"]: r for r in rows}
+    OUT.mkdir(parents=True, exist_ok=True)
+    out, lock = OUT / "statements_deepseek.jsonl", threading.Lock()
+    done = {r["entity_id"]: r for r in read_jsonl(out)}
+
+    with LockedServer(timeout=120.0) as lean:
+        search = MathlibSearch(lean, CACHE, limit=TOP_K)
+        graph = build_unit_graph(
+            make_llm(spec("deepseek")), lean, search=search, max_searches=TOP_K
+        )
+
+        def one_document(d: str) -> None:
+            context: list[str] = []
+            for e in (r for r in rows if r["doc_id"] == d):
+                eid = e["entity_id"]
+                if eid not in done:
+                    task = statement_task(e, by_id, "\n\n".join(context))
+                    record = run_unit(graph, task, N_ATTEMPTS)
+                    tin, tout, cost = usage_cost(record["attempts"])
+                    done[eid] = {
+                        "entity_id": eid,
+                        "model": "deepseek-flash",
+                        "condition": "full",
+                        **record,
+                        "input_tokens": tin,
+                        "output_tokens": tout,
+                        "cost_usd": round(cost, 5),
+                    }
+                    append(out, done[eid], lock)
+                    print(
+                        eid,
+                        done[eid]["status"],
+                        len(record["attempts"]),
+                        f"${cost:.4f}",
+                        flush=True,
+                    )
+                if done[eid]["status"] == "success":
+                    context.append(f"-- [{eid}]\n{done[eid]['code'].strip()}")
+
+        with ThreadPoolExecutor(len(docs)) as pool:  # documents in parallel, units in order
+            list(pool.map(one_document, docs))
+    statements_report()
+
+
+def statements_report() -> None:
+    res = read_jsonl(OUT / "statements_deepseek.jsonl")
+    for d in DOCS:
+        rs = [r for r in res if r["entity_id"].startswith(d + "_")]
+        ok = sum(r["status"] == "success" for r in rs)
+        first = sum(bool(r["attempts"]) and r["attempts"][0]["compiles"] for r in rs)
+        cost = sum(r["cost_usd"] for r in rs)
+        print(f"{d}: {ok}/{len(rs)} compile ({first} at attempt 1), ${cost:.3f}")
+    print(f"total ${sum(r['cost_usd'] for r in res):.2f}")
+
+
 def report() -> None:
     rows = read_jsonl(ENTITIES)
     llm_rows = read_jsonl(OUT / "stageA_llm.jsonl")
@@ -358,4 +463,7 @@ def report() -> None:
 
 
 if __name__ == "__main__":
-    {"stageA": stage_a, "report": report}[sys.argv[1]]()
+    if sys.argv[1] == "statements":
+        statements(sys.argv[2:] or list(DOCS))
+    else:
+        {"stageA": stage_a, "report": report}[sys.argv[1]]()
