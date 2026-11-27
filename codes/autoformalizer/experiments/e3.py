@@ -1,20 +1,27 @@
-"""E3 -- case study on recent UnB theses (plan §5, E3).
+"""E3 -- case study on recent UnB theses and arXiv papers (plan §5, E3).
 
 Usage: ``python experiments/e3.py stageA | report``
 
-Stage A turns each document's Mathpix LaTeX (``data/corpus/<doc_id>/latex.tex``) into one entity
-row per numbered definition / lemma / proposition / theorem / corollary (plan §8.2), written to
-``data/e3/entities.jsonl`` with the frozen id list ``data/e3_ids.txt``.
+Stage A turns each document into one entity row per definition / lemma / proposition / theorem /
+corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id list
+``data/e3_ids.txt``. Documents (:data:`DOCS`): UnB theses as Mathpix LaTeX
+(``data/corpus/<doc_id>/latex.tex``) and arXiv papers as their own LaTeX source
+(``data/corpus/arxiv/<area>/sources/``, from ``arxiv_scraper``).
 
-* Boundaries: :func:`autoformalizer.latex.parse_mathpix` (header to next header / ``Proof.`` /
-  heading; proof to its square).
+* Boundaries: :func:`autoformalizer.latex.parse_mathpix` for Mathpix (header to next header /
+  ``Proof.`` / heading; proof to its square), :func:`autoformalizer.latex.parse_document` for
+  LaTeX sources (the environments themselves; claims and facts are dropped). arXiv entity ids
+  number the kept environments in reading order (printed numbers are unknown without TeX).
 * Dependency bundle, full-context mode (thesis §5.2.2.2): one DeepSeek call per entity sees the
   document text before it, with every entity tagged ``[[id]]``, and returns the ids the statement
   and the proof use, notation introduced in untagged prose, and the statement's last words (the
   parser's statement runs into the commentary that follows; it is cut there). Calls run in reading
   order, so each prompt extends the previous one and DeepSeek's prefix cache covers most input.
-  Explicit "Theorem 1.2.4" references are also extracted by regex and merged in.
-* Provenance: the PDF page whose text contains the entity's header.
+  Explicit references ("Theorem 1.2.4" in Mathpix text, ``\\ref{label}`` in LaTeX) are also
+  extracted and merged in. For LaTeX sources the statement needs no cut and the preamble's
+  macros precede the document text.
+* Provenance: the PDF page whose text contains the entity's header (Mathpix) or the first words
+  of its statement, up to 40 characters apart (LaTeX; None when math-only).
 
 Raw LLM answers are logged to ``runs/E3/stageA_llm.jsonl``; re-running skips logged entities.
 """
@@ -26,14 +33,22 @@ import re
 import subprocess
 import sys
 import threading
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from e0_smoke import append, read_jsonl, spec
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from autoformalizer.latex import MATHPIX_KINDS, Unit, mathpix_header, mathpix_lines, parse_mathpix
+from autoformalizer.latex import (
+    MATHPIX_KINDS,
+    Unit,
+    load_document,
+    mathpix_header,
+    mathpix_lines,
+    parse_mathpix,
+)
 from autoformalizer.llm import make_llm
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,9 +56,34 @@ CORPUS = ROOT / "data/corpus"
 OUT = ROOT / "runs/E3"
 ENTITIES = ROOT / "data/e3/entities.jsonl"
 IDS = ROOT / "data/e3_ids.txt"
-DOCS = {  # chosen 2026-11-27 from data/corpus/unb_screening.csv
-    "unb-BrunoZabanSilva": "algebra",
-    "unb-AryelKathleenDeAraujoSilva": "real_analysis",
+
+
+class Doc(NamedTuple):
+    area: str
+    tex: Path
+    pdf: Path
+    source: str  # "mathpix" | "arxiv_latex"
+
+
+def _unb(name: str, area: str) -> Doc:
+    return Doc(area, CORPUS / name / "latex.tex", CORPUS / name / "source.pdf", "mathpix")
+
+
+def _arxiv(arxiv_id: str, area: str, main: str) -> Doc:
+    base = CORPUS / "arxiv" / area
+    return Doc(
+        area, base / f"sources/{arxiv_id}v1/{main}", base / f"pdfs/{arxiv_id}v1.pdf", "arxiv_latex"
+    )
+
+
+# UnB theses chosen 2026-11-27 from data/corpus/unb_screening.csv; arXiv papers chosen the same
+# day (one per area, Mathlib-friendly topics) from the 30 sources in data/corpus/arxiv.
+DOCS = {
+    "unb-BrunoZabanSilva": _unb("unb-BrunoZabanSilva", "algebra"),
+    "unb-AryelKathleenDeAraujoSilva": _unb("unb-AryelKathleenDeAraujoSilva", "real_analysis"),
+    "arx2611.14162": _arxiv("2611.14162", "number_theory", "PB-2q-2_arX1v.tex"),
+    "arx2611.13357": _arxiv("2611.13357", "algebra", "main.tex"),
+    "arx2611.12688": _arxiv("2611.12688", "real_analysis", "main.tex"),
 }
 ABBREV = {
     "definition": "def",
@@ -69,16 +109,29 @@ statement uses, explicitly or implicitly (a defined term or symbol counts).
 - notation: symbols or conventions the statement uses that are introduced in untagged prose of \
 the DOCUMENT, each as one short sentence giving the definition. Empty if none.
 Use only ids that occur in the DOCUMENT. Do not list standard mathematics."""
+SYSTEM_LATEX = SYSTEM.replace(
+    "a mathematics thesis that was converted from PDF to LaTeX by OCR",
+    "a mathematics paper given as its LaTeX source (MACROS are the preamble's definitions)",
+)
 
 _REF_RE = re.compile(
     r"\b(Definition|Lemma|Proposition|Theorem|Corollary)s?\s+"
     r"((?:[A-Z]\b|\d+(?:\.\d+)+)(?:\s*(?:,|and|&)\s*(?:[A-Z]\b|\d+(?:\.\d+)+))*)"
 )
 _CITATION_RE = re.compile(r"\[[^\]\[]*,[^\]\[]*\]")  # "[2, Theorem 1.16]": another document
+_TEX_REF_RE = re.compile(r"\\(?:[cC]|auto|eq|name)?ref\*?\{([^}]*)\}")
 
 
 def entity_id(doc: str, u: Unit) -> str:
-    return f"{doc}_{ABBREV[u.kind]}_{u.label.replace('.', '_')}"
+    return f"{doc}_{ABBREV[u.kind]}_{(u.label or '').replace('.', '_')}"
+
+
+def tex_refs(text: str, labels: dict[str, str]) -> list[str]:
+    """Entity ids whose ``\\label`` is referenced in ``text`` (``\\ref``, ``\\cref{a,b}``, ...)."""
+    found = [
+        labels.get(x.strip()) for m in _TEX_REF_RE.finditer(text) for x in m.group(1).split(",")
+    ]
+    return [x for x in dict.fromkeys(found) if x]
 
 
 def explicit_refs(text: str, ids: dict[tuple[str, str], str]) -> list[str]:
@@ -110,16 +163,26 @@ def tagged_lines(doc: str, text: str, units: list[Unit]) -> tuple[list[str], lis
     return lines[first:], [i - first for i in starts]
 
 
-def pdf_pages(doc: str, units: list[Unit]) -> list[int | None]:
-    text = subprocess.run(
-        ["pdftotext", str(CORPUS / doc / "source.pdf"), "-"], capture_output=True, text=True
-    ).stdout
+def pdf_pages(doc: Doc, units: list[Unit]) -> list[int | None]:
+    text = subprocess.run(["pdftotext", str(doc.pdf), "-"], capture_output=True, text=True).stdout
     pages = text.split("\f")
     found: list[int | None] = []
     for u in units:
-        sep = r"\." if u.label.isalpha() else r"\b"  # "Theorem A." in the body, "A:" in the intro
-        pat = re.compile(rf"(?m)^\s*{u.kind.capitalize()}\s+{re.escape(u.label)}{sep}")
-        found.append(next((n for n, p in enumerate(pages, 1) if pat.search(p)), None))
+        if doc.source == "mathpix":
+            label = u.label or ""
+            sep = r"\." if label.isalpha() else r"\b"  # "Theorem A." in the body, "A:" in the intro
+            pat = re.compile(rf"(?m)^\s*{u.kind.capitalize()}\s+{re.escape(label)}{sep}")
+        else:  # the statement's first plain words
+            prose = re.sub(r"\$[^$]*\$|\\\[.*?\\\]|\\\(.*?\\\)", " ", u.latex, flags=re.S)
+            prose = re.sub(r"\\(?:begin|end)\{[^}]*\}|\\[A-Za-z]+", " ", prose)
+            words = re.findall(r"[A-Za-z]{2,}", prose)[:6]
+            if len(words) < 4:
+                found.append(None)
+                continue
+            pat = re.compile(r"[\s\S]{0,40}?".join(words))  # math sits between words
+        last = next((n for n in reversed(found) if n is not None), 1)  # reading order
+        hit = (n for n, page in enumerate(pages[last - 1 :], last) if pat.search(page))
+        found.append(next(hit, None))
     return found
 
 
@@ -154,22 +217,55 @@ def parse_json(text: str) -> dict[str, Any]:
     return json.loads(blob)
 
 
-def run_llm(doc: str, lines: list[str], starts: list[int], units: list[Unit]) -> None:
+class Prepared(NamedTuple):
+    units: list[Unit]
+    eids: list[str]
+    prefixes: list[str]  # tagged document text before each unit
+    macros: str
+    refs: Callable[[str], list[str]]  # explicit references in a text -> entity ids
+
+
+def prepare(d: str, doc: Doc) -> Prepared:
+    if doc.source == "mathpix":
+        text = doc.tex.read_text()
+        units = parse_mathpix(text).units
+        lines, starts = tagged_lines(d, text, units)
+        eids = [entity_id(d, u) for u in units]
+        ids = {(u.kind, u.label or ""): e for u, e in zip(units, eids, strict=True)}
+        prefixes = ["\n".join(lines[:start]) for start in starts]
+        return Prepared(units, eids, prefixes, "", lambda t: explicit_refs(t, ids))
+    parsed = load_document(doc.tex)
+    units = [u for u in parsed.units if u.kind in MATHPIX_KINDS]
+    eids = [f"{d}_{ABBREV[u.kind]}_{k}" for k, u in enumerate(units, 1)]
+    pieces, offsets, pos = [], [], 0
+    for u, e in zip(units, eids, strict=True):
+        pieces.append(parsed.body[pos : u.start])
+        offsets.append(sum(map(len, pieces)))
+        pieces.append(f"[[{e}]] ")
+        pos = u.start
+    tagged = "".join(pieces) + parsed.body[pos:]
+    labels = {u.label: e for u, e in zip(units, eids, strict=True) if u.label}
+    prefixes = [tagged[:o] for o in offsets]
+    return Prepared(units, eids, prefixes, parsed.macros, lambda t: tex_refs(t, labels))
+
+
+def run_llm(doc: Doc, prep: Prepared) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     out, lock = OUT / "stageA_llm.jsonl", threading.Lock()
     done = {r["entity_id"] for r in read_jsonl(out)}
     llm = make_llm(spec("deepseek"))
-    for start, u in zip(starts, units, strict=True):
-        eid = entity_id(doc, u)
+    system = SYSTEM if doc.source == "mathpix" else SYSTEM_LATEX
+    for prefix, u, eid in zip(prep.prefixes, prep.units, prep.eids, strict=True):
         if eid in done:
             continue
         target = u.latex + (f"\n\nPROOF:\n{u.proof}" if u.proof else "")
         prompt = (
-            "DOCUMENT (text before the target):\n"
-            + "\n".join(lines[:start])
+            (f"MACROS:\n{prep.macros}\n\n" if prep.macros else "")
+            + "DOCUMENT (text before the target):\n"
+            + prefix
             + f"\n\nTARGET [[{eid}]] ({u.kind}):\n{target}"
         )
-        msg = llm.invoke([SystemMessage(SYSTEM), HumanMessage(prompt)])
+        msg = llm.invoke([SystemMessage(system), HumanMessage(prompt)])
         usage = dict(msg.usage_metadata or {})
         cached = usage.get("input_token_details", {}).get("cache_read", 0)
         cost = (
@@ -182,29 +278,27 @@ def run_llm(doc: str, lines: list[str], starts: list[int], units: list[Unit]) ->
 
 
 def stage_a() -> None:
-    parsed = {d: parse_mathpix((CORPUS / d / "latex.tex").read_text()).units for d in DOCS}
-    prepared = {}
-    for d, units in parsed.items():
-        lines, starts = tagged_lines(d, (CORPUS / d / "latex.tex").read_text(), units)
-        prepared[d] = (lines, starts)
+    prepared = {d: prepare(d, doc) for d, doc in DOCS.items()}
     with ThreadPoolExecutor(len(DOCS)) as pool:  # sequential within a document (prefix cache)
-        list(pool.map(lambda d: run_llm(d, *prepared[d], parsed[d]), DOCS))
+        list(pool.map(lambda d: run_llm(DOCS[d], prepared[d]), DOCS))
 
     answers = {r["entity_id"]: r["answer"] for r in read_jsonl(OUT / "stageA_llm.jsonl")}
     rows: list[dict[str, Any]] = []
-    for d, units in parsed.items():
-        ids = {(u.kind, u.label): entity_id(d, u) for u in units}
-        order = [entity_id(d, u) for u in units]
-        for u, page in zip(units, pdf_pages(d, units), strict=True):
-            eid = entity_id(d, u)
-            earlier = set(order[: order.index(eid)])
+    for d, prep in prepared.items():
+        doc = DOCS[d]
+        pages = pdf_pages(doc, prep.units)
+        for k, (u, eid, page) in enumerate(zip(prep.units, prep.eids, pages, strict=True)):
+            earlier = set(prep.eids[:k])
             try:
                 ans = parse_json(answers[eid])
             except (json.JSONDecodeError, KeyError):
                 ans = {}
-            statement = cut_statement(u.latex, ans.get("statement_end", ""))
-            refs_s = explicit_refs(u.latex, ids)
-            refs_p = explicit_refs(u.proof or "", ids)
+            statement = (
+                cut_statement(u.latex, ans.get("statement_end", ""))
+                if doc.source == "mathpix"
+                else u.latex
+            )
+            refs_s, refs_p = prep.refs(u.latex), prep.refs(u.proof or "")
 
             def keep(xs: list[str], earlier: set[str] = earlier) -> list[str]:
                 return [x for x in dict.fromkeys(xs) if x in earlier]
@@ -214,8 +308,8 @@ def stage_a() -> None:
                 {
                     "entity_id": eid,
                     "doc_id": d,
-                    "source": "mathpix",
-                    "area": DOCS[d],
+                    "source": doc.source,
+                    "area": doc.area,
                     "type": u.kind,
                     "statement_tex": statement or u.latex,
                     "proof_tex": u.proof,
@@ -224,13 +318,13 @@ def stage_a() -> None:
                     "explicit_refs": keep(refs_s + refs_p),
                     "notation": ans.get("notation", []),
                     "depth": 0,
-                    "macros": {},
+                    "macros": prep.macros,
                     "provenance": {
                         "page": page,
                         "env_label": u.label,
                         "title": u.title,
                         "section": u.section,
-                        "statement_cut": statement is not None,
+                        "statement_cut": statement is not None if doc.source == "mathpix" else None,
                         "llm_answer_ok": bool(ans),
                     },
                 }
@@ -255,7 +349,7 @@ def report() -> None:
             len(rs),
             kinds,
             f"proofs={sum(bool(r['proof_tex']) for r in rs)}",
-            f"cut={sum(r['provenance']['statement_cut'] for r in rs)}",
+            f"cut={sum(r['provenance']['statement_cut'] is True for r in rs)}",
             f"page={sum(r['provenance']['page'] is not None for r in rs)}",
             f"deps/entity={sum(len(r['depends_on']) for r in rs) / max(len(rs), 1):.1f}",
             f"max depth={max((r['depth'] for r in rs), default=0)}",
