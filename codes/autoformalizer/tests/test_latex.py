@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from autoformalizer.latex import extract_macros, load_document, parse_document
+from autoformalizer.latex import extract_macros, load_document, parse_document, parse_mathpix
 
 DOC = r"""
 \documentclass{article}
@@ -82,3 +82,50 @@ def test_multi_file_thesis(tmp_path: Path) -> None:
     doc = load_document(tmp_path / "main.tex")
     assert doc.name == "main"
     assert [(u.kind, u.section) for u in doc.units] == [("definition", "One"), ("theorem", "Two")]
+
+
+MATHPIX = r"""\begin{document}
+\section*{Introduction}
+Theorem A: An introduction restatement.
+
+\subsection*{1.1 Basics}
+Definition 1.1.1 (See [2, Definition 1.1]). A set $S$ is nice if $S \neq \emptyset$.\\
+We call $S$ very nice if it is nice.
+
+Example 1.1.2. The set $\{0\}$ is nice.
+
+Theorem 1.1.3. Every nice set has an element.
+
+Proof. Take $x \in S$.
+
+Done. $\square$
+
+Below we continue.
+\begin{figure}[h]
+\begin{center}
+\captionsetup{labelformat=empty}
+\caption{Lemma 1.1.4. Captions are unwrapped.}
+\end{center}
+\end{figure}
+
+Theorem A. A lettered main result.
+\end{document}
+"""
+
+
+def test_mathpix_units_titles_proofs_and_boundaries() -> None:
+    doc = parse_mathpix(MATHPIX)
+    assert [u.id for u in doc.units] == [
+        "definition-1.1.1",
+        "theorem-1.1.3",
+        "lemma-1.1.4",
+        "theorem-A",
+    ]
+    d, t, lem, a = doc.units
+    assert d.title == "See [2, Definition 1.1]"
+    assert d.latex == "A set $S$ is nice if $S \\neq \\emptyset$.\nWe call $S$ very nice if it is nice."
+    assert d.section == "1.1 Basics" and d.proof is None
+    assert t.latex == "Every nice set has an element."
+    assert t.proof == "Take $x \\in S$.\n\nDone."
+    assert lem.latex == "Captions are unwrapped." and lem.proof is None
+    assert a.latex == "A lettered main result."

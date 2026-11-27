@@ -276,3 +276,105 @@ def parse_document(text: str, name: str = "document") -> Document:
 
 def load_document(path: Path) -> Document:
     return parse_document(read_tex(path), name=path.stem)
+
+
+# --- Mathpix output -------------------------------------------------------------------------
+# Mathpix turns a PDF into LaTeX without theorem environments: an entity is a paragraph that
+# starts with its printed header ("Theorem 1.2.4 (See [2, Theorem 1.16]). ..."), a proof starts
+# with "Proof." and ends with a square, and headings become ``\section*`` / ``\subsection*``.
+
+MATHPIX_KINDS = ("definition", "lemma", "proposition", "theorem", "corollary")
+# Headers that only end the previous entity.
+MATHPIX_BOUNDARIES = ("remark", "example", "notation", "claim", "conjecture", "exercise")
+_MP_HEADER_RE = re.compile(
+    r"^(?:\\\\(?:\[0pt\])?\s*)?(?P<kind>[A-Z][a-z]+)\s+(?P<num>[1-9]\d*(?:\.\d+)+(?=\s*[.:(])|[A-Z](?=\.))"
+)
+_MP_PROOF_RE = re.compile(r"^(?:\\\\(?:\[0pt\])?\s*)?(?:\\textit\{)?Proof\b[^.]{0,40}\.\}?")
+_MP_HEADING_RE = re.compile(r"^\\(?:chapter|section|subsection|subsubsection)\*?\{(.*)\}\s*$")
+_MP_FIGURE_RE = re.compile(
+    r"^\\(?:begin|end)\{(?:figure|center)\}|^\\(?:includegraphics|captionsetup)\b"
+)
+_MP_QED_RE = re.compile(r"\\\(\\square\\\)|\$\\square\$|\\square|□|■")
+
+
+def mathpix_header(line: str) -> tuple[str, str, str | None, str] | None:
+    """(kind, number, title, rest of the line) when ``line`` starts a numbered environment."""
+    m = _MP_HEADER_RE.match(line)
+    if not m or m.group("kind").lower() not in MATHPIX_KINDS + MATHPIX_BOUNDARIES:
+        return None
+    rest = line[m.end() :].lstrip()
+    title = None
+    if rest.startswith("("):
+        end = _group_end(rest.replace("(", "[").replace(")", "]"), 0)
+        title = _clean(rest[1 : end - 1])
+        rest = rest[end:].lstrip()
+    return m.group("kind").lower(), m.group("num"), title, rest.lstrip(".: ")
+
+
+def mathpix_lines(text: str) -> list[str]:
+    """Document body lines, figure scaffolding dropped and captions unwrapped (Mathpix sometimes
+    puts a statement in a caption)."""
+    body = text.partition("\\begin{document}")[2] or text
+    body = re.sub(r"^\\caption\{(.*)\}\s*$", r"\1", body.split("\\end{document}")[0], flags=re.M)
+    return [s for s in body.splitlines() if not _MP_FIGURE_RE.match(s.strip())]
+
+
+def parse_mathpix(text: str, name: str = "document") -> Document:
+    """Split Mathpix LaTeX into numbered definitions/lemmas/propositions/theorems/corollaries.
+
+    Unnumbered restatements and lettered ones with a colon (an introduction's "Theorem A:") are
+    skipped; lettered results in the body ("Theorem A.") are kept. A statement
+    runs to the next header, ``Proof.`` or heading; a proof runs to its closing square.
+    """
+    lines = mathpix_lines(text)
+    doc = Document(name=name, macros="")
+    section = ""
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if heading := _MP_HEADING_RE.match(line):
+            section = _clean(heading.group(1))
+            i += 1
+            continue
+        header = mathpix_header(line)
+        i += 1
+        if header is None or header[0] not in MATHPIX_KINDS:
+            continue
+        kind, number, title, rest = header
+        statement = [rest]
+        while i < len(lines):
+            nxt = lines[i].strip()
+            if _MP_HEADING_RE.match(nxt) or mathpix_header(nxt) or _MP_PROOF_RE.match(nxt):
+                break
+            statement.append(lines[i])
+            i += 1
+        proof = None
+        if i < len(lines) and (m := _MP_PROOF_RE.match(lines[i].strip())):
+            proof_lines: list[str] = []
+            j, candidate = i, lines[i].strip()[m.end() :]
+            while True:
+                if q := _MP_QED_RE.search(candidate):
+                    proof_lines.append(candidate[: q.start()])
+                    j += 1
+                    break
+                proof_lines.append(candidate)
+                j += 1
+                if j >= len(lines):
+                    break
+                candidate = lines[j]
+                if _MP_HEADING_RE.match(candidate.strip()) or mathpix_header(candidate.strip()):
+                    break  # unterminated proof: stop before the next block
+            i = j
+            proof = _clean("\n".join(proof_lines))
+        doc.units.append(
+            Unit(
+                id=f"{kind}-{number}",
+                kind=kind,
+                latex=_clean(re.sub(r"\\\\(\[0pt\])?\s*$", "", "\n".join(statement), flags=re.M)),
+                title=title,
+                label=number,
+                proof=proof,
+                section=section,
+            )
+        )
+    return doc
