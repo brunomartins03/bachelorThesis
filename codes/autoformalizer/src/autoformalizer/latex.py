@@ -308,7 +308,14 @@ def mathpix_header(line: str) -> tuple[str, str, str | None, str] | None:
         end = _group_end(rest.replace("(", "[").replace(")", "]"), 0)
         title = _clean(rest[1 : end - 1])
         rest = rest[end:].lstrip()
-    return m.group("kind").lower(), m.group("num"), title, rest.lstrip(".: ")
+    rest = rest.lstrip(".: ")
+    # A source citation after the full stop: "Theorem 1.2.8. ([BS10], Theorem 1) Let ..." or
+    # "Proposition 1.2.5. [BS10] Let ...".
+    cite = re.match(r"\((?=[^()]*\[)[^()]*\)|\[[A-Za-z][^\[\]]*\]", rest)
+    if title is None and cite:
+        title = _clean(cite.group().strip("()") if cite.group()[0] == "(" else cite.group())
+        rest = rest[cite.end() :].lstrip()
+    return m.group("kind").lower(), m.group("num"), title, rest
 
 
 def mathpix_lines(text: str) -> list[str]:

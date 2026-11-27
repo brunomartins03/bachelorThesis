@@ -109,6 +109,10 @@ Below we continue.
 \end{figure}
 
 Theorem A. A lettered main result.
+
+Proposition 1.2.1. ([BS10], Theorem 1) A cited result.
+
+Proposition 1.2.2. [BS10] Another cited result.
 \end{document}
 """
 
@@ -120,12 +124,19 @@ def test_mathpix_units_titles_proofs_and_boundaries() -> None:
         "theorem-1.1.3",
         "lemma-1.1.4",
         "theorem-A",
+        "proposition-1.2.1",
+        "proposition-1.2.2",
     ]
-    d, t, lem, a = doc.units
+    d, t, lem, a, p1, p2 = doc.units
     assert d.title == "See [2, Definition 1.1]"
-    assert d.latex == "A set $S$ is nice if $S \\neq \\emptyset$.\nWe call $S$ very nice if it is nice."
+    assert (
+        d.latex
+        == "A set $S$ is nice if $S \\neq \\emptyset$.\nWe call $S$ very nice if it is nice."
+    )
     assert d.section == "1.1 Basics" and d.proof is None
     assert t.latex == "Every nice set has an element."
     assert t.proof == "Take $x \\in S$.\n\nDone."
     assert lem.latex == "Captions are unwrapped." and lem.proof is None
     assert a.latex == "A lettered main result."
+    assert (p1.title, p1.latex) == ("[BS10], Theorem 1", "A cited result.")
+    assert (p2.title, p2.latex) == ("[BS10]", "Another cited result.")
