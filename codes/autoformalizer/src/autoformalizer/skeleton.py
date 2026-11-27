@@ -5,7 +5,8 @@
    that follows the informal proof; :class:`FixedTargetChecker` rejects attempts that change the
    target's statement.
 2. Each ``sorry`` of the skeleton becomes a standalone theorem via Mathlib's ``extract_goal``
-   (:func:`mark_goals`, :func:`extracted_goals`), proved on its own.
+   (:func:`mark_goals`, :func:`extracted_goals`), proved on its own. A goal ``extract_goal``
+   cannot print (e.g. it hits the heartbeat limit) stays an open ``sorry``.
 3. :func:`assemble` puts the proven goals before the skeleton and closes each ``sorry`` with its
    goal; the result is compiled with ``#print axioms`` (:func:`axioms`).
 """
@@ -87,21 +88,26 @@ class FixedTargetChecker:
         return self.inner.check(code, context)
 
 
-def mark_goals(code: str) -> tuple[str, int]:
-    """Every ``sorry`` replaced by ``(extract_goal; sorry)``, and how many there were."""
-    return _SORRY_RE.subn("(extract_goal; sorry)", code)
+def mark_goals(code: str) -> tuple[str, list[int]]:
+    """Every ``sorry`` replaced by ``(extract_goal; sorry)``, and the (1-based) line of each."""
+    lines = [code[: m.start()].count("\n") + 1 for m in _SORRY_RE.finditer(code)]
+    return _SORRY_RE.sub("(extract_goal; sorry)", code), lines
 
 
-def extracted_goals(result: CheckResult, prefix: str) -> list[str]:
-    """The ``extract_goal`` theorems in line order, renamed ``{prefix}_goal_{k}``, as stubs."""
-    goals = []
-    infos = sorted(
-        (d for d in result.diagnostics if d.severity == "information"), key=lambda d: d.line
-    )
-    for d in infos:
-        m = _EXTRACTED_RE.match(d.message.strip())
+def extracted_goals(result: CheckResult, prefix: str, lines: list[int]) -> list[str | None]:
+    """For the k-th ``sorry`` (at ``lines[k]``), its ``extract_goal`` theorem renamed
+    ``{prefix}_goal_{k+1}`` as a stub, or None if Lean printed none for it."""
+    by_line: dict[int, list[str]] = {}
+    for d in sorted(result.diagnostics, key=lambda d: (d.line, d.column)):
+        m = _EXTRACTED_RE.match(d.message.strip()) if d.severity == "information" else None
         if m:
-            goals.append(f"theorem {prefix}_goal_{len(goals) + 1}{m.group(2)}:= by\n  sorry")
+            by_line.setdefault(d.line, []).append(m.group(2))
+    goals: list[str | None] = []
+    for k, line in enumerate(lines, 1):
+        pending = by_line.get(line, [])
+        goals.append(
+            f"theorem {prefix}_goal_{k}{pending.pop(0)}:= by\n  sorry" if pending else None
+        )
     return goals
 
 
@@ -118,12 +124,19 @@ def close_goals(skeleton: str, names: list[str | None]) -> str:
     return _SORRY_RE.sub(repl, skeleton)
 
 
+def split_skeleton(skeleton: str, target: Target) -> tuple[str, str]:
+    """(auxiliary code the model put above the target, the target theorem with its proof)."""
+    main = next(
+        (m for m in reversed(list(_TARGET_RE.finditer(skeleton))) if m.group(1) == target.name),
+        None,
+    )
+    return (skeleton[: main.start()], skeleton[main.start() :]) if main else ("", skeleton)
+
+
 def assemble(skeleton: str, target: Target, solved: list[str | None], prefix: str) -> str:
     """Code above the target in the skeleton, then the solved goals' code, then the target with
     its ``sorry``s closed, then ``#print axioms``."""
-    start = list(_TARGET_RE.finditer(skeleton))
-    main = next((m for m in reversed(start) if m.group(1) == target.name), None)
-    head, body = (skeleton[: main.start()], skeleton[main.start() :]) if main else ("", skeleton)
+    head, body = split_skeleton(skeleton, target)
     names = [f"{prefix}_goal_{k}" if code else None for k, code in enumerate(solved, 1)]
     goals = "\n\n".join(code.strip() for code in solved if code)
     parts = [head.strip(), goals, close_goals(body, names).strip(), f"#print axioms {target.name}"]

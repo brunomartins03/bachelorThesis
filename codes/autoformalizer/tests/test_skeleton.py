@@ -50,18 +50,20 @@ def test_fixed_target_checker() -> None:
 
 
 def test_mark_and_extract_goals() -> None:
-    marked, n = mark_goals("have h1 : p := by sorry\n  exact sorry")
-    assert n == 2 and marked.count("(extract_goal; sorry)") == 2
+    marked, lines = mark_goals("have h1 : p := by sorry\nhave h2 : q := by sorry\n  exact sorry")
+    assert lines == [1, 2, 3] and marked.count("(extract_goal; sorry)") == 3
     result = CheckResult(
         [
-            Diagnostic("information", 7, 0, "theorem foo.extracted_1_3 (x : ℕ) : x = x := sorry"),
-            Diagnostic("information", 4, 0, "theorem foo.extracted_1_1 (a : ℕ) : a ≤ a := sorry"),
-            Diagnostic("warning", 3, 0, "declaration uses `sorry`"),
+            Diagnostic("information", 3, 0, "theorem foo.extracted_1_3 (x : ℕ) : x = x := sorry"),
+            Diagnostic("information", 1, 0, "theorem foo.extracted_1_1 (a : ℕ) : a ≤ a := sorry"),
+            Diagnostic("warning", 1, 0, "declaration uses `sorry`"),
+            Diagnostic("error", 2, 0, "(deterministic) timeout at `whnf`"),
         ]
     )
-    assert extracted_goals(result, "foo") == [
+    assert extracted_goals(result, "foo", lines) == [
         "theorem foo_goal_1 (a : ℕ) : a ≤ a := by\n  sorry",
-        "theorem foo_goal_2 (x : ℕ) : x = x := by\n  sorry",
+        None,
+        "theorem foo_goal_3 (x : ℕ) : x = x := by\n  sorry",
     ]
 
 
