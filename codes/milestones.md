@@ -3,14 +3,14 @@
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
 every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-27 (E3 Stage A).
+Last updated: 2026-11-27 (E3 Stage B).
 
 | Exp. | Status |
 |---|---|
 | E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
 | E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b done + Haiku-judged; next: rental #1 (Goedel + CriticLean-32B) |
 | E2 — AutoformBench proofs | **done** (5-task low-budget run): 3/5 accepted, $1.86 (branch `exp/e2`) |
-| E3 — UnB theses case study | **in progress**: Stage A done (162 entities frozen, branch `exp/e3`); next: Stage B |
+| E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done (statements, proofs, Haiku + CriticLean-8B judged; branch `exp/e3`); next: CriticLean-32B on rental, flags, analysis |
 | E4–E6 | not started |
 
 ---
@@ -125,6 +125,41 @@ S2a vs S2b on Haiku: tie (45/45; paired 13 vs 13 wins) → tie-break compile rat
 - Statements refer to numbered equations ("assume (2.15)") that live in other entities or prose;
   the bundle has them only if the dependency's statement carries the `\tag`.
 
+**Stage B — statements** (`e3.py statements`, E1's S3b setup + context file of earlier accepted
+units): 162/162 compile (132 at attempt 1), $2.44 (uncached upper bound).
+
+| Document | n | CriticLean-8B ok | Haiku back-transl. ok | Both (Correct) |
+|---|---|---|---|---|
+| Aryel | 80 | 34 | 37 | 25 |
+| Bruno | 32 | 10 | 20 | 9 |
+| arx2611.14162 | 30 | 6 | 15 | 5 |
+| arx2611.13357 | 16 | 8 | 3 | 3 |
+| arx2611.12688 | 4 | 2 | 0 | 0 |
+| **Total** | 162 | 60 | 75 | **42 (26%)** |
+
+Judge agreement 111/162, κ = 0.36; 5 CriticLean answers unparseable (counted not ok). Haiku $0.26.
+Each statement's own code is judged (earlier declarations by name only).
+
+**Stage B — proofs** (`e3.py proofs`; decisions 2026-11-27: have-skeleton per plan §2.3; skeleton
+N = 8 / 8 searches, goals N = 4 / 4 searches, no new goal after $0.12 per entity, documents
+interleaved, global cap raised $8 → $11 → $16). Goals via `extract_goal`; assembled proofs checked
+with `#print axioms` (`autoformalizer/skeleton.py`); `e3.py reassemble` redoes assembly offline.
+
+- 90/94 attempted, $16.55; not attempted (cap): Aryel lem_3_2_1, thm_3_2_2, thm_3_2_3, thm_3_2_7
+  (part of the original ch. 3 — reading order put them last).
+- Outcomes: **1 Full Success** (Aryel thm_2_3_5), **7 Dependency-Compromised** (proved, but use an
+  earlier result that is a `sorry` stub), 81 Partial Structural, 1 semantic_type (skeleton never
+  compiled). By doc: Bruno 14 PS; Aryel 1 FS / 3 DC / 32 PS; 14162 25 PS; 13357 3 DC / 8 PS / 1 ST;
+  12688 1 DC / 2 PS.
+- Skeletons compile 89/90. Goals: 359 total; 190 attempted, 102 proved (54%); **153 never attempted
+  because of the $0.12 per-entity cap** (the main limiter); 16 not extractable (`extract_goal` hit
+  the heartbeat limit); 2 entities have every goal proved but the glue fails under `let`s.
+- Bugs found and fixed mid-run (rows kept in `runs/E3/bug_*.jsonl`): statements ending in
+  `end <namespace>` were unparsed; goal answers re-opening/closing namespaces and a dangling
+  docstring broke assembly (fixed by namespace stripping + `Goal_k` isolation, reassembled).
+- DeepSeek spend for E3 so far ≈ $20 (Stage A $0.60, statements $2.44, proofs $16.55 + ~$0.8
+  buggy rows); balance ≈ $0.
+
 ## E2 — decisions and state (2026-11-26)
 
 - DeepSeek balance topped up to $20.70: **E2 ≤ $10 on 5 tasks, ≥ $10 kept for E3**; more data
@@ -200,7 +235,8 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 ## Next steps
 
 1. Rental #1 (runbook `autoformalizer/infra/rental.md`): Goedel S1/S2a/S3a + CriticLean-32B.
-2. E3 Stage B on the 162 frozen entities (DeepSeek balance ≈ $18.3 after Stage A).
+2. E3: CriticLean-32B on the 162 statements (rental), mechanical flags (plan §4.3), dep_ref_rate,
+   tables. DeepSeek balance ≈ $0: E4 ablations need a top-up.
 3. Local 8B CriticLean (side result only): `critic_8b.jsonl` has S1 117, S2a 116, S2b 118,
    S3b 55/119 — stopped 2026-11-26; finish with `e1.py critic --judge 8b` (resumable).
 4. Still open: E2 decision (user); commit E0 + open PR to `develop`.
