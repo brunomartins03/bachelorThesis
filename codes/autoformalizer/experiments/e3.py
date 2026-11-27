@@ -1,6 +1,7 @@
 """E3 -- case study on recent UnB theses and arXiv papers (plan §5, E3).
 
-Usage: ``python experiments/e3.py stageA | report | statements [DOC_ID ...] | proofs [DOC_ID ...]``
+Usage: ``python experiments/e3.py stageA | report | statements [DOC_ID ...] | proofs [DOC_ID ...]
+| judge backtrans|critic [NAME]``
 
 Stage A turns each document into one entity row per definition / lemma / proposition / theorem /
 corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id list
@@ -34,6 +35,11 @@ always come earlier) with a context file: the Lean code of every earlier accepte
 ``runs/E3/statements_deepseek.jsonl``; a restart resumes and rebuilds the context from it.
 Cost is priced from tokens with all input uncached (an upper bound, as in E2).
 
+Judging the statements (``judge``; plan §4): ``backtrans`` = Claude Haiku back-translation
+(plan §4.2 prompt, as in E1), ``critic`` = CriticLeanGPT served by the local vLLM (8B; the 32B on
+the rental writes ``critic_32b``). Each statement's own code is judged; earlier declarations it
+uses appear by name only. Output: ``runs/E3/<judge>_statements.jsonl``.
+
 Stage B, proofs (``proofs``; user decision 2026-11-27: have-skeleton, $8 cap): for every result
 with an informal proof whose statement compiled, the statement is fixed and the model writes a
 ``have``-skeleton following the informal proof (N = 8, search as above); each ``sorry`` of it
@@ -62,10 +68,11 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from e0_smoke import append, read_jsonl, spec
-from e1 import CACHE, MAX_DEP_CHARS, N_ATTEMPTS, TOP_K, LockedServer
+from e1 import CACHE, MAX_DEP_CHARS, N_ATTEMPTS, TOP_K, LockedServer, haiku
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from autoformalizer.graph import build_unit_graph, run_unit
+from autoformalizer.judge import back_translate, critic
 from autoformalizer.latex import (
     MATHPIX_KINDS,
     Unit,
@@ -645,6 +652,27 @@ def proofs_report() -> None:
     print(f"total ${sum(r['cost_usd'] for r in res):.2f}")
 
 
+def judge(kind: str, name: str) -> None:
+    ents = {r["entity_id"]: r for r in read_jsonl(ENTITIES)}
+    out, lock = OUT / f"{name}_statements.jsonl", threading.Lock()
+    done = {r["entity_id"] for r in read_jsonl(out)}
+    todo = [
+        r
+        for r in read_jsonl(OUT / "statements_deepseek.jsonl")
+        if r["status"] == "success" and r["entity_id"] not in done
+    ]
+    llm = make_llm(spec("criticlean") if kind == "critic" else haiku())
+    fn = critic if kind == "critic" else back_translate
+
+    def one(r: dict[str, Any]) -> None:
+        verdict = fn(llm, ents[r["entity_id"]]["statement_tex"], r["code"])
+        append(out, {"entity_id": r["entity_id"], "condition": r["condition"], **verdict}, lock)
+        print(r["entity_id"], {k: v for k, v in verdict.items() if k.endswith("_ok")}, flush=True)
+
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(one, todo))
+
+
 def statements_report() -> None:
     res = read_jsonl(OUT / "statements_deepseek.jsonl")
     for d in DOCS:
@@ -680,5 +708,8 @@ if __name__ == "__main__":
         statements(sys.argv[2:] or list(DOCS))
     elif sys.argv[1] == "proofs":
         proofs(sys.argv[2:] or list(DOCS))
+    elif sys.argv[1] == "judge":
+        kind = sys.argv[2]
+        judge(kind, sys.argv[3] if len(sys.argv) > 3 else {"critic": "critic_8b"}.get(kind, kind))
     else:
         {"stageA": stage_a, "report": report}[sys.argv[1]]()
