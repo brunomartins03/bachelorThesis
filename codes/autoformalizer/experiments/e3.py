@@ -53,7 +53,7 @@ earlier result that is a ``sorry`` stub -- ``sorryAx`` in its axioms -- or some 
 proved),
 Partial Structural (skeleton compiles, some goal open), else the skeleton's last error class
 (syntactic / semantic_type / unsolved_goals / timeout). Results go to
-``runs/E3/proofs_deepseek.jsonl``; no unit starts once $11 is spent (documents interleaved).
+``runs/E3/proofs_deepseek.jsonl``; no unit starts once $16 is spent (documents interleaved).
 """
 
 from __future__ import annotations
@@ -472,7 +472,7 @@ def statements(docs: list[str]) -> None:
 # User decision 2026-11-27 (budget): the skeleton keeps N = 8 / 8 searches; each goal gets
 # N = 4 / 4 searches; an entity starts no new goal once it has cost $0.12; documents are
 # interleaved so the global cap cannot starve the later ones.
-PROOF_BUDGET_USD = 11.0
+PROOF_BUDGET_USD = 16.0  # raised from $11 (user, 2026-11-27): ~$0.17/entity
 GOAL_ATTEMPTS = 4
 GOAL_SEARCHES = 4
 ENTITY_BUDGET_USD = 0.12
