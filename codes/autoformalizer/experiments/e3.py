@@ -1,7 +1,7 @@
 """E3 -- case study on recent UnB theses and arXiv papers (plan §5, E3).
 
 Usage: ``python experiments/e3.py stageA | report | statements [DOC_ID ...] | proofs [DOC_ID ...]
-| judge backtrans|critic [NAME]``
+| judge backtrans|critic [NAME] | reassemble``
 
 Stage A turns each document into one entity row per definition / lemma / proposition / theorem /
 corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id list
@@ -83,7 +83,7 @@ from autoformalizer.latex import (
     mathpix_lines,
     parse_mathpix,
 )
-from autoformalizer.lean import CheckResult, Diagnostic
+from autoformalizer.lean import CheckResult, Diagnostic, LeanServer
 from autoformalizer.llm import make_llm
 from autoformalizer.prompts import Task
 from autoformalizer.search import MathlibSearch
@@ -486,13 +486,8 @@ def _class_of(record: dict[str, Any]) -> str | None:
     return error_class(CheckResult(errs, timed_out=last["timed_out"]))
 
 
-def proofs(docs: list[str]) -> None:
-    rows = read_jsonl(ENTITIES)
-    by_id = {r["entity_id"]: r for r in rows}
-    stmts = {r["entity_id"]: r for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
-    out, lock = OUT / "proofs_deepseek.jsonl", threading.Lock()
-    done = {r["entity_id"] for r in read_jsonl(out)}
-    spent = [sum(r["cost_usd"] for r in read_jsonl(out))]
+def proof_contexts(rows: list[dict[str, Any]], stmts: dict[str, dict[str, Any]]) -> dict[str, str]:
+    """Per entity: the statement phase's context file (earlier accepted statements)."""
     contexts: dict[str, str] = {}
     for d in DOCS:
         context: list[str] = []
@@ -501,6 +496,71 @@ def proofs(docs: list[str]) -> None:
             st = stmts.get(e["entity_id"])
             if st and st["status"] == "success":
                 context.append(f"-- [{e['entity_id']}]\n{st['code'].strip()}")
+    return contexts
+
+
+def assemble_and_check(
+    lean: Any, skeleton: str, target: Any, solved: list[str | None], ctx: str
+) -> tuple[str, dict[str, Any]]:
+    final_code = assemble(skeleton, target, solved, target.name)
+    check = lean.check(final_code, ctx)
+    ax = axioms(check)
+    # sorryAx may come only from earlier results used as (sorry) lemmas
+    proved = (
+        check.compiles
+        and not check.uses_sorry
+        and ax is not None
+        and set(ax) <= STANDARD_AXIOMS | {"sorryAx"}
+    )
+    return "proved" if proved else "partial_structural", {
+        "code": final_code,
+        "axioms": ax,
+        **check.to_dict(),
+    }
+
+
+def reassemble() -> None:
+    """Re-run assembly from the logged skeletons and goals (no LLM) into
+    ``runs/E3/proofs_assembled.jsonl``, which :func:`proof_outcomes` prefers."""
+    rows = read_jsonl(ENTITIES)
+    stmts = {r["entity_id"]: r for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
+    contexts = proof_contexts(rows, stmts)
+    out = []
+    with LeanServer(timeout=120.0) as lean:
+        for r in read_jsonl(OUT / "proofs_deepseek.jsonl"):
+            if not r.get("skeleton") or r["skeleton"]["status"] != "success":
+                continue
+            target = split_target(stmts[r["entity_id"]]["code"])
+            assert target is not None
+            code = r["skeleton"]["code"]
+            solved: list[str | None] = [None] * len(mark_goals(code)[1])
+            for g in r["goals"]:
+                k = int(re.search(r"_goal_(\d+)\b", g["goal"]).group(1))  # type: ignore[union-attr]
+                solved[k - 1] = g["code"] if g["status"] == "success" else None
+            ctx = "\n\n".join(x for x in (contexts[r["entity_id"]], target.prelude) if x.strip())
+            outcome, final = assemble_and_check(lean, code, target, solved, ctx)
+            out.append({"entity_id": r["entity_id"], "outcome": outcome, "final": final})
+            print(
+                r["entity_id"],
+                r["outcome"],
+                "->",
+                outcome,
+                (final["errors"] or [""])[0][:100],
+                flush=True,
+            )
+    (OUT / "proofs_assembled.jsonl").write_text(
+        "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in out)
+    )
+
+
+def proofs(docs: list[str]) -> None:
+    rows = read_jsonl(ENTITIES)
+    by_id = {r["entity_id"]: r for r in rows}
+    stmts = {r["entity_id"]: r for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
+    out, lock = OUT / "proofs_deepseek.jsonl", threading.Lock()
+    done = {r["entity_id"] for r in read_jsonl(out)}
+    spent = [sum(r["cost_usd"] for r in read_jsonl(out))]
+    contexts = proof_contexts(rows, stmts)
     todo = [
         e
         for e in rows
@@ -604,18 +664,7 @@ def proofs(docs: list[str]) -> None:
                         return
                     goals_rec.append({"goal": goal, **rec})
                     solved.append(rec["code"] if rec["status"] == "success" else None)
-                final_code = assemble(code, target, solved, target.name)
-                check = lean.check(final_code, ctx)
-                ax = axioms(check)
-                # sorryAx may come only from earlier results used as (sorry) lemmas
-                proved = (
-                    check.compiles
-                    and not check.uses_sorry
-                    and ax is not None
-                    and set(ax) <= STANDARD_AXIOMS | {"sorryAx"}
-                )
-                outcome = "proved" if proved else "partial_structural"
-                final = {"code": final_code, "axioms": ax, **check.to_dict()}
+                outcome, final = assemble_and_check(lean, code, target, solved, ctx)
             cost = skeleton["cost_usd"] + sum(g["cost_usd"] for g in goals_rec)
             row.update(
                 goals=goals_rec,
@@ -642,6 +691,8 @@ def proof_outcomes() -> dict[str, str]:
     """Final §E3 outcome per entity, with Full Success vs Dependency-Compromised resolved."""
     rows = {r["entity_id"]: r for r in read_jsonl(ENTITIES)}
     res = read_jsonl(OUT / "proofs_deepseek.jsonl")
+    redone = {r["entity_id"]: r for r in read_jsonl(OUT / "proofs_assembled.jsonl")}
+    res = [{**r, **redone.get(r["entity_id"], {})} for r in res]
     raw = {r["entity_id"]: r["outcome"] for r in res}
     inherits = {
         r["entity_id"] for r in res if "sorryAx" in ((r.get("final") or {}).get("axioms") or [])
@@ -734,4 +785,4 @@ if __name__ == "__main__":
         kind = sys.argv[2]
         judge(kind, sys.argv[3] if len(sys.argv) > 3 else {"critic": "critic_8b"}.get(kind, kind))
     else:
-        {"stageA": stage_a, "report": report}[sys.argv[1]]()
+        {"stageA": stage_a, "report": report, "reassemble": reassemble}[sys.argv[1]]()
