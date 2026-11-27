@@ -42,6 +42,14 @@ LEVEL_INSTRUCTIONS = {
         "`abbrev`, `inductive`, ...) without `sorry`. If Mathlib already has the notion, define "
         "it in terms of the Mathlib notion."
     ),
+    "proof_skeleton": (
+        "Write a proof skeleton for the Lean theorem below that follows the informal proof: "
+        "a sequence of `have` steps, each stated precisely and closed with `by sorry`, after "
+        "which the theorem's goal follows from the steps by short tactics (no `sorry` outside "
+        "the `have` steps). Keep the theorem's name and statement exactly as given; the code "
+        "above it is already in scope. Answer with the theorem (and any auxiliary definitions "
+        "it needs) only."
+    ),
     "lean_proof": (
         "Complete the following Lean file by replacing every `sorry` with a proof. Keep the "
         "`open`, `universe` and `namespace` lines and every theorem name and statement exactly as "
@@ -67,10 +75,11 @@ class Task:
     name: str = ""  # declaration name to use (required by the Goedel prompt)
     premises: str = ""  # retrieved Mathlib declarations, rendered (E1 S2a)
     dependencies: str = ""  # LaTeX of the entities this one depends on (E1 S3)
+    lean_target: str = ""  # Lean theorem whose statement must be kept (E3 proof skeleton)
 
     @property
     def sorry_allowed(self) -> bool:
-        return self.level in ("expression", "statement")
+        return self.level in ("expression", "statement", "proof_skeleton")
 
 
 MAX_LEAN_CONTEXT = 30_000
@@ -115,7 +124,9 @@ def task_prompt(task: Task) -> str:
     parts += _extra_blocks(task)
     header = (task.kind or task.level).capitalize() + (f" ({task.title})" if task.title else "")
     parts.append(f"{header}:\n{task.latex.strip()}")
-    if task.proof and task.level == "proof":
+    if task.lean_target.strip():
+        parts.append("Lean theorem to prove:\n```lean\n" + task.lean_target.strip() + "\n```")
+    if task.proof and task.level in ("proof", "proof_skeleton", "lean_proof"):
         parts.append("Informal proof:\n" + task.proof.strip())
     return "\n\n".join(parts)
 
