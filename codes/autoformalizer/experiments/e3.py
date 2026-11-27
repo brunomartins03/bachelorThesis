@@ -43,7 +43,8 @@ uses appear by name only. Output: ``runs/E3/<judge>_statements.jsonl``.
 Stage B, proofs (``proofs``; user decision 2026-11-27: have-skeleton, $8 cap): for every result
 with an informal proof whose statement compiled, the statement is fixed and the model writes a
 ``have``-skeleton following the informal proof (N = 8, search as above); each ``sorry`` of it
-becomes a standalone goal via ``extract_goal`` and is proved alone (N = 8 each); the proven goals
+becomes a standalone goal via ``extract_goal`` and is proved alone (N = 4, 4 searches; no new
+goal once the entity has cost $0.12 -- budget decision, see ``GOAL_ATTEMPTS``); the proven goals
 are assembled and checked with ``#print axioms`` (:mod:`autoformalizer.skeleton`). The context is
 the statement phase's context file (earlier results as ``sorry`` stubs, usable as lemmas).
 Outcomes (plan §5 E3): Full Success (sorry-free, standard axioms, every transitive dependency is
@@ -52,7 +53,7 @@ earlier result that is a ``sorry`` stub -- ``sorryAx`` in its axioms -- or some 
 proved),
 Partial Structural (skeleton compiles, some goal open), else the skeleton's last error class
 (syntactic / semantic_type / unsolved_goals / timeout). Results go to
-``runs/E3/proofs_deepseek.jsonl``; no unit starts once $8 is spent.
+``runs/E3/proofs_deepseek.jsonl``; no unit starts once $11 is spent (documents interleaved).
 """
 
 from __future__ import annotations
@@ -64,6 +65,7 @@ import sys
 import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from itertools import zip_longest
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -467,7 +469,13 @@ def statements(docs: list[str]) -> None:
     statements_report()
 
 
-PROOF_BUDGET_USD = 8.0
+# User decision 2026-11-27 (budget): the skeleton keeps N = 8 / 8 searches; each goal gets
+# N = 4 / 4 searches; an entity starts no new goal once it has cost $0.12; documents are
+# interleaved so the global cap cannot starve the later ones.
+PROOF_BUDGET_USD = 11.0
+GOAL_ATTEMPTS = 4
+GOAL_SEARCHES = 4
+ENTITY_BUDGET_USD = 0.12
 
 
 def _class_of(record: dict[str, Any]) -> str | None:
@@ -502,18 +510,22 @@ def proofs(docs: list[str]) -> None:
         and stmts.get(e["entity_id"], {}).get("status") == "success"
         and e["entity_id"] not in done
     ]
+    per_doc = [[e for e in todo if e["doc_id"] == d] for d in docs]
+    todo = [e for group in zip_longest(*per_doc) for e in group if e is not None]
     llm = make_llm(spec("deepseek"))
 
     with LockedServer(timeout=120.0) as lean:
         search = MathlibSearch(lean, CACHE, limit=TOP_K)
 
-        def unit(task: Task, statement: str, need_have: bool) -> dict[str, Any] | None:
+        def unit(
+            task: Task, statement: str, need_have: bool, attempts: int, searches: int
+        ) -> dict[str, Any] | None:
             with lock:
                 if spent[0] >= PROOF_BUDGET_USD:
                     return None
             checker = FixedTargetChecker(lean, statement, need_have=need_have)
-            graph = build_unit_graph(llm, checker, search=search, max_searches=TOP_K)  # type: ignore[arg-type]
-            record = run_unit(graph, task, N_ATTEMPTS)
+            graph = build_unit_graph(llm, checker, search=search, max_searches=searches)  # type: ignore[arg-type]
+            record = run_unit(graph, task, attempts)
             record["cost_usd"] = round(usage_cost(record["attempts"])[2], 5)
             with lock:
                 spent[0] += record["cost_usd"]
@@ -545,6 +557,8 @@ def proofs(docs: list[str]) -> None:
                 ),
                 target.statement,
                 need_have=True,
+                attempts=N_ATTEMPTS,
+                searches=TOP_K,
             )
             if skeleton is None:
                 return  # budget spent: not logged, so a later run can resume
@@ -562,8 +576,14 @@ def proofs(docs: list[str]) -> None:
                 )
                 row["goals_unextracted"] = sum(g is None for g in goals)
                 solved: list[str | None] = []
+                row["goals_skipped_budget"] = 0
                 for goal in goals:
                     if goal is None:  # extract_goal printed nothing: the sorry stays open
+                        solved.append(None)
+                        continue
+                    so_far = skeleton["cost_usd"] + sum(g["cost_usd"] for g in goals_rec)
+                    if so_far >= ENTITY_BUDGET_USD:
+                        row["goals_skipped_budget"] += 1
                         solved.append(None)
                         continue
                     gt = split_target(goal)
@@ -577,6 +597,8 @@ def proofs(docs: list[str]) -> None:
                         ),
                         gt.statement,
                         need_have=False,
+                        attempts=GOAL_ATTEMPTS,
+                        searches=GOAL_SEARCHES,
                     )
                     if rec is None:
                         return
