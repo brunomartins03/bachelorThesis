@@ -6,8 +6,10 @@ from autoformalizer.skeleton import (
     axioms,
     error_class,
     extracted_goals,
+    isolate_goal,
     mark_goals,
     split_target,
+    strip_namespaces,
 )
 
 CODE = """def myF (n : ℕ) : ℕ := n + 1
@@ -27,6 +29,8 @@ def test_split_target() -> None:
     assert split_target("theorem foo : True := trivial") is None
     ns = split_target("namespace N\n\ntheorem bar : True := by\n  sorry\n\nend N\n")
     assert ns == Target("namespace N", "bar", "theorem bar : True", "end N")
+    doc = split_target("def x : ℕ := 1\n\n/-- The bar. -/\ntheorem bar : True := by\n  sorry")
+    assert doc is not None and doc.prelude == "def x : ℕ := 1"
 
 
 class Ok:
@@ -77,9 +81,16 @@ def test_assemble_closes_solved_goals_only() -> None:
         "  have h1 : a + 1 ≤ b + 1 := by sorry\n  have h2 : True := by sorry\n  simpa using h1"
     )
     out = assemble(skeleton, t, ["theorem foo_goal_1 (a b : ℕ) : a ≤ b := by omega", None], "foo")
-    assert out.startswith("lemma aux : True := trivial\n\ntheorem foo_goal_1")
-    assert "solve_by_elim [foo_goal_1]" in out and out.count("sorry") == 1
+    assert out.startswith("lemma aux : True := trivial\n\nnamespace Goal_1\n\ntheorem foo_goal_1")
+    assert "solve_by_elim [Goal_1.foo_goal_1]" in out and out.count("sorry") == 1
     assert out.endswith("#print axioms foo")
+
+
+def test_isolate_goal_drops_reopened_namespaces() -> None:
+    code = "namespace T\n\nnamespace T\n\nlemma h : True := trivial\n\nend T\n\nend T\n"
+    assert isolate_goal(code, 2) == "namespace Goal_2\n\nlemma h : True := trivial\n\nend Goal_2"
+    closing = "section S\nlemma h : True := trivial\nend S\nend Ambient\n"
+    assert strip_namespaces(closing) == "section S\nlemma h : True := trivial\nend S\n"
 
 
 def test_axioms_and_error_class() -> None:

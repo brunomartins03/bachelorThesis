@@ -8,7 +8,11 @@
    (:func:`mark_goals`, :func:`extracted_goals`), proved on its own. A goal ``extract_goal``
    cannot print (e.g. it hits the heartbeat limit) stays an open ``sorry``.
 3. :func:`assemble` puts the proven goals before the skeleton and closes each ``sorry`` with its
-   goal; the result is compiled with ``#print axioms`` (:func:`axioms`).
+   goal; the result is compiled with ``#print axioms`` (:func:`axioms`). Skeleton and goals were
+   checked inside the ambient namespace, which the model often re-opens or closes in its answer,
+   so their ``namespace X`` / ``end X`` lines are dropped (:func:`strip_namespaces`); each goal
+   is wrapped in its own ``namespace Goal_k``, so helper lemmas of different goals cannot clash
+   and the skeleton refers to ``Goal_k.<name>``.
 """
 
 from __future__ import annotations
@@ -59,7 +63,10 @@ def split_target(code: str) -> Target | None:
     if end is None:
         return None
     statement = tail[: end.start()].rstrip()
-    return Target(code[: last.start()].rstrip(), last.group(1), statement, suffix)
+    prelude = re.sub(
+        r"/--(?:(?!-/).)*-/\s*$", "", code[: last.start()], flags=re.S
+    )  # its docstring
+    return Target(prelude.rstrip(), last.group(1), statement, suffix)
 
 
 class Checker(Protocol):
@@ -125,7 +132,8 @@ def close_goals(skeleton: str, names: list[str | None]) -> str:
         name = next(it, None)
         if name is None:
             return m.group()
-        return f"(first | (apply {name} <;> assumption) | solve_by_elim [{name}])"
+        leftover = "(first | assumption | rfl | (intros; assumption) | simp_all)"
+        return f"(first | (apply {name} <;> {leftover}) | solve_by_elim [{name}])"
 
     return _SORRY_RE.sub(repl, skeleton)
 
@@ -139,12 +147,29 @@ def split_skeleton(skeleton: str, target: Target) -> tuple[str, str]:
     return (skeleton[: main.start()], skeleton[main.start() :]) if main else ("", skeleton)
 
 
+_SECTION_RE = re.compile(r"(?m)^[ \t]*section[ \t]+(\S+)[ \t]*$")
+_SCOPE_LINE_RE = re.compile(r"(?m)^[ \t]*(namespace|end)[ \t]+(\S+)[ \t]*(?:\n|$)")
+
+
+def strip_namespaces(code: str) -> str:
+    """``code`` without ``namespace X`` and ``end X`` lines (``end`` of a named section kept)."""
+    sections = set(_SECTION_RE.findall(code))
+    return _SCOPE_LINE_RE.sub(
+        lambda m: m.group() if m.group(1) == "end" and m.group(2) in sections else "", code
+    )
+
+
+def isolate_goal(code: str, k: int) -> str:
+    """``code`` without its namespace lines, inside ``namespace Goal_k``."""
+    return f"namespace Goal_{k}\n\n{strip_namespaces(code).strip()}\n\nend Goal_{k}"
+
+
 def assemble(skeleton: str, target: Target, solved: list[str | None], prefix: str) -> str:
-    """Code above the target in the skeleton, then the solved goals' code, then the target with
-    its ``sorry``s closed, then ``#print axioms``."""
-    head, body = split_skeleton(skeleton, target)
-    names = [f"{prefix}_goal_{k}" if code else None for k, code in enumerate(solved, 1)]
-    goals = "\n\n".join(code.strip() for code in solved if code)
+    """Code above the target in the skeleton, then the solved goals' code (isolated, see
+    :func:`isolate_goal`), then the target with its ``sorry``s closed, then ``#print axioms``."""
+    head, body = split_skeleton(strip_namespaces(skeleton), target)
+    names = [f"Goal_{k}.{prefix}_goal_{k}" if code else None for k, code in enumerate(solved, 1)]
+    goals = "\n\n".join(isolate_goal(code, k) for k, code in enumerate(solved, 1) if code)
     parts = [head.strip(), goals, close_goals(body, names).strip(), f"#print axioms {target.name}"]
     return "\n\n".join(p for p in parts if p)
 
