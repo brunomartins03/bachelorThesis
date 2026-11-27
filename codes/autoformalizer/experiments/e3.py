@@ -1,6 +1,6 @@
 """E3 -- case study on recent UnB theses and arXiv papers (plan §5, E3).
 
-Usage: ``python experiments/e3.py stageA | report | statements [DOC_ID ...]``
+Usage: ``python experiments/e3.py stageA | report | statements [DOC_ID ...] | proofs [DOC_ID ...]``
 
 Stage A turns each document into one entity row per definition / lemma / proposition / theorem /
 corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id list
@@ -33,6 +33,20 @@ always come earlier) with a context file: the Lean code of every earlier accepte
 ``-- [entity_id]``, is in scope and shown to the model (plan §2.3; H4). Results go to
 ``runs/E3/statements_deepseek.jsonl``; a restart resumes and rebuilds the context from it.
 Cost is priced from tokens with all input uncached (an upper bound, as in E2).
+
+Stage B, proofs (``proofs``; user decision 2026-11-27: have-skeleton, $8 cap): for every result
+with an informal proof whose statement compiled, the statement is fixed and the model writes a
+``have``-skeleton following the informal proof (N = 8, search as above); each ``sorry`` of it
+becomes a standalone goal via ``extract_goal`` and is proved alone (N = 8 each); the proven goals
+are assembled and checked with ``#print axioms`` (:mod:`autoformalizer.skeleton`). The context is
+the statement phase's context file (earlier results as ``sorry`` stubs, usable as lemmas).
+Outcomes (plan §5 E3): Full Success (sorry-free, standard axioms, every transitive dependency is
+a definition or itself proved), Dependency-Compromised (no ``sorry`` of its own, but it uses an
+earlier result that is a ``sorry`` stub -- ``sorryAx`` in its axioms -- or some dependency is not
+proved),
+Partial Structural (skeleton compiles, some goal open), else the skeleton's last error class
+(syntactic / semantic_type / unsolved_goals / timeout). Results go to
+``runs/E3/proofs_deepseek.jsonl``; no unit starts once $8 is spent.
 """
 
 from __future__ import annotations
@@ -60,9 +74,21 @@ from autoformalizer.latex import (
     mathpix_lines,
     parse_mathpix,
 )
+from autoformalizer.lean import CheckResult, Diagnostic
 from autoformalizer.llm import make_llm
 from autoformalizer.prompts import Task
 from autoformalizer.search import MathlibSearch
+from autoformalizer.skeleton import (
+    STANDARD_AXIOMS,
+    FixedTargetChecker,
+    assemble,
+    axioms,
+    error_class,
+    extracted_goals,
+    mark_goals,
+    split_skeleton,
+    split_target,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "data/corpus"
@@ -351,9 +377,11 @@ def stage_a() -> None:
     report()
 
 
-def dependency_bundle(e: dict[str, Any], by_id: dict[str, dict[str, Any]]) -> str:
+def dependency_bundle(
+    e: dict[str, Any], by_id: dict[str, dict[str, Any]], field: str = "statement_deps"
+) -> str:
     parts = []
-    for dep in e["statement_deps"]:
+    for dep in e[field]:
         d = by_id[dep]
         text = d["statement_tex"].strip()
         text = text[:MAX_DEP_CHARS] + (" ..." if len(text) > MAX_DEP_CHARS else "")
@@ -432,6 +460,191 @@ def statements(docs: list[str]) -> None:
     statements_report()
 
 
+PROOF_BUDGET_USD = 8.0
+
+
+def _class_of(record: dict[str, Any]) -> str | None:
+    last = record["attempts"][-1] if record["attempts"] else None
+    if last is None:
+        return "error"
+    errs = [Diagnostic("error", 1, 0, m) for m in last["errors"]]
+    return error_class(CheckResult(errs, timed_out=last["timed_out"]))
+
+
+def proofs(docs: list[str]) -> None:
+    rows = read_jsonl(ENTITIES)
+    by_id = {r["entity_id"]: r for r in rows}
+    stmts = {r["entity_id"]: r for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
+    out, lock = OUT / "proofs_deepseek.jsonl", threading.Lock()
+    done = {r["entity_id"] for r in read_jsonl(out)}
+    spent = [sum(r["cost_usd"] for r in read_jsonl(out))]
+    contexts: dict[str, str] = {}
+    for d in DOCS:
+        context: list[str] = []
+        for e in (r for r in rows if r["doc_id"] == d):
+            contexts[e["entity_id"]] = "\n\n".join(context)
+            st = stmts.get(e["entity_id"])
+            if st and st["status"] == "success":
+                context.append(f"-- [{e['entity_id']}]\n{st['code'].strip()}")
+    todo = [
+        e
+        for e in rows
+        if e["doc_id"] in docs
+        and e["type"] != "definition"
+        and e["proof_tex"]
+        and stmts.get(e["entity_id"], {}).get("status") == "success"
+        and e["entity_id"] not in done
+    ]
+    llm = make_llm(spec("deepseek"))
+
+    with LockedServer(timeout=120.0) as lean:
+        search = MathlibSearch(lean, CACHE, limit=TOP_K)
+
+        def unit(task: Task, statement: str, need_have: bool) -> dict[str, Any] | None:
+            with lock:
+                if spent[0] >= PROOF_BUDGET_USD:
+                    return None
+            checker = FixedTargetChecker(lean, statement, need_have=need_have)
+            graph = build_unit_graph(llm, checker, search=search, max_searches=TOP_K)  # type: ignore[arg-type]
+            record = run_unit(graph, task, N_ATTEMPTS)
+            record["cost_usd"] = round(usage_cost(record["attempts"])[2], 5)
+            with lock:
+                spent[0] += record["cost_usd"]
+            return record
+
+        def one(e: dict[str, Any]) -> None:
+            eid = e["entity_id"]
+            row: dict[str, Any] = {
+                "entity_id": eid,
+                "model": "deepseek-flash",
+                "condition": "skeleton",
+            }
+            target = split_target(stmts[eid]["code"])
+            if target is None:
+                append(out, {**row, "outcome": "unparsed", "cost_usd": 0.0}, lock)
+                return
+            ctx = "\n\n".join(x for x in (contexts[eid], target.prelude) if x.strip())
+            base = dict(kind=e["type"], title=e["provenance"]["title"], proof=e["proof_tex"])
+            skeleton = unit(
+                Task(
+                    latex=e["statement_tex"],
+                    level="proof_skeleton",
+                    macros=e["macros"],
+                    section=e["provenance"]["section"],
+                    lean_context=ctx,
+                    lean_target=target.stub(),
+                    dependencies=dependency_bundle(e, by_id, "depends_on"),
+                    **base,
+                ),
+                target.statement,
+                need_have=True,
+            )
+            if skeleton is None:
+                return  # budget spent: not logged, so a later run can resume
+            row["skeleton"] = skeleton
+            goals_rec: list[dict[str, Any]] = []
+            outcome, final = None, None
+            if skeleton["status"] != "success":
+                outcome = _class_of(skeleton)
+            else:
+                code = skeleton["code"]
+                head, _ = split_skeleton(code, target)
+                marked, lines = mark_goals(code)
+                goals = (
+                    extracted_goals(lean.check(marked, ctx), target.name, lines) if lines else []
+                )
+                row["goals_unextracted"] = sum(g is None for g in goals)
+                solved: list[str | None] = []
+                for goal in goals:
+                    if goal is None:  # extract_goal printed nothing: the sorry stays open
+                        solved.append(None)
+                        continue
+                    gt = split_target(goal)
+                    assert gt is not None
+                    rec = unit(
+                        Task(
+                            latex=goal,
+                            level="lean_proof",
+                            lean_context="\n\n".join(x for x in (ctx, head) if x.strip()),
+                            **{**base, "kind": "Lean file"},
+                        ),
+                        gt.statement,
+                        need_have=False,
+                    )
+                    if rec is None:
+                        return
+                    goals_rec.append({"goal": goal, **rec})
+                    solved.append(rec["code"] if rec["status"] == "success" else None)
+                final_code = assemble(code, target, solved, target.name)
+                check = lean.check(final_code, ctx)
+                ax = axioms(check)
+                # sorryAx may come only from earlier results used as (sorry) lemmas
+                proved = (
+                    check.compiles
+                    and not check.uses_sorry
+                    and ax is not None
+                    and set(ax) <= STANDARD_AXIOMS | {"sorryAx"}
+                )
+                outcome = "proved" if proved else "partial_structural"
+                final = {"code": final_code, "axioms": ax, **check.to_dict()}
+            cost = skeleton["cost_usd"] + sum(g["cost_usd"] for g in goals_rec)
+            row.update(
+                goals=goals_rec,
+                goals_solved=sum(g["status"] == "success" for g in goals_rec),
+                final=final,
+                outcome=outcome,
+                cost_usd=round(cost, 5),
+            )
+            append(out, row, lock)
+            print(
+                eid,
+                outcome,
+                f"goals {row['goals_solved']}/{len(goals_rec)}",
+                f"${cost:.3f} (total ${spent[0]:.2f})",
+                flush=True,
+            )
+
+        with ThreadPoolExecutor(4) as pool:
+            list(pool.map(one, todo))
+    proofs_report()
+
+
+def proof_outcomes() -> dict[str, str]:
+    """Final §E3 outcome per entity, with Full Success vs Dependency-Compromised resolved."""
+    rows = {r["entity_id"]: r for r in read_jsonl(ENTITIES)}
+    res = read_jsonl(OUT / "proofs_deepseek.jsonl")
+    raw = {r["entity_id"]: r["outcome"] for r in res}
+    inherits = {
+        r["entity_id"] for r in res if "sorryAx" in ((r.get("final") or {}).get("axioms") or [])
+    }
+    stmts = {r["entity_id"]: r["status"] for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
+
+    def sound(eid: str, seen: frozenset[str] = frozenset()) -> bool:
+        e = rows[eid]
+        if e["type"] == "definition":
+            own = stmts.get(eid) == "success"
+        else:
+            own = raw.get(eid) == "proved" and eid not in inherits
+        return own and all(sound(x, seen | {eid}) for x in e["depends_on"] if x not in seen)
+
+    return {
+        eid: ("full_success" if sound(eid) else "dependency_compromised") if o == "proved" else o
+        for eid, o in raw.items()
+    }
+
+
+def proofs_report() -> None:
+    res = read_jsonl(OUT / "proofs_deepseek.jsonl")
+    final = proof_outcomes()
+    for d in DOCS:
+        mine = [r for r in res if r["entity_id"].startswith(d + "_")]
+        counts: dict[str, int] = {}
+        for r in mine:
+            counts[final[r["entity_id"]]] = counts.get(final[r["entity_id"]], 0) + 1
+        print(d, len(mine), counts, f"${sum(r['cost_usd'] for r in mine):.2f}")
+    print(f"total ${sum(r['cost_usd'] for r in res):.2f}")
+
+
 def statements_report() -> None:
     res = read_jsonl(OUT / "statements_deepseek.jsonl")
     for d in DOCS:
@@ -465,5 +678,7 @@ def report() -> None:
 if __name__ == "__main__":
     if sys.argv[1] == "statements":
         statements(sys.argv[2:] or list(DOCS))
+    elif sys.argv[1] == "proofs":
+        proofs(sys.argv[2:] or list(DOCS))
     else:
         {"stageA": stage_a, "report": report}[sys.argv[1]]()
