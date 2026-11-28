@@ -1,7 +1,7 @@
 """E3 -- case study on recent UnB theses and arXiv papers (plan §5, E3).
 
 Usage: ``python experiments/e3.py stageA | report | statements [DOC_ID ...] | proofs [DOC_ID ...]
-| judge backtrans|critic [NAME] | finish | reassemble``
+| judge backtrans|critic [NAME] | finish | reassemble | gap [N]``
 
 Stage A turns each document into one entity row per definition / lemma / proposition / theorem /
 corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id list
@@ -34,6 +34,11 @@ always come earlier) with a context file: the Lean code of every earlier accepte
 ``-- [entity_id]``, is in scope and shown to the model (plan §2.3; H4). Results go to
 ``runs/E3/statements_deepseek.jsonl``; a restart resumes and rebuilds the context from it.
 Cost is priced from tokens with all input uncached (an upper bound, as in E2).
+
+Mathlib-gap tag (``gap``; plan §5 E3, a stratification variable only): per entity, LeanSearch on
+the statement (hits filtered by ``#check`` on the pinned Mathlib) and one DeepSeek call asking
+whether the concept/result is already in Mathlib, buildable from Mathlib, or needs theory missing
+from Mathlib. Output: ``runs/E3/mathlib_gap.jsonl``.
 
 Judging the statements (``judge``; plan §4): ``backtrans`` = Claude Haiku back-translation
 (plan §4.2 prompt, as in E1), ``critic`` = CriticLeanGPT served by the local vLLM (8B; the 32B on
@@ -815,6 +820,73 @@ def judge(kind: str, name: str) -> None:
         list(pool.map(one, todo))
 
 
+GAP_PROMPT = """Statement from a mathematics {kind} ({area}), in LaTeX:
+{statement}
+
+Closest Mathlib declarations found by LeanSearch (all exist in the Mathlib version used):
+{hits}
+
+Is this concept/result already in Mathlib, buildable from Mathlib, or does it need theory missing \
+from Mathlib? Answer with JSON only:
+{{"mathlib_gap": "in_mathlib" | "buildable" | "missing", "reason": "<one sentence>"}}"""
+
+
+def gap_verdict(text: str) -> dict[str, Any]:
+    """The JSON answer; on invalid JSON (LaTeX escapes such as ``\\(`` in the reason), the
+    ``mathlib_gap`` field by regex."""
+    try:
+        return parse_json(text)
+    except json.JSONDecodeError:
+        m = re.search(r'"mathlib_gap"\s*:\s*"(\w+)"', text)
+        return {"mathlib_gap": m.group(1)} if m else {}
+
+
+def gap(n: int | None) -> None:
+    rows = read_jsonl(ENTITIES)
+    rows = rows if n is None else rows[:: max(len(rows) // n, 1)][:n]
+    out, lock = OUT / "mathlib_gap.jsonl", threading.Lock()
+    done = {r["entity_id"] for r in read_jsonl(out)}
+    llm = make_llm(spec("deepseek"))
+    with LockedServer(timeout=120.0) as lean:
+        search = MathlibSearch(lean, CACHE, limit=TOP_K)
+
+        def one(e: dict[str, Any]) -> None:
+            found = search.leansearch(e["statement_tex"][:600])
+            hits = "\n".join(h.statement for h in found.hits[:5]) or "(none)"
+            prompt = GAP_PROMPT.format(
+                kind=e["type"],
+                area=e["area"].replace("_", " "),
+                statement=e["statement_tex"],
+                hits=hits,
+            )
+            msg = llm.invoke([HumanMessage(prompt)])
+            usage = dict(msg.usage_metadata or {})
+            cost = (
+                usage.get("input_tokens", 0) * PRICE[0] + usage.get("output_tokens", 0) * PRICE[2]
+            ) / 1e6
+            verdict = gap_verdict(msg.text)
+            row = {
+                "entity_id": e["entity_id"],
+                "mathlib_gap": verdict.get("mathlib_gap"),
+                "reason": verdict.get("reason"),
+                "leansearch_top": [h.name for h in found.hits[:5]],
+                "leansearch_error": found.error,
+                "answer": msg.text,
+                "usage": usage,
+                "cost_usd": round(cost, 5),
+            }
+            append(out, row, lock)
+            print(e["entity_id"], row["mathlib_gap"], f"${cost:.4f}", flush=True)
+
+        with ThreadPoolExecutor(4) as pool:
+            list(pool.map(one, [e for e in rows if e["entity_id"] not in done]))
+    res = read_jsonl(out)
+    counts: dict[str, int] = {}
+    for r in res:
+        counts[str(r["mathlib_gap"])] = counts.get(str(r["mathlib_gap"]), 0) + 1
+    print(len(res), counts, f"${sum(r['cost_usd'] for r in res):.3f}")
+
+
 def statements_report() -> None:
     res = read_jsonl(OUT / "statements_deepseek.jsonl")
     for d in DOCS:
@@ -850,6 +922,8 @@ if __name__ == "__main__":
         statements(sys.argv[2:] or list(DOCS))
     elif sys.argv[1] == "proofs":
         proofs(sys.argv[2:] or list(DOCS))
+    elif sys.argv[1] == "gap":
+        gap(int(sys.argv[2]) if len(sys.argv) > 2 else None)
     elif sys.argv[1] == "judge":
         kind = sys.argv[2]
         judge(kind, sys.argv[3] if len(sys.argv) > 3 else {"critic": "critic_8b"}.get(kind, kind))
