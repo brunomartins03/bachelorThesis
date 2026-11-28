@@ -181,7 +181,7 @@ def wholeproof() -> None:
                 outcome = "proved" if ok else "semantic_type"
                 final = {"axioms": ax, **check.to_dict()}
             else:
-                outcome = _class_of(record)
+                outcome = _class_of(record) or "sorry_left"  # compiles, sorry kept
             row.update(proof=record, final=final, outcome=outcome, cost_usd=round(cost, 5))
             append(out, row, lock)
             with lock:
@@ -314,7 +314,7 @@ def report(critic_name: str) -> None:
     def outcomes(res: list[dict[str, Any]]) -> dict[str, str]:
         ax = {r["entity_id"]: (r.get("final") or {}).get("axioms") or [] for r in res}
         return resolve(
-            {r["entity_id"]: r["outcome"] for r in res},
+            {r["entity_id"]: r["outcome"] or "sorry_left" for r in res},
             {k for k, v in ax.items() if "sorryAx" in v},
         )
 
