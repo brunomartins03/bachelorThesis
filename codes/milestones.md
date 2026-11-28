@@ -178,6 +178,62 @@ with `#print axioms` (`autoformalizer/skeleton.py`); `e3.py reassemble` redoes a
   `autoformalizer/results/runs_2026-11-28_e1_e3.tar.gz`) and the E1 judge per
   `infra/rental.md` (writes `runs/E1/critic_32b.jsonl`). Copy those two files back.
 
+## Rental #1 replacement: 2× A10 machine (2026-11-28)
+
+The user ran rental #1's work on a 2× NVIDIA A10 (2 × 23 GB, 470 GB RAM) instead of an 80 GB
+GPU. Everything lives on `/mnt/sda4` (models in `/mnt/sda4/models`, HF cache `/mnt/sda4/hf`,
+Mathlib cache `MATHLIB_CACHE_DIR=/mnt/sda4/cache/mathlib`; launch scripts and the fidelity
+scripts in `/mnt/sda4/logs/criticlean/`). User decisions: Goedel generation first, then judge
+(2026-11-28); 8-bit weight-only quantization for the 32B; chain handling (a) (see E3 judge plan).
+
+- **Goedel-Formalizer-V2-8B bf16** (HF rev `fe2d362d`), vLLM 0.30.0, TP = 2, plan §2.4 sampling.
+  S1/S2a/S3a × 120 done: success 12 / 10 / 11. **20 rows are `context_overflow`** (S1 1, S2a 10,
+  S3a 9): the first prompt is already > 8192 tokens (mostly LeanSearch premises), so with
+  max_tokens 8192 it no longer fits max_model_len 16384. Same limits as planned for the rental,
+  so kept as the plan's §8.5 class.
+- **CriticLeanGPT-Qwen3-32B-RL** (HF rev `cfb77676`), served as **INT8 W8A16, group size 128**
+  (`experiments/quantize_int8.py`, llm-compressor 0.15 data-free RTN, compressed-tensors, Marlin),
+  vLLM 0.30.0, TP = 2, bf16 KV cache, `--gpu-memory-utilization 0.95` (24k KV tokens).
+- **Fidelity test** (`/mnt/sda4/logs/criticlean/fidelity_*.py`): one E3 critic prompt, vLLM
+  samples 1200 tokens, the unquantized model in fp32 on the CPU scores the same tokens.
+
+  | Served / simulated | mean \|Δ logprob\| | p99 | max | tokens off > 3 nats |
+  |---|---|---|---|---|
+  | bf16 on CPU (≈ MathAtlas precision) | 0.100 | 3.0 | 9.3 | ~12 |
+  | FP8 per-tensor (`quantize_fp8.py`), vLLM | 0.372 | 12.1 | 49.8 | 33 |
+  | FP8, dequantized into HF fp32 | 0.367 | 12.1 | 50.1 | 32 |
+  | INT8 per-channel (simulated) | 0.175 | 4.5 | 16.6 | 21 |
+  | INT8 group-128 (simulated) | 0.098 | 3.6 | 8.4 | 15 |
+  | **INT8 group-128, vLLM (used)** | **0.036** | **0.87** | 12.5 | **4** |
+  | INT8 group-128 + FP8 KV cache | 0.440 | 14.9 | 39.8 | 32 (rejected) |
+  | control: Goedel-8B bf16, vLLM | 0.005 | 0.05 | 0.12 | 0 |
+
+  FP8 e4m3 weights (3 mantissa bits) are too coarse for this 32B; the damage is in the weights,
+  not the kernel (dequantized-in-HF reproduces it). In a 5-item test FP8 hit the 8192 cap on
+  2/5 answers (no verdict); INT8 on 0/5. Both append junk after the JSON (`/contentassist`,
+  Chinese), so that is the model's own habit (harmless: verdict comes first).
+- **Finding about the 8B judge:** vLLM 0.11's FP8 Marlin path spreads per-shard scales evenly
+  over the fused q/k/v columns (`marlin_utils_fp8.py`), but q/k/v have unequal widths (8B:
+  4096/1024/1024), so half of q got k's scale. The local `critic_8b` results were produced with
+  wrongly scaled attention weights (plus per-tensor FP8). The 8B stays a side result; say so when
+  reporting 8B-vs-32B agreement. vLLM 0.30 splits by the real widths.
+- vLLM 0.30 on the A10 also needed: `ninja` on PATH (venv `bin/`); for FP8 only,
+  `VLLM_DISABLED_KERNELS` to force Marlin (CUTLASS W8A8 FP8 crashes on sm86).
+- Throughput: ~105 tok/s aggregate (KV-bound, ~5 answers at once); the 32B writes ~5k tokens
+  per answer, so E3 ≈ 2 h and E1 ≈ 6 h.
+
+## E2/E3 judge plan (user, 2026-11-28)
+
+- **E2:** no CriticLean. AutoformBench has no informal text, and its Comparator already checks
+  that the submission proves the given statement; "accepted" is the metric.
+- **E3 statements:** `e3.py judge critic critic_32b` on the 162 compiling statements, same inputs
+  as the 8B run (own code, earlier declarations by name only); run **before E1**.
+- **E3 proofs:** not judged again; `skeleton.py` rejects changed statements, so
+  **Faithful Full Success** = Full Success ∧ statement Correct (32B ∧ Haiku).
+- **Chains, option (a):** keep by-name judging; add **chain-correct** = own Correct ∧ every
+  transitive statement dependency Correct (derived, no calls); the gap feeds Table R4.
+- Report κ 32B vs Haiku (headline) and 32B vs 8B (side result, caveat above).
+
 ## E2 — decisions and state (2026-11-26)
 
 - DeepSeek balance topped up to $20.70: **E2 ≤ $10 on 5 tasks, ≥ $10 kept for E3**; more data
