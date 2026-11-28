@@ -10,7 +10,7 @@ Last updated: 2026-11-28 (E3 Stage B + finish pass; CriticLean moved to another 
 | E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
 | E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b done + Haiku-judged; next: rental #1 (Goedel + CriticLean-32B) |
 | E2 — AutoformBench proofs | **done** (5-task low-budget run): 3/5 accepted, $1.86 (branch `exp/e2`) |
-| E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done (statements, proofs, Haiku + CriticLean-8B judged; branch `exp/e3`); next: Mathlib-gap tag (DeepSeek), CriticLean-32B (user, other machine), flags, analysis |
+| E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done (statements, proofs, Haiku + CriticLean-8B judged; branch `exp/e3`); all DeepSeek work done (incl. Mathlib-gap tag); next: CriticLean-32B (user, other machine), flags, analysis |
 | E4–E6 | not started (E4 deferred by the user, 2026-11-28) |
 
 ---
@@ -164,11 +164,18 @@ with `#print axioms` (`autoformalizer/skeleton.py`); `e3.py reassemble` redoes a
 - DeepSeek spend for E3 (logged, all input uncached, so an upper bound): Stage A $0.60,
   statements $2.44, proofs $17.36 + finish $2.33 + ~$0.8 buggy rows. Balance $8.92 (user,
   2026-11-28); the user asked to finish E3's DeepSeek work with it, E4 comes later.
+- **Mathlib-gap tag** (`e3.py gap`, 2026-11-28, `runs/E3/mathlib_gap.jsonl`, $0.19): LeanSearch
+  top-5 (filtered) + one DeepSeek call with the plan's question. 141 missing / 17 buildable /
+  3 in_mathlib (Aryel 72/7/1, Bruno 24/6/2, 14162 28/2/0, 13357 15/1/0, 12688 3/1/0). Reasons
+  are specific and right (Mathlib has no time-scale calculus, no self-similar groups), so the
+  skew is a finding — research documents mostly need theory Mathlib lacks — but the tag barely
+  stratifies. 3 LeanSearch request errors (answered without hits).
 - **CriticLean-32B (user, 2026-11-28): run by the user on another machine**, for both E1 and E3
   (no rental from here). On that machine: restore `runs/` from the committed snapshots, serve
   `m-a-p/CriticLeanGPT-Qwen3-32B-RL` with vLLM as `criticlean` on `localhost:8000` (as in
   `infra/rental.md`), then `cd autoformalizer/experiments && uv run python e3.py judge critic
-  critic_32b` (E3, writes `runs/E3/critic_32b_statements.jsonl`) and the E1 judge per
+  critic_32b` (E3, writes `runs/E3/critic_32b_statements.jsonl`; the E3 inputs are in the snapshot
+  `autoformalizer/results/runs_2026-11-28_e1_e3.tar.gz`) and the E1 judge per
   `infra/rental.md` (writes `runs/E1/critic_32b.jsonl`). Copy those two files back.
 
 ## E2 — decisions and state (2026-11-26)
@@ -247,8 +254,8 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 
 1. Rental #1 (runbook `autoformalizer/infra/rental.md`): Goedel S1/S2a/S3a. CriticLean-32B for
    E1 + E3: user, on another machine (see E3 section).
-2. E3: Mathlib-gap tag (DeepSeek, plan §5 E3), mechanical flags (plan §4.3), dep_ref_rate,
-   tables. DeepSeek $8.92 (2026-11-28) for E3; E4 later.
+2. E3: mechanical flags (plan §4.3), dep_ref_rate, tables (no DeepSeek needed). DeepSeek
+   ≈ $8.7 left after the gap tag, kept for E4.
 3. Local 8B CriticLean (side result only): `critic_8b.jsonl` has S1 117, S2a 116, S2b 118,
    S3b 55/119 — stopped 2026-11-26; finish with `e1.py critic --judge 8b` (resumable).
 4. Still open: E2 decision (user); commit E0 + open PR to `develop`.
@@ -256,7 +263,8 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 ## Moving machines / restoring results
 
 `runs/` is git-ignored. A snapshot (E0, E1, E1_pilot, search_cache, logs; 2026-11-26) is committed
-as `autoformalizer/results/runs_2026-11-26.tar.gz`. Restore with
+as `autoformalizer/results/runs_2026-11-26.tar.gz`; E1 + E3 as of 2026-11-28 (before the gap tag)
+in `autoformalizer/results/runs_2026-11-28_e1_e3.tar.gz` (extract it after the older one). Restore with
 `cd autoformalizer && tar -xzf results/runs_2026-11-26.tar.gz` (recreates `runs/`).
 Keys (`deepseek_key`, `anthropic_key`) and `vast/` are not in git — copy them by hand.
 
