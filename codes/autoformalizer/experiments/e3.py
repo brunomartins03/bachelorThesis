@@ -472,7 +472,7 @@ def statements(docs: list[str]) -> None:
 # User decision 2026-11-27 (budget): the skeleton keeps N = 8 / 8 searches; each goal gets
 # N = 4 / 4 searches; an entity starts no new goal once it has cost $0.12; documents are
 # interleaved so the global cap cannot starve the later ones.
-PROOF_BUDGET_USD = 16.0  # raised from $11 (user, 2026-11-27): ~$0.17/entity
+PROOF_BUDGET_USD = 17.5  # $11 -> $16 -> $17.5 (user, 2026-11-27: balance $10.22, finish the last 4)
 GOAL_ATTEMPTS = 4
 GOAL_SEARCHES = 4
 ENTITY_BUDGET_USD = 0.12
