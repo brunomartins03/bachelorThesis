@@ -51,7 +51,7 @@ from autoformalizer.skeleton import FixedTargetChecker, axioms, split_target
 OUT = ROOT / "runs/E4"
 IDS = ROOT / "data/e4_ids.txt"
 CONDITIONS = ("no_context", "no_bundle")
-BUDGET_USD = 8.0  # DeepSeek balance ~$8.7 (2026-11-28)
+BUDGET_USD = 21.0  # logged (uncached) $; $8 -> $21 (user, 2026-11-28: real ≈ 0.37 × logged)
 
 
 def ids() -> None:
