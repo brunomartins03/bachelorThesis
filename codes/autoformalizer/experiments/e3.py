@@ -1,7 +1,7 @@
 """E3 -- case study on recent UnB theses and arXiv papers (plan §5, E3).
 
 Usage: ``python experiments/e3.py stageA | report | statements [DOC_ID ...] | proofs [DOC_ID ...]
-| judge backtrans|critic [NAME] | reassemble``
+| judge backtrans|critic [NAME] | finish | reassemble``
 
 Stage A turns each document into one entity row per definition / lemma / proposition / theorem /
 corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id list
@@ -525,6 +525,7 @@ def reassemble() -> None:
     rows = read_jsonl(ENTITIES)
     stmts = {r["entity_id"]: r for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
     contexts = proof_contexts(rows, stmts)
+    finish_rows = read_jsonl(OUT / "proofs_finish.jsonl")
     out = []
     with LeanServer(timeout=120.0) as lean:
         for r in read_jsonl(OUT / "proofs_deepseek.jsonl"):
@@ -534,7 +535,8 @@ def reassemble() -> None:
             assert target is not None
             code = r["skeleton"]["code"]
             solved: list[str | None] = [None] * len(mark_goals(code)[1])
-            for g in r["goals"]:
+            extra = [g for g in finish_rows if g["entity_id"] == r["entity_id"]]
+            for g in r["goals"] + extra:
                 k = int(re.search(r"_goal_(\d+)\b", g["goal"]).group(1))  # type: ignore[union-attr]
                 solved[k - 1] = g["code"] if g["status"] == "success" else None
             ctx = "\n\n".join(x for x in (contexts[r["entity_id"]], target.prelude) if x.strip())
@@ -551,6 +553,73 @@ def reassemble() -> None:
     (OUT / "proofs_assembled.jsonl").write_text(
         "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in out)
     )
+
+
+FINISH_BUDGET_USD = 2.5
+
+
+def finish() -> None:
+    """Second pass (user, 2026-11-27, balance $10.22): for entities whose only open goals were
+    skipped by the $0.12 per-entity cap (none failed, none unextractable), prove those goals with
+    the same goal settings. Logged separately to ``runs/E3/proofs_finish.jsonl`` (one row per goal,
+    merged by :func:`reassemble`) so the main run's numbers stay as they were."""
+    rows = read_jsonl(ENTITIES)
+    by_id = {r["entity_id"]: r for r in rows}
+    stmts = {r["entity_id"]: r for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
+    contexts = proof_contexts(rows, stmts)
+    out, lock = OUT / "proofs_finish.jsonl", threading.Lock()
+    done = {(g["entity_id"], g["k"]) for g in read_jsonl(out)}
+    spent = sum(g["cost_usd"] for g in read_jsonl(out))
+    llm = make_llm(spec("deepseek"))
+    todo = [
+        r
+        for r in read_jsonl(OUT / "proofs_deepseek.jsonl")
+        if r.get("skeleton", {}).get("status") == "success"
+        and r.get("goals_skipped_budget")
+        and not r.get("goals_unextracted")
+        and r["goals_solved"] == len(r["goals"])
+    ]
+    with LockedServer(timeout=120.0) as lean:
+        search = MathlibSearch(lean, CACHE, limit=TOP_K)
+        for r in todo:
+            eid, e = r["entity_id"], by_id[r["entity_id"]]
+            target = split_target(stmts[eid]["code"])
+            assert target is not None
+            ctx = "\n\n".join(x for x in (contexts[eid], target.prelude) if x.strip())
+            code = r["skeleton"]["code"]
+            head, _ = split_skeleton(code, target)
+            marked, lines = mark_goals(code)
+            goals = extracted_goals(lean.check(marked, ctx), target.name, lines)
+            tried = {int(re.search(r"_goal_(\d+)\b", g["goal"]).group(1)) for g in r["goals"]}  # type: ignore[union-attr]
+            for k, goal in enumerate(goals, 1):
+                if goal is None or k in tried or (eid, k) in done:
+                    continue
+                if spent >= FINISH_BUDGET_USD:
+                    print("finish budget spent")
+                    return
+                gt = split_target(goal)
+                assert gt is not None
+                checker = FixedTargetChecker(lean, gt.statement)
+                graph = build_unit_graph(llm, checker, search=search, max_searches=GOAL_SEARCHES)  # type: ignore[arg-type]
+                task = Task(
+                    latex=goal,
+                    level="lean_proof",
+                    kind="Lean file",
+                    title=e["provenance"]["title"],
+                    proof=e["proof_tex"],
+                    lean_context="\n\n".join(x for x in (ctx, head) if x.strip()),
+                )
+                rec = run_unit(graph, task, GOAL_ATTEMPTS)
+                rec["cost_usd"] = round(usage_cost(rec["attempts"])[2], 5)
+                spent += rec["cost_usd"]
+                append(out, {"entity_id": eid, "k": k, "goal": goal, **rec}, lock)
+                print(
+                    eid,
+                    k,
+                    rec["status"],
+                    f"${rec['cost_usd']:.3f} (total ${spent:.2f})",
+                    flush=True,
+                )
 
 
 def proofs(docs: list[str]) -> None:
@@ -785,4 +854,5 @@ if __name__ == "__main__":
         kind = sys.argv[2]
         judge(kind, sys.argv[3] if len(sys.argv) > 3 else {"critic": "critic_8b"}.get(kind, kind))
     else:
-        {"stageA": stage_a, "report": report, "reassemble": reassemble}[sys.argv[1]]()
+        commands = {"stageA": stage_a, "report": report, "reassemble": reassemble, "finish": finish}
+        commands[sys.argv[1]]()
