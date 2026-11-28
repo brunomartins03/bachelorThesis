@@ -53,9 +53,14 @@ def main(src: Path, dst: Path) -> None:
     config["quantization_config"] = {"quant_method": "fp8", "activation_scheme": "dynamic"}
     (dst / "config.json").write_text(json.dumps(config, indent=2))
     for p in src.iterdir():
-        if p.suffix != ".safetensors" and p.name not in (
-            "config.json",
-            "model.safetensors.index.json",
+        if (
+            p.is_file()
+            and p.suffix != ".safetensors"
+            and p.name
+            not in (
+                "config.json",
+                "model.safetensors.index.json",
+            )
         ):
             shutil.copy(p, dst / p.name)
 
