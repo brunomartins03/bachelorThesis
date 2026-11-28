@@ -3,7 +3,7 @@
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
 every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-28 (E3 Stage B + finish pass; CriticLean moved to another machine).
+Last updated: 2026-11-28 (E4 started: decisions + runner, runs in progress).
 
 | Exp. | Status |
 |---|---|
@@ -11,7 +11,8 @@ Last updated: 2026-11-28 (E3 Stage B + finish pass; CriticLean moved to another 
 | E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b done + Haiku-judged; next: rental #1 (Goedel + CriticLean-32B) |
 | E2 — AutoformBench proofs | **done** (5-task low-budget run): 3/5 accepted, $1.86 (branch `exp/e2`) |
 | E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done (statements, proofs, Haiku + CriticLean-8B judged; branch `exp/e3`); all DeepSeek work done (incl. Mathlib-gap tag); next: CriticLean-32B (user, other machine), flags, analysis |
-| E4–E6 | not started (E4 deferred by the user, 2026-11-28) |
+| E4 — ablations on E3 corpus | **in progress**: runner `experiments/e4.py`, ids frozen; runs started 2026-11-28 (branch `exp/e4`) |
+| E5–E6 | not started |
 
 ---
 
@@ -177,6 +178,27 @@ with `#print axioms` (`autoformalizer/skeleton.py`); `e3.py reassemble` redoes a
   critic_32b` (E3, writes `runs/E3/critic_32b_statements.jsonl`; the E3 inputs are in the snapshot
   `autoformalizer/results/runs_2026-11-28_e1_e3.tar.gz`) and the E1 judge per
   `infra/rental.md` (writes `runs/E1/critic_32b.jsonl`). Copy those two files back.
+
+## E4 — decisions and state (2026-11-28)
+
+- **Subset (user):** all 79 E3 entities of depth ≥ 1 with an informal proof (`data/e4_ids.txt`:
+  36 thm, 25 lem, 10 prop, 8 cor; all 79 have an E3 statement that compiled and an E3 proof run).
+- **Ablations** (one component off; the rest is the E3 pipeline):
+  - *no_context* (H4): statements without the context file (none in the prompt, none in scope).
+    **Statements only** (user): the proof version would cost ≈ $11.
+  - *no_bundle* (H2 on real data): statements without the dependency bundle (dependency LaTeX
+    *and* the notation list), context file = E3's fixed one, so entities are independent.
+  - *wholeproof* (§5.4.2): the E3 statement proved in one `lean_proof` unit, N = 8 / 8 searches,
+    same context file and bundle (user: N = 8, $0.12 cap). Run on all 94 E3 proof entities so
+    chains resolve; reported on the 79 and on 94. Compared with the E3 **main** run (1 FS, 7 DC)
+    via the same resolver. The $0.12 cap never binds in one unit (E3 skeleton alone: mean
+    $0.018), so no in-unit cost stop was added; global DeepSeek guard $8.
+  - *retry budget*: compiles@N / correct@N for N = 1, 2, 4, 8 from the E3 statement logs (the
+    run stops at the first success, so the final code is the code at attempt N). E3 all 162:
+    132/155/162/162 compile, 36/41/42/42 correct (8B + Haiku).
+- **Judging (user):** Haiku back-translation here (`e4.py judge backtrans backtrans`); CriticLean-32B
+  on the user's machine with the E3 batch (`e4.py judge critic critic_32b`, writes
+  `runs/E4/critic_32b_statements.jsonl`). `e4.py report [critic_name]` (default `critic_32b`).
 
 ## E2 — decisions and state (2026-11-26)
 
