@@ -3,7 +3,7 @@
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
 every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-27 (E3 Stage B).
+Last updated: 2026-11-28 (E3 Stage B + finish pass).
 
 | Exp. | Status |
 |---|---|
@@ -145,20 +145,25 @@ N = 8 / 8 searches, goals N = 4 / 4 searches, no new goal after $0.12 per entity
 interleaved, global cap raised $8 → $11 → $16). Goals via `extract_goal`; assembled proofs checked
 with `#print axioms` (`autoformalizer/skeleton.py`); `e3.py reassemble` redoes assembly offline.
 
-- 90/94 attempted, $16.55; not attempted (cap): Aryel lem_3_2_1, thm_3_2_2, thm_3_2_3, thm_3_2_7
-  (part of the original ch. 3 — reading order put them last).
-- Outcomes: **1 Full Success** (Aryel thm_2_3_5), **7 Dependency-Compromised** (proved, but use an
-  earlier result that is a `sorry` stub), 81 Partial Structural, 1 semantic_type (skeleton never
-  compiled). By doc: Bruno 14 PS; Aryel 1 FS / 3 DC / 32 PS; 14162 25 PS; 13357 3 DC / 8 PS / 1 ST;
-  12688 1 DC / 2 PS.
+- 94/94 attempted, $17.36 (the last 4 — Aryel ch. 3 lem_3_2_1, thm_3_2_2/3/7 — after the user's
+  top-up, cap $17.5; all 4 Partial Structural, 0/5 goals).
+- Outcomes (main run, `runs/E3/outcomes_main.txt`, assembly `proofs_assembled_main.jsonl`):
+  **1 Full Success** (Aryel thm_2_3_5), **7 Dependency-Compromised** (proved, but use an earlier
+  result that is a `sorry` stub), 85 Partial Structural, 1 semantic_type (skeleton never compiled).
+- **Finish pass** (`e3.py finish`, user 2026-11-28, balance $10.22): the 9 entities whose only open
+  goals were skipped by the per-entity cap get those goals (same N = 4 / 4 searches, own $2.5 cap;
+  `runs/E3/proofs_finish.jsonl`): 22 goals tried, $2.33. With it: **3 Full Success** (+ Aryel
+  thm_1_2_4, thm_1_3_3), **8 Dependency-Compromised** (+ Aryel thm_2_2_8), 82 PS, 1 ST. Report the
+  main run as the headline and the finish pass as a budget-sensitivity result.
 - Skeletons compile 89/90. Goals: 359 total; 190 attempted, 102 proved (54%); **153 never attempted
   because of the $0.12 per-entity cap** (the main limiter); 16 not extractable (`extract_goal` hit
   the heartbeat limit); 2 entities have every goal proved but the glue fails under `let`s.
 - Bugs found and fixed mid-run (rows kept in `runs/E3/bug_*.jsonl`): statements ending in
   `end <namespace>` were unparsed; goal answers re-opening/closing namespaces and a dangling
   docstring broke assembly (fixed by namespace stripping + `Goal_k` isolation, reassembled).
-- DeepSeek spend for E3 so far ≈ $20 (Stage A $0.60, statements $2.44, proofs $16.55 + ~$0.8
-  buggy rows); balance ≈ $0.
+- DeepSeek spend for E3 (logged, all input uncached, so an upper bound): Stage A $0.60,
+  statements $2.44, proofs $17.36 + finish $2.33 + ~$0.8 buggy rows. Real balance was $10.22
+  before the last 4 + finish (user, 2026-11-28), so ≈ $7 left.
 
 ## E2 — decisions and state (2026-11-26)
 
@@ -236,7 +241,7 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 
 1. Rental #1 (runbook `autoformalizer/infra/rental.md`): Goedel S1/S2a/S3a + CriticLean-32B.
 2. E3: CriticLean-32B on the 162 statements (rental), mechanical flags (plan §4.3), dep_ref_rate,
-   tables. DeepSeek balance ≈ $0: E4 ablations need a top-up.
+   tables. DeepSeek ≈ $7 left (E4 ablations: budget them first).
 3. Local 8B CriticLean (side result only): `critic_8b.jsonl` has S1 117, S2a 116, S2b 118,
    S3b 55/119 — stopped 2026-11-26; finish with `e1.py critic --judge 8b` (resumable).
 4. Still open: E2 decision (user); commit E0 + open PR to `develop`.
