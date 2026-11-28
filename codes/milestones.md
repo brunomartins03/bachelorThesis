@@ -3,7 +3,7 @@
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
 every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-28 (E4 started: decisions + runner, runs in progress).
+Last updated: 2026-11-28 (E4 runs done except 8 whole-proof entities; DeepSeek balance $0).
 
 | Exp. | Status |
 |---|---|
@@ -11,7 +11,7 @@ Last updated: 2026-11-28 (E4 started: decisions + runner, runs in progress).
 | E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b done + Haiku-judged; next: rental #1 (Goedel + CriticLean-32B) |
 | E2 — AutoformBench proofs | **done** (5-task low-budget run): 3/5 accepted, $1.86 (branch `exp/e2`) |
 | E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done (statements, proofs, Haiku + CriticLean-8B judged; branch `exp/e3`); all DeepSeek work done (incl. Mathlib-gap tag); next: CriticLean-32B (user, other machine), flags, analysis |
-| E4 — ablations on E3 corpus | **in progress**: runner `experiments/e4.py`, ids frozen; runs started 2026-11-28 (branch `exp/e4`) |
+| E4 — ablations on E3 corpus | **in progress**: statement ablations done + Haiku-judged; whole-proof 86/94 (DeepSeek balance ran out); next: CriticLean-32B (user, other machine) (branch `exp/e4`) |
 | E5–E6 | not started |
 
 ---
@@ -171,7 +171,7 @@ with `#print axioms` (`autoformalizer/skeleton.py`); `e3.py reassemble` redoes a
   are specific and right (Mathlib has no time-scale calculus, no self-similar groups), so the
   skew is a finding — research documents mostly need theory Mathlib lacks — but the tag barely
   stratifies. 3 LeanSearch request errors (answered without hits).
-- **CriticLean-32B (user, 2026-11-28): run by the user on another machine**, for both E1 and E3
+- **CriticLean-32B (user, 2026-11-28): run by the user on another machine**, for E1, E3 and E4 (E4: `e4.py judge critic critic_32b`, inputs in `runs_2026-11-28_e4.tar.gz`)
   (no rental from here). On that machine: restore `runs/` from the committed snapshots, serve
   `m-a-p/CriticLeanGPT-Qwen3-32B-RL` with vLLM as `criticlean` on `localhost:8000` (as in
   `infra/rental.md`), then `cd autoformalizer/experiments && uv run python e3.py judge critic
@@ -199,6 +199,32 @@ with `#print axioms` (`autoformalizer/skeleton.py`); `e3.py reassemble` redoes a
 - **Judging (user):** Haiku back-translation here (`e4.py judge backtrans backtrans`); CriticLean-32B
   on the user's machine with the E3 batch (`e4.py judge critic critic_32b`, writes
   `runs/E4/critic_32b_statements.jsonl`). `e4.py report [critic_name]` (default `critic_32b`).
+
+**Results (2026-11-28; logged cost = all input uncached, an upper bound)**
+
+| Statements (79) | Compiles | Compiles@1 | Haiku back-transl. ok | Cost |
+|---|---|---|---|---|
+| E3 full | 79 | 70 | 38 | $0.92 |
+| no_context | 79 | 56 | 19 | $1.34 |
+| no_bundle | 79 | 73 | 41 | $0.94 |
+
+- H4 supported on Haiku: without the context file the model re-defines the earlier notions inline
+  (e.g. its own `Word`, `IsTreeAut` for Bruno thm_A); back-translation ok halves. H2 again not
+  supported (no_bundle ≥ full). CriticLean-32B pending.
+- **Whole-proof** (86/94 entities; the 8 Aryel ch. 2–3 entities lem_2_4_2, thm_2_4_3, lem_3_1_1,
+  thm_3_1_2, lem_3_2_1, thm_3_2_2/3/7 not run: DeepSeek 402 Insufficient Balance; that row is in
+  `runs/E4/budget_stop_wholeproof.jsonl`, `e4.py wholeproof` resumes them). Logged $20.04,
+  ≈ $0.23/entity (my $0.02–0.05 estimate was wrong: one `lean_proof` unit reasons far longer
+  than a skeleton). Guard $8 → $21 (user, balance $5.43); real/logged ≈ 0.37 on the statement
+  runs was too optimistic for whole-proof, so the balance, not the guard, stopped it.
+- Outcomes on 86: 1 FS, 21 DC, 17 sorry_left (compiles, `sorry` kept), 47 semantic_type.
+  Skeleton (E3 main) on all 94: 1 FS, 7 DC, 85 PS, 1 ST. Paired on the 86: proved (FS+DC) by
+  both 5, skeleton only 3, whole-proof only 17 at similar logged cost ($20.0 vs ≈ $16). By doc
+  (skeleton → whole): Bruno 0 → 0, Aryel 4 → 1, 14162 0 → 6, 13357 3 → 12, 12688 1 → 3.
+  Proved@N: 11 / 17 / 20 / 22 at N = 1 / 2 / 4 / 8. Finding: at this budget, the have-skeleton
+  is not better than one whole-proof unit, except on Aryel (cited time-scale background).
+- E4 runs snapshot: `autoformalizer/results/runs_2026-11-28_e4.tar.gz` (extract after the others;
+  needed for the 32B judge).
 
 ## E2 — decisions and state (2026-11-26)
 
