@@ -1,7 +1,7 @@
 """E3 -- case study on recent UnB theses and arXiv papers (plan §5, E3).
 
 Usage: ``python experiments/e3.py stageA | report | statements [DOC_ID ...] | proofs [DOC_ID ...]
-| judge backtrans|critic [NAME] | finish | reassemble | gap [N]``
+| judge backtrans|critic [NAME] | judge_report [NAME] | finish | reassemble | gap [N]``
 
 Stage A turns each document into one entity row per definition / lemma / proposition / theorem /
 corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id list
@@ -761,11 +761,13 @@ def proofs(docs: list[str]) -> None:
     proofs_report()
 
 
-def proof_outcomes() -> dict[str, str]:
-    """Final §E3 outcome per entity, with Full Success vs Dependency-Compromised resolved."""
+def proof_outcomes(assembled: str = "proofs_assembled.jsonl") -> dict[str, str]:
+    """Final §E3 outcome per entity, with Full Success vs Dependency-Compromised resolved.
+    ``assembled``: ``proofs_assembled_main.jsonl`` for the main run, the default includes the
+    finish pass."""
     rows = {r["entity_id"]: r for r in read_jsonl(ENTITIES)}
     res = read_jsonl(OUT / "proofs_deepseek.jsonl")
-    redone = {r["entity_id"]: r for r in read_jsonl(OUT / "proofs_assembled.jsonl")}
+    redone = {r["entity_id"]: r for r in read_jsonl(OUT / assembled)}
     res = [{**r, **redone.get(r["entity_id"], {})} for r in res]
     raw = {r["entity_id"]: r["outcome"] for r in res}
     inherits = {
@@ -829,6 +831,73 @@ Closest Mathlib declarations found by LeanSearch (all exist in the Mathlib versi
 Is this concept/result already in Mathlib, buildable from Mathlib, or does it need theory missing \
 from Mathlib? Answer with JSON only:
 {{"mathlib_gap": "in_mathlib" | "buildable" | "missing", "reason": "<one sentence>"}}"""
+
+
+def kappa(a: list[bool], b: list[bool]) -> float:
+    """Cohen's kappa of two boolean ratings."""
+    n = len(a)
+    po = sum(x == y for x, y in zip(a, b, strict=True)) / n
+    pa, pb = sum(a) / n, sum(b) / n
+    pe = pa * pb + (1 - pa) * (1 - pb)
+    return (po - pe) / (1 - pe) if pe < 1 else 1.0
+
+
+def judge_report(name: str) -> None:
+    """Statement faithfulness per document with CriticLean ``name`` (plan §4.1; user decisions
+    2026-11-28): Correct = compiles and both judges ok (no verdict = not ok); chain-correct =
+    Correct and every transitive statement dependency Correct; Faithful Full Success = Full
+    Success and Correct (main run and with the finish pass); kappa vs Haiku and vs the 8B judge."""
+    ents = {r["entity_id"]: r for r in read_jsonl(ENTITIES)}
+    stmts = {r["entity_id"]: r for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
+    crit = {r["entity_id"]: r["critic_ok"] for r in read_jsonl(OUT / f"{name}_statements.jsonl")}
+    c8 = {r["entity_id"]: r["critic_ok"] for r in read_jsonl(OUT / "critic_8b_statements.jsonl")}
+    bt = {r["entity_id"]: r["backtrans_ok"] for r in read_jsonl(OUT / "backtrans_statements.jsonl")}
+    correct = {
+        e: stmts.get(e, {}).get("status") == "success" and bool(crit.get(e)) and bool(bt.get(e))
+        for e in ents
+    }
+
+    def chain_ok(e: str, seen: frozenset[str] = frozenset()) -> bool:
+        deps = [d for d in ents[e]["statement_deps"] if d in ents and d not in seen]
+        return correct[e] and all(chain_ok(d, seen | {e}) for d in deps)
+
+    main, fin = proof_outcomes("proofs_assembled_main.jsonl"), proof_outcomes()
+    print(
+        "doc n compiles critic_ok no_verdict haiku_ok correct correct|verdict chain_correct "
+        "FS FFS FS+finish FFS+finish"
+    )
+    for d in [*DOCS, None]:
+        ids = [e for e in ents if d is None or ents[e]["doc_id"] == d]
+        verdict = [e for e in ids if crit.get(e) is not None]
+        fs = [e for e in ids if main.get(e) == "full_success"]
+        fs2 = [e for e in ids if fin.get(e) == "full_success"]
+        print(
+            d or "TOTAL",
+            len(ids),
+            sum(stmts.get(e, {}).get("status") == "success" for e in ids),
+            sum(bool(crit.get(e)) for e in ids),
+            sum(crit.get(e) is None for e in ids),
+            sum(bool(bt.get(e)) for e in ids),
+            sum(correct[e] for e in ids),
+            f"{sum(correct[e] for e in verdict)}/{len(verdict)}",
+            sum(chain_ok(e) for e in ids),
+            len(fs),
+            sum(correct[e] for e in fs),
+            len(fs2),
+            sum(correct[e] for e in fs2),
+        )
+    ids = [e for e in ents if e in crit]
+    a, h = [bool(crit[e]) for e in ids], [bool(bt.get(e)) for e in ids]
+    print(
+        f"{name} vs Haiku: agree {sum(x == y for x, y in zip(a, h, strict=True))}/{len(ids)}, "
+        f"kappa {kappa(a, h):.2f}"
+    )
+    both = [e for e in ids if e in c8]
+    a, b = [bool(crit[e]) for e in both], [bool(c8[e]) for e in both]
+    print(
+        f"{name} vs critic_8b: agree {sum(x == y for x, y in zip(a, b, strict=True))}/{len(both)}, "
+        f"kappa {kappa(a, b):.2f}"
+    )
 
 
 def gap_verdict(text: str) -> dict[str, Any]:
@@ -927,6 +996,8 @@ if __name__ == "__main__":
     elif sys.argv[1] == "judge":
         kind = sys.argv[2]
         judge(kind, sys.argv[3] if len(sys.argv) > 3 else {"critic": "critic_8b"}.get(kind, kind))
+    elif sys.argv[1] == "judge_report":
+        judge_report(sys.argv[2] if len(sys.argv) > 2 else "critic_32b")
     else:
         commands = {"stageA": stage_a, "report": report, "reassemble": reassemble, "finish": finish}
         commands[sys.argv[1]]()
