@@ -12,9 +12,9 @@
   its code.
 
 Each tactic runs under Lean's default ``maxHeartbeats`` (deterministic, in place of the plan's
-20 s wall-clock limit). A tactic counts only if the proof compiles without ``sorry`` and its
-axioms lack ``sorryAx``: ``exact?`` may otherwise "prove" a statement with an earlier result
-that is a ``sorry`` stub.
+20 s wall-clock limit). A tactic counts only if the proof compiles and the target's axioms
+lack ``sorryAx``: ``exact?`` may otherwise "prove" a statement with an earlier result that is a
+``sorry`` stub. (Not ``uses_sorry``: a ``sorry`` helper lemma the proof does not use is fine.)
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def closes(lean: Checker, target: Target, tactic: str, context: str = "") -> boo
     parts += [f"#print axioms {target.name}", target.suffix]
     result = lean.check("\n\n".join(p for p in parts if p), context)
     ax = axioms(result)
-    return result.compiles and not result.uses_sorry and ax is not None and "sorryAx" not in ax
+    return result.compiles and ax is not None and "sorryAx" not in ax
 
 
 def first_closing(
