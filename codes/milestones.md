@@ -3,7 +3,7 @@
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
 every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-29 (CriticLean-32B on 2× A10: E1 + E3 judged, mechanical flags E1 + E3; E4 merged in and judged by the 32B).
+Last updated: 2026-11-29 (CriticLean-32B on 2× A10: E1 + E3 judged, mechanical flags E1 + E3; E4 merged in and judged by the 32B; E1 + E3 re-judged by bf16 8B).
 
 | Exp. | Status |
 |---|---|
@@ -261,6 +261,30 @@ scripts in `/mnt/sda4/logs/criticlean/`). User decisions: Goedel generation firs
 - Throughput: ~105 tok/s aggregate (KV-bound, ~5 answers at once); the 32B writes ~5k tokens
   per answer, so E3 ≈ 2 h and E1 ≈ 6 h.
 
+**CriticLean-8B re-judged in bf16** (user, 2026-11-29: the FP8 + vLLM 0.11 setup of `critic_8b`
+cannot be reproduced and had the q/k/v scale bug, so all of E1 and E3 were judged again with one
+clean setup instead of finishing S3b alone). `m-a-p/CriticLeanGPT-Qwen3-8B-RL` rev `2f9e8aa0`
+(same as the old FP8 copy), bf16, vLLM 0.30, TP = 2; ~730 tok/s, 665 items in 37 min. Outputs
+`runs/E1/critic_8b_bf16.jsonl` (503, incl. Goedel and all of S3b), `summary_8b_bf16.json`,
+`runs/E3/critic_8b_bf16_statements.jsonl` (162). The old `critic_8b*` files are kept. Still a
+side result; the 32B stays the headline judge.
+
+| E1 (of 120) | DeepSeek S1 | S2a | S2b | S3b | Goedel S1 | S2a | S3a |
+|---|---|---|---|---|---|---|---|
+| 8B-bf16 ok | 60 | 50 | 63 | 58 | 3 | 6 | 5 |
+| Correct (8B-bf16 ∧ Haiku) | 31 | 30 | 33 | 33 | 3 | 5 | 4 |
+| Correct (32B ∧ Haiku), for comparison | 26 | 21 | 20 | 18 | 4 | 0 | 2 |
+
+- E1 paired Correct wins (8B-bf16): S2a vs S1 10/11, S2b vs S1 12/10, S2b vs S2a 13/10, S3b vs S2b
+  11/11 — still no condition effect (H2, H5 unsupported with either judge).
+- No verdict: E1 10/503, E3 0/162 (32B: 82/503, 18/162).
+- Agreement, E1 (503): 8B-bf16 vs Haiku 337, κ 0.34; vs 32B 343, κ 0.36; vs old FP8 8B 322/406,
+  κ 0.59. E3 (162): vs Haiku 106, κ 0.30; vs 32B 111, κ 0.25; vs old FP8 8B 133, κ 0.62.
+- E3 with 8B-bf16: 63 ok, Correct 41/162 (old FP8 8B: 42), chain-correct 17, Faithful Full
+  Success 1 (Aryel thm_2_3_5; 32B: 0).
+- The old FP8 8B agrees with bf16 on only ~80%: the scale bug changed verdicts, so quote 8B
+  numbers from the bf16 files from now on.
+
 ## E2/E3 judge plan (user, 2026-11-28)
 
 - **E2:** no CriticLean. AutoformBench has no informal text, and its Comparator already checks
@@ -469,8 +493,7 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 2. ~~E3/E1 mechanical flags + dep_ref_rate~~ — done 2026-11-29. Next: results tables R1, R3,
    R4, R7, R8 from the run files (no API needed). DeepSeek ≈ $8.7 left after the gap tag,
    kept for E4.
-3. Local 8B CriticLean (side result only): `critic_8b.jsonl` has S1 117, S2a 116, S2b 118,
-   S3b 55/119 — stopped 2026-11-26; finish with `e1.py critic --judge 8b` (resumable).
+3. ~~Local 8B CriticLean~~ — superseded 2026-11-29: E1 + E3 re-judged by the bf16 8B (`critic_8b_bf16`).
 4. Still open: E2 decision (user); commit E0 + open PR to `develop`.
 
 ## Moving machines / restoring results
