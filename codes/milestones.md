@@ -3,14 +3,14 @@
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
 every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-29 (CriticLean-32B on 2× A10: E3 and E1 judged; Goedel bf16 E1 done).
+Last updated: 2026-11-29 (CriticLean-32B on 2× A10: E3 and E1 judged; mechanical flags E1 + E3).
 
 | Exp. | Status |
 |---|---|
 | E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
 | E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b + Goedel bf16 S1/S2a/S3a done + Haiku-judged; judged by CriticLean-32B (INT8, 2026-11-29); next: analysis tables |
 | E2 — AutoformBench proofs | **done** (5-task low-budget run): 3/5 accepted, $1.86 (branch `exp/e2`) |
-| E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done; judged by Haiku, CriticLean-8B and CriticLean-32B (INT8, 2026-11-29: Correct 16/162); next: flags, analysis |
+| E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done; judged by Haiku, CriticLean-8B and CriticLean-32B (INT8, 2026-11-29: Correct 16/162); flags done; next: analysis tables |
 | E4–E6 | not started (E4 deferred by the user, 2026-11-28) |
 
 ---
@@ -111,6 +111,21 @@ S2a vs S2b on Haiku: tie (45/45; paired 13 vs 13 wins) → tie-break compile rat
 - κ over the 503: 32B vs Haiku **0.37**. On the 406 also judged by the 8B: 32B vs 8B 271
   agree, κ 0.33; 8B vs Haiku 0.29 (8B caveat in the A10 section).
 - Wall time 7.5 h (00:30–07:58), ~66 outputs/h at 8 workers.
+
+**Mechanical flags, E1** (plan §4.3; `e1.py flags` → `runs/E1/flags.jsonl`, 2026-11-29; module
+`autoformalizer/flags.py`). Checked: the 256 compiling outputs of theorem entities (definitions
+have no goal). A tactic counts only if the target's `#print axioms` has no `sorryAx`; tactics run
+under Lean's default `maxHeartbeats` instead of the plan's 20 s wall clock.
+
+| Model / cond. | checked | trivial | vacuous | trivial ∧ Correct |
+|---|---|---|---|---|
+| DeepSeek S1 / S2a / S2b / S3b | 58 / 57 / 57 / 57 | 4 / 5 / 5 / 3 | 0 | 1 / 1 / 1 / 1 |
+| Goedel S1 / S2a / S3a | 9 / 9 / 9 | 1 / 2 / 0 | 0 | 0 |
+
+- 20 trivial outputs over 12 entities (`aesop` 8, `exact?` 8, `simp` 4). The 4 Correct ones are
+  two entities, e.g. MathAtlas Prop. 2.2.2 (monoidal unitor coherence), which Mathlib's simp set
+  already proves: "trivial" here means "easy in Mathlib", not "weakened". Report as a flag
+  count, not as a correction to Correct.
 
 ## E3 — decisions and state (2026-11-27)
 
@@ -283,6 +298,28 @@ scripts in `/mnt/sda4/logs/criticlean/`). User decisions: Goedel generation firs
   (crude regex), i.e. it also complains about notation the statement's own code defines.
 - `read_jsonl` split on U+2028, which the 32B's answers contain (fixed: split on `\n`).
 
+**Mechanical flags, E3** (`e3.py flags` → `runs/E3/flags.jsonl`, 2026-11-29): trivial / vacuous
+checked on the 131 result statements inside their context file; vacuity tries the plan's
+`simp_all` / `aesop` and then `omega` / `linarith` (the plan's two miss `n < 3 ∧ 5 < n`; the
+tactic is recorded, so the plan-only count stays available).
+
+| Document | n | trivial | vacuous | proofs | axiom_flag | stmt_dep_ref_rate | dep_ref_rate |
+|---|---|---|---|---|---|---|---|
+| Bruno | 32 | 0 | 0 | 14 | 14 | 0.72 (21) | 0.50 (12) |
+| Aryel | 80 | 0 | 0 | 40 | 39 | 0.85 (77) | 0.68 (40) |
+| arx2611.14162 | 30 | 0 | 0 | 25 | 25 | 0.09 (16) | 0.15 (20) |
+| arx2611.13357 | 16 | 0 | 0 | 11 | 11 | – | 0.14 (7) |
+| arx2611.12688 | 4 | 0 | 0 | 3 | 3 | – | – |
+| **Total** | 162 | **0** | **0** | 93 | 92 | 0.72 (114) | 0.47 (79) |
+
+- `axiom_flag` = main-run proof's axioms not only the standard three (all but the 1 Full Success).
+- `stmt_dep_ref_rate`: share of `statement_deps` whose declared Lean names occur in the statement
+  code; `dep_ref_rate`: `depends_on` in statement + proof code, entities with a proof only
+  (n in brackets = entities with such deps). A first version mixed the two and gave proof-only
+  deps of unproved entities 0 (`flags_v1.jsonl`, superseded).
+- The low arXiv 14162 rate is mostly earlier *theorems* tagged as statement deps: a statement
+  names the concepts it uses, rarely an earlier result (spot check lem_7, lem_8).
+
 ## E2 — decisions and state (2026-11-26)
 
 - DeepSeek balance topped up to $20.70: **E2 ≤ $10 on 5 tasks, ≥ $10 kept for E3**; more data
@@ -359,8 +396,9 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 
 1. ~~Rental #1~~ — done on the 2× A10 (2026-11-29): Goedel S1/S2a/S3a, CriticLean-32B on E1 + E3.
    Next: E1 analysis tables; refresh the runs snapshot tarball.
-2. E3: mechanical flags (plan §4.3), dep_ref_rate, tables (no DeepSeek needed). DeepSeek
-   ≈ $8.7 left after the gap tag, kept for E4.
+2. ~~E3/E1 mechanical flags + dep_ref_rate~~ — done 2026-11-29. Next: results tables R1, R3,
+   R4, R7, R8 from the run files (no API needed). DeepSeek ≈ $8.7 left after the gap tag,
+   kept for E4.
 3. Local 8B CriticLean (side result only): `critic_8b.jsonl` has S1 117, S2a 116, S2b 118,
    S3b 55/119 — stopped 2026-11-26; finish with `e1.py critic --judge 8b` (resumable).
 4. Still open: E2 decision (user); commit E0 + open PR to `develop`.
