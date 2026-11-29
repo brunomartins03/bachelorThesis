@@ -3,15 +3,15 @@
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
 every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-29 (E4 generation and Haiku judging done; CriticLean-32B pending, user's machine).
+Last updated: 2026-11-29 (CriticLean-32B on 2× A10: E1 + E3 judged, mechanical flags E1 + E3; E4 merged in, E4 32B judge running).
 
 | Exp. | Status |
 |---|---|
 | E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
-| E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b done + Haiku-judged; next: rental #1 (Goedel + CriticLean-32B) |
+| E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b + Goedel bf16 S1/S2a/S3a done + Haiku-judged; judged by CriticLean-32B (INT8, 2026-11-29); next: analysis tables |
 | E2 — AutoformBench proofs | **done** (5-task low-budget run): 3/5 accepted, $1.86 (branch `exp/e2`) |
-| E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done (statements, proofs, Haiku + CriticLean-8B judged; branch `exp/e3`); all DeepSeek work done (incl. Mathlib-gap tag); next: CriticLean-32B (user, other machine), flags, analysis |
-| E4 — ablations on E3 corpus | **in progress**: all generation done (statement ablations Haiku-judged, whole-proof 94/94); next: CriticLean-32B (user, other machine) (branch `exp/e4`) |
+| E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done; judged by Haiku, CriticLean-8B and CriticLean-32B (INT8, 2026-11-29: Correct 16/162); flags done; next: analysis tables |
+| E4 — ablations on E3 corpus | **in progress**: all generation done (statement ablations Haiku-judged, whole-proof 94/94); CriticLean-32B judging on the 2× A10 (2026-11-29) (branch `exp/e4`) |
 | E5–E6 | not started |
 
 ---
@@ -89,6 +89,44 @@ All DeepSeek E1 generation done 2026-11-26. DeepSeek balance $0.70; Haiku total 
 
 S2a vs S2b on Haiku: tie (45/45; paired 13 vs 13 wins) → tie-break compile rate → **S3b**
 (done 2026-11-26).
+
+**Full run with CriticLean-32B** (INT8, 2026-11-29, 503/503 compiling outputs judged,
+`runs/E1/critic_32b.jsonl`; `e1.py report --judge 32b` → `e1.jsonl`, `summary.json`, copy in
+`summary_32b.json`). Correct = Compiles ∧ 32B ok ∧ Haiku ok, out of 120:
+
+| Model / cond. | Compiles | 32B ok | Haiku ok | **Correct** | depth 0 / 1–2 / 3+ | def / thm |
+|---|---|---|---|---|---|---|
+| DeepSeek S1 | 117 | 34 | 48 | **26** | 15/50, 9/50, 2/20 | 16, 10 |
+| DeepSeek S2a | 116 | 28 | 45 | **21** | 10, 10, 1 | 12, 9 |
+| DeepSeek S2b | 118 | 31 | 45 | **20** | 8, 12, 0 | 11, 9 |
+| DeepSeek S3b | 119 | 26 | 47 | **18** | 12, 6, 0 | 10, 8 |
+| Goedel S1 | 12 | 4 | 4 | **4** | 2, 2, 0 | 2, 2 |
+| Goedel S2a | 10 | 0 | 6 | **0** | 0, 0, 0 | 0, 0 |
+| Goedel S3a | 11 | 2 | 4 | **2** | 0, 2, 0 | 1, 1 |
+
+- Paired Correct wins (DeepSeek, row beats column / loses): S2a vs S1 5/10, S2b vs S1 7/13,
+  S2b vs S2a 7/8, S3b vs S2b 7/9. Neither the dependency bundle (H2), passive vs active search
+  (H5) nor reflection (S3) beats plain S1; depth ≥ 1 (70 entities): S1 11, S2a 11, S2b 12, S3b 6.
+- No verdict: 82/503 compiled outputs (DeepSeek 81/470, Goedel 1/33), counted as not-ok.
+  Correct over outputs with a verdict: S1 26/98, S2a 21/99, S2b 20/96, S3b 18/96.
+- κ over the 503: 32B vs Haiku **0.37**. On the 406 also judged by the 8B: 32B vs 8B 271
+  agree, κ 0.33; 8B vs Haiku 0.29 (8B caveat in the A10 section).
+- Wall time 7.5 h (00:30–07:58), ~66 outputs/h at 8 workers.
+
+**Mechanical flags, E1** (plan §4.3; `e1.py flags` → `runs/E1/flags.jsonl`, 2026-11-29; module
+`autoformalizer/flags.py`). Checked: the 256 compiling outputs of theorem entities (definitions
+have no goal). A tactic counts only if the target's `#print axioms` has no `sorryAx`; tactics run
+under Lean's default `maxHeartbeats` instead of the plan's 20 s wall clock.
+
+| Model / cond. | checked | trivial | vacuous | trivial ∧ Correct |
+|---|---|---|---|---|
+| DeepSeek S1 / S2a / S2b / S3b | 58 / 57 / 57 / 57 | 4 / 5 / 5 / 3 | 0 | 1 / 1 / 1 / 1 |
+| Goedel S1 / S2a / S3a | 9 / 9 / 9 | 1 / 2 / 0 | 0 | 0 |
+
+- 20 trivial outputs over 12 entities (`aesop` 8, `exact?` 8, `simp` 4). The 4 Correct ones are
+  two entities, e.g. MathAtlas Prop. 2.2.2 (monoidal unitor coherence), which Mathlib's simp set
+  already proves: "trivial" here means "easy in Mathlib", not "weakened". Report as a flag
+  count, not as a correction to Correct.
 
 ## E3 — decisions and state (2026-11-27)
 
@@ -178,6 +216,110 @@ with `#print axioms` (`autoformalizer/skeleton.py`); `e3.py reassemble` redoes a
   critic_32b` (E3, writes `runs/E3/critic_32b_statements.jsonl`; the E3 inputs are in the snapshot
   `autoformalizer/results/runs_2026-11-28_e1_e3.tar.gz`) and the E1 judge per
   `infra/rental.md` (writes `runs/E1/critic_32b.jsonl`). Copy those two files back.
+
+## Rental #1 replacement: 2× A10 machine (2026-11-28)
+
+The user ran rental #1's work on a 2× NVIDIA A10 (2 × 23 GB, 470 GB RAM) instead of an 80 GB
+GPU. Everything lives on `/mnt/sda4` (models in `/mnt/sda4/models`, HF cache `/mnt/sda4/hf`,
+Mathlib cache `MATHLIB_CACHE_DIR=/mnt/sda4/cache/mathlib`; launch scripts and the fidelity
+scripts in `/mnt/sda4/logs/criticlean/`). User decisions: Goedel generation first, then judge
+(2026-11-28); 8-bit weight-only quantization for the 32B; chain handling (a) (see E3 judge plan).
+
+- **Goedel-Formalizer-V2-8B bf16** (HF rev `fe2d362d`), vLLM 0.30.0, TP = 2, plan §2.4 sampling.
+  S1/S2a/S3a × 120 done: success 12 / 10 / 11. **20 rows are `context_overflow`** (S1 1, S2a 10,
+  S3a 9): the first prompt is already > 8192 tokens (mostly LeanSearch premises), so with
+  max_tokens 8192 it no longer fits max_model_len 16384. Same limits as planned for the rental,
+  so kept as the plan's §8.5 class.
+- **CriticLeanGPT-Qwen3-32B-RL** (HF rev `cfb77676`), served as **INT8 W8A16, group size 128**
+  (`experiments/quantize_int8.py`, llm-compressor 0.15 data-free RTN, compressed-tensors, Marlin),
+  vLLM 0.30.0, TP = 2, bf16 KV cache, `--gpu-memory-utilization 0.95` (24k KV tokens).
+- **Fidelity test** (`/mnt/sda4/logs/criticlean/fidelity_*.py`): one E3 critic prompt, vLLM
+  samples 1200 tokens, the unquantized model in fp32 on the CPU scores the same tokens.
+
+  | Served / simulated | mean \|Δ logprob\| | p99 | max | tokens off > 3 nats |
+  |---|---|---|---|---|
+  | bf16 on CPU (≈ MathAtlas precision) | 0.100 | 3.0 | 9.3 | ~12 |
+  | FP8 per-tensor (`quantize_fp8.py`), vLLM | 0.372 | 12.1 | 49.8 | 33 |
+  | FP8, dequantized into HF fp32 | 0.367 | 12.1 | 50.1 | 32 |
+  | INT8 per-channel (simulated) | 0.175 | 4.5 | 16.6 | 21 |
+  | INT8 group-128 (simulated) | 0.098 | 3.6 | 8.4 | 15 |
+  | **INT8 group-128, vLLM (used)** | **0.036** | **0.87** | 12.5 | **4** |
+  | INT8 group-128 + FP8 KV cache | 0.440 | 14.9 | 39.8 | 32 (rejected) |
+  | control: Goedel-8B bf16, vLLM | 0.005 | 0.05 | 0.12 | 0 |
+
+  FP8 e4m3 weights (3 mantissa bits) are too coarse for this 32B; the damage is in the weights,
+  not the kernel (dequantized-in-HF reproduces it). In a 5-item test FP8 hit the 8192 cap on
+  2/5 answers (no verdict); INT8 on 0/5. Both append junk after the JSON (`/contentassist`,
+  Chinese), so that is the model's own habit (harmless: verdict comes first).
+- **Finding about the 8B judge:** vLLM 0.11's FP8 Marlin path spreads per-shard scales evenly
+  over the fused q/k/v columns (`marlin_utils_fp8.py`), but q/k/v have unequal widths (8B:
+  4096/1024/1024), so half of q got k's scale. The local `critic_8b` results were produced with
+  wrongly scaled attention weights (plus per-tensor FP8). The 8B stays a side result; say so when
+  reporting 8B-vs-32B agreement. vLLM 0.30 splits by the real widths.
+- vLLM 0.30 on the A10 also needed: `ninja` on PATH (venv `bin/`); for FP8 only,
+  `VLLM_DISABLED_KERNELS` to force Marlin (CUTLASS W8A8 FP8 crashes on sm86).
+- Throughput: ~105 tok/s aggregate (KV-bound, ~5 answers at once); the 32B writes ~5k tokens
+  per answer, so E3 ≈ 2 h and E1 ≈ 6 h.
+
+## E2/E3 judge plan (user, 2026-11-28)
+
+- **E2:** no CriticLean. AutoformBench has no informal text, and its Comparator already checks
+  that the submission proves the given statement; "accepted" is the metric.
+- **E3 statements:** `e3.py judge critic critic_32b` on the 162 compiling statements, same inputs
+  as the 8B run (own code, earlier declarations by name only); run **before E1**.
+- **E3 proofs:** not judged again; `skeleton.py` rejects changed statements, so
+  **Faithful Full Success** = Full Success ∧ statement Correct (32B ∧ Haiku).
+- **Chains, option (a):** keep by-name judging; add **chain-correct** = own Correct ∧ every
+  transitive statement dependency Correct (derived, no calls); the gap feeds Table R4.
+- Report κ 32B vs Haiku (headline) and 32B vs 8B (side result, caveat above).
+- **No-verdict answers (user, 2026-11-28): keep as not-ok**, as in the plan and the 8B run.
+  The 32B often switches to Chinese filler and loops until the 8192 cap (first 16 E3 rows:
+  5 capped, 2 without a verdict); the fp32 model gives those tokens the same probabilities,
+  so it is the model's behaviour, not quantization. Report the no-verdict rate per dataset
+  and Correct over the items with a verdict as a secondary number.
+
+**E3 result with CriticLean-32B** (`e3.py judge_report critic_32b`, 2026-11-29; 162/162 judged,
+`runs/E3/critic_32b_statements.jsonl`):
+
+| Document | n | 32B ok | no verdict | Haiku ok | Correct | Correct / with verdict | chain-correct |
+|---|---|---|---|---|---|---|---|
+| Bruno | 32 | 11 | 6 | 20 | 9 | 9/26 | 4 |
+| Aryel | 80 | 9 | 8 | 37 | 5 | 5/72 | 0 |
+| arx2611.14162 | 30 | 3 | 4 | 15 | 2 | 2/26 | 2 |
+| arx2611.13357 | 16 | 0 | 0 | 3 | 0 | 0/16 | 0 |
+| arx2611.12688 | 4 | 1 | 0 | 0 | 0 | 0/4 | 0 |
+| **Total** | 162 | **24** | 18 | 75 | **16 (10%)** | 16/144 | **6** |
+
+- With the 8B judge the same table gives 60 ok / 42 Correct (26%) / 17 chain-correct: the 32B
+  is far stricter. κ: 32B vs Haiku 0.13 (8B vs Haiku 0.36); 32B vs 8B 108/162, κ 0.18.
+- **Faithful Full Success = 0** (main run: 1 Full Success; with the finish pass: 3). None of the
+  proved theorems has a statement both judges accept.
+- By-name judging (option a) is not the main cause: the 32B accepts 15/114 statements with
+  dependencies and 9/48 without; ~40% of its rejections in both groups mention undefined names
+  (crude regex), i.e. it also complains about notation the statement's own code defines.
+- `read_jsonl` split on U+2028, which the 32B's answers contain (fixed: split on `\n`).
+
+**Mechanical flags, E3** (`e3.py flags` → `runs/E3/flags.jsonl`, 2026-11-29): trivial / vacuous
+checked on the 131 result statements inside their context file; vacuity tries the plan's
+`simp_all` / `aesop` and then `omega` / `linarith` (the plan's two miss `n < 3 ∧ 5 < n`; the
+tactic is recorded, so the plan-only count stays available).
+
+| Document | n | trivial | vacuous | proofs | axiom_flag | stmt_dep_ref_rate | dep_ref_rate |
+|---|---|---|---|---|---|---|---|
+| Bruno | 32 | 0 | 0 | 14 | 14 | 0.72 (21) | 0.50 (12) |
+| Aryel | 80 | 0 | 0 | 40 | 39 | 0.85 (77) | 0.68 (40) |
+| arx2611.14162 | 30 | 0 | 0 | 25 | 25 | 0.09 (16) | 0.15 (20) |
+| arx2611.13357 | 16 | 0 | 0 | 11 | 11 | – | 0.14 (7) |
+| arx2611.12688 | 4 | 0 | 0 | 3 | 3 | – | – |
+| **Total** | 162 | **0** | **0** | 93 | 92 | 0.72 (114) | 0.47 (79) |
+
+- `axiom_flag` = main-run proof's axioms not only the standard three (all but the 1 Full Success).
+- `stmt_dep_ref_rate`: share of `statement_deps` whose declared Lean names occur in the statement
+  code; `dep_ref_rate`: `depends_on` in statement + proof code, entities with a proof only
+  (n in brackets = entities with such deps). A first version mixed the two and gave proof-only
+  deps of unproved entities 0 (`flags_v1.jsonl`, superseded).
+- The low arXiv 14162 rate is mostly earlier *theorems* tagged as statement deps: a statement
+  names the concepts it uses, rarely an earlier result (spot check lem_7, lem_8).
 
 ## E4 — decisions and state (2026-11-28)
 
@@ -301,10 +443,11 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 
 ## Next steps
 
-1. Rental #1 (runbook `autoformalizer/infra/rental.md`): Goedel S1/S2a/S3a. CriticLean-32B for
-   E1 + E3: user, on another machine (see E3 section).
-2. E3: mechanical flags (plan §4.3), dep_ref_rate, tables (no DeepSeek needed). DeepSeek
-   ≈ $8.7 left after the gap tag, kept for E4.
+1. ~~Rental #1~~ — done on the 2× A10 (2026-11-29): Goedel S1/S2a/S3a, CriticLean-32B on E1 + E3.
+   Next: E1 analysis tables; refresh the runs snapshot tarball.
+2. ~~E3/E1 mechanical flags + dep_ref_rate~~ — done 2026-11-29. Next: results tables R1, R3,
+   R4, R7, R8 from the run files (no API needed). DeepSeek ≈ $8.7 left after the gap tag,
+   kept for E4.
 3. Local 8B CriticLean (side result only): `critic_8b.jsonl` has S1 117, S2a 116, S2b 118,
    S3b 55/119 — stopped 2026-11-26; finish with `e1.py critic --judge 8b` (resumable).
 4. Still open: E2 decision (user); commit E0 + open PR to `develop`.

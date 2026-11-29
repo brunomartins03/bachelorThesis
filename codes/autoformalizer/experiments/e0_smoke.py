@@ -66,7 +66,10 @@ def spec(name: str) -> LLMSpec:
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    # split on "\n" only: str.splitlines() also splits on U+2028 etc., which json.dumps with
+    # ensure_ascii=False leaves raw inside strings (CriticLean-32B answers contain them)
+    lines = path.read_text().split("\n") if path.exists() else []
+    return [json.loads(line) for line in lines if line]
 
 
 def append(path: Path, row: dict[str, Any], lock: threading.Lock) -> None:

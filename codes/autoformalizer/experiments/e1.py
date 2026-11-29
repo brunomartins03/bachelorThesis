@@ -8,6 +8,8 @@ Phases:
                                   J = 8b (default; local FP8) or 32b (rental), one file each)
   backtrans                    -> runs/E1/backtrans.jsonl  (Claude Haiku 5.5, two calls per item)
   report [--judge J]           -> runs/E1/e1.jsonl + summary.json, using critic_<J>.jsonl
+  flags [--judge J]            -> runs/E1/flags.jsonl (plan §4.3 trivial / vacuous tactic per
+                                  compiling theorem), counts per model/condition from e1.jsonl
 
 Any phase takes --workers N (parallel model requests; default 4 for generate, 8 for judging).
 With --n N (any phase), only N evenly spaced ids are used and outputs go to runs/E1_pilot/.
@@ -45,12 +47,14 @@ from typing import Any
 import pyarrow.parquet as pq
 from e0_smoke import append, read_jsonl, spec
 
+from autoformalizer.flags import VACUOUS_TACTICS, trivial_tactic, vacuous_tactic
 from autoformalizer.graph import build_unit_graph, run_unit
 from autoformalizer.judge import back_translate, critic
 from autoformalizer.lean import Diagnostic, LeanServer
 from autoformalizer.llm import LLMSpec, make_llm
 from autoformalizer.prompts import Task
 from autoformalizer.search import MathlibSearch
+from autoformalizer.skeleton import split_target
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCH = ROOT / "data/benchmarks/mathatlas/data"
@@ -305,6 +309,56 @@ def report() -> None:
     print(json.dumps(summary, indent=2))
 
 
+def flags() -> None:
+    """Trivial / vacuous tactic (:mod:`autoformalizer.flags`) for every compiling output whose
+    last declaration is a ``sorry`` theorem; then counts per model/condition, also among Correct
+    rows of the last ``report``."""
+    out, lock = OUT / "flags.jsonl", threading.Lock()
+    done = {key(r) for r in read_jsonl(out)}
+    todo = [
+        (r, t)
+        for r in generations()
+        if r["status"] == "success" and key(r) not in done
+        if (t := split_target(r["code"])) is not None
+    ]
+    local, servers = threading.local(), []
+
+    def one(item: tuple[dict[str, Any], Any]) -> None:
+        r, target = item
+        if not hasattr(local, "lean"):
+            local.lean = LeanServer(timeout=300.0)
+            servers.append(local.lean)
+        trivial = trivial_tactic(local.lean, target)
+        vacuous = vacuous_tactic(local.lean, target)
+        ident = {"entity_id": r["entity_id"], "model": r["model"], "condition": r["condition"]}
+        append(out, {**ident, "trivial_tactic": trivial, "vacuous_tactic": vacuous}, lock)
+        print(*key(r), trivial, vacuous, flush=True)
+
+    try:
+        with ThreadPoolExecutor(WORKERS or 4) as pool:
+            list(pool.map(one, todo))
+    finally:
+        for lean in servers:
+            lean.close()
+    res = {key(r): r for r in read_jsonl(out)}
+    rows = read_jsonl(OUT / "e1.jsonl")
+    print("model/cond checked trivial vacuous(plan) vacuous(any) | among Correct: trivial vacuous")
+    for model, cond in sorted({(r["model"], r["condition"]) for r in rows}):
+        mine = [r for r in rows if (r["model"], r["condition"]) == (model, cond) and key(r) in res]
+        rs = [res[key(r)] for r in mine]
+        ok = [res[key(r)] for r in mine if r["correct"]]
+        print(
+            f"{model}/{cond}",
+            len(rs),
+            sum(x["trivial_tactic"] is not None for x in rs),
+            sum((x["vacuous_tactic"] or "").split("; ")[-1] in VACUOUS_TACTICS[:2] for x in rs),
+            sum(x["vacuous_tactic"] is not None for x in rs),
+            "|",
+            sum(x["trivial_tactic"] is not None for x in ok),
+            sum(x["vacuous_tactic"] is not None for x in ok),
+        )
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     phase = args[0] if args else ""
@@ -323,5 +377,7 @@ if __name__ == "__main__":
         judge(phase)
     elif phase == "report":
         report()
+    elif phase == "flags":
+        flags()
     else:
         sys.exit(__doc__)
