@@ -3,12 +3,12 @@
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
 every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-29 (CriticLean-32B on 2× A10: E3 judged, E1 running; Goedel bf16 E1 done).
+Last updated: 2026-11-29 (CriticLean-32B on 2× A10: E3 and E1 judged; Goedel bf16 E1 done).
 
 | Exp. | Status |
 |---|---|
 | E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
-| E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b + Goedel bf16 S1/S2a/S3a done + Haiku-judged; CriticLean-32B (INT8) judging, ETA 2026-11-29 ~08:30 |
+| E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b + Goedel bf16 S1/S2a/S3a done + Haiku-judged; judged by CriticLean-32B (INT8, 2026-11-29); next: analysis tables |
 | E2 — AutoformBench proofs | **done** (5-task low-budget run): 3/5 accepted, $1.86 (branch `exp/e2`) |
 | E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done; judged by Haiku, CriticLean-8B and CriticLean-32B (INT8, 2026-11-29: Correct 16/162); next: flags, analysis |
 | E4–E6 | not started (E4 deferred by the user, 2026-11-28) |
@@ -88,6 +88,29 @@ All DeepSeek E1 generation done 2026-11-26. DeepSeek balance $0.70; Haiku total 
 
 S2a vs S2b on Haiku: tie (45/45; paired 13 vs 13 wins) → tie-break compile rate → **S3b**
 (done 2026-11-26).
+
+**Full run with CriticLean-32B** (INT8, 2026-11-29, 503/503 compiling outputs judged,
+`runs/E1/critic_32b.jsonl`; `e1.py report --judge 32b` → `e1.jsonl`, `summary.json`, copy in
+`summary_32b.json`). Correct = Compiles ∧ 32B ok ∧ Haiku ok, out of 120:
+
+| Model / cond. | Compiles | 32B ok | Haiku ok | **Correct** | depth 0 / 1–2 / 3+ | def / thm |
+|---|---|---|---|---|---|---|
+| DeepSeek S1 | 117 | 34 | 48 | **26** | 15/50, 9/50, 2/20 | 16, 10 |
+| DeepSeek S2a | 116 | 28 | 45 | **21** | 10, 10, 1 | 12, 9 |
+| DeepSeek S2b | 118 | 31 | 45 | **20** | 8, 12, 0 | 11, 9 |
+| DeepSeek S3b | 119 | 26 | 47 | **18** | 12, 6, 0 | 10, 8 |
+| Goedel S1 | 12 | 4 | 4 | **4** | 2, 2, 0 | 2, 2 |
+| Goedel S2a | 10 | 0 | 6 | **0** | 0, 0, 0 | 0, 0 |
+| Goedel S3a | 11 | 2 | 4 | **2** | 0, 2, 0 | 1, 1 |
+
+- Paired Correct wins (DeepSeek, row beats column / loses): S2a vs S1 5/10, S2b vs S1 7/13,
+  S2b vs S2a 7/8, S3b vs S2b 7/9. Neither the dependency bundle (H2), passive vs active search
+  (H5) nor reflection (S3) beats plain S1; depth ≥ 1 (70 entities): S1 11, S2a 11, S2b 12, S3b 6.
+- No verdict: 82/503 compiled outputs (DeepSeek 81/470, Goedel 1/33), counted as not-ok.
+  Correct over outputs with a verdict: S1 26/98, S2a 21/99, S2b 20/96, S3b 18/96.
+- κ over the 503: 32B vs Haiku **0.37**. On the 406 also judged by the 8B: 32B vs 8B 271
+  agree, κ 0.33; 8B vs Haiku 0.29 (8B caveat in the A10 section).
+- Wall time 7.5 h (00:30–07:58), ~66 outputs/h at 8 workers.
 
 ## E3 — decisions and state (2026-11-27)
 
@@ -334,8 +357,8 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 
 ## Next steps
 
-1. Rental #1 (runbook `autoformalizer/infra/rental.md`): Goedel S1/S2a/S3a. CriticLean-32B for
-   E1 + E3: user, on another machine (see E3 section).
+1. ~~Rental #1~~ — done on the 2× A10 (2026-11-29): Goedel S1/S2a/S3a, CriticLean-32B on E1 + E3.
+   Next: E1 analysis tables; refresh the runs snapshot tarball.
 2. E3: mechanical flags (plan §4.3), dep_ref_rate, tables (no DeepSeek needed). DeepSeek
    ≈ $8.7 left after the gap tag, kept for E4.
 3. Local 8B CriticLean (side result only): `critic_8b.jsonl` has S1 117, S2a 116, S2b 118,
