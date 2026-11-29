@@ -3,7 +3,7 @@
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
 every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-29 (CriticLean-32B on 2× A10: E1 + E3 judged, mechanical flags E1 + E3; E4 merged in, E4 32B judge running).
+Last updated: 2026-11-29 (CriticLean-32B on 2× A10: E1 + E3 judged, mechanical flags E1 + E3; E4 merged in and judged by the 32B).
 
 | Exp. | Status |
 |---|---|
@@ -11,7 +11,7 @@ Last updated: 2026-11-29 (CriticLean-32B on 2× A10: E1 + E3 judged, mechanical 
 | E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b + Goedel bf16 S1/S2a/S3a done + Haiku-judged; judged by CriticLean-32B (INT8, 2026-11-29); next: analysis tables |
 | E2 — AutoformBench proofs | **done** (5-task low-budget run): 3/5 accepted, $1.86 (branch `exp/e2`) |
 | E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done; judged by Haiku, CriticLean-8B and CriticLean-32B (INT8, 2026-11-29: Correct 16/162); flags done; next: analysis tables |
-| E4 — ablations on E3 corpus | **in progress**: all generation done (statement ablations Haiku-judged, whole-proof 94/94); CriticLean-32B judging on the 2× A10 (2026-11-29) (branch `exp/e4`) |
+| E4 — ablations on E3 corpus | **in progress**: all generation done (statement ablations Haiku-judged, whole-proof 94/94); CriticLean-32B judged on the 2× A10 (2026-11-29: Correct full 5 / no_context 7 / no_bundle 7 of 79); next: analysis tables (branch `exp/e4`) |
 | E5–E6 | not started |
 
 ---
@@ -368,6 +368,27 @@ tactic is recorded, so the plan-only count stays available).
   is not better than one whole-proof unit, except on Aryel (cited time-scale background).
 - E4 runs snapshot: `autoformalizer/results/runs_2026-11-29_e4.tar.gz` (complete; replaces the
   2026-11-28 one; extract after the others; needed for the 32B judge).
+
+**E4 statements with CriticLean-32B** (INT8 on the 2× A10, 2026-11-29 13:29–15:42, 158/158
+judged, `runs/E4/critic_32b_statements.jsonl`; `e4.py report critic_32b`). Full = E3's rows on
+the same 79 entities; Correct = compiles ∧ 32B ok ∧ Haiku ok.
+
+| Statements (79) | 32B ok | no verdict | Haiku ok | **Correct** | wins / losses vs full |
+|---|---|---|---|---|---|
+| E3 full | 7 | 4 | 38 | **5** | – |
+| no_context | 16 | 7 | 19 | **7** | 5 / 3 |
+| no_bundle | 10 | 7 | 41 | **7** | 4 / 2 |
+
+- The two judges move in opposite directions on no_context: Haiku ok halves (38 → 19), the 32B
+  more than doubles (7 → 16). Without the context file the model defines every notion inline,
+  so the statement's own code is self-contained; the 32B judges that code alone (earlier
+  declarations by name only) and rejects names it cannot see — the E3 "undefined names" finding.
+  On Correct (both judges) the differences are 2 entities out of 79: **H4 and H2 are neither
+  supported nor refuted on Correct**; H4 is supported on Haiku only.
+- Retry budget with the 32B: correct@N is flat (subset 5/5/5/5, all 162: 16/16/16/16 at
+  N = 1/2/4/8) while compiles@N rises 132 → 162: extra repair turns buy compilation, not
+  faithfulness.
+- Proof rows (skeleton vs whole-proof) unchanged: they are not judged (E3 judge plan).
 
 ## E2 — decisions and state (2026-11-26)
 
