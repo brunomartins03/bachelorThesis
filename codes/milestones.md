@@ -502,6 +502,9 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 as `autoformalizer/results/runs_2026-11-26.tar.gz`; E1 + E3 as of 2026-11-28 (before the gap tag)
 in `autoformalizer/results/runs_2026-11-28_e1_e3.tar.gz` (extract it after the older one). Restore with
 `cd autoformalizer && tar -xzf results/runs_2026-11-26.tar.gz` (recreates `runs/`).
+Files that existed only on the A2 machine (E2 runs, E3 Mathlib-gap tag, 1750 new search-cache
+entries, the vLLM log) are in `autoformalizer/results/runs_2026-11-29_local.tar.gz` (2026-11-29;
+extract it last, it overlaps no other snapshot except the vLLM log, which it extends).
 Keys (`deepseek_key`, `anthropic_key`) and `vast/` are not in git — copy them by hand.
 
 Rental #1 attempt 2026-11-26 failed: the university network blocks outbound high ports, so
