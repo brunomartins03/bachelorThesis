@@ -233,6 +233,11 @@ scripts in `/mnt/sda4/logs/criticlean/`). User decisions: Goedel generation firs
 - **Chains, option (a):** keep by-name judging; add **chain-correct** = own Correct ∧ every
   transitive statement dependency Correct (derived, no calls); the gap feeds Table R4.
 - Report κ 32B vs Haiku (headline) and 32B vs 8B (side result, caveat above).
+- **No-verdict answers (user, 2026-11-28): keep as not-ok**, as in the plan and the 8B run.
+  The 32B often switches to Chinese filler and loops until the 8192 cap (first 16 E3 rows:
+  5 capped, 2 without a verdict); the fp32 model gives those tokens the same probabilities,
+  so it is the model's behaviour, not quantization. Report the no-verdict rate per dataset
+  and Correct over the items with a verdict as a secondary number.
 
 ## E2 — decisions and state (2026-11-26)
 
