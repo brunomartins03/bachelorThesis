@@ -914,8 +914,9 @@ FLAG_WORKERS = 4  # one Lean server each
 def flags() -> None:
     """Plan §4.3 mechanical flags per compiled statement -> ``runs/E3/flags.jsonl`` (resumable):
     trivial / vacuous tactic (results only, in the statement's context file), axiom flag of the
-    main-run proof, and ``dep_ref_rate`` of ``depends_on`` in the statement + main-run proof code
-    (:mod:`autoformalizer.flags`). Prints the counts per document."""
+    main-run proof, ``stmt_dep_ref_rate`` (``statement_deps`` in the statement code) and
+    ``dep_ref_rate`` (``depends_on`` in the statement + main-run proof code; entities with a
+    proof only) (:mod:`autoformalizer.flags`). Prints the counts per document."""
     rows = read_jsonl(ENTITIES)
     stmts = {r["entity_id"]: r for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
     contexts = proof_contexts(rows, stmts)
@@ -941,16 +942,18 @@ def flags() -> None:
             trivial = trivial_tactic(local.lean, target, contexts[eid])
             vacuous = vacuous_tactic(local.lean, target, contexts[eid])
         final = (proofs.get(eid) or {}).get("final")
+        stmt_deps = [stmts[d]["code"] for d in e["statement_deps"] if d in stmts]
         deps = [stmts[d]["code"] for d in e["depends_on"] if d in stmts]
         row = {
             "entity_id": eid,
             "trivial_tactic": trivial,
             "vacuous_tactic": vacuous,
             "axiom_flag": axiom_flag(final["axioms"]) if final else None,
-            "dep_ref_rate": dep_ref_rate(code + ("\n\n" + final["code"] if final else ""), deps),
+            "stmt_dep_ref_rate": dep_ref_rate(code, stmt_deps),
+            "dep_ref_rate": dep_ref_rate(code + "\n\n" + final["code"], deps) if final else None,
         }
         append(out, row, lock)
-        print(eid, trivial, vacuous, row["axiom_flag"], row["dep_ref_rate"], flush=True)
+        print(eid, *list(row.values())[1:], flush=True)
 
     try:
         with ThreadPoolExecutor(FLAG_WORKERS) as pool:
@@ -959,10 +962,14 @@ def flags() -> None:
         for lean in servers:
             lean.close()
     res = {r["entity_id"]: r for r in read_jsonl(out)}
-    print("doc n trivial vacuous(plan) vacuous(any) proofs axiom_flag mean_dep_ref_rate")
+    print("doc n trivial vacuous(plan) vacuous(any) proofs axiom_flag stmt_dep_ref dep_ref")
+
+    def mean(rs: list[dict[str, Any]], k: str) -> str:
+        xs = [r[k] for r in rs if r[k] is not None]
+        return f"{sum(xs) / len(xs):.2f} (n={len(xs)})" if xs else "-"
+
     for d in [*DOCS, None]:
         rs = [r for e, r in res.items() if d is None or e.startswith(d + "_")]
-        rates = [r["dep_ref_rate"] for r in rs if r["dep_ref_rate"] is not None]
         print(
             d or "TOTAL",
             len(rs),
@@ -971,7 +978,8 @@ def flags() -> None:
             sum(r["vacuous_tactic"] is not None for r in rs),
             sum(r["axiom_flag"] is not None for r in rs),
             sum(bool(r["axiom_flag"]) for r in rs),
-            f"{sum(rates) / len(rates):.2f}" if rates else "-",
+            mean(rs, "stmt_dep_ref_rate"),
+            mean(rs, "dep_ref_rate"),
         )
 
 
