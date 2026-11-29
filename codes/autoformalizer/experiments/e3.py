@@ -1,7 +1,8 @@
 """E3 -- case study on recent UnB theses and arXiv papers (plan §5, E3).
 
 Usage: ``python experiments/e3.py stageA | report | statements [DOC_ID ...] | proofs [DOC_ID ...]
-| judge backtrans|critic [NAME] | judge_report [NAME] | finish | reassemble | gap [N]``
+| judge backtrans|critic [NAME] | judge_report [NAME] | finish | reassemble | gap [N]
+| flags``
 
 Stage A turns each document into one entity row per definition / lemma / proposition / theorem /
 corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id list
@@ -78,6 +79,13 @@ from e0_smoke import append, read_jsonl, spec
 from e1 import CACHE, MAX_DEP_CHARS, N_ATTEMPTS, TOP_K, LockedServer, haiku
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from autoformalizer.flags import (
+    VACUOUS_TACTICS,
+    axiom_flag,
+    dep_ref_rate,
+    trivial_tactic,
+    vacuous_tactic,
+)
 from autoformalizer.graph import build_unit_graph, run_unit
 from autoformalizer.judge import back_translate, critic
 from autoformalizer.latex import (
@@ -900,6 +908,73 @@ def judge_report(name: str) -> None:
     )
 
 
+FLAG_WORKERS = 4  # one Lean server each
+
+
+def flags() -> None:
+    """Plan §4.3 mechanical flags per compiled statement -> ``runs/E3/flags.jsonl`` (resumable):
+    trivial / vacuous tactic (results only, in the statement's context file), axiom flag of the
+    main-run proof, and ``dep_ref_rate`` of ``depends_on`` in the statement + main-run proof code
+    (:mod:`autoformalizer.flags`). Prints the counts per document."""
+    rows = read_jsonl(ENTITIES)
+    stmts = {r["entity_id"]: r for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
+    contexts = proof_contexts(rows, stmts)
+    proofs = {r["entity_id"]: r for r in read_jsonl(OUT / "proofs_deepseek.jsonl")}
+    proofs.update({r["entity_id"]: r for r in read_jsonl(OUT / "proofs_assembled_main.jsonl")})
+    out, lock = OUT / "flags.jsonl", threading.Lock()
+    done = {r["entity_id"] for r in read_jsonl(out)}
+    todo = [
+        e
+        for e in rows
+        if stmts.get(e["entity_id"], {}).get("status") == "success" and e["entity_id"] not in done
+    ]
+    local, servers = threading.local(), []
+
+    def one(e: dict[str, Any]) -> None:
+        eid, code = e["entity_id"], stmts[e["entity_id"]]["code"]
+        target = split_target(code) if e["type"] != "definition" else None
+        trivial = vacuous = None
+        if target is not None:
+            if not hasattr(local, "lean"):
+                local.lean = LeanServer(timeout=300.0)
+                servers.append(local.lean)
+            trivial = trivial_tactic(local.lean, target, contexts[eid])
+            vacuous = vacuous_tactic(local.lean, target, contexts[eid])
+        final = (proofs.get(eid) or {}).get("final")
+        deps = [stmts[d]["code"] for d in e["depends_on"] if d in stmts]
+        row = {
+            "entity_id": eid,
+            "trivial_tactic": trivial,
+            "vacuous_tactic": vacuous,
+            "axiom_flag": axiom_flag(final["axioms"]) if final else None,
+            "dep_ref_rate": dep_ref_rate(code + ("\n\n" + final["code"] if final else ""), deps),
+        }
+        append(out, row, lock)
+        print(eid, trivial, vacuous, row["axiom_flag"], row["dep_ref_rate"], flush=True)
+
+    try:
+        with ThreadPoolExecutor(FLAG_WORKERS) as pool:
+            list(pool.map(one, todo))
+    finally:
+        for lean in servers:
+            lean.close()
+    res = {r["entity_id"]: r for r in read_jsonl(out)}
+    print("doc n trivial vacuous(plan) vacuous(any) proofs axiom_flag mean_dep_ref_rate")
+    for d in [*DOCS, None]:
+        rs = [r for e, r in res.items() if d is None or e.startswith(d + "_")]
+        rates = [r["dep_ref_rate"] for r in rs if r["dep_ref_rate"] is not None]
+        print(
+            d or "TOTAL",
+            len(rs),
+            sum(r["trivial_tactic"] is not None for r in rs),
+            sum((r["vacuous_tactic"] or "").split("; ")[-1] in VACUOUS_TACTICS[:2] for r in rs),
+            sum(r["vacuous_tactic"] is not None for r in rs),
+            sum(r["axiom_flag"] is not None for r in rs),
+            sum(bool(r["axiom_flag"]) for r in rs),
+            f"{sum(rates) / len(rates):.2f}" if rates else "-",
+        )
+
+
 def gap_verdict(text: str) -> dict[str, Any]:
     """The JSON answer; on invalid JSON (LaTeX escapes such as ``\\(`` in the reason), the
     ``mathlib_gap`` field by regex."""
@@ -999,5 +1074,11 @@ if __name__ == "__main__":
     elif sys.argv[1] == "judge_report":
         judge_report(sys.argv[2] if len(sys.argv) > 2 else "critic_32b")
     else:
-        commands = {"stageA": stage_a, "report": report, "reassemble": reassemble, "finish": finish}
+        commands = {
+            "stageA": stage_a,
+            "report": report,
+            "reassemble": reassemble,
+            "finish": finish,
+            "flags": flags,
+        }
         commands[sys.argv[1]]()
