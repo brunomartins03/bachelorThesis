@@ -3,14 +3,14 @@
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
 every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
 
-Last updated: 2026-11-28 (E3 Stage B + finish pass; CriticLean moved to another machine).
+Last updated: 2026-11-29 (CriticLean-32B on 2× A10: E3 judged, E1 running; Goedel bf16 E1 done).
 
 | Exp. | Status |
 |---|---|
 | E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
-| E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b done + Haiku-judged; next: rental #1 (Goedel + CriticLean-32B) |
+| E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b + Goedel bf16 S1/S2a/S3a done + Haiku-judged; CriticLean-32B (INT8) judging, ETA 2026-11-29 ~08:30 |
 | E2 — AutoformBench proofs | **done** (5-task low-budget run): 3/5 accepted, $1.86 (branch `exp/e2`) |
-| E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done (statements, proofs, Haiku + CriticLean-8B judged; branch `exp/e3`); all DeepSeek work done (incl. Mathlib-gap tag); next: CriticLean-32B (user, other machine), flags, analysis |
+| E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done; judged by Haiku, CriticLean-8B and CriticLean-32B (INT8, 2026-11-29: Correct 16/162); next: flags, analysis |
 | E4–E6 | not started (E4 deferred by the user, 2026-11-28) |
 
 ---
@@ -238,6 +238,27 @@ scripts in `/mnt/sda4/logs/criticlean/`). User decisions: Goedel generation firs
   5 capped, 2 without a verdict); the fp32 model gives those tokens the same probabilities,
   so it is the model's behaviour, not quantization. Report the no-verdict rate per dataset
   and Correct over the items with a verdict as a secondary number.
+
+**E3 result with CriticLean-32B** (`e3.py judge_report critic_32b`, 2026-11-29; 162/162 judged,
+`runs/E3/critic_32b_statements.jsonl`):
+
+| Document | n | 32B ok | no verdict | Haiku ok | Correct | Correct / with verdict | chain-correct |
+|---|---|---|---|---|---|---|---|
+| Bruno | 32 | 11 | 6 | 20 | 9 | 9/26 | 4 |
+| Aryel | 80 | 9 | 8 | 37 | 5 | 5/72 | 0 |
+| arx2611.14162 | 30 | 3 | 4 | 15 | 2 | 2/26 | 2 |
+| arx2611.13357 | 16 | 0 | 0 | 3 | 0 | 0/16 | 0 |
+| arx2611.12688 | 4 | 1 | 0 | 0 | 0 | 0/4 | 0 |
+| **Total** | 162 | **24** | 18 | 75 | **16 (10%)** | 16/144 | **6** |
+
+- With the 8B judge the same table gives 60 ok / 42 Correct (26%) / 17 chain-correct: the 32B
+  is far stricter. κ: 32B vs Haiku 0.13 (8B vs Haiku 0.36); 32B vs 8B 108/162, κ 0.18.
+- **Faithful Full Success = 0** (main run: 1 Full Success; with the finish pass: 3). None of the
+  proved theorems has a statement both judges accept.
+- By-name judging (option a) is not the main cause: the 32B accepts 15/114 statements with
+  dependencies and 9/48 without; ~40% of its rejections in both groups mention undefined names
+  (crude regex), i.e. it also complains about notation the statement's own code defines.
+- `read_jsonl` split on U+2028, which the 32B's answers contain (fixed: split on `\n`).
 
 ## E2 — decisions and state (2026-11-26)
 
