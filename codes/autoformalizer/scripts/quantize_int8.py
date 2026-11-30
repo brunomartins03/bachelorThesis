@@ -2,11 +2,11 @@
 
 Used for CriticLeanGPT-Qwen3-32B-RL on 2x A10 (2026-11-28). Data-free round-to-nearest with
 llm-compressor on the CPU; output is a compressed-tensors checkpoint that vLLM serves with Marlin
-on Ampere. Per-tensor FP8 (``quantize_fp8.py``) was measured against the fp32 model and was not
-faithful enough for the 32B (logprobs off by up to 50 nats); INT8 group-128 matched the bf16 noise
-floor (see milestones.md, E1/E3 judge).
+on Ampere. Per-tensor FP8 (the former ``quantize_fp8.py``) was measured against the fp32 model
+and was not faithful enough for the 32B (logprobs off by up to 50 nats); INT8 group-128 matched
+the bf16 noise floor (see milestones.md, E1/E3 judge).
 
-Usage (llm-compressor venv): python experiments/quantize_int8.py <hf_snapshot_dir> <out_dir>
+Usage (llm-compressor venv): python scripts/quantize_int8.py <hf_snapshot_dir> <out_dir>
 """
 
 from __future__ import annotations

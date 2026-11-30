@@ -7,7 +7,7 @@ The agent is the E1 S2b unit loop (compile-repair with ``loogle`` / ``leansearch
 completed file. Lean checks each attempt as ``import Mathlib`` + ChallengeDeps + the attempt; the
 first sorry-free attempt that compiles is graded with the benchmark's own Comparator +
 independent-kernel check (``verify.py``'s logic, run natively; tools from
-``infra/build_grader.sh``).
+``scripts/build_grader.sh``).
 
 Budget (decided 2026-11-26): 5 tasks, $10 total. Each task's cost is priced from its tokens (all
 input at the uncached rate, so an upper bound); no new task starts once $10 is spent.
