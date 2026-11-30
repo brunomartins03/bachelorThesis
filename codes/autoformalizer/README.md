@@ -12,12 +12,20 @@ for tests.
 
 ```bash
 uv sync                                   # Python deps (add --extra anthropic / --extra ollama)
-cd lean_workspace && lake exe cache get   # Mathlib v4.35.0 prebuilt oleans (Lean 4.35.0)
+cd lean_workspace && lake exe cache get   # prebuilt Mathlib oleans (Lean v4.32.2, Mathlib 905b958)
 cd .. && uv run autoformalizer check-env  # compiles a Mathlib theorem twice and reports timings
 ```
 
 `lean_workspace/` is a Lake project that only requires Mathlib. Candidates are elaborated as if
 they followed `import Mathlib`.
+
+## Experiments (E0–E4)
+
+The thesis experiments are the scripts in `experiments/` (one per experiment, phases as
+subcommands); helper scripts for the local models are in `scripts/`. Results are in `results/`
+(`results/README.md` explains each file), and `REPRODUCE.md` lists the environment, model
+revisions and the exact commands, both to recompute every number from the saved runs and to re-run
+the pipeline.
 
 ## Usage
 
@@ -97,8 +105,8 @@ definitions. Every unit is tagged with its id, `\label` and section. At the end 
 is written as one Lean file and compiled again. With `--prove`, theorem-like units that have a proof
 in the source are formalized at `proof` level; the others are formalized at `statement` level.
 
-**Lean checking:** on this machine (3 GB RAM, 7 GB of Mathlib oleans) a cold `import Mathlib` takes
-about 3 minutes. The default `LeanServer` backend therefore keeps one `lean --server` process alive
+**Lean checking:** on the first development machine (3 GB RAM, 7 GB of Mathlib oleans) a cold
+`import Mathlib` takes about 3 minutes. The default `LeanServer` backend therefore keeps one `lean --server` process alive
 and edits one virtual file whose header never changes. Mathlib is imported once, and each later
 check only re-elaborates from the first changed command onward. A typical check takes well under
 a second, and the growing context in document mode stays cheap. `--lean-backend file` runs a fresh
