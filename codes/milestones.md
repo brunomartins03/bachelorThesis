@@ -204,7 +204,7 @@ with `#print axioms` (`autoformalizer/skeleton.py`); `e3.py reassemble` redoes a
   statements $2.44, proofs $17.36 + finish $2.33 + ~$0.8 buggy rows. Balance $8.92 (user,
   2026-11-28); the user asked to finish E3's DeepSeek work with it, E4 comes later.
 - **Mathlib-gap tag** (`e3.py gap`, 2026-11-28, `runs/E3/mathlib_gap.jsonl`, $0.19): LeanSearch
-  top-5 (filtered) + one DeepSeek call with the plan's question. 141 missing / 17 buildable /
+  top-5 (filtered) + one DeepSeek call with the plan's question. 142 missing / 17 buildable /
   3 in_mathlib (Aryel 72/7/1, Bruno 24/6/2, 14162 28/2/0, 13357 15/1/0, 12688 3/1/0). Reasons
   are specific and right (Mathlib has no time-scale calculus, no self-similar groups), so the
   skew is a finding — research documents mostly need theory Mathlib lacks — but the tag barely
