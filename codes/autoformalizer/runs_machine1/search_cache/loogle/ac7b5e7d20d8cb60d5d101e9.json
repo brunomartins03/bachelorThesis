@@ -1,0 +1,1 @@
+{"query": "LaurentPolynomial ℤ →+* RatFunc", "n": 16, "response": {"error": "Application type mismatch: The argument\n  RatFunc\nhas type\n  (K : Type ?u.1) → [CommRing K] → Type ?u.1\nbut is expected to have type\n  Type ?u.1\nin the application\n  @RingHom (LaurentPolynomial ℤ) RatFunc", "heartbeats": 67}}

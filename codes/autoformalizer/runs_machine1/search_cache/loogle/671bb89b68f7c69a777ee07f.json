@@ -1,0 +1,1 @@
+{"query": "Measurable = fun f => ∀ s, MeasurableSet s → MeasurableSet (f ⁻¹' s)", "n": 16, "response": {"count": 0, "header": "Found 31 declarations mentioning MeasurableSet, Measurable, Set.preimage, Eq, and Set.\nOf these, 0 match your pattern(s).\n", "heartbeats": 489, "hits": [], "suggestions": ["MeasurableSet, Measurable, Set.preimage, Eq, Set"]}}
