@@ -15,7 +15,8 @@ class Closes:
     """Compiles (with standard axioms) iff the proof uses one of ``ok``; records the code."""
 
     def __init__(self, *ok: str, axioms: str = "propext") -> None:
-        self.ok, self.ax, self.codes = ok, axioms, []
+        self.ok, self.ax = ok, axioms
+        self.codes: list[str] = []
 
     def check(self, code: str, context: str = "") -> CheckResult:
         self.codes.append(code)
