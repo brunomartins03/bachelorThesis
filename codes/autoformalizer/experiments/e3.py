@@ -42,8 +42,9 @@ whether the concept/result is already in Mathlib, buildable from Mathlib, or nee
 from Mathlib. Output: ``runs/E3/mathlib_gap.jsonl``.
 
 Judging the statements (``judge``; plan §4): ``backtrans`` = Claude Haiku back-translation
-(plan §4.2 prompt, as in E1), ``critic`` = CriticLeanGPT served by the local vLLM (8B; the 32B on
-the rental writes ``critic_32b``). Each statement's own code is judged; earlier declarations it
+(plan §4.2 prompt, as in E1), ``critic`` = CriticLeanGPT served by the local vLLM; pass the run
+name: ``critic_32b`` (INT8 32B, headline) or ``critic_8b_bf16`` (``critic_8b`` is the superseded
+FP8 8B run). Each statement's own code is judged; earlier declarations it
 uses appear by name only. Output: ``runs/E3/<judge>_statements.jsonl``.
 
 Stage B, proofs (``proofs``; user decision 2026-11-27: have-skeleton, $8 cap): for every result

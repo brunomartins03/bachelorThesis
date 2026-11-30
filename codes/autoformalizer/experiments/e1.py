@@ -5,11 +5,12 @@ Phases:
   sample                       -> data/e1_ids.txt (120 entities, frozen; seed 0)
   generate MODEL COND [--n N]  -> runs/E1/gen_<model>_<cond>.jsonl
   critic [--judge J]           -> runs/E1/critic_<J>.jsonl (CriticLeanGPT served as `criticlean`;
-                                  J = 8b (default; local FP8) or 32b (rental), one file each)
+                                  J = 32b (default; INT8, the headline judge) or 8b_bf16;
+                                  critic_8b.jsonl is the superseded FP8 8B run)
   backtrans                    -> runs/E1/backtrans.jsonl  (Claude Haiku 5.5, two calls per item)
-  report [--judge J]           -> runs/E1/e1.jsonl + summary.json, using critic_<J>.jsonl
+  report [--judge J]           -> runs/E1/e1_<J>.jsonl + summary_<J>.json, using critic_<J>.jsonl
   flags [--judge J]            -> runs/E1/flags.jsonl (plan §4.3 trivial / vacuous tactic per
-                                  compiling theorem), counts per model/condition from e1.jsonl
+                                  compiling theorem), counts per model/condition from e1_<J>.jsonl
 
 Any phase takes --workers N (parallel model requests; default 4 for generate, 8 for judging).
 With --n N (any phase), only N evenly spaced ids are used and outputs go to runs/E1_pilot/.
@@ -73,7 +74,7 @@ CONDITIONS = {  # name -> (passive premises, search tools, dependency bundle)
     "S3a": (True, False, True),
     "S3b": (False, True, True),
 }
-JUDGE = "8b"  # CriticLean size; set with --judge
+JUDGE = "32b"  # CriticLean run name; set with --judge
 WORKERS = 0  # parallel requests (--workers); 0 = 4 for generate, 8 for judging
 HAIKU_PRICE = (0.10, 0.50)  # $ per 1M input / output tokens (prompts < 100K tokens)
 
@@ -282,7 +283,8 @@ def report() -> None:
                 "lean_code": g["code"],
             }
         )
-    (OUT / "e1.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    lines = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+    (OUT / f"e1_{JUDGE}.jsonl").write_text(lines)
     haiku_usd = sum(t * p for t, p in zip(haiku_tokens, HAIKU_PRICE, strict=True)) / 1e6
     summary: dict[str, Any] = {
         "critic_judge": JUDGE,
@@ -305,7 +307,7 @@ def report() -> None:
             "prompt_tokens": sum(r["prompt_tokens"] for r in rs),
             "completion_tokens": sum(r["completion_tokens"] for r in rs),
         }
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=2))
+    (OUT / f"summary_{JUDGE}.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
 
 
@@ -341,7 +343,7 @@ def flags() -> None:
         for lean in servers:
             lean.close()
     res = {key(r): r for r in read_jsonl(out)}
-    rows = read_jsonl(OUT / "e1.jsonl")
+    rows = read_jsonl(OUT / f"e1_{JUDGE}.jsonl")
     print("model/cond checked trivial vacuous(plan) vacuous(any) | among Correct: trivial vacuous")
     for model, cond in sorted({(r["model"], r["condition"]) for r in rows}):
         mine = [r for r in rows if (r["model"], r["condition"]) == (model, cond) and key(r) in res]
