@@ -1,0 +1,9 @@
+doc n compiles critic_ok no_verdict haiku_ok correct correct|verdict chain_correct FS FFS FS+finish FFS+finish
+unb-BrunoZabanSilva 32 32 11 6 20 9 9/26 4 0 0 0 0
+unb-AryelKathleenDeAraujoSilva 80 80 9 8 37 5 5/72 0 1 0 3 0
+arx2611.14162 30 30 3 4 15 2 2/26 2 0 0 0 0
+arx2611.13357 16 16 0 0 3 0 0/16 0 0 0 0 0
+arx2611.12688 4 4 1 0 0 0 0/4 0 0 0 0 0
+TOTAL 162 162 24 18 75 16 16/144 6 1 0 3 0
+critic_32b vs Haiku: agree 95/162, kappa 0.13
+critic_32b vs critic_8b: agree 108/162, kappa 0.18

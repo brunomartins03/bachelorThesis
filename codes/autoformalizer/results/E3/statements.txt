@@ -1,0 +1,6 @@
+unb-BrunoZabanSilva: 32/32 compile (26 at attempt 1), $0.731
+unb-AryelKathleenDeAraujoSilva: 80/80 compile (69 at attempt 1), $0.906
+arx2611.14162: 30/30 compile (23 at attempt 1), $0.459
+arx2611.13357: 16/16 compile (11 at attempt 1), $0.261
+arx2611.12688: 4/4 compile (3 at attempt 1), $0.083
+total $2.44

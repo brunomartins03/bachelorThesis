@@ -1,0 +1,1727 @@
+entity_id,model,condition,level,kind,status,stop_reason,code,input_tokens,output_tokens,cost_usd
+unb-BrunoZabanSilva_prop_1_2_5,deepseek-flash,no_bundle,statement,proposition,success,success,"namespace OneRootedMRegularTree
+
+/-- A subgroup of the automorphism group is abelian when its elements commute pairwise. -/
+def IsAbelianSubgroup (m : ℕ+) (A : Subgroup (Automorphism m)) : Prop :=
+  ∀ a : Automorphism m, a ∈ A → ∀ b : Automorphism m, b ∈ A → a * b = b * a
+
+/-- A subgroup is state-closed if it contains all states of each of its elements. -/
+def IsStateClosed (m : ℕ+) (A : Subgroup (Automorphism m)) : Prop :=
+  ∀ α : Automorphism m, α ∈ A → ∀ β : Automorphism m, β ∈ states α → β ∈ A
+
+/-- A recurrent group is a transitive state-closed group. -/
+def IsRecurrent (m : ℕ+) (A : Subgroup (Automorphism m)) : Prop :=
+  IsStateClosed m A ∧ IsTransitive m A
+
+/-- `G` is a minimal recurrent group containing `A`. -/
+def IsMinimalRecurrentContaining (m : ℕ+) (A G : Subgroup (Automorphism m)) : Prop :=
+  A ≤ G ∧ IsRecurrent m G ∧
+    ∀ B : Subgroup (Automorphism m), A ≤ B → IsRecurrent m B → G ≤ B
+
+/-- A set of automorphisms is an abelian transitive state-closed group. -/
+def IsAbelianTransitiveStateClosedGroup (m : ℕ+)
+    (S : Set (Automorphism m)) : Prop :=
+  ∃ G : Subgroup (Automorphism m), (G : Set (Automorphism m)) = S ∧
+    IsAbelianSubgroup m G ∧ IsTransitive m G ∧ IsStateClosed m G
+
+/-- Proposition: for an abelian transitive state-closed group `A`, the vertex stabilizers
+are contained in the corresponding level stabilizers, the diagonal closure is an abelian
+transitive state-closed minimal recurrent group containing `A`, and the diagonal-topological
+closure is again an abelian transitive state-closed group. -/
+theorem abelian_transitive_stateClosed_diagonalClosure
+    (m : ℕ+) (A : Subgroup (Automorphism m))
+    (hAab : IsAbelianSubgroup m A)
+    (hAtrans : IsTransitive m A)
+    (hAclosed : IsStateClosed m A) :
+    (∀ u : Vertex m, wordFixator m A u ⊆ levelStabilizer m A u.length) ∧
+    IsAbelianSubgroup m (diagonalClosure m A) ∧
+    IsTransitive m (diagonalClosure m A) ∧
+    IsStateClosed m (diagonalClosure m A) ∧
+    IsMinimalRecurrentContaining m A (diagonalClosure m A) ∧
+    IsAbelianTransitiveStateClosedGroup m (diagonalTopologicalClosure m A) := by
+  sorry
+
+end OneRootedMRegularTree",2940,7852,0.0103
+unb-BrunoZabanSilva_prop_1_2_7,deepseek-flash,no_bundle,statement,proposition,success,success,"namespace OneRootedMRegularTree
+
+/-- Proposition [BS10], parts (i) and (ii): for a recurrent abelian subgroup `G`, and
+for an infinite abelian transitive state-closed subgroup `G` when `m` is prime, the
+centralizer of `G` in `𝒜_m` coincides with the topological closure of `G`. -/
+theorem centralizer_eq_topologicalClosure_of_recurrent_or_prime
+    (m : ℕ+) (G : Subgroup (Automorphism m)) :
+    (IsRecurrent m G → IsAbelianSubgroup G →
+      ((Subgroup.centralizer (G : Set (Automorphism m))) : Set (Automorphism m)) =
+        topologicalClosure m G) ∧
+    (Nat.Prime m.val → Infinite G → IsAbelianSubgroup G → IsTransitive m G →
+      IsStateClosed m G →
+      ((Subgroup.centralizer (G : Set (Automorphism m))) : Set (Automorphism m)) =
+        topologicalClosure m G) := by
+  sorry
+
+end OneRootedMRegularTree",10284,3321,0.00707
+unb-BrunoZabanSilva_thm_B,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace OneRootedMRegularTree
+
+universe u
+
+/-- [BS10, Section 3.1]: if `G` is a self-similar group of degree `m`, then its
+unrestricted direct product `G^ω = ∏ₙ G` admits a faithful self-similar
+(state-closed) representation of degree `m + 1`.  Moreover, the Baer–Specker
+group `ℤ^ω` admits a faithful self-similar representation of degree `3`. -/
+theorem cartesianProduct_selfSimilar_representation
+    (m : ℕ+) (G : Type u) [Group G]
+    (hG : ∃ φ : RepresentationOfDegree m G,
+      IsFaithfulRepresentation φ ∧ IsStateClosedRepresentation φ) :
+    (∃ Φ : RepresentationOfDegree (m + 1) (ℕ → G),
+      IsFaithfulRepresentation Φ ∧ IsStateClosedRepresentation Φ) ∧
+    (∃ Ψ : RepresentationOfDegree (3 : ℕ+) (Multiplicative (ℕ → ℤ)),
+      IsFaithfulRepresentation Ψ ∧ IsStateClosedRepresentation Ψ) := by
+  sorry
+
+end OneRootedMRegularTree",10976,2002,0.0057
+unb-BrunoZabanSilva_lem_1_3_2,deepseek-flash,no_bundle,statement,lemma,success,success,"namespace OneRootedMRegularTree
+
+/-- Vertex set of the tree over an arbitrary alphabet. -/
+abbrev TreeVertex (X : Type) : Type := List X
+
+/-- Directed edge relation for the tree over an arbitrary alphabet. -/
+def treeEdge (X : Type) (u v : TreeVertex X) : Prop :=
+  ∃ y : X, v = u ++ [y]
+
+/-- The tree over an arbitrary alphabet. -/
+def treeGraph (X : Type) : Digraph (TreeVertex X) :=
+  Digraph.mk (treeEdge X)
+
+/-- Automorphisms of the tree over an arbitrary alphabet. -/
+abbrev TreeAutomorphism (X : Type) : Type :=
+  (treeGraph X).Adj ≃r (treeGraph X).Adj
+
+/-- Direct components for the tree over an arbitrary alphabet. -/
+def IsComponentOn {X : Type} (β γ : TreeAutomorphism X) : Prop :=
+  ∃ y z : X, ∀ u : TreeVertex X, β (y :: u) = z :: γ u
+
+/-- The states of an automorphism of the tree over an arbitrary alphabet. -/
+inductive InStatesOn {X : Type} (α : TreeAutomorphism X) : TreeAutomorphism X → Prop
+  | base : InStatesOn α α
+  | child {β γ : TreeAutomorphism X} (hβ : InStatesOn α β) (hγ : IsComponentOn β γ) :
+      InStatesOn α γ
+
+/-- The set of states of an automorphism of the tree over an arbitrary alphabet. -/
+def statesOn {X : Type} (α : TreeAutomorphism X) : Set (TreeAutomorphism X) :=
+  {β | InStatesOn α β}
+
+/-- State-closedness for a subgroup of automorphisms of the tree over an arbitrary alphabet. -/
+def IsStateClosedOn (X : Type) (G : Subgroup (TreeAutomorphism X)) : Prop :=
+  ∀ α ∈ G, statesOn α ⊆ (G : Set (TreeAutomorphism X))
+
+/-- Diagonal closure for the tree over an arbitrary alphabet. -/
+def diagonalClosureOn (X : Type) (A : Subgroup (TreeAutomorphism X)) :
+    Subgroup (TreeAutomorphism X) :=
+  Subgroup.closure (⋃ α ∈ (A : Set (TreeAutomorphism X)), statesOn α)
+
+/-- Topological closure for the tree over an arbitrary alphabet. -/
+def topologicalClosureOn (X : Type) (A : Subgroup (TreeAutomorphism X)) :
+    Set (TreeAutomorphism X) :=
+  {α | ∀ n : ℕ, ∃ β ∈ A, ∀ u : TreeVertex X, u.length ≤ n → α u = β u}
+
+/-- Diagonal closedness for the tree over an arbitrary alphabet. -/
+def IsDiagonallyClosedOn (X : Type) (G : Subgroup (TreeAutomorphism X)) : Prop :=
+  (G : Set (TreeAutomorphism X)) = (diagonalClosureOn X G : Set (TreeAutomorphism X))
+
+/-- Topological closedness for the tree over an arbitrary alphabet. -/
+def IsTopologicallyClosedOn (X : Type) (G : Subgroup (TreeAutomorphism X)) : Prop :=
+  (G : Set (TreeAutomorphism X)) = topologicalClosureOn X G
+
+/-- The original tree is diagonally closed when it equals its diagonal closure. -/
+def IsDiagonallyClosed (m : ℕ+) (G : Subgroup (Automorphism m)) : Prop :=
+  (G : Set (Automorphism m)) = (diagonalClosure m G : Set (Automorphism m))
+
+/-- The original tree is topologically closed when it equals its topological closure. -/
+def IsTopologicallyClosed (m : ℕ+) (G : Subgroup (Automorphism m)) : Prop :=
+  (G : Set (Automorphism m)) = topologicalClosure m G
+
+/-- `X` is invariant under the induced first-level permutations `P(G)`. -/
+def IsPInvariantSet (m : ℕ+) (G : Subgroup (Automorphism m)) (X : Set (Fin m.val)) : Prop :=
+  ∀ p : Equiv.Perm (Fin m.val), p ∈ inducedPermutationSet m G →
+    ∀ x : Fin m.val, x ∈ X → p x ∈ X
+
+/-- Embed a word in the subtree over `X` into a word in the full tree. -/
+def embedWord {m : ℕ+} (X : Set (Fin m.val)) (u : List X) : Vertex m :=
+  u.map (fun x : X => x.1)
+
+/-- The subtree `T(X)` is `G`-invariant. -/
+def IsInvariantSubtree (m : ℕ+) (G : Subgroup (Automorphism m))
+    (X : Set (Fin m.val)) : Prop :=
+  ∀ g ∈ G, ∀ u : List X, ∃ v : List X,
+    (g : Automorphism m) (embedWord X u) = embedWord X v
+
+/-- A homomorphism `μ : G → A(X)` is the restriction representation induced by the
+action of `G` on `T(X)`. -/
+def IsRestrictionRepresentation (m : ℕ+) (G : Subgroup (Automorphism m))
+    (X : Set (Fin m.val)) (μ : G →* TreeAutomorphism X) : Prop :=
+  ∀ g : G, ∀ u : List X, ∃ v : List X,
+    (g : Automorphism m) (embedWord X u) = embedWord X v ∧ μ g u = v
+
+/-- Lemma: for a state-closed group `G` and a `P(G)`-invariant set `X`, the subtree
+`T(X)` is `G`-invariant, and the restriction representation `μ : G → A(X)` has
+state-closed image; diagonal and topological closedness are inherited. -/
+theorem cosetTree_restriction_stateClosed
+    (m : ℕ+) (G : Subgroup (Automorphism m)) (X : Set (Fin m.val))
+    (hG_sc : IsStateClosed m G)
+    (hX_inv : IsPInvariantSet m G X) :
+    IsInvariantSubtree m G X ∧
+    ∃ μ : G →* TreeAutomorphism X,
+      IsRestrictionRepresentation m G X μ ∧
+      IsStateClosedOn X μ.range ∧
+      (IsDiagonallyClosed m G → IsDiagonallyClosedOn X μ.range) ∧
+      (IsTopologicallyClosed m G → IsTopologicallyClosedOn X μ.range) := by
+  sorry
+
+end OneRootedMRegularTree",7317,12670,0.0174
+unb-BrunoZabanSilva_thm_C,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace OneRootedMRegularTree
+
+/-- The Baer–Specker group `ℤ^ω` does not embed (as an additive group) into the
+`p`-adic integers `ℤ_p`, for any prime `p`. -/
+theorem baerSpecker_no_embedding_into_padicInt
+    (p : ℕ) [Fact (Nat.Prime p)] :
+    ¬ ∃ f : (ℕ → ℤ) →+ PadicInt p, Function.Injective f := by
+  sorry
+
+end OneRootedMRegularTree",23499,986,0.00823
+unb-BrunoZabanSilva_thm_A,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace OneRootedMRegularTree
+
+universe u
+
+/-- The uncountable free abelian group admits a faithful transitive self-similar
+representation. -/
+theorem uncountable_free_abelian_group_faithful_transitive_selfSimilar_representation :
+    ∃ (G : Type u) (inst : AddCommGroup G),
+      letI := inst
+      Module.Free ℤ G ∧ ¬ Countable G ∧
+      ∃ (m : ℕ+) (φ : RepresentationOfDegree m (Multiplicative G)),
+        IsFaithfulRepresentation φ ∧
+        IsTransitiveRepresentation φ ∧
+        IsStateClosedRepresentation φ := by
+  sorry
+
+end OneRootedMRegularTree",75227,10925,0.03568
+unb-BrunoZabanSilva_cor_3_1_1,deepseek-flash,no_bundle,statement,corollary,success,success,"namespace OneRootedMRegularTree
+
+universe u
+
+/-- A group is self-similar if it admits a faithful state-closed representation
+on an `m`-regular rooted tree for some degree `m`. -/
+def IsSelfSimilarGroup (K : Type u) [Group K] : Prop :=
+  ∃ m : ℕ+, ∃ φ : RepresentationOfDegree m K,
+    IsFaithfulRepresentation φ ∧ IsStateClosedRepresentation φ
+
+/-- Corollary: if `K ≤ G^ω` is stable under the virtual endomorphisms
+`f_i` on `K ∩ L_i` for `i = 1, …, s` and under `f_{s+1}` on `K`, then `K`
+is self-similar. In particular, the free abelian group of uncountable rank
+`S` is self-similar. -/
+theorem cartesianProduct_subgroup_selfSimilar_and_uncountable_freeAbelian
+    (G : Type u) [Group G] (s : ℕ)
+    (L : Fin s → Subgroup ((n : ℕ) → G))
+    (f : (i : Fin s) → (L i →* ((n : ℕ) → G)))
+    (K : Subgroup ((n : ℕ) → G))
+    (flast : (↥K) →* ((n : ℕ) → G))
+    (hK : ∀ i : Fin s, (K.comap (L i).subtype).map (f i) ≤ K)
+    (hKlast : (⊤ : Subgroup (↥K)).map flast ≤ K) :
+    IsSelfSimilarGroup (↥K) ∧
+      (∀ (S : Type u), ¬ Countable S →
+        IsSelfSimilarGroup (Multiplicative (FreeAbelianGroup S))) := by
+  sorry
+
+end OneRootedMRegularTree",44197,7988,0.02284
+unb-BrunoZabanSilva_cor_3_1_4,deepseek-flash,no_bundle,statement,corollary,success,success,"namespace OneRootedMRegularTree
+
+/-- A group is transitive self-similar if it admits a faithful, transitive,
+state-closed representation on a rooted regular tree of some degree. -/
+def IsTransitiveSelfSimilarGroup (G : Type*) [Group G] : Prop :=
+  ∃ m : ℕ+, ∃ φ : RepresentationOfDegree m G,
+    IsFaithfulRepresentation φ ∧
+    IsTransitiveRepresentation φ ∧
+    IsStateClosedRepresentation φ
+
+/-- A group is transitive self-similar of a specified degree `m`. -/
+def IsTransitiveSelfSimilarGroupOfDegree (G : Type*) [Group G] (m : ℕ+) : Prop :=
+  ∃ φ : RepresentationOfDegree m G,
+    IsFaithfulRepresentation φ ∧
+    IsTransitiveRepresentation φ ∧
+    IsStateClosedRepresentation φ
+
+/-- Corollary: if `G` is self-similar, then its regular wreath product with a
+cyclic group `C_r` is transitive self-similar. In particular, the regular
+wreath products `ℤ^ω ≀ C₂` and `S ≀ C₂` are transitive self-similar of degree
+`6`. -/
+theorem selfSimilar_wreathProduct_cyclic_transitive_selfSimilar :
+    (∀ (G : Type*) [Group G], IsSelfSimilarGroup G → ∀ r : ℕ+,
+      IsTransitiveSelfSimilarGroup
+        (RegularWreathProduct G (Multiplicative (ZMod r.val)))) ∧
+    IsTransitiveSelfSimilarGroupOfDegree
+      (RegularWreathProduct (Multiplicative (ℕ → ℤ))
+        (Multiplicative (ZMod 2))) 6 ∧
+    IsTransitiveSelfSimilarGroupOfDegree
+      (RegularWreathProduct (Multiplicative ↥boundedIntegerSequences)
+        (Multiplicative (ZMod 2))) 6 := by
+  sorry
+
+end OneRootedMRegularTree",37497,6910,0.01954
+unb-BrunoZabanSilva_thm_D,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace OneRootedMRegularTree
+
+/-- There is no embedding of the Baer–Specker group `ℤ^ω` into a finite direct
+product of `p`-adic integers `ℤ_{p₁} × ⋯ × ℤ_{pₙ}`. -/
+theorem baerSpecker_not_embeds_finite_product_padicInt
+    (n : ℕ) (p : Fin n → ℕ) (hp : ∀ i, Fact (Nat.Prime (p i))) :
+    ¬ ∃ f : (ℕ → ℤ) →+ (∀ i : Fin n, @PadicInt (p i) (hp i)),
+      Function.Injective f := by
+  sorry
+
+end OneRootedMRegularTree",24286,2948,0.01082
+unb-BrunoZabanSilva_thm_E,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace OneRootedMRegularTree
+
+/-- The Baer–Specker group `ℤ^ω` does not afford a faithful, transitive,
+state-closed (self-similar) representation in `𝒜_m` for any positive integer `m`. -/
+theorem baerSpecker_no_transitive_selfSimilar_representation
+    (m : ℕ+) :
+    ¬ ∃ φ : RepresentationOfDegree m (Multiplicative (ℕ → ℤ)),
+      IsFaithfulRepresentation φ ∧
+      IsTransitiveRepresentation φ ∧
+      IsStateClosedRepresentation φ := by
+  sorry
+
+end OneRootedMRegularTree",11044,650,0.00409
+unb-BrunoZabanSilva_prop_3_2_2,deepseek-flash,no_bundle,statement,proposition,success,success,"namespace OneRootedMRegularTree
+
+/-- [BS10], Section 3.2: a torsion-free self-similar abelian group `A` of degree
+`m ≥ 2` embeds into a torsion-free self-similar abelian group `B` of degree `s`
+with `2 ≤ s ≤ m`, where `B` is diagonally-topologically closed in `𝒜_s`, i.e.
+`B = B*`. -/
+theorem torsionFree_selfSimilar_abelian_embeds_in_diagonallyTopologicallyClosed
+    (A : Type*) [Group A]
+    (hA_ab : ∀ x y : A, x * y = y * x)
+    (hA_tf : IsTorsionFreeGroup A)
+    (m : ℕ+) (hm : 2 ≤ m)
+    (hA_ss : ∃ φ : RepresentationOfDegree m A,
+      IsFaithfulRepresentation φ ∧ IsStateClosedRepresentation φ) :
+    ∃ (s : ℕ+) (B : Subgroup (Automorphism s)),
+      2 ≤ s ∧ s ≤ m ∧
+      IsTorsionFreeGroup B ∧
+      IsAbelianSubgroup B ∧
+      (B : Set (Automorphism s)) = diagonalTopologicalClosure s B ∧
+      IsStateClosed s B ∧
+      ∃ f : A →* B, Function.Injective f := by
+  sorry
+
+end OneRootedMRegularTree",23324,4330,0.01219
+unb-AryelKathleenDeAraujoSilva_thm_1_2_7,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+theorem delta_differentiable_arithmetic
+    (T : TimeScale) (f g : T.carrier → ℝ) (t : T.carrier)
+    (hf : IsDeltaDifferentiableAtSome T f t)
+    (hg : IsDeltaDifferentiableAtSome T g t) :
+    IsDeltaDifferentiableAt T (fun s => f s + g s) t
+      (deltaDerivative T f t hf + deltaDerivative T g t hg) ∧
+    (∀ α : ℝ, IsDeltaDifferentiableAt T (fun s => α * f s) t
+      (α * deltaDerivative T f t hf)) ∧
+    IsDeltaDifferentiableAt T (fun s => f s * g s) t
+      (deltaDerivative T f t hf * g t +
+        f (T.sigma t) * deltaDerivative T g t hg) ∧
+    IsDeltaDifferentiableAt T (fun s => f s * g s) t
+      (f t * deltaDerivative T g t hg +
+        deltaDerivative T f t hf * g (T.sigma t)) ∧
+    (f t * f (T.sigma t) ≠ 0 →
+      IsDeltaDifferentiableAt T (fun s => 1 / f s) t
+        (-(deltaDerivative T f t hf) / (f t * f (T.sigma t)))) ∧
+    (g t * g (T.sigma t) ≠ 0 →
+      IsDeltaDifferentiableAt T (fun s => f s / g s) t
+        ((deltaDerivative T f t hf * g t -
+            f t * deltaDerivative T g t hg) /
+          (g t * g (T.sigma t)))) := by
+  sorry
+
+end TimeScale",3713,2168,0.00372
+unb-AryelKathleenDeAraujoSilva_thm_1_3_3,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Theorem 1.60: continuity, rd-continuity, regulated functions, the jump
+operator, and composition. -/
+theorem continuous_rdContinuous_regulated_jump_and_composition (T : TimeScale) :
+    (∀ f : T.carrier → ℝ, Continuous f → IsRdContinuous T f) ∧
+    (∀ f : T.carrier → ℝ, IsRdContinuous T f → IsRegulated T f) ∧
+    IsRdContinuous T (fun t : T.carrier => (T.sigma t : ℝ)) ∧
+    (∀ f : T.carrier → ℝ,
+      (IsRegulated T f →
+        IsRegulated T (fun t : T.carrier => f (T.sigma t))) ∧
+      (IsRdContinuous T f →
+        IsRdContinuous T (fun t : T.carrier => f (T.sigma t)))) ∧
+    (∀ (f : ℝ → ℝ) (g : T.carrier → ℝ), Continuous f →
+      (IsRegulated T g →
+        IsRegulated T (fun t : T.carrier => f (g t))) ∧
+      (IsRdContinuous T g →
+        IsRdContinuous T (fun t : T.carrier => f (g t)))) := by
+  sorry
+
+end TimeScale",5734,2269,0.00444
+unb-AryelKathleenDeAraujoSilva_cor_1_3_6,deepseek-flash,no_bundle,statement,corollary,success,success,"namespace TimeScale
+
+theorem corollary_predifferentiable_mean_value_consequences
+    (T : TimeScale) (f g : T.carrier → ℝ) (D : Set T.carrier)
+    (hf : IsPredifferentiableWithRegionOfDifferentiation T f D)
+    (hg : IsPredifferentiableWithRegionOfDifferentiation T g D) :
+    (∀ (r s : T.carrier) (U : Set T.carrier),
+      (r : ℝ) ≤ (s : ℝ) →
+      U = {t : T.carrier | (r : ℝ) ≤ (t : ℝ) ∧ (t : ℝ) ≤ (s : ℝ)} →
+      |f s - f r| ≤
+        sSup {a : ℝ | ∃ (t : T.carrier) (ht : t ∈ D),
+          t ∈ kappaStep T U ∧
+            a = |deltaDerivative T f t (hf.2.2.2.2 t ht)|} *
+          |(s : ℝ) - (r : ℝ)|) ∧
+    ((∀ (t : T.carrier) (ht : t ∈ D),
+        deltaDerivative T f t (hf.2.2.2.2 t ht) = 0) →
+      ∃ C : ℝ, ∀ t : T.carrier, f t = C) ∧
+    ((∀ (t : T.carrier) (ht : t ∈ D),
+        deltaDerivative T f t (hf.2.2.2.2 t ht) =
+          deltaDerivative T g t (hg.2.2.2.2 t ht)) →
+      ∃ C : ℝ, ∀ t : T.carrier, g t = f t + C) := by
+  sorry
+
+end TimeScale",6548,6813,0.01014
+unb-AryelKathleenDeAraujoSilva_thm_1_2_4,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+def IsRightScattered (T : TimeScale) (t : T.carrier) : Prop :=
+  (t : ℝ) < (T.sigma t : ℝ)
+
+def IsRightDense (T : TimeScale) (t : T.carrier) : Prop :=
+  T.sigma t = t
+
+noncomputable def mu (T : TimeScale) (t : T.carrier) : ℝ :=
+  (T.sigma t : ℝ) - (t : ℝ)
+
+theorem delta_derivative_properties (T : TimeScale) (f : T.carrier → ℝ)
+    (t : T.carrier) (ht : t ∈ kappa T) :
+    (IsDeltaDifferentiableAtSome T f t → ContinuousAt f t) ∧
+    (ContinuousAt f t → IsRightScattered T t →
+      IsDeltaDifferentiableAt T f t
+        ((f (T.sigma t) - f t) / mu T t)) ∧
+    (IsRightDense T t →
+      ((IsDeltaDifferentiableAtSome T f t) ↔
+        ∃ L : ℝ, Filter.Tendsto
+          (fun s : T.carrier => (f t - f s) / ((t : ℝ) - (s : ℝ)))
+          (nhdsWithin t ({t}ᶜ : Set T.carrier)) (nhds L)) ∧
+      (∀ (h : IsDeltaDifferentiableAtSome T f t) (L : ℝ),
+        Filter.Tendsto
+          (fun s : T.carrier => (f t - f s) / ((t : ℝ) - (s : ℝ)))
+          (nhdsWithin t ({t}ᶜ : Set T.carrier)) (nhds L) →
+        deltaDerivative T f t h = L)) ∧
+    (∀ L : ℝ, IsDeltaDifferentiableAt T f t L →
+      f (T.sigma t) = f t + mu T t * L) := by
+  sorry
+
+end TimeScale",14135,13552,0.0205
+unb-AryelKathleenDeAraujoSilva_thm_1_2_9,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+theorem deltaDerivative_power_and_inverse_power (T : TimeScale) (α : ℝ) (m : ℕ) :
+    (∀ t : T.carrier, t ∈ kappa T →
+      IsDeltaDifferentiableAt T (fun s => ((s : ℝ) - α) ^ m) t
+        (Finset.sum (Finset.range m)
+          (fun v => ((T.sigma t : ℝ) - α) ^ v * ((t : ℝ) - α) ^ (m - 1 - v)))) ∧
+    (∀ t : T.carrier, t ∈ kappa T →
+      ((t : ℝ) - α) * ((T.sigma t : ℝ) - α) ≠ 0 →
+      IsDeltaDifferentiableAt T (fun s => (((s : ℝ) - α) ^ m)⁻¹) t
+        (-(Finset.sum (Finset.range m)
+          (fun v => (1 : ℝ) /
+            (((T.sigma t : ℝ) - α) ^ (m - v) * ((t : ℝ) - α) ^ (v + 1)))))) := by
+  sorry
+
+end TimeScale",12223,11755,0.01777
+unb-AryelKathleenDeAraujoSilva_thm_1_3_10,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+theorem exists_antiderivative_of_rdContinuous
+    (T : TimeScale) (f : T.carrier → ℝ) (hf : IsRdContinuous T f) :
+    (∃ F : T.carrier → ℝ, IsAntiderivative T F f) ∧
+    (∀ t₀ : T.carrier,
+      ∃ (F : T.carrier → ℝ) (hF : IsPreAntiderivative T F f),
+        IsAntiderivative T (fun t : T.carrier => cauchyIntegral T f F hF t₀ t) f) := by
+  sorry
+
+end TimeScale",7579,2173,0.00488
+unb-AryelKathleenDeAraujoSilva_thm_1_3_12,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- If `f ∈ C_rd` and its delta derivative is nonnegative on `T^κ`, then `f` is
+nondecreasing on the time scale. -/
+theorem monotone_of_rdContinuous_deltaDerivative_nonneg
+    (T : TimeScale) (f : T.carrier → ℝ)
+    (hf : IsRdContinuous T f)
+    (hdiff : IsDeltaDifferentiableOnKappa T f)
+    (hderiv : ∀ (t : T.carrier) (ht : t ∈ kappa T),
+      0 ≤ deltaDerivative T f t (hdiff t ht)) :
+    ∀ (r s : T.carrier), (r : ℝ) ≤ (s : ℝ) → f r ≤ f s := by
+  sorry
+
+end TimeScale",7760,979,0.0035
+unb-AryelKathleenDeAraujoSilva_thm_1_3_11,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+theorem cauchy_integral_adjacent_points
+    (T : TimeScale) (f : T.carrier → ℝ) (F : T.carrier → ℝ)
+    (hF : IsPreAntiderivative T F f) (hf : IsRdContinuous T f)
+    (t : T.carrier) (hκ : t ∈ kappa T) :
+    cauchyIntegral T f F hF t (T.sigma t) = T.mu t * f t := by
+  sorry
+
+end TimeScale",7638,1567,0.00417
+unb-AryelKathleenDeAraujoSilva_thm_1_3_13,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Basic properties of the Cauchy delta integral: linearity, additivity of the
+domain of integration, integration by parts, and order/monotonicity properties. -/
+theorem cauchy_integral_properties
+    (T : TimeScale) (a b c : T.carrier) (α : ℝ)
+    (f g : T.carrier → ℝ)
+    (hf : IsRdContinuous T f) (hg : IsRdContinuous T g)
+    (F G : T.carrier → ℝ)
+    (hF : IsPreAntiderivative T F f)
+    (hG : IsPreAntiderivative T G g)
+    (H_add : T.carrier → ℝ)
+    (hH_add : IsPreAntiderivative T H_add (fun t : T.carrier => f t + g t))
+    (H_smul : T.carrier → ℝ)
+    (hH_smul : IsPreAntiderivative T H_smul (fun t : T.carrier => α * f t))
+    (hf_diff : IsDeltaDifferentiableOnKappa T f)
+    (hg_diff : IsDeltaDifferentiableOnKappa T g)
+    (H_v : T.carrier → ℝ)
+    (hH_v : IsPreAntiderivative T H_v
+      (fun t : T.carrier => f (T.sigma t) * deltaDerivativeTotal T g t))
+    (K_v : T.carrier → ℝ)
+    (hK_v : IsPreAntiderivative T K_v
+      (fun t : T.carrier => deltaDerivativeTotal T f t * g t))
+    (H_vi : T.carrier → ℝ)
+    (hH_vi : IsPreAntiderivative T H_vi
+      (fun t : T.carrier => f t * deltaDerivativeTotal T g t))
+    (K_vi : T.carrier → ℝ)
+    (hK_vi : IsPreAntiderivative T K_vi
+      (fun t : T.carrier => deltaDerivativeTotal T f t * g (T.sigma t))) :
+    (cauchyIntegral T (fun t : T.carrier => f t + g t) H_add hH_add a b =
+      cauchyIntegral T f F hF a b + cauchyIntegral T g G hG a b) ∧
+    (cauchyIntegral T (fun t : T.carrier => α * f t) H_smul hH_smul a b =
+      α * cauchyIntegral T f F hF a b) ∧
+    (cauchyIntegral T f F hF a b =
+      -cauchyIntegral T f F hF b a) ∧
+    (cauchyIntegral T f F hF a b =
+      cauchyIntegral T f F hF a c + cauchyIntegral T f F hF c b) ∧
+    (cauchyIntegral T
+        (fun t : T.carrier => f (T.sigma t) * deltaDerivativeTotal T g t)
+        H_v hH_v a b =
+      f b * g b - f a * g a -
+        cauchyIntegral T
+          (fun t : T.carrier => deltaDerivativeTotal T f t * g t)
+          K_v hK_v a b) ∧
+    (cauchyIntegral T
+        (fun t : T.carrier => f t * deltaDerivativeTotal T g t)
+        H_vi hH_vi a b =
+      f b * g b - f a * g a -
+        cauchyIntegral T
+          (fun t : T.carrier => deltaDerivativeTotal T f t * g (T.sigma t))
+          K_vi hK_vi a b) ∧
+    (cauchyIntegral T f F hF a a = 0) ∧
+    ((∀ t : T.carrier, (a : ℝ) ≤ (t : ℝ) → (t : ℝ) < (b : ℝ) →
+        |f t| ≤ g t) →
+      |cauchyIntegral T f F hF a b| ≤ cauchyIntegral T g G hG a b) ∧
+    ((∀ t : T.carrier, (a : ℝ) ≤ (t : ℝ) → (t : ℝ) < (b : ℝ) →
+        0 ≤ f t) →
+      0 ≤ cauchyIntegral T f F hF a b) := by
+  sorry
+
+end TimeScale",8391,4640,0.00809
+unb-AryelKathleenDeAraujoSilva_thm_1_4_2,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+theorem chain_rule (T : TimeScale) (f g : ℝ → ℝ)
+    (hf : ContDiff ℝ 1 f) (hg_cont : Continuous g)
+    (hg_diff : IsDeltaDifferentiableOnKappa T (fun s : T.carrier => g (s : ℝ))) :
+    ∀ (t : T.carrier) (ht : t ∈ kappa T),
+      ∃ c : ℝ, c ∈ Set.Icc (t : ℝ) (T.sigma t : ℝ) ∧
+        IsDeltaDifferentiableAt T (fun s : T.carrier => f (g (s : ℝ))) t
+          (deriv f (g c) *
+            deltaDerivative T (fun s : T.carrier => g (s : ℝ)) t (hg_diff t ht)) := by
+  sorry
+
+end TimeScale",11029,4381,0.00857
+unb-AryelKathleenDeAraujoSilva_thm_1_4_4,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- The integral form of the chain rule on a time scale: if `f` is continuously
+differentiable and `g` is delta differentiable, then `f ∘ g` is delta
+differentiable and
+`(f ∘ g)^Δ(t) = (∫_0^1 f'(g(t) + h μ(t) g^Δ(t)) dh) g^Δ(t)`. -/
+theorem chain_rule_integral_formula
+    (T : TimeScale) (g : T.carrier → ℝ) (f : ℝ → ℝ)
+    (hg : IsDeltaDifferentiableOnKappa T g)
+    (hf : ContDiff ℝ 1 f) :
+    ∀ (t : T.carrier) (ht : t ∈ kappa T),
+      IsDeltaDifferentiableAt T (fun s : T.carrier => f (g s)) t
+        ((∫ h in (0 : ℝ)..(1 : ℝ),
+          deriv f ((g t : ℝ) + h * T.mu t * deltaDerivative T g t (hg t ht))) *
+          deltaDerivative T g t (hg t ht)) := by
+  sorry
+
+end TimeScale",11227,3841,0.00798
+unb-AryelKathleenDeAraujoSilva_thm_1_4_6,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Chain rule for a strictly increasing change of time scale:
+if `ν : T → T̃` is strictly increasing, `T̃ = ν(T)`, and the delta derivatives
+`ν^Δ(t)` and `w^{T̃Δ}(ν(t))` exist for `t ∈ T^κ`, then
+`(w ∘ ν)^Δ(t) = w^{T̃Δ}(ν(t)) · ν^Δ(t)`. -/
+theorem chain_rule_strictly_increasing
+    (T Ttilde : TimeScale) (ν : T.carrier → Ttilde.carrier)
+    (w : Ttilde.carrier → ℝ)
+    (hν_range : Ttilde.carrier = Set.range (fun t : T.carrier => (ν t : ℝ)))
+    (hν_strict : StrictMono (fun t : T.carrier => (ν t : ℝ)))
+    (hν_diff : ∀ (t : T.carrier), t ∈ kappa T →
+      IsDeltaDifferentiableAtSome T (fun s : T.carrier => (ν s : ℝ)) t)
+    (hw_diff : ∀ (t : T.carrier), t ∈ kappa T →
+      IsDeltaDifferentiableAtSome Ttilde w (ν t)) :
+    ∀ (t : T.carrier) (ht : t ∈ kappa T),
+      IsDeltaDifferentiableAt T (fun s : T.carrier => w (ν s)) t
+        (deltaDerivative Ttilde w (ν t) (hw_diff t ht) *
+          deltaDerivative T (fun s : T.carrier => (ν s : ℝ)) t (hν_diff t ht)) := by
+  sorry
+
+end TimeScale",11423,6535,0.01127
+unb-AryelKathleenDeAraujoSilva_thm_1_4_9,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Substitution formula for the Cauchy delta integral: if `ν` is a strictly
+increasing map from `T` onto a time scale `Ttilde`, `ν` is delta differentiable
+with rd-continuous derivative, and `f` is rd-continuous on `T`, then
+`∫_a^b f(t) ν^Δ(t) Δt = ∫_{ν(a)}^{ν(b)} (f ∘ ν⁻¹)(s) Δ̃s`. -/
+theorem substitution_delta_integral
+    (T Ttilde : TimeScale) (ν : T.carrier → ℝ)
+    (νinv : Ttilde.carrier → T.carrier) (f : T.carrier → ℝ)
+    (hν_mono : StrictMono ν)
+    (hν_range : Ttilde.carrier = Set.range ν)
+    (hνinv : ∀ y : Ttilde.carrier, ν (νinv y) = (y : ℝ))
+    (hf : IsRdContinuous T f)
+    (hν_diff : IsDeltaDifferentiableOnKappa T (fun s : T.carrier => ν s))
+    (hν_rd : IsRdContinuous T
+      (deltaDerivativeTotal T (fun s : T.carrier => ν s)))
+    (a b : T.carrier)
+    (F : T.carrier → ℝ)
+    (hF : IsPreAntiderivative T F
+      (fun t : T.carrier => f t *
+        deltaDerivativeTotal T (fun s : T.carrier => ν s) t))
+    (G : Ttilde.carrier → ℝ)
+    (hG : IsPreAntiderivative Ttilde G
+      (fun y : Ttilde.carrier => f (νinv y))) :
+    cauchyIntegral T
+        (fun t : T.carrier => f t *
+          deltaDerivativeTotal T (fun s : T.carrier => ν s) t) F hF a b =
+      cauchyIntegral Ttilde
+        (fun y : Ttilde.carrier => f (νinv y)) G hG
+        ⟨ν a, by rw [hν_range]; exact ⟨a, rfl⟩⟩
+        ⟨ν b, by rw [hν_range]; exact ⟨b, rfl⟩⟩ := by
+  sorry
+
+end TimeScale",12132,3930,0.00836
+unb-AryelKathleenDeAraujoSilva_thm_1_5_9,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Uniqueness of solutions of a regressive first-order linear dynamic equation:
+if `y` is delta differentiable on `T^κ`, satisfies `y^{Δ}(t) = p(t) y(t)` for all
+`t ∈ T^κ`, and satisfies the initial condition `y(t₀) = 1`, then `y` agrees with
+the time scale exponential `e_p(·, t₀)`. -/
+theorem unique_solution_of_regressive_linear_dynamic_equation
+    (T : TimeScale) (E : FirstOrderLinearDynamicEquation T)
+    (hE : E.IsRegressive) (t0 : T.carrier) (y : T.carrier → ℝ)
+    (hy_diff : IsDeltaDifferentiableOnKappa T y)
+    (hy0 : y t0 = 1)
+    (hy : ∀ (t : T.carrier) (ht : t ∈ kappa T),
+      deltaDerivative T y t (hy_diff t ht) = E.p t * y t) :
+    ∀ t : T.carrier, y t = timeScaleExp T E.p t t0 := by
+  sorry
+
+end TimeScale",12226,647,0.00444
+unb-BrunoZabanSilva_thm_F,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace OneRootedMRegularTree
+
+/-- [BS10], Section 3.3: if `G^ω` is a self-similar group of orbit-type
+`(m₁, …, mₛ)`, then the wreath product `G^ω ≀_Y Z` with `Y = {1, …, s}` is
+transitive self-similar of degree `m₁ ⋯ mₛ · s²`. -/
+theorem selfSimilar_cartesianProduct_wreathProduct_cyclic_transitive_selfSimilar
+    {G : Type*} [Group G] (m : ℕ+)
+    (φ : RepresentationOfDegree m ((n : ℕ) → G))
+    (s : ℕ+) (orbitSize : Fin s.val → ℕ+)
+    (hφ_faith : IsFaithfulRepresentation φ)
+    (hφ_sc : IsStateClosedRepresentation φ)
+    (h_orbit : HasOrbitType m (representationImage φ) s orbitSize) :
+    ∃ ψ : RepresentationOfDegree (orbitTypeDegree s orbitSize * s)
+        (RegularWreathProduct ((n : ℕ) → G) (Multiplicative (ZMod s.val))),
+      IsFaithfulRepresentation ψ ∧
+      IsTransitiveRepresentation ψ ∧
+      IsStateClosedRepresentation ψ := by
+  sorry
+
+end OneRootedMRegularTree",97696,26168,0.06071
+unb-AryelKathleenDeAraujoSilva_thm_1_5_12,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Variation of constants for a regressive first-order linear nonhomogeneous
+dynamic equation `y^Δ = p(t) y + f(t)`: the solution of the initial value
+problem `y^Δ = p(t) y + f(t)`, `y(t₀) = y₀` is
+`y(t) = e_p(t, t₀) y₀ + ∫_{t₀}^t e_p(t, σ(τ)) f(τ) Δτ`. -/
+theorem variation_of_constants_formula_direct
+    (T : TimeScale) (E : FirstOrderLinearNonhomogeneousDynamicEquation T)
+    (hE : E.IsRegressive) (t0 : T.carrier) (y0 : ℝ)
+    (y : T.carrier → ℝ)
+    (hy0 : y t0 = y0)
+    (hy : ∀ t : T.carrier, t ∈ kappa T →
+      IsDeltaDifferentiableAt T y t (E.p t * y t + E.f t)) :
+    ∀ t : T.carrier,
+      ∀ (F : T.carrier → ℝ)
+        (hF : IsPreAntiderivative T F
+          (fun τ : T.carrier =>
+            timeScaleExp T E.p t (T.sigma τ) * E.f τ)),
+        y t = timeScaleExp T E.p t t0 * y0 +
+          cauchyIntegral T
+            (fun τ : T.carrier =>
+              timeScaleExp T E.p t (T.sigma τ) * E.f τ)
+            F hF t0 t := by
+  sorry
+
+end TimeScale",12244,1218,0.00513
+unb-AryelKathleenDeAraujoSilva_thm_1_5_3,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- The regressive functions form a group under the circle operations:
+for `p, q ∈ R`, we have `p ⊖ p = 0`, `⊖(⊖p) = p`, `p ⊖ q ∈ R`,
+`p ⊖ q = (p - q)/(1 + μq)`, `⊖(p ⊖ q) = q ⊖ p`, and
+`⊖(p ⊕ q) = (⊖p) ⊕ (⊖q)`. -/
+theorem regressive_group_properties (T : TimeScale) (p q : T.carrier → ℝ)
+    (hp : R_rd T p) (hq : R_rd T q) :
+    (circleMinus T p p = 0) ∧
+    (circleNeg T (circleNeg T p) = p) ∧
+    (R_rd T (circleMinus T p q)) ∧
+    (circleMinus T p q =
+      fun t : T.carrier => (p t - q t) / (1 + T.mu t * q t)) ∧
+    (circleNeg T (circleMinus T p q) = circleMinus T q p) ∧
+    (circleNeg T (circlePlus T p q) =
+      circlePlus T (circleNeg T p) (circleNeg T q)) := by
+  sorry
+
+end TimeScale",12369,4800,0.00947
+unb-AryelKathleenDeAraujoSilva_thm_1_5_11,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Variation of constants formula for the regressive nonhomogeneous linear
+dynamic equation `x^Δ = -p(t) x^σ + f(t)` on a time scale. -/
+theorem variation_of_constants_formula
+    (T : TimeScale) (E : FirstOrderLinearNonhomogeneousDynamicEquation T)
+    (hE : E.IsRegressive) (hf : IsRdContinuous T E.f)
+    (t0 : T.carrier) (x0 : ℝ)
+    (x : T.carrier → ℝ)
+    (hx0 : x t0 = x0)
+    (hx : ∀ t : T.carrier, t ∈ kappa T →
+      IsDeltaDifferentiableAt T x t
+        (- E.p t * x (T.sigma t) + E.f t)) :
+    ∀ t : T.carrier,
+      ∀ (H : T.carrier → ℝ)
+        (hH : IsPreAntiderivative T H
+          (fun τ : T.carrier =>
+            timeScaleExp T (circleNeg T E.p) t τ * E.f τ)),
+        x t = timeScaleExp T (circleNeg T E.p) t t0 * x0 +
+          cauchyIntegral T
+            (fun τ : T.carrier =>
+              timeScaleExp T (circleNeg T E.p) t τ * E.f τ)
+            H hH t0 t := by
+  sorry
+
+end TimeScale",12227,4898,0.00955
+unb-AryelKathleenDeAraujoSilva_lem_2_1_4,deepseek-flash,no_bundle,statement,lemma,success,success,"namespace TimeScale
+
+/-- Chain rule for an iterated shift `ν = σ^ω`: if `f` is delta differentiable
+at `ν(t)` with derivative `L`, then `f^ν = f ∘ ν` is delta differentiable at
+`t` with derivative `ν^Δ(t) · L`, where `ν^Δ(t) = μ(ν(t)) / μ(t)`. -/
+theorem iteratedShiftComp_delta_derivative_chain_rule
+    (T : TimeScale) (ω : ℕ) (f : T.carrier → ℝ)
+    (t : T.carrier) (ht : t ∈ kappa T) (L : ℝ)
+    (hf : IsDeltaDifferentiableAt T f (iteratedShift T ω t) L) :
+    IsDeltaDifferentiableAt T (iteratedShiftComp T ω f) t
+      ((T.mu (iteratedShift T ω t) / T.mu t) * L) := by
+  sorry
+
+end TimeScale",24530,2846,0.01077
+unb-AryelKathleenDeAraujoSilva_lem_2_1_3,deepseek-flash,no_bundle,statement,lemma,success,success,"namespace TimeScale
+
+/-- For the iterated shift `ν = σ^ω`, the delta derivative of `ν` at
+`t ∈ T^κ` is `μ(ν(t)) / μ(t)`. -/
+theorem iteratedShift_delta_derivative
+    (T : TimeScale) (ω : ℕ) :
+    ∀ (t : T.carrier) (ht : t ∈ kappa T),
+      IsDeltaDifferentiableAt T
+        (fun s : T.carrier => (iteratedShift T ω s : ℝ)) t
+        (T.mu (iteratedShift T ω t) / T.mu t) := by
+  sorry
+
+end TimeScale",12027,4701,0.00925
+unb-AryelKathleenDeAraujoSilva_lem_2_1_11,deepseek-flash,no_bundle,statement,lemma,success,success,"namespace TimeScale
+
+/-- Lemma (See [8, Lemma 3.9]): if `f` is regressive and rd-continuous and
+`ν = σ^ω` is an iterated shift, then for
+`h(t) = e_f(ν(t), t)` one has
+`h^Δ(t) = ((ν^Δ f^ν) ⊖ f)(t) h(t)`, and moreover
+`e_f(ν(t), t) = e_f(ν(t₀), t₀) e_{ν^Δ f^ν}(t, t₀) / e_f(t, t₀)`. -/
+theorem iteratedShift_exponential_deltaDerivative_and_quotient
+    (T : TimeScale) (ω : ℕ) (f : T.carrier → ℝ) (hf : f ∈ R_rd T)
+    (t0 : T.carrier) :
+    (∀ (t : T.carrier) (ht : t ∈ kappa T),
+      IsDeltaDifferentiableAt T
+        (fun s : T.carrier => timeScaleExp T f (iteratedShift T ω s) s)
+        t
+        (circleMinus T
+          (fun s : T.carrier =>
+            (T.mu (iteratedShift T ω s) / T.mu s) *
+              f (iteratedShift T ω s))
+          f t *
+          timeScaleExp T f (iteratedShift T ω t) t)) ∧
+    (∀ t : T.carrier,
+      timeScaleExp T f (iteratedShift T ω t) t =
+        timeScaleExp T f (iteratedShift T ω t0) t0 *
+          (timeScaleExp T
+            (fun s : T.carrier =>
+              (T.mu (iteratedShift T ω s) / T.mu s) *
+                f (iteratedShift T ω s))
+            t t0 /
+            timeScaleExp T f t t0)) := by
+  sorry
+
+end TimeScale",12255,2288,0.00642
+unb-AryelKathleenDeAraujoSilva_lem_2_1_10,deepseek-flash,no_bundle,statement,lemma,success,success,"namespace TimeScale
+
+/-- Lemma (See [8, Lemma 3.8]): for the iterated shift `ν = σ^ω`, if
+`F_ν(t) = ∫_t^{ν(t)} f(τ) Δτ`, then
+`F_ν^Δ(t) = ν^Δ(t) f(ν(t)) - f(t)`. -/
+theorem iteratedShift_integral_deltaDerivative
+    (T : TimeScale) (ω : ℕ) (f : T.carrier → ℝ)
+    (F : T.carrier → ℝ) (hF : IsPreAntiderivative T F f)
+    (t : T.carrier) (ht : t ∈ kappa T) :
+    IsDeltaDifferentiableAt T
+      (fun s : T.carrier =>
+        cauchyIntegral T f F hF s (iteratedShift T ω s))
+      t
+      ((T.mu (iteratedShift T ω t) / T.mu t) *
+        iteratedShiftComp T ω f t - f t) := by
+  sorry
+
+end TimeScale",12149,3767,0.00817
+unb-AryelKathleenDeAraujoSilva_lem_2_1_5,deepseek-flash,no_bundle,statement,lemma,success,success,"namespace TimeScale
+
+/-- Lemma (See [8, Lemma 3.3]): for the iterated shift `ν = σ^ω`, the second
+delta derivative is
+`ν^{ΔΔ}(t) = ν^Δ(t) * (σ^{Δν}(t) - σ^Δ(t)) / μ^σ(t)`, where
+`ν^Δ(t) = μ(ν(t)) / μ(t)` and `σ^{Δν}(t) = σ^Δ(ν(t))`. -/
+theorem iteratedShift_second_deltaDerivative
+    (T : TimeScale) (ω : ℕ) (t : T.carrier) (ht : t ∈ kappa T) :
+    IsDeltaDifferentiableAt T
+      (fun s : T.carrier => T.mu (iteratedShift T ω s) / T.mu s)
+      t
+      ((T.mu (iteratedShift T ω t) / T.mu t) *
+        ((deltaDerivativeTotal T (fun s : T.carrier => (T.sigma s : ℝ))
+            (iteratedShift T ω t) -
+          deltaDerivativeTotal T (fun s : T.carrier => (T.sigma s : ℝ)) t) /
+          T.mu (T.sigma t))) := by
+  sorry
+
+end TimeScale",24729,5640,0.01419
+unb-AryelKathleenDeAraujoSilva_lem_2_1_12,deepseek-flash,no_bundle,statement,lemma,success,success,"namespace TimeScale
+
+/-- Lemma (See [8, Lemma 3.10]): for a regressive rd-continuous function `f` and
+the iterated shift `ν = σ^ω`, one has
+`e_f(ν(t), ν(s)) = e_{ν^Δ f^ν}(t, s)` for all `s, t`. -/
+theorem iteratedShift_exponential_comp
+    (T : TimeScale) (ω : ℕ) (f : T.carrier → ℝ)
+    (hf : f ∈ R_rd T) :
+    ∀ s t : T.carrier,
+      timeScaleExp T f (iteratedShift T ω t) (iteratedShift T ω s) =
+        timeScaleExp T
+          (fun τ : T.carrier =>
+            (T.mu (iteratedShift T ω τ) / T.mu τ) *
+              iteratedShiftComp T ω f τ)
+          t s := by
+  sorry
+
+end TimeScale",12189,627,0.00441
+unb-AryelKathleenDeAraujoSilva_lem_2_2_5,deepseek-flash,no_bundle,statement,lemma,success,success,"namespace TimeScale
+
+/-- Lemma (See [8, Lemma 4.6]):
+We have \(\mathcal{P}_{\omega} \subset \mathcal{P}_{2 \omega}\). -/
+theorem omegaPeriodicFunctions_subset_double
+    (T : TimeScale) (ω : ℕ) :
+    omegaPeriodicFunctions T ω ⊆ omegaPeriodicFunctions T (2 * ω) := by
+  sorry
+
+end TimeScale",12161,582,0.00435
+unb-AryelKathleenDeAraujoSilva_thm_2_2_7,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Theorem (See [8, Theorem 4.8]): if `p` is `ω`-periodic, then
+`∫_{ν(s)}^{ν(t)} p(τ) Δτ = ∫_s^t p(τ) Δτ` for all `s, t`. -/
+theorem omegaPeriodic_integral_iteratedShift_endpoints
+    (T : TimeScale) (ω : ℕ) (p : T.carrier → ℝ)
+    (hp : p ∈ omegaPeriodicFunctions T ω)
+    (F : T.carrier → ℝ) (hF : IsPreAntiderivative T F p) :
+    ∀ s t : T.carrier,
+      cauchyIntegral T p F hF (iteratedShift T ω s) (iteratedShift T ω t) =
+        cauchyIntegral T p F hF s t := by
+  sorry
+
+end TimeScale",12179,336,0.00406
+unb-AryelKathleenDeAraujoSilva_thm_2_2_6,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Theorem (See [8, Theorem 4.7]): if `p` is `ω`-periodic, then the integral
+`∫_t^{ν(t)} p(τ) Δτ` is independent of `t`, where `ν = σ^ω`. -/
+theorem omegaPeriodic_integral_independent
+    (T : TimeScale) (ω : ℕ) (p : T.carrier → ℝ)
+    (hp : p ∈ omegaPeriodicFunctions T ω)
+    (F : T.carrier → ℝ) (hF : IsPreAntiderivative T F p) :
+    ∀ t s : T.carrier,
+      cauchyIntegral T p F hF t (iteratedShift T ω t) =
+        cauchyIntegral T p F hF s (iteratedShift T ω s) := by
+  sorry
+
+end TimeScale",12168,787,0.00459
+unb-AryelKathleenDeAraujoSilva_thm_2_2_8,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Theorem (See [8, Theorem 4.9]): if `p` is `ω`-periodic and regressive
+rd-continuous, then `e_p(ν(t), t)` is independent of `t`, and
+`e_p(ν(t), ν(s)) = e_p(t, s)` for all `s, t`. -/
+theorem omegaPeriodic_exponential_iteratedShift_properties
+    (T : TimeScale) (ω : ℕ) (p : T.carrier → ℝ)
+    (hp : p ∈ omegaPeriodicFunctions T ω) (hpR : p ∈ R_rd T) :
+    (∀ t s : T.carrier,
+      timeScaleExp T p (iteratedShift T ω t) t =
+        timeScaleExp T p (iteratedShift T ω s) s) ∧
+    (∀ s t : T.carrier,
+      timeScaleExp T p (iteratedShift T ω t) (iteratedShift T ω s) =
+        timeScaleExp T p t s) := by
+  sorry
+
+end TimeScale",12178,833,0.00465
+unb-AryelKathleenDeAraujoSilva_thm_2_3_1,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Theorem (See [8, Theorem 5.1]): a function `f : T → ℝ` is `1`-periodic if
+and only if there exists a constant `c ∈ ℝ` such that
+`f(t) = c / μ(t)` for all `t ∈ T`. -/
+theorem one_periodic_iff_exists_const_div_mu
+    (T : TimeScale) (f : T.carrier → ℝ) :
+    IsOmegaPeriodic T 1 f ↔
+      ∃ c : ℝ, ∀ t : T.carrier, f t = c / T.mu t := by
+  sorry
+
+end TimeScale",12133,1360,0.00527
+unb-AryelKathleenDeAraujoSilva_cor_2_3_7,deepseek-flash,no_bundle,statement,corollary,success,success,"namespace TimeScale
+
+/-- Corollary (See [8, Corollary 5.8]): if `p` is `ω`-periodic and regressive
+rd-continuous, then `⊖p` is again `ω`-periodic and regressive rd-continuous.
+If `p, q` are both `ω`-periodic and regressive rd-continuous, then `p ⊕ q` is
+again `ω`-periodic and regressive rd-continuous. -/
+theorem omegaPeriodic_regressive_circleNeg_and_circlePlus
+    (T : TimeScale) (ω : ℕ) (p q : T.carrier → ℝ)
+    (hp : p ∈ omegaPeriodicFunctions T ω ∩ R_rd T)
+    (hq : q ∈ omegaPeriodicFunctions T ω ∩ R_rd T) :
+    circleNeg T p ∈ omegaPeriodicFunctions T ω ∩ R_rd T ∧
+      circlePlus T p q ∈ omegaPeriodicFunctions T ω ∩ R_rd T := by
+  sorry
+
+end TimeScale",12135,1000,0.00484
+unb-AryelKathleenDeAraujoSilva_thm_2_3_5,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Theorem (See [8, Theorem 5.6]): if `p` and `q` are `ω`-periodic and
+`α, β ∈ ℝ`, then `α p + β q` and `μ p q` are `ω`-periodic. Moreover, if
+`α + μ(t) q(t) ≠ 0` for all `t`, then `p / (α + μ p)` is `ω`-periodic. -/
+theorem omegaPeriodicFunctions_add_smul_mu_mul_and_div
+    (T : TimeScale) (ω : ℕ) (p q : T.carrier → ℝ) (α β : ℝ)
+    (hp : p ∈ omegaPeriodicFunctions T ω)
+    (hq : q ∈ omegaPeriodicFunctions T ω) :
+    (fun t : T.carrier => α * p t + β * q t) ∈ omegaPeriodicFunctions T ω ∧
+    (fun t : T.carrier => T.mu t * p t * q t) ∈ omegaPeriodicFunctions T ω ∧
+    ((∀ t : T.carrier, α + T.mu t * q t ≠ 0) →
+      (fun t : T.carrier => p t / (α + T.mu t * p t)) ∈
+        omegaPeriodicFunctions T ω) := by
+  sorry
+
+end TimeScale",12161,2800,0.00701
+unb-AryelKathleenDeAraujoSilva_thm_2_4_1,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Theorem (See [8, Theorem 6.1]): if `a` is regressive and rd-continuous and
+the homogeneous linear dynamic equation `x^Δ = a(t) x` has a nontrivial
+`ω`-periodic solution, then `(a + 1/μ) σ^Δ` is `ω`-periodic. -/
+theorem omegaPeriodic_nontrivial_solution_implies_circlePlus_inv_mu_sigma_derivative_periodic
+    (T : TimeScale) (ω : ℕ) (a : T.carrier → ℝ)
+    (ha : a ∈ R_rd T) :
+    (∃ x : T.carrier → ℝ,
+      (∃ t : T.carrier, x t ≠ 0) ∧
+        x ∈ omegaPeriodicFunctions T ω ∧
+        (∀ t : T.carrier, t ∈ kappa T →
+          IsDeltaDifferentiableAt T x t (a t * x t))) →
+      (fun t : T.carrier =>
+        (a t + 1 / T.mu t) *
+          deltaDerivativeTotal T (fun s : T.carrier => (T.sigma s : ℝ)) t) ∈
+        omegaPeriodicFunctions T ω := by
+  sorry
+
+end TimeScale",24812,3562,0.01172
+unb-AryelKathleenDeAraujoSilva_thm_1_3_14,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+theorem cauchy_integral_computation
+    (T : TimeScale) (f : T.carrier → ℝ) (hf : IsRdContinuous T f)
+    (a b : T.carrier) (F : T.carrier → ℝ) (hF : IsPreAntiderivative T F f) :
+    (∀ (hT : T.carrier = Set.univ),
+      cauchyIntegral T f F hF a b =
+        intervalIntegral (fun x : ℝ => f ⟨x, hT.symm ▸ Set.mem_univ x⟩)
+          (a : ℝ) (b : ℝ) MeasureTheory.volume) ∧
+    ((a : ℝ) < (b : ℝ) →
+      (∀ t : T.carrier, (a : ℝ) ≤ (t : ℝ) ∧ (t : ℝ) ≤ (b : ℝ) →
+        ∃ ε : ℝ, 0 < ε ∧ ∀ s : T.carrier,
+          (a : ℝ) ≤ (s : ℝ) ∧ (s : ℝ) ≤ (b : ℝ) →
+          |(s : ℝ) - (t : ℝ)| < ε → s = t) →
+      ∃ S : Finset T.carrier,
+        (∀ t : T.carrier, t ∈ S ↔ (a : ℝ) ≤ (t : ℝ) ∧ (t : ℝ) < (b : ℝ)) ∧
+        cauchyIntegral T f F hF a b =
+          Finset.sum S (fun t : T.carrier => T.mu t * f t)) ∧
+    ((a : ℝ) = (b : ℝ) → cauchyIntegral T f F hF a b = 0) ∧
+    ((b : ℝ) < (a : ℝ) →
+      (∀ t : T.carrier, (b : ℝ) ≤ (t : ℝ) ∧ (t : ℝ) ≤ (a : ℝ) →
+        ∃ ε : ℝ, 0 < ε ∧ ∀ s : T.carrier,
+          (b : ℝ) ≤ (s : ℝ) ∧ (s : ℝ) ≤ (a : ℝ) →
+          |(s : ℝ) - (t : ℝ)| < ε → s = t) →
+      ∃ S : Finset T.carrier,
+        (∀ t : T.carrier, t ∈ S ↔ (b : ℝ) ≤ (t : ℝ) ∧ (t : ℝ) < (a : ℝ)) ∧
+        cauchyIntegral T f F hF a b =
+          - Finset.sum S (fun t : T.carrier => T.mu t * f t)) ∧
+    (∀ (h : ℝ) (hh : 0 < h)
+       (hT : T.carrier = {x : ℝ | ∃ k : ℤ, x = h * (k : ℝ)}),
+      ∃ ma mb : ℤ, (a : ℝ) = h * (ma : ℝ) ∧ (b : ℝ) = h * (mb : ℝ) ∧
+      ((a : ℝ) < (b : ℝ) →
+        cauchyIntegral T f F hF a b =
+          Finset.sum (Finset.Ico ma mb)
+            (fun k : ℤ => f ⟨h * (k : ℝ), hT.symm ▸ ⟨k, rfl⟩⟩)) ∧
+      ((a : ℝ) = (b : ℝ) → cauchyIntegral T f F hF a b = 0) ∧
+      ((b : ℝ) < (a : ℝ) →
+        cauchyIntegral T f F hF a b =
+          - Finset.sum (Finset.Ico mb ma)
+            (fun k : ℤ => f ⟨h * (k : ℝ), hT.symm ▸ ⟨k, rfl⟩⟩))) ∧
+    (∀ (hT : T.carrier = {x : ℝ | ∃ k : ℤ, x = (k : ℝ)}),
+      ∃ ma mb : ℤ, (a : ℝ) = (ma : ℝ) ∧ (b : ℝ) = (mb : ℝ) ∧
+      ((a : ℝ) < (b : ℝ) →
+        cauchyIntegral T f F hF a b =
+          Finset.sum (Finset.Ico ma mb)
+            (fun k : ℤ => f ⟨(k : ℝ), hT.symm ▸ ⟨k, rfl⟩⟩)) ∧
+      ((a : ℝ) = (b : ℝ) → cauchyIntegral T f F hF a b = 0) ∧
+      ((b : ℝ) < (a : ℝ) →
+        cauchyIntegral T f F hF a b =
+          - Finset.sum (Finset.Ico mb ma)
+            (fun k : ℤ => f ⟨(k : ℝ), hT.symm ▸ ⟨k, rfl⟩⟩))) := by
+  sorry
+
+end TimeScale",81903,39614,0.07211
+unb-AryelKathleenDeAraujoSilva_lem_3_1_1,deepseek-flash,no_bundle,statement,lemma,success,success,"namespace TimeScale
+
+/-- If `B` is an `ω`-periodic and regressive matrix-valued function on a time
+scale `T`, then `e_B(t, s) = e_B(ν(t), ν(s))` for all `t, s`, where
+`ν = σ^ω` is the iterated shift. -/
+theorem matrixExponential_omegaPeriodic_iteratedShift
+    (T : TimeScale) {n : Type*} [Fintype n] [DecidableEq n]
+    (B : T.carrier → Matrix n n ℝ) (ω : ℕ)
+    (hB : B ∈ R_rd_matrix T n)
+    (hBper : ∀ i j : n, IsOmegaPeriodic T ω (fun t : T.carrier => B t i j)) :
+    ∀ t s : T.carrier,
+      matrixExponential T B hB t s =
+        matrixExponential T B hB (iteratedShift T ω t) (iteratedShift T ω s) := by
+  sorry
+
+end TimeScale",12110,2394,0.00651
+unb-AryelKathleenDeAraujoSilva_thm_3_1_2,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- For any nonsingular constant matrix `C`, there exists an `ω`-periodic
+regressive matrix-valued function `B` whose matrix exponential from `t₀` to
+`ν(t₀) = σ^ω(t₀)` equals `C`. -/
+theorem exists_omegaPeriodic_matrixExponential_eq_const
+    (T : TimeScale) {k : Type*} [Fintype k] [DecidableEq k]
+    (t0 : T.carrier) (ω : ℕ) (C : Matrix k k ℝ)
+    (hC : Matrix.det C ≠ 0) :
+    ∃ B : T.carrier → Matrix k k ℝ,
+      ∃ hB : B ∈ R_rd_matrix T k,
+        (∀ i j : k, IsOmegaPeriodic T ω (fun t : T.carrier => B t i j)) ∧
+          matrixExponential T B hB (iteratedShift T ω t0) t0 = C := by
+  sorry
+
+end TimeScale",12131,988,0.00482
+unb-AryelKathleenDeAraujoSilva_lem_2_4_2,deepseek-flash,no_bundle,statement,lemma,success,success,"namespace TimeScale
+
+/-- Lemma (See [8, Lemma 6.2]): if `a` is regressive and rd-continuous, then
+`(a + 1/μ) σ^Δ` is `ω`-periodic if and only if the second-order identity
+`ν^{ΔΔ} + ν^Δ ν^{Δσ} a^ν = ν^Δ a` holds, and this is also equivalent to
+`(ν^Δ a^ν) ⊖ a = -ν^{ΔΔ}/ν^{Δσ}`. -/
+theorem periodic_condition_iff_iteratedShift_second_derivative_identities
+    (T : TimeScale) (ω : ℕ) (a : T.carrier → ℝ)
+    (ha : a ∈ R_rd T) :
+    let ν : T.carrier → ℝ := fun t => (iteratedShift T ω t : ℝ)
+    let νΔ : T.carrier → ℝ := deltaDerivativeTotal T ν
+    let νΔΔ : T.carrier → ℝ := deltaDerivativeTotal T νΔ
+    (IsOmegaPeriodic T ω
+        (fun t : T.carrier =>
+          (a t + 1 / T.mu t) * (T.mu (T.sigma t) / T.mu t)) ↔
+      ∀ t : T.carrier, t ∈ kappa T →
+        νΔΔ t + νΔ t * νΔ (T.sigma t) * iteratedShiftComp T ω a t =
+          νΔ t * a t) ∧
+    (IsOmegaPeriodic T ω
+        (fun t : T.carrier =>
+          (a t + 1 / T.mu t) * (T.mu (T.sigma t) / T.mu t)) ↔
+      ∀ t : T.carrier, t ∈ kappa T →
+        circleMinus T
+          (fun τ : T.carrier => νΔ τ * iteratedShiftComp T ω a τ) a t =
+          - (νΔΔ t) / (νΔ (T.sigma t))) := by
+  sorry
+
+end TimeScale",27323,9946,0.02013
+unb-AryelKathleenDeAraujoSilva_thm_2_4_3,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Theorem (See [8, Theorem 6.3]): Let `a ∈ R` and assume the periodicity
+condition `(a + 1/μ) σ^Δ ∈ P_ω`. For `t₀ : T`, the exponential satisfies
+`e_a(ν(t), t) = e_a(ν(t₀), t₀) · ν^Δ(t₀) / ν^Δ(t)` for all `t`, and
+`e_a(ν(t), ν(s)) = e_a(t, s) · ν^Δ(s) / ν^Δ(t)` for all `s, t`, where
+`ν = σ^ω` and `ν^Δ(t) = μ(ν(t)) / μ(t)`. -/
+theorem timeScaleExp_iteratedShift_ratio_formula
+    (T : TimeScale) (ω : ℕ) (a : T.carrier → ℝ)
+    (ha : a ∈ R_rd T)
+    (hper : (fun t : T.carrier =>
+      (a t + 1 / T.mu t) * (T.mu (T.sigma t) / T.mu t)) ∈
+        omegaPeriodicFunctions T ω)
+    (t0 : T.carrier) :
+    let νΔ : T.carrier → ℝ :=
+      fun t => T.mu (iteratedShift T ω t) / T.mu t
+    (∀ t : T.carrier,
+      timeScaleExp T a (iteratedShift T ω t) t =
+        timeScaleExp T a (iteratedShift T ω t0) t0 *
+          (νΔ t0 / νΔ t)) ∧
+    (∀ s t : T.carrier,
+      timeScaleExp T a (iteratedShift T ω t) (iteratedShift T ω s) =
+        timeScaleExp T a t s * (νΔ s / νΔ t)) := by
+  sorry
+
+end TimeScale",12373,10872,0.01676
+unb-AryelKathleenDeAraujoSilva_lem_3_2_1,deepseek-flash,no_bundle,statement,lemma,success,success,"namespace TimeScale
+
+/-- Lemma (Section 3.2, Floquet theory): Let `t₀ ∈ T`, and suppose
+`x : T → ℝⁿ` is a solution of the homogeneous linear dynamic system
+`x^Δ = A(t)x` satisfying the initial condition
+`x(t₀) = ν^Δ(t₀) x(ν(t₀))`, where `ν = σ^ω`.
+If the monodromy condition `ν^Δ(t₀) e_A(ν(t₀), t₀) = I` holds,
+then every component of `x` is `ω`-periodic. -/
+theorem periodic_solution_of_initial_condition_and_monodromy
+    (T : TimeScale) (ω : ℕ) {n : Type*} [Fintype n] [DecidableEq n]
+    (A : T.carrier → Matrix n n ℝ) (hA : A ∈ R_rd_matrix T n)
+    (t0 : T.carrier) (x : T.carrier → n → ℝ)
+    (hx : ∀ t : T.carrier, t ∈ kappa T → ∀ i : n,
+      IsDeltaDifferentiableAt T (fun s : T.carrier => x s i) t
+        (∑ j : n, A t i j * x t j))
+    (hx0 : ∀ i : n,
+      x t0 i =
+        (T.mu (iteratedShift T ω t0) / T.mu t0) *
+          x (iteratedShift T ω t0) i)
+    (hmonodromy :
+      (T.mu (iteratedShift T ω t0) / T.mu t0) •
+          matrixExponential T A hA (iteratedShift T ω t0) t0 =
+        (1 : Matrix n n ℝ)) :
+    ∀ i : n, IsOmegaPeriodic T ω (fun t : T.carrier => x t i) := by
+  sorry
+
+end TimeScale",12134,5923,0.01075
+unb-AryelKathleenDeAraujoSilva_thm_3_2_3,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Suppose `Φ`, `P`, and `B` are as in Theorem 3.2.2. Then a vector function `x`
+solves the homogeneous linear dynamic equation `x^Δ(t) = A(t)x(t)` if and only
+if `y(t) = P^{-1}(t)x(t)` solves `y^Δ(t) = B(t)y(t)`. -/
+theorem floquet_solution_transform_iff
+    (T : TimeScale) (ω : ℕ) {n : Type*} [Fintype n] [DecidableEq n]
+    (A Φ : T.carrier → Matrix n n ℝ)
+    (hA : A ∈ R_rd_matrix T n)
+    (hAper : ∀ i j : n, IsOmegaPeriodic T ω (fun t : T.carrier => A t i j))
+    (hΦ : IsMatrixDeltaDifferentiableOnKappa T Φ)
+    (hΦsol : ∀ (t : T.carrier) (ht : t ∈ kappa T),
+      matrixDeltaDerivative T Φ hΦ t ht = A t * Φ t)
+    (hΦinv : ∀ t : T.carrier, IsUnit (Φ t))
+    (t0 : T.carrier)
+    (B : T.carrier → Matrix n n ℝ)
+    (hB : B ∈ R_rd_matrix T n)
+    (hBper : ∀ i j : n, IsOmegaPeriodic T ω (fun t : T.carrier => B t i j))
+    (P : T.carrier → Matrix n n ℝ)
+    (hPper : ∀ i j : n, IsOmegaPeriodic T ω (fun t : T.carrier => P t i j))
+    (hfactor : ∀ t : T.carrier,
+      Φ t = P t * matrixExponential T B hB t t0)
+    (x : T.carrier → n → ℝ) :
+    let y : T.carrier → n → ℝ :=
+      fun t => Matrix.mulVec ((P t)⁻¹) (x t)
+    ((∀ (t : T.carrier) (ht : t ∈ kappa T) (i : n),
+        IsDeltaDifferentiableAt T (fun s : T.carrier => x s i) t
+          (∑ j : n, A t i j * x t j)) ↔
+      (∀ (t : T.carrier) (ht : t ∈ kappa T) (i : n),
+        IsDeltaDifferentiableAt T (fun s : T.carrier => y s i) t
+          (∑ j : n, B t i j * y t j))) := by
+  sorry
+
+end TimeScale",26680,4697,0.01364
+unb-AryelKathleenDeAraujoSilva_thm_3_2_2,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Floquet theory: if `Φ` is a fundamental matrix for the regressive,
+`ω`-periodic matrix equation `x^Δ(t) = A(t)x(t)`, then
+`Ψ(t) = ν^Δ(t) Φ(ν(t))` is again a fundamental matrix for the same equation.
+Moreover, `Φ` admits a Floquet factorization
+`Φ(t) = P(t) e_B(t, t₀)`, where `B` is regressive and `P` is `ω`-periodic. -/
+theorem floquet_fundamental_matrix_shift_and_factorization
+    (T : TimeScale) (ω : ℕ) {n : Type*} [Fintype n] [DecidableEq n]
+    (A Φ : T.carrier → Matrix n n ℝ)
+    (hA : A ∈ R_rd_matrix T n)
+    (hAper : ∀ i j : n, IsOmegaPeriodic T ω (fun t : T.carrier => A t i j))
+    (hΦ : IsMatrixDeltaDifferentiableOnKappa T Φ)
+    (hΦsol : ∀ (t : T.carrier) (ht : t ∈ kappa T),
+      matrixDeltaDerivative T Φ hΦ t ht = A t * Φ t)
+    (hΦinv : ∀ t : T.carrier, IsUnit (Φ t))
+    (t0 : T.carrier) :
+    let Ψ : T.carrier → Matrix n n ℝ :=
+      fun t => (T.mu (iteratedShift T ω t) / T.mu t) • Φ (iteratedShift T ω t)
+    (∃ hΨ : IsMatrixDeltaDifferentiableOnKappa T Ψ,
+      (∀ (t : T.carrier) (ht : t ∈ kappa T),
+        matrixDeltaDerivative T Ψ hΨ t ht = A t * Ψ t) ∧
+      (∀ t : T.carrier, IsUnit (Ψ t))) ∧
+    ∃ B : T.carrier → Matrix n n ℝ,
+      ∃ hB : B ∈ R_rd_matrix T n,
+        ∃ P : T.carrier → Matrix n n ℝ,
+          (∀ i j : n, IsOmegaPeriodic T ω (fun t : T.carrier => P t i j)) ∧
+            ∀ t : T.carrier,
+              Φ t = P t * matrixExponential T B hB t t0 := by
+  sorry
+
+end TimeScale",27039,6421,0.01582
+unb-AryelKathleenDeAraujoSilva_thm_3_2_7,deepseek-flash,no_bundle,statement,theorem,success,success,"namespace TimeScale
+
+/-- Theorem: `μ₀` is a Floquet multiplier of `x^Δ(t) = A(t) x(t)` if and only if
+there exists a nontrivial solution `x` of that equation satisfying
+`ν^Δ(t) x(ν(t)) = μ₀ x(t)` for all `t ∈ T`, where `ν = σ^ω` and
+`ν^Δ(t) = μ(ν(t)) / μ(t)`. -/
+theorem floquetMultiplier_iff_exists_solution
+    (T : TimeScale) (ω : ℕ) {n : Type*} [Fintype n] [DecidableEq n]
+    (A Φ : T.carrier → Matrix n n ℝ)
+    (hA : A ∈ R_rd_matrix T n)
+    (hAper : ∀ i j : n, IsOmegaPeriodic T ω (fun t : T.carrier => A t i j))
+    (hΦ : IsMatrixDeltaDifferentiableOnKappa T Φ)
+    (hΦsol : ∀ (t : T.carrier) (ht : t ∈ kappa T),
+      matrixDeltaDerivative T Φ hΦ t ht = A t * Φ t)
+    (hΦinv : ∀ t : T.carrier, IsUnit (Φ t))
+    (t0 : T.carrier) (μ0 : ℂ) :
+    μ0 ∈ floquetMultipliers T ω Φ t0 ↔
+      ∃ x : T.carrier → n → ℂ,
+        (∃ t : T.carrier, x t ≠ 0) ∧
+        (∀ t : T.carrier, t ∈ kappa T → ∀ i : n,
+          IsDeltaDifferentiableAt T (fun s : T.carrier => (x s i).re) t
+            (∑ j : n, A t i j * (x t j).re)) ∧
+        (∀ t : T.carrier, t ∈ kappa T → ∀ i : n,
+          IsDeltaDifferentiableAt T (fun s : T.carrier => (x s i).im) t
+            (∑ j : n, A t i j * (x t j).im)) ∧
+        (∀ t : T.carrier,
+          (T.mu (iteratedShift T ω t) / T.mu t) • x (iteratedShift T ω t) =
+            μ0 • x t) := by
+  sorry
+
+end TimeScale",12314,6694,0.01173
+arx2611.14162_lem_8,deepseek-flash,no_bundle,statement,lemma,success,success,"theorem quadratic_permutation_j_zero_or_positive_coefficient
+    (p m r : ℕ) [Fact (Nat.Prime p)]
+    (hm : 1 ≤ m) (hqodd : Odd (p ^ m)) (hr : 1 ≤ r)
+    (a : GaloisField p (2 * m)) (ha : a ≠ 0) :
+    let q := p ^ m
+    let h := (q + 1) / 2
+    let s : GaloisField p (2 * m) := (-a) ^ h
+    let j : ℤ := ((r : ℤ) - 2) % (h : ℤ)
+    let F : GaloisField p (2 * m) → GaloisField p (2 * m) :=
+      fun x => x ^ r * (x ^ (2 * (q - 1)) + a)
+    Function.Bijective F → s ^ 2 ≠ 1 →
+      (j = 0 → s ^ 2 = -1) ∧
+      (0 < j → j < (h : ℤ) →
+        ((2 * j + 1 : ℤ) : GaloisField p (2 * m)) * s ^ 2 - s -
+          ((2 * j - 2 : ℤ) : GaloisField p (2 * m)) = 0) := by
+  sorry",3538,3274,0.00499
+arx2611.14162_lem_6,deepseek-flash,no_bundle,statement,lemma,success,success,"theorem binomial_permutation_lemma_odd_even_extension_gcd_and_square
+    (p m e r : ℕ) [Fact (Nat.Prime p)]
+    (hm : 1 ≤ m) (he : 1 ≤ e) (hqodd : Odd (p ^ m))
+    (heven : Even e) (hr : 1 ≤ r)
+    (a : GaloisField p (m * e)) (ha : a ≠ 0)
+    (hF : Function.Bijective (fun x : GaloisField p (m * e) =>
+      x ^ r * (x ^ (2 * (p ^ m - 1)) + a))) :
+    let q := p ^ m
+    let D := 2 * (q - 1)
+    let lam := (q ^ e - 1) / D
+    Nat.gcd r D = 1 ∧
+      (a ^ lam) ^ q = a ^ lam ∧
+      a ^ lam ≠ 0 ∧
+      ∃ b : GaloisField p (m * e), b ^ 2 = a := by
+  sorry",24377,4366,0.01255
+arx2611.14162_lem_9,deepseek-flash,no_bundle,statement,lemma,success,success,"theorem quadratic_three_elementary_families
+    (p m r : ℕ) [Fact (Nat.Prime p)]
+    (hm : 1 ≤ m) (hqodd : Odd (p ^ m)) (hr : 1 ≤ r)
+    (a : GaloisField p (2 * m)) (ha : a ≠ 0)
+    (hgcd : Nat.gcd r (p ^ m - 1) = 1) :
+    let q := p ^ m
+    let h := (q + 1) / 2
+    let s : GaloisField p (2 * m) := (-a) ^ h
+    let j : ℤ := ((r : ℤ) - 2) % (h : ℤ)
+    let F : GaloisField p (2 * m) → GaloisField p (2 * m) :=
+      fun x => x ^ r * (x ^ (2 * (q - 1)) + a)
+    (a ^ (q + 1) = 1 →
+      (Function.Bijective F ↔
+        s = -1 ∧ Int.gcd ((r : ℤ) - 2) ((q : ℤ) + 1) = 1)) ∧
+    (s ^ 2 ≠ 1 → j = 0 →
+      (Function.Bijective F ↔ s ^ 2 = -1)) ∧
+    (s ^ 2 ≠ 1 → j = (h : ℤ) - 1 → s = 3 → Function.Bijective F) ∧
+    (s ^ 2 ≠ 1 → j = 1 → 3 * s = 1 → Function.Bijective F) := by
+  sorry",3926,6710,0.00923
+arx2611.14162_prop_11,deepseek-flash,no_bundle,statement,proposition,success,success,"theorem quadratic_middle_residues_iff_conditions
+    (p m r : ℕ) [Fact (Nat.Prime p)]
+    (hm : 1 ≤ m) (hqmod : Nat.ModEq 4 (p ^ m) 1)
+    (hr : 1 ≤ r) (a : GaloisField p (2 * m)) (ha : a ≠ 0)
+    (hgcd : Nat.gcd r (p ^ m - 1) = 1)
+    (hs2 : ((-a) ^ ((p ^ m + 1) / 2)) ^ 2 ≠ 1) :
+    let q := p ^ m
+    let h := (q + 1) / 2
+    let s : GaloisField p (2 * m) := (-a) ^ h
+    let j : ℤ := ((r : ℤ) - 2) % (h : ℤ)
+    let F : GaloisField p (2 * m) → GaloisField p (2 * m) :=
+      fun x => x ^ r * (x ^ (2 * (q - 1)) + a)
+    (j = ((h : ℤ) - 1) / 2 →
+      (Function.Bijective F ↔ s ^ 2 - 2 * s + 5 = 0)) ∧
+    (j = ((h : ℤ) + 1) / 2 →
+      (Function.Bijective F ↔ 5 * s ^ 2 - 2 * s + 1 = 0)) := by
+  sorry",4674,7494,0.01039
+arx2611.14162_lem_13,deepseek-flash,no_bundle,statement,lemma,success,success,"theorem quadratic_sparse_residue_restrictions
+    (p m r k : ℕ) [Fact (Nat.Prime p)]
+    (hm : 1 ≤ m) (hqodd : Odd (p ^ m)) (hr : 1 ≤ r)
+    (a : GaloisField p (2 * m)) (ha : a ≠ 0)
+    (hF : Function.Bijective (fun x : GaloisField p (2 * m) =>
+      x ^ r * (x ^ (2 * (p ^ m - 1)) + a)))
+    (hk1 : 1 ≤ k) (hkm : k < m) :
+    let q := p ^ m
+    let h := (q + 1) / 2
+    let s : GaloisField p (2 * m) := (-a) ^ h
+    let K := p ^ k
+    s ^ K = s →
+      let b : ℕ := Int.toNat ( (-( (K + 1) * r : ℤ) / 2 ) % (h : ℤ) )
+      (b = h - 1 → s ^ 2 - 2 * s - 3 = 0) ∧
+      (b = h - K - 1 → s ^ 2 = -1) := by
+  sorry",5892,3569,0.00605
+arx2611.14162_prop_10,deepseek-flash,no_bundle,statement,proposition,success,success,"theorem quadratic_coefficient_restriction_cases
+    (p m r : ℕ) [Fact (Nat.Prime p)]
+    (hm : 1 ≤ m) (hqodd : Odd (p ^ m)) (hr : 1 ≤ r)
+    (a : GaloisField p (2 * m)) (ha : a ≠ 0) :
+    let q := p ^ m
+    let h := (q + 1) / 2
+    let s : GaloisField p (2 * m) := (-a) ^ h
+    let j : ℤ := ((r : ℤ) - 2) % (h : ℤ)
+    let F : GaloisField p (2 * m) → GaloisField p (2 * m) :=
+      fun x => x ^ r * (x ^ (2 * (q - 1)) + a)
+    (Function.Bijective F → s ^ 2 ≠ 1 → 0 < j → 2 * j ≤ (h : ℤ) →
+      ((2 * j < (h : ℤ) →
+          ((p ≠ 3 ∧ (3 : GaloisField p (2 * m)) * s = 1 ∧
+              Int.ModEq (p : ℤ) j 1) ∨
+           (s ^ 2 - 2 * s + 5 = 0 ∧
+              Int.ModEq (p : ℤ) (4 * j) (-1)))) ∧
+        (2 * j < (h : ℤ) → p = 3 →
+          s ^ 2 - 2 * s + 5 = 0 ∧ Int.ModEq (9 : ℤ) j 2) ∧
+        (2 * j = (h : ℤ) → q = 11 ∧
+          (s = (2 : GaloisField p (2 * m)) ∨
+           s = (6 : GaloisField p (2 * m)))))) ∧
+    (q = 11 → j = 3 →
+      (s = (2 : GaloisField p (2 * m)) ∨
+       s = (6 : GaloisField p (2 * m))) →
+      Nat.gcd r 10 = 1 → Function.Bijective F) := by
+  sorry",10091,12223,0.01769
+arx2611.14162_lem_12,deepseek-flash,no_bundle,statement,lemma,success,success,"open scoped BigOperators
+
+theorem quadratic_case_power_sums_sparse_binomial_expansion
+    (p m r alpha k : ℕ) [Fact (Nat.Prime p)]
+    (hm : 1 ≤ m) (hqodd : Odd (p ^ m)) (hr : 1 ≤ r)
+    (a : GaloisField p (2 * m)) (ha : a ≠ 0)
+    (hF : Function.Bijective (fun x : GaloisField p (2 * m) =>
+      x ^ r * (x ^ (2 * (p ^ m - 1)) + a)))
+    (halpha_odd : Odd alpha) (halpha_pos : 0 < alpha)
+    (halpha_lt : alpha < p ^ m - 1)
+    (hk1 : 1 ≤ k) (hkm : k < m) :
+    let q := p ^ m
+    let h := (q + 1) / 2
+    let s : GaloisField p (2 * m) := (-a) ^ h
+    let beta := q - 1 - alpha
+    let sum : GaloisField p (2 * m) :=
+      ∑ i ∈ Finset.range (alpha + 1), ∑ l ∈ Finset.range (beta + 1),
+        if Int.ModEq ((q : ℤ) + 1) (2 * ((i : ℤ) - (l : ℤ)))
+            (((alpha : ℤ) + 1) * (r : ℤ)) then
+          (Nat.choose alpha i : GaloisField p (2 * m)) *
+          (Nat.choose beta l : GaloisField p (2 * m)) *
+          (a⁻¹) ^ (i + q * l)
+        else 0
+    let K : ℕ := p ^ k
+    let b : ℤ := (-(((K : ℤ) + 1) * (r : ℤ) / 2)) % (h : ℤ)
+    let b' : ℤ := (b + (K : ℤ)) % (h : ℤ)
+    let δ : ℤ := (b + (K : ℤ) - b') / (h : ℤ)
+    let D : ℤ → GaloisField p (2 * m) := fun n =>
+      1 + ((n / (K : ℤ) : ℤ) : GaloisField p (2 * m)) +
+        s⁻¹ * (1 + (((n + (h : ℤ)) / (K : ℤ) : ℤ) : GaloisField p (2 * m)) -
+          (if n = (h : ℤ) - 1 then (1 : GaloisField p (2 * m)) else 0))
+    let d : ℤ := b / (K : ℤ)
+    let x : ℤ := b % (K : ℤ)
+    let eps : ℤ := if x < ((K : ℤ) - 1) / 2 then 0 else 1
+    sum = 0 ∧
+    s ^ (2 * K) * D b = s ^ δ * D b' ∧
+    (0 ≤ b → b ≤ (h : ℤ) - (K : ℤ) - 2 →
+      (d : GaloisField p (2 * m)) + 1 =
+        (s ^ (2 * K) - 1)⁻¹ +
+          (1 - 2 * (eps : GaloisField p (2 * m))) / (2 * (s + 1))) := by
+  sorry",15910,9851,0.01659
+arx2611.14162_lem_7,deepseek-flash,no_bundle,statement,lemma,success,success,"open scoped BigOperators
+
+noncomputable def quadLambda {K : Type*} [Field K] (s : K) : K :=
+  (s ^ 2 - 1) / s ^ 2
+
+noncomputable def quadPowerSumCoeff {K : Type*} [Field K]
+    (s : K) (d : ℕ) (n : ℤ) : K :=
+  (Finset.range (d + 1)).sum
+    (fun t => (Nat.choose d t : K) * ((Ring.choose n t : ℤ) : K) * (quadLambda s) ^ t)
+
+noncomputable def quadGeneratingCoeff (K : Type*) [Field K]
+    (s : K) (m Kk d : ℕ) : K :=
+  PowerSeries.coeff d
+    ((1 + (PowerSeries.X : PowerSeries K)) ^ (2 * Kk) *
+      (1 + (PowerSeries.X : PowerSeries K))⁻¹ *
+      (1 - (s / (1 - s)) • (PowerSeries.X : PowerSeries K)) ^ d *
+      (1 + (s / (1 + s)) • (PowerSeries.X : PowerSeries K)) ^ (2 * m) *
+      (((1 + ((1 / 2 : K) • (PowerSeries.X : PowerSeries K))) ^ (2 * m))⁻¹))
+
+theorem quadratic_induced_map_power_sum_formula
+    (p m : ℕ) [Fact (Nat.Prime p)]
+    (hm : 1 ≤ m) (hmh : m < (p ^ m + 1) / 2)
+    (s : GaloisField p m) (hs : s ≠ 0) (hs2 : s ^ 2 ≠ 1)
+    (H : GaloisField p (2 * m) → GaloisField p (2 * m))
+    (hH : Set.BijOn H
+      {y : GaloisField p (2 * m) | y ^ ((p ^ m + 1) / 2) = 1}
+      {y : GaloisField p (2 * m) | y ^ ((p ^ m + 1) / 2) = 1})
+    (j b : ℤ) (K : ℕ)
+    (hK0 : 0 ≤ (K : ℤ))
+    (hKrange : (K : ℤ) < (((p ^ m + 1) / 2 : ℕ) : ℤ))
+    (hK : (m : ℤ) * j = b * ((((p ^ m + 1) / 2 : ℕ) : ℤ)) + (K : ℤ)) :
+    let h := (p ^ m + 1) / 2
+    let d := 2 * m - 1
+    let R : GaloisField p m :=
+      s ^ (2 * d) *
+        (quadPowerSumCoeff s d ((K : ℤ) - 1) +
+          s * quadPowerSumCoeff s d ((K : ℤ) + (h : ℤ) - 1))
+    R = (if K > 0 then 0 else 1) ∧
+      R = ((1 - s ^ 2) ^ (2 * m) /
+            ((2 : GaloisField p m) ^ d * (s - 1))) *
+          quadGeneratingCoeff (GaloisField p m) s m K d := by
+  sorry",42822,19466,0.03621
+arx2611.14162_lem_14,deepseek-flash,no_bundle,statement,lemma,success,success,"theorem quadratic_case_sparse_binomial_relation
+    (p m r k : ℕ) [Fact (Nat.Prime p)]
+    (hm : 1 ≤ m) (hqodd : Odd (p ^ m)) (hr : 1 ≤ r)
+    (hk1 : 1 ≤ k) (hkm : k < m)
+    (a : GaloisField p (2 * m)) (ha : a ≠ 0)
+    (hF : Function.Bijective (fun x : GaloisField p (2 * m) =>
+      x ^ r * (x ^ (2 * (p ^ m - 1)) + a))) :
+    let q := p ^ m
+    let h := (q + 1) / 2
+    let s : GaloisField p (2 * m) := (-a) ^ h
+    let K := p ^ k
+    let c : ℕ := Int.toNat ( (-( ((K + 3) * r : ℤ) / 2 )) % (h : ℤ) )
+    let z : GaloisField p (2 * m) := -(s ^ 2)⁻¹
+    let B : ℕ → GaloisField p (2 * m) := fun x =>
+      Finset.sum (Finset.range 3) (fun v =>
+        (Nat.choose 2 v : GaloisField p (2 * m)) * z ^ v *
+          (Nat.choose (x + v + 2) 2 : GaloisField p (2 * m)))
+    let W : ℕ → GaloisField p (2 * m) := fun d =>
+      ((d + 1 : ℕ) : GaloisField p (2 * m)) +
+        z * ((d + 2 : ℕ) : GaloisField p (2 * m))
+    s ^ K = s →
+      c + K + 2 ≤ h - 2 →
+      ∀ (d x d2 x2 : ℕ),
+        c = d * K + x →
+        c + h = d2 * K + x2 →
+        0 ≤ x →
+        x ≤ K - 3 →
+        0 ≤ x2 →
+        x2 ≤ K - 3 →
+        W d * B x + s⁻¹ * W d2 * B x2 = 0 := by
+  sorry",6344,5852,0.00893
+arx2611.14162_lem_18,deepseek-flash,no_bundle,statement,lemma,success,success,"theorem quadratic_coefficient_inv_three_implies_j_one
+    (p f r : ℕ) [Fact (Nat.Prime p)]
+    (hf : 1 ≤ f) (hr : 1 ≤ r) (hp : 7 ≤ p)
+    (a : GaloisField p (2 * f)) (ha : a ≠ 0) :
+    let q := p ^ f
+    let h := (q + 1) / 2
+    let s : GaloisField p (2 * f) := (-a) ^ h
+    let j : ℤ := ((r : ℤ) - 2) % (h : ℤ)
+    s = (3 : GaloisField p (2 * f))⁻¹ →
+    0 < j → 2 * j < (h : ℤ) →
+    Function.Bijective (fun x : GaloisField p (2 * f) =>
+      x ^ r * (x ^ (2 * (q - 1)) + a)) →
+    j = 1 := by
+  sorry",8273,1129,0.00384
+arx2611.14162_lem_19,deepseek-flash,no_bundle,statement,lemma,success,success,"theorem quadratic_case_p_one_mod_four_j_quarter
+    (p f r : ℕ) [Fact (Nat.Prime p)]
+    (hf : 1 ≤ f) (hr : 1 ≤ r)
+    (hp_mod : Nat.ModEq p 1 4) (hp_ge : 13 ≤ p)
+    (a : GaloisField p (2 * f)) (ha : a ≠ 0) :
+    let q := p ^ f
+    let h := (q + 1) / 2
+    let s : GaloisField p (2 * f) := (-a) ^ h
+    let j : ℤ := ((r : ℤ) - 2) % (h : ℤ)
+    let F : GaloisField p (2 * f) → GaloisField p (2 * f) :=
+      fun x => x ^ r * (x ^ (2 * (q - 1)) + a)
+    s ^ 2 - 2 * s + 5 = 0 →
+      0 < j → 2 * j < (h : ℤ) →
+      Function.Bijective F →
+      j = (((q - 1) / 4 : ℕ) : ℤ) := by
+  sorry",8528,2533,0.0056
+arx2611.14162_prop_17,deepseek-flash,no_bundle,statement,proposition,success,success,"theorem quadratic_case_coefficients_outside_prime_field
+    (p f r : ℕ) [Fact (Nat.Prime p)]
+    (hf : 1 ≤ f) (hr : 1 ≤ r)
+    (hp : Nat.ModEq p 3 4)
+    (a : GaloisField p (2 * f)) :
+    let q := p ^ f
+    let h := (q + 1) / 2
+    let s : GaloisField p (2 * f) := (-a) ^ h
+    let j : ℤ := ((r : ℤ) - 2) % (h : ℤ)
+    let F : GaloisField p (2 * f) → GaloisField p (2 * f) :=
+      fun x => x ^ r * (x ^ (2 * (q - 1)) + a)
+    s ^ 2 - 2 * s + 5 = 0 →
+    0 < j → 2 * j < (h : ℤ) →
+      (Function.Bijective F → Even f ∧ j = (((q - 1) / 4 : ℕ) : ℤ)) ∧
+      (Even f → j = (((q - 1) / 4 : ℕ) : ℤ) →
+        Nat.gcd r (q - 1) = 1 → Function.Bijective F) := by
+  sorry",7963,6786,0.01053
+arx2611.14162_lem_20,deepseek-flash,no_bundle,statement,lemma,success,success,"theorem quadratic_case_characteristic_five_s_two_implies_j_one_or_quarter
+    (p f r : ℕ) [Fact (Nat.Prime p)]
+    (hf : 1 ≤ f) (hr : 1 ≤ r) (hp5 : p = 5)
+    (a : GaloisField p (2 * f)) (ha : a ≠ 0) :
+    let q := p ^ f
+    let h := (q + 1) / 2
+    let s : GaloisField p (2 * f) := (-a) ^ h
+    let j : ℤ := ((r : ℤ) - 2) % (h : ℤ)
+    let F : GaloisField p (2 * f) → GaloisField p (2 * f) :=
+      fun x => x ^ r * (x ^ (2 * (q - 1)) + a)
+    s = 2 → 0 < j → 2 * j < (h : ℤ) →
+      Function.Bijective F → j = 1 ∨ j = (((q - 1) / 4 : ℕ) : ℤ) := by
+  sorry",8814,3982,0.00742
+arx2611.14162_lem_15,deepseek-flash,no_bundle,statement,lemma,success,success,"theorem quadratic_case_exponent_divisibility
+    (p f k m r P : ℕ) [Fact (Nat.Prime p)]
+    (a : GaloisField p (2 * f))
+    (ha : a ≠ 0) (hr : 1 ≤ r)
+    (hK : 7 ≤ p ^ k) (hPK : p ^ k ≤ P)
+    (hq : p ^ f = p ^ k * P)
+    (hDelta_pos : 0 < m * p ^ k)
+    (hDelta_le : (m * p ^ k) * (p ^ k - 1) ≤ p ^ k * (P - 1)) :
+    let q := p ^ f
+    let h := (q + 1) / 2
+    let K := p ^ k
+    let s : GaloisField p (2 * f) := (-a) ^ h
+    let j : ℤ := ((r : ℤ) - 2) % (h : ℤ)
+    let F : GaloisField p (2 * f) → GaloisField p (2 * f) :=
+      fun x => x ^ r * (x ^ (2 * (q - 1)) + a)
+    let B : ℤ :=
+      (((P - 5) / 4 * K + (K - 1) / 2 + m * K * (K + 1) / 2 : ℕ) : ℤ)
+    Function.Bijective F →
+      ((7 ≤ p ∧ (3 : GaloisField p (2 * f)) * s = 1 ∧
+        j = 1 + (m * K : ℤ) ∧ 2 * j < (h : ℤ)) ∨
+       (Nat.ModEq 4 K 1 ∧ Nat.ModEq 4 P 1 ∧ p ≠ 5 ∧
+        s ^ 2 - 2 * s + 5 = 0 ∧ s ^ K = s ∧
+        j = (((q - 1) / 4 : ℕ) : ℤ) - (m * K : ℤ) ∧
+        0 < j ∧ 2 * j < (h : ℤ))) →
+      p ∣ m ∨ (p = 3 ∧ Nat.ModEq 3 m 1 ∧ (h : ℤ) ≤ B) := by
+  sorry",22690,15303,0.02517
+arx2611.14162_prop_22,deepseek-flash,no_bundle,statement,proposition,success,success,"theorem binomial_not_permutation_degree_four_extension
+    (p m r : ℕ) [Fact (Nat.Prime p)]
+    (hm : 1 ≤ m) (hqodd : Odd (p ^ m)) (hr : 1 ≤ r)
+    (a : GaloisField p (m * 4)) (ha : a ≠ 0) :
+    let q := p ^ m
+    let D := 2 * (q - 1)
+    ¬ Function.Bijective (fun x : GaloisField p (m * 4) =>
+      x ^ r * (x ^ D + a)) := by
+  sorry",9324,1310,0.00437
+arx2611.14162_lem_21,deepseek-flash,no_bundle,statement,lemma,success,success,"theorem binomial_permutation_descent_even_extension
+    (p m e r : ℕ) [Fact (Nat.Prime p)]
+    (hm : 1 ≤ m) (he : 4 ≤ e) (h4 : 4 ∣ e) (hr : 1 ≤ r)
+    (a : GaloisField p (m * e)) (ha : a ≠ 0)
+    (hF : Function.Bijective (fun x : GaloisField p (m * e) =>
+      x ^ r * (x ^ (2 * (p ^ m - 1)) + a))) :
+    ∃ b : GaloisField p (m * (e / 2)), b ≠ 0 ∧
+      Function.Bijective (fun x : GaloisField p (m * (e / 2)) =>
+        x ^ r * (x ^ (2 * (p ^ m - 1)) + b)) := by
+  sorry",9123,4255,0.00784
+arx2611.14162_lem_16,deepseek-flash,no_bundle,statement,lemma,success,success,"theorem quadratic_sparse_H_t_relation
+    (p f k r t : ℕ) [Fact (Nat.Prime p)]
+    (hk : 1 ≤ k) (hkf : k < f)
+    (htp : t < p) (htodd : Odd t)
+    (a : GaloisField p (2 * f))
+    (hF : Function.Bijective (fun x : GaloisField p (2 * f) =>
+      x ^ r * (x ^ (2 * (p ^ f - 1)) + a)))
+    (d x : ℕ) :
+    let q := p ^ f
+    let K := p ^ k
+    let h := (q + 1) / 2
+    let s : GaloisField p (2 * f) := (-a) ^ h
+    let b : ℕ := Int.toNat (((-((t * K + 1) * r : ℤ)) / 2) % (h : ℤ))
+    let ε : ℕ := if x < (K - 1) / 2 then 0 else 1
+    let z : GaloisField p (2 * f) := -((s ^ 2)⁻¹)
+    let binom : GaloisField p (2 * f) → ℕ → GaloisField p (2 * f) :=
+      fun y n => ((Finset.range n).prod (fun i => y - (i : GaloisField p (2 * f)))) /
+        (n.factorial : GaloisField p (2 * f))
+    let H : GaloisField p (2 * f) → GaloisField p (2 * f) :=
+      fun n => Finset.sum (Finset.range (t + 1)) (fun u =>
+        (Nat.choose t u : GaloisField p (2 * f)) * z ^ u *
+          binom (n + (u : GaloisField p (2 * f)) + (t : GaloisField p (2 * f))) t)
+    s ^ K = s →
+    b = d * K + x →
+    x < K →
+    b ≤ h - t * K - 2 →
+    H (d : GaloisField p (2 * f)) +
+      s⁻¹ * H ((d : GaloisField p (2 * f)) - (2 : GaloisField p (2 * f))⁻¹ +
+        (ε : GaloisField p (2 * f))) = 0 := by
+  sorry",41920,11516,0.0264
+arx2611.14162_prop_29,deepseek-flash,no_bundle,statement,proposition,success,success,"theorem binomial_not_permutation_three_even_extension
+    (e r : ℕ) (he : 4 ≤ e) (heven : Even e) (hr : 1 ≤ r)
+    (a : GaloisField 3 e) (ha : a ≠ 0) :
+    ¬ Function.Bijective (fun x : GaloisField 3 e =>
+      x ^ r * (x ^ 4 + a)) := by
+  sorry",12096,622,0.00438
+arx2611.13357_thm_7,deepseek-flash,no_bundle,statement,theorem,success,success,"theorem trace_zero_on_dom_iff_mem_commutatorSubmodule
+    (U : Type*) [DivisionRing U] [Algebra k U]
+    (dom : U → Set (EvalPoint k g))
+    (eval : (r : U) → (X : EvalPoint k g) → X ∈ dom r →
+        Matrix (Fin X.1) (Fin X.1) k)
+    (r : U) :
+    ((∀ (X : EvalPoint k g) (hX : X ∈ dom r),
+        Matrix.trace (eval r X hX) = 0) ↔
+      r ∈ commutatorSubmodule k U) := by
+  sorry",3748,900,0.0022
+arx2611.14162_prop_24,deepseek-flash,no_bundle,statement,proposition,success,success,"-- [arx2611.14162_prop_exponent_congruence_degree_two_u]
+theorem exponent_congruence_degree_two_u_of_permutation
+    (p f u r : ℕ) [Fact (Nat.Prime p)]
+    (hf : 1 ≤ f) (hu : 3 ≤ u) (huodd : Odd u) (hr : 1 ≤ r)
+    (hqodd : Odd (p ^ f))
+    (a : GaloisField p (f * (2 * u))) (ha : a ≠ 0)
+    (hF : Function.Bijective (fun x : GaloisField p (f * (2 * u)) =>
+      x ^ r * (x ^ (2 * (p ^ f - 1)) + a))) :
+    let q := p ^ f
+    let ell : ℕ → ℕ := fun n => (q ^ n - 1) / (q - 1)
+    let E := ell u
+    ∃ t : ℕ, 1 ≤ t ∧ t < u ∧ Nat.gcd t u = 1 ∧
+      Int.ModEq (E : ℤ) ((r : ℤ) * (ell t : ℤ)) 2 := by
+  sorry",9924,4915,0.00888
+arx2611.13357_prop_6,deepseek-flash,no_bundle,statement,proposition,success,success,"/-- Convolution product of two noncommutative formal power series. -/
+noncomputable def freeSeriesMul {k : Type*} [Semiring k] {g : ℕ}
+    (s t : FreeSeries k g) : FreeSeries k g :=
+  fun w => (Finset.range (w.length + 1)).sum
+    (fun n => s (w.take n) * t (w.drop n))
+
+/-- The formal series corresponding to the `i`-th free generator `x_i`. -/
+noncomputable def freeSeriesGenerator {k : Type*} [Semiring k] (g : ℕ) (i : Fin g) :
+    FreeSeries k g :=
+  fun w => if w = [i] then (1 : k) else 0
+
+/-- The additive commutator `[s,t] = st - ts` of formal power series. -/
+noncomputable def freeSeriesCommutator {k : Type*} [Ring k] {g : ℕ}
+    (s t : FreeSeries k g) : FreeSeries k g :=
+  fun w => freeSeriesMul s t w - freeSeriesMul t s w
+
+/-- If a rational series is cyclically equivalent to zero, then it is a sum of
+additive commutators of the free generators with rational series. -/
+theorem rational_series_cyclically_equivalent_zero_decomposes_into_commutators
+    (k : Type*) [Field k] (g : ℕ)
+    (rationalClosure : Set (FreeSeries k g))
+    (r : FreeSeries k g)
+    (hrat : r ∈ rationalClosure)
+    (hcyc : IsCyclicallyEquivalentZero r) :
+    ∃ (r_i : Fin g → FreeSeries k g),
+      (∀ i : Fin g, r_i i ∈ rationalClosure) ∧
+      r = Finset.univ.sum (fun i : Fin g =>
+        freeSeriesCommutator (freeSeriesGenerator (k := k) g i) (r_i i)) := by
+  sorry",22344,6472,0.01447
+arx2611.13357_thm_12,deepseek-flash,no_bundle,statement,theorem,success,success,"theorem det_eq_one_iff_mem_commutator_subgroup
+    (k : Type*) [Field k] (g : ℕ)
+    (U : Type*) [DivisionRing U] [Algebra k U]
+    (dom : U → Set (EvalPoint k g))
+    (eval : (r : U) → (X : EvalPoint k g) → X ∈ dom r →
+        Matrix (Fin X.1) (Fin X.1) k)
+    (r : Uˣ) :
+    ((∀ (X : EvalPoint k g) (hX : X ∈ dom (r : U)),
+        Matrix.det (eval (r : U) X hX) = 1) ↔
+      r ∈ ⁅(⊤ : Subgroup Uˣ), (⊤ : Subgroup Uˣ)⁆) := by
+  sorry",5998,906,0.00289
+arx2611.14162_cor_26,deepseek-flash,no_bundle,statement,corollary,success,success,"theorem projective_norm_ratios_corollary_q_three
+    (n : ℕ) (hn_odd : Odd n) (hn_ge : 3 ≤ n)
+    (φ : GaloisField 3 (2 * 1) →+* GaloisField 3 (2 * 1 * n))
+    (hφ : Function.Injective φ)
+    (b : GaloisField 3 (2 * 1)) (hb0 : b ≠ 0)
+    (hbgen : ∀ x : GaloisField 3 (2 * 1), x ≠ 0 → ∃ k : ℕ, x = b ^ k) :
+    ∃ o, o ∈ normRatioGoodPoints 3 1 n φ b (-b) (b ^ 2) := by
+  sorry",41825,9909,0.02444
+arx2611.13357_cor_9,deepseek-flash,no_bundle,statement,corollary,success,success,"noncomputable def matrixSingularValues {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℂ) : Multiset ℝ :=
+  (Finset.univ : Finset (Fin n)).val.map fun i =>
+    Real.sqrt ((Matrix.isHermitian_conjTranspose_mul_self A).eigenvalues i)
+
+theorem corollary_frobenius_operator_norm_singular_values_characterization
+    (U : Type*) [DivisionRing U] [Algebra ℂ U]
+    (g : ℕ)
+    (dom : U → Set (EvalPoint ℂ g))
+    (eval : (r : U) → (X : EvalPoint ℂ g) → X ∈ dom r →
+        Matrix (Fin X.1) (Fin X.1) ℂ)
+    (r s : U) :
+    ((∀ (X : EvalPoint ℂ g) (hr : X ∈ dom r) (hs : X ∈ dom s),
+        matrixFrobNorm (eval r X hr) = matrixFrobNorm (eval s X hs)) ↔
+      ∃ (α : ℂ) (u : U) (ξ ζ : ℂ),
+        ‖ξ‖ = 1 ∧ ‖ζ‖ = 1 ∧
+        r = algebraMap ℂ U α + u ∧
+        s = algebraMap ℂ U (ξ * α) + ζ • u ∧
+        (ξ = ζ ∨ u ∈ commutatorSubmodule ℂ U)) ∧
+    (((∀ (X : EvalPoint ℂ g) (hr : X ∈ dom r) (hs : X ∈ dom s),
+        matrixOpNorm (eval r X hr) = matrixOpNorm (eval s X hs)) ↔
+      (∀ (X : EvalPoint ℂ g) (hr : X ∈ dom r) (hs : X ∈ dom s),
+        matrixSingularValues (eval r X hr) =
+          matrixSingularValues (eval s X hs))) ∧
+     ((∀ (X : EvalPoint ℂ g) (hr : X ∈ dom r) (hs : X ∈ dom s),
+        matrixSingularValues (eval r X hr) =
+          matrixSingularValues (eval s X hs)) ↔
+      ∃ (ζ : ℂ), ‖ζ‖ = 1 ∧ s = ζ • r)) := by
+  sorry",30459,6608,0.01707
+arx2611.13357_lem_11,deepseek-flash,no_bundle,statement,lemma,success,success,"theorem algebraicClosure_units_commutator_intersection_eq
+    (k : Type*) [Field k] (U : Type*) [DivisionRing U] [Algebra k U] :
+    (Subgroup.map
+        (Units.map
+          (Algebra.TensorProduct.includeLeftRingHom
+            (R := k) (A := U) (B := AlgebraicClosure k)).toMonoidHom)
+        (⊤ : Subgroup Uˣ)) ⊓
+      ⁅(⊤ : Subgroup (TensorProduct k U (AlgebraicClosure k))ˣ),
+        (⊤ : Subgroup (TensorProduct k U (AlgebraicClosure k))ˣ)⁆ =
+    Subgroup.map
+      (Units.map
+        (Algebra.TensorProduct.includeLeftRingHom
+          (R := k) (A := U) (B := AlgebraicClosure k)).toMonoidHom)
+      ⁅(⊤ : Subgroup Uˣ), (⊤ : Subgroup Uˣ)⁆ := by
+  sorry",24372,4687,0.01294
+arx2611.13357_cor_13,deepseek-flash,no_bundle,statement,corollary,success,success,"open Matrix
+
+/-- Corollary (multiplicative commutators): for `r, s` in the free skew field `U` over `ℂ`
+(modelled via its evaluation theory `dom` and `eval`), the spectra of `r(X)` and `s(X)`
+coincide for every `X` in the common domain if and only if `s` is conjugate to `r` by a
+unit of `U`. -/
+theorem spectrum_equality_iff_unit_conjugacy
+    (U : Type*) [DivisionRing U] [Algebra ℂ U]
+    (g : ℕ)
+    (dom : U → Set (EvalPoint ℂ g))
+    (eval : (r : U) → (X : EvalPoint ℂ g) → X ∈ dom r →
+        Matrix (Fin X.1) (Fin X.1) ℂ)
+    (r s : U) :
+    ((∀ (X : EvalPoint ℂ g) (hr : X ∈ dom r) (hs : X ∈ dom s),
+        spectrum ℂ (eval r X hr) = spectrum ℂ (eval s X hs)) ↔
+      ∃ (u : Uˣ), s = (u : U) * r * ↑(u⁻¹)) := by
+  sorry",6305,1123,0.00324
+arx2611.13357_cor_16,deepseek-flash,no_bundle,statement,corollary,success,success,"theorem nonzero_span_one_and_generators_not_nonempty_product_of_commutators
+    (U : Type*) [DivisionRing U] [Algebra k U]
+    (x : Fin g → U) {y : U}
+    (hy : y ∈ Submodule.span k (Set.insert (1 : U) (Set.range x)))
+    (hne : y ≠ 0) :
+    ¬ IsNonemptyProductOfCommutators U y := by
+  sorry",6875,953,0.00321
