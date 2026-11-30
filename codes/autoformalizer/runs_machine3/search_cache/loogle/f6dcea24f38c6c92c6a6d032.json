@@ -1,0 +1,1 @@
+{"query": "DirectSum Bool (fun _ => _)", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning Bool and DirectSum.\nOf these, 0 match your pattern(s).\n", "heartbeats": 37, "hits": []}}

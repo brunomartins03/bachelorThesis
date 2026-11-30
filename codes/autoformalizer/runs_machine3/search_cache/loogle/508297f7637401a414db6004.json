@@ -1,0 +1,1 @@
+{"query": "tsum, 1 / (1 + _ * _ ^ _)", "n": 16, "response": {"count": 0, "header": "Found 24 declarations mentioning HMul.hMul, HDiv.hDiv, HPow.hPow, HAdd.hAdd, tsum, and OfNat.ofNat.\nOf these, 0 match your pattern(s).\n", "heartbeats": 395, "hits": [], "suggestions": ["HMul.hMul, HDiv.hDiv, HPow.hPow, HAdd.hAdd, tsum, OfNat.ofNat"]}}

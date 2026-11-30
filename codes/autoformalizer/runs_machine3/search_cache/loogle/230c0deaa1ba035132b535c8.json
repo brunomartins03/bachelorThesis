@@ -1,0 +1,1 @@
+{"query": "isOpen_induced_iff", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning isOpen_induced_iff.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Topology.Order", "name": "isOpen_induced_iff", "type": " {α : Type u_1} {β : Type u_2} [t : TopologicalSpace β] {s : Set α} {f : α → β} : IsOpen s ↔ ∃ t_1, IsOpen t_1 ∧ f ⁻¹' t_1 = s"}]}}

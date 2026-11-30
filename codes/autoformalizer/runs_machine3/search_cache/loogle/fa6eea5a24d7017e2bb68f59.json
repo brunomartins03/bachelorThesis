@@ -1,0 +1,1 @@
+{"query": "Subgroup.index_top", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Subgroup.index_top.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.GroupTheory.Index", "name": "Subgroup.index_top", "type": " {G : Type u_1} [Group G] : ⊤.index = 1"}]}}

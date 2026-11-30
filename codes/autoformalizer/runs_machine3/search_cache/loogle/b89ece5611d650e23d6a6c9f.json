@@ -1,0 +1,1 @@
+{"query": "Subgroup.index_bot", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Subgroup.index_bot.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.GroupTheory.Index", "name": "Subgroup.index_bot", "type": " {G : Type u_1} [Group G] : ⊥.index = Nat.card G"}]}}

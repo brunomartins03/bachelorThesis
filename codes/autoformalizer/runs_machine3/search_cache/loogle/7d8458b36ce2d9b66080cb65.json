@@ -1,0 +1,1 @@
+{"query": "pow_lt_one₀", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning pow_lt_one₀.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.GroupWithZero.Basic", "name": "pow_lt_one₀", "type": " {M₀ : Type u_2} [MonoidWithZero M₀] [Preorder M₀] {a : M₀} [PosMulMono M₀] (h₀ : 0 ≤ a) (h₁ : a < 1) {n : ℕ} : n ≠ 0 → a ^ n < 1"}]}}

@@ -1,0 +1,1 @@
+{"query": "Nat.mul_div_mul_left", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.mul_div_mul_left.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Div.Basic", "name": "Nat.mul_div_mul_left", "type": " {m : ℕ} (n k : ℕ) (H : 0 < m) : m * n / (m * k) = n / k"}]}}

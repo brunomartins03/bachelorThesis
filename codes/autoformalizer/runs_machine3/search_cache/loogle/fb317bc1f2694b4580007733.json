@@ -1,0 +1,1 @@
+{"query": "∫ x in a..b, f (c + x * d) =", "n": 16, "response": {"error": "<input>:1:28: unexpected end of input", "heartbeats": 1}}

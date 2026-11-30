@@ -1,0 +1,1 @@
+{"query": "Real.sSup_univ", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Real.sSup_univ.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.Archimedean.Real.Basic", "name": "Real.sSup_univ", "type": " : sSup Set.univ = 0"}]}}

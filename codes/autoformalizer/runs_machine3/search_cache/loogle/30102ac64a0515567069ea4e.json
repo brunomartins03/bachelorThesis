@@ -1,0 +1,1 @@
+{"query": "Fin PNat", "n": 16, "response": {"error": "Application type mismatch: The argument\n  ℕ+\nhas type\n  Type\nof sort `Type 1` but is expected to have type\n  ℕ\nof sort `Type` in the application\n  Fin ℕ+", "heartbeats": 59}}

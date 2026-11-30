@@ -1,0 +1,1 @@
+{"query": "Invertible (2 : ℝ)", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning Real, Nat.instAtLeastTwoHAddOfNat, instOfNatNat, Real.instOne, Nat.instNeZeroSucc, Nat, Real.instMul, Invertible, OfNat.ofNat, instOfNatAtLeastTwo, and Real.instNatCast.\nOf these, 0 match your pattern(s).\n", "heartbeats": 369, "hits": []}}

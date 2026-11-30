@@ -1,0 +1,1 @@
+{"query": "Nat.sq_sub_sq", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.sq_sub_sq.\n", "heartbeats": 0, "hits": [{"doc": "**Alias** of `Nat.pow_two_sub_pow_two`.", "module": "Mathlib.Data.Nat.Init", "name": "Nat.sq_sub_sq", "type": " (a b : ℕ) : a ^ 2 - b ^ 2 = (a + b) * (a - b)"}]}}

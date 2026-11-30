@@ -1,0 +1,1 @@
+{"query": "Finite.of_equiv", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Finite.of_equiv.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Basic.Finite.Defs", "name": "Finite.of_equiv", "type": " {β : Sort u_2} (α : Sort u_3) [h : Finite α] (f : α ≃ β) : Finite β"}]}}

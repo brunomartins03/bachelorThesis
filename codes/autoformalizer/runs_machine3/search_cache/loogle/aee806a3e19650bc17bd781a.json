@@ -1,0 +1,1 @@
+{"query": "pow_orderOf_eq_one", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning pow_orderOf_eq_one.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.GroupTheory.OrderOfElement", "name": "pow_orderOf_eq_one", "type": " {G : Type u_1} [Monoid G] (x : G) : x ^ orderOf x = 1"}]}}

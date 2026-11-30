@@ -1,0 +1,1 @@
+{"query": "Nat.pow_two, Nat.sub_one, Nat.mul_div_mul_left", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning Nat.mul_div_mul_left, Nat.pow_two, and Nat.sub_one.\n", "heartbeats": 0, "hits": []}}

@@ -1,0 +1,1 @@
+{"query": "List.mem_toFinset", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning List.mem_toFinset.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.Finset.Dedup", "name": "List.mem_toFinset", "type": " {α : Type u_1} [DecidableEq α] {l : List α} {a : α} : a ∈ l.toFinset ↔ a ∈ l"}]}}

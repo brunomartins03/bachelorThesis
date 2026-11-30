@@ -1,0 +1,1 @@
+{"query": "csInf_le", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning csInf_le.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Order.ConditionallyCompleteLattice.Basic", "name": "csInf_le", "type": " {α : Type u_1} [ConditionallyCompleteLattice α] {s : Set α} {a : α} (h₁ : BddBelow s) (h₂ : a ∈ s) : sInf s ≤ a"}]}}

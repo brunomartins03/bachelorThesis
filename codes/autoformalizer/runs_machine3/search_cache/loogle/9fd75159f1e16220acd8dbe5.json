@@ -1,0 +1,1 @@
+{"query": "IsOpen _ -> topologicalKrullDim _ = topologicalKrullDim _", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning WithBot, topologicalKrullDim, ENat, IsOpen, and Eq.\nOf these, 0 match your pattern(s).\n", "heartbeats": 314, "hits": []}}

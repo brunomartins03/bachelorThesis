@@ -1,0 +1,1 @@
+{"query": "(%) : Int -> Int -> Int", "n": 16, "response": {"error": "<input>:1:1: expected ')', '_', '↑', '↥', '⇑', identifier or term", "heartbeats": 0}}

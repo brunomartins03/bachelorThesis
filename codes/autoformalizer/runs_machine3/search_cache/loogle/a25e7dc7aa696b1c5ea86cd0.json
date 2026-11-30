@@ -1,0 +1,1 @@
+{"query": "List.map_injective_iff", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning List.map_injective_iff.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.List.Basic", "name": "List.map_injective_iff", "type": " {α : Type u} {β : Type v} {f : α → β} : Function.Injective (List.map f) ↔ Function.Injective f"}]}}

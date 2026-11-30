@@ -1,0 +1,1 @@
+{"query": "DivisionRing commutator units algebraic closure", "n": 16, "response": {"error": "Application type mismatch: The argument\n  commutator\nhas type\n  (G : Type ?u.1) → [inst : Group G] → Subgroup G\nbut is expected to have type\n  Type ?u.1\nin the application\n  DivisionRing commutator", "heartbeats": 62}}

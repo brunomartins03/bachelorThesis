@@ -1,0 +1,1 @@
+{"query": "Nat.card Subfield", "n": 16, "response": {"error": "Application type mismatch: The argument\n  Subfield\nhas type\n  (K : Type ?u.1) → [DivisionRing K] → Type ?u.1\nbut is expected to have type\n  Type ?u.1\nin the application\n  Nat.card Subfield", "heartbeats": 61}}

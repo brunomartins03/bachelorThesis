@@ -1,0 +1,1 @@
+{"query": "\"constructible\" AlgebraicGeometry", "n": 16, "response": {"error": "Function expected at\n  \"constructible\"\nbut this term has type\n  String\n\nNote: Expected a function because this term is being applied to the argument\n  AlgebraicGeometry", "heartbeats": 6}}

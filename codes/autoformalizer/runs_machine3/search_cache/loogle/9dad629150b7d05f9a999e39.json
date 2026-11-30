@@ -1,0 +1,1 @@
+{"query": "Function.iterate_succ_apply", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Function.iterate_succ_apply.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Logic.Function.Iterate", "name": "Function.iterate_succ_apply", "type": " {α : Type u} (f : α → α) (n : ℕ) (x : α) : f^[n.succ] x = f^[n] (f x)"}]}}

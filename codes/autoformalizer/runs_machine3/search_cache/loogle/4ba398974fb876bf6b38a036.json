@@ -1,0 +1,1 @@
+{"query": "MonoidHom.mem_range", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning MonoidHom.mem_range.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Group.Subgroup.Ker", "name": "MonoidHom.mem_range", "type": " {G : Type u_1} [Group G] {N : Type u_4} [Group N] {f : G →* N} {y : N} : y ∈ f.range ↔ ∃ x, f x = y"}]}}

@@ -1,0 +1,1 @@
+{"query": "\"GaloisField\" \"Equiv\"", "n": 16, "response": {"error": "Function expected at\n  \"GaloisField\"\nbut this term has type\n  String\n\nNote: Expected a function because this term is being applied to the argument\n  \"Equiv\"", "heartbeats": 6}}

@@ -1,0 +1,1 @@
+{"query": "spectrum, Matrix, conjTranspose_mul_self", "n": 16, "response": {"error": "unknown identifier 'conjTranspose_mul_self'", "heartbeats": 0, "suggestions": ["spectrum, Matrix, \"conjTranspose_mul_self\"", "spectrum, Matrix, Matrix.PosDef.conjTranspose_mul_self"]}}

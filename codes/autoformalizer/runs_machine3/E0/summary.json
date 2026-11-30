@@ -1,0 +1,35 @@
+{
+  "lean_toolchain": "leanprover/lean4:v4.24.0",
+  "mathlib_rev": "f897ebcf72cd16f89ab4577d0c826cd14afaafc7",
+  "ma_align_rev": "fabdce7e346707196096604382785a46938576ee",
+  "harness_commit": "5f3c6b1",
+  "step1": {
+    "aligned": 80,
+    "compiled_ok": 80,
+    "by_type": {
+      "definition": [
+        47,
+        47
+      ],
+      "statement": [
+        33,
+        33
+      ]
+    },
+    "failure_categories": [],
+    "reference_set": 30,
+    "reference_passes": true
+  },
+  "step2": {
+    "passed": 10,
+    "total": 10,
+    "failed_cases": []
+  },
+  "step3": {
+    "cold_start_s": 14.9,
+    "warm_checks": 89,
+    "median_s": 0.22,
+    "p95_s": 0.94,
+    "max_s": 3.93
+  }
+}

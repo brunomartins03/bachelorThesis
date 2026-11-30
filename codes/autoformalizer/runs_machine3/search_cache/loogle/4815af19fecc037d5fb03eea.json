@@ -1,0 +1,1 @@
+{"query": "Finset.filter, Equiv.Perm, \"inversion\"", "n": 16, "response": {"count": 0, "header": "Found 12 declarations mentioning Equiv.Perm and Finset.filter.\nOf these, 0 have a name containing \"inversion\".\n", "heartbeats": 3, "hits": [], "suggestions": ["Equiv.Perm, Finset.filter"]}}
