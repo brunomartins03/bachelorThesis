@@ -2,7 +2,7 @@
 
 Usage: ``python experiments/e3.py stageA | report | statements [DOC_ID ...] | proofs [DOC_ID ...]
 | judge backtrans|critic [NAME] | judge_report [NAME] | finish | reassemble | gap [N]
-| flags``
+| flags | statements_report | proofs_report``
 
 Stage A turns each document into one entity row per definition / lemma / proposition / theorem /
 corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id list
@@ -1089,5 +1089,7 @@ if __name__ == "__main__":
             "reassemble": reassemble,
             "finish": finish,
             "flags": flags,
+            "statements_report": statements_report,
+            "proofs_report": proofs_report,
         }
         commands[sys.argv[1]]()
