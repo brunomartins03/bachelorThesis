@@ -1,9 +1,10 @@
 # Milestones
 
 Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Update at the end of
-every work session. Code lives in `autoformalizer/`. Branches: `exp/e0` (PR pending), `exp/e1` (off `exp/e0`).
+every work session. Code lives in `autoformalizer/`. Branches: `exp/eN` per experiment (`exp/e4` has E0–E4
+merged in); `exp/fix` (off `exp/e4`) is the repository cleanup.
 
-Last updated: 2026-11-29 (CriticLean-32B on 2× A10: E1 + E3 judged, mechanical flags E1 + E3; E4 merged in and judged by the 32B; E1 + E3 re-judged by bf16 8B).
+Last updated: 2026-11-30 (repository cleanup on `exp/fix`: one runs archive, human-readable `results/`, `REPRODUCE.md`; before: E1 + E3 judged by the 32B and the bf16 8B, flags, E4 judged).
 
 | Exp. | Status |
 |---|---|
@@ -486,6 +487,27 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 2. ~~E2 scope~~ — decided 2026-11-26 (see E2 below).
 3. ~~Back-translation prompt~~ — decided 2026-11-26: keep §4.2 verbatim.
 
+## Repository cleanup (`exp/fix`, 2026-11-30)
+
+User-approved plan; small commits on `exp/fix`.
+- Removed: `HANDOFF.md`, `autoformalizer/infra/rental*` (the rental never ran), the FP8 quantizer
+  `experiments/quantize_fp8.py` (its 8B results are superseded), the duplicate
+  `autoformalizer/CLAUDE.md` (kept `codes/CLAUDE.md`), the seven runs snapshots.
+- `autoformalizer/scripts/`: `build_grader.sh`, `quantize_int8.py`, `serve_vllm.sh` /
+  `stop_vllm.sh` and `fidelity/` (moved in from `/mnt/sda4/logs/criticlean/`), `export_csv.py`,
+  `export_results.sh`.
+- `e1.py report --judge J` now writes `e1_<J>.jsonl` / `summary_<J>.json` (it overwrote
+  `e1.jsonl` / `summary.json` for every judge; default J = 32b). Files renamed to match:
+  `runs/E1/e1_32b.jsonl`, `e1_8b_bf16.jsonl`, `runs/E1_pilot/e1_8b.jsonl`, `summary_8b.json`.
+  E1 logs moved to `runs/E1/logs/` (Goedel logs from `runs/rental/` as `goedel_gen_*.log`).
+- `e3.py statements_report` and `proofs_report` are now commands.
+- Left out of `runs_final.tar.gz`: the 11-19 E0 files (`step1/2.jsonl`, `summary.json`),
+  `runs/baseline-haiku` (= `benchmarks/results/claude-code-haiku`), `runs/cli-thesis`,
+  `runs/E3/flags_v1.jsonl`, a dangling `.lake` symlink.
+- Still missing from the repository (user adds them by hand): the E3 source documents
+  (`data/corpus/`) and AutoformBench (`data/benchmarks/autoformbench`); `results/E2/report.txt`
+  appears once AutoformBench is there.
+
 ## Next steps
 
 1. ~~Rental #1~~ — done on the 2× A10 (2026-11-29): Goedel S1/S2a/S3a, CriticLean-32B on E1 + E3.
@@ -498,13 +520,11 @@ DeepSeek outputs were not regenerated for the Goedel fix (its prompt did not cha
 
 ## Moving machines / restoring results
 
-`runs/` is git-ignored. A snapshot (E0, E1, E1_pilot, search_cache, logs; 2026-11-26) is committed
-as `autoformalizer/results/runs_2026-11-26.tar.gz`; E1 + E3 as of 2026-11-28 (before the gap tag)
-in `autoformalizer/results/runs_2026-11-28_e1_e3.tar.gz` (extract it after the older one). Restore with
-`cd autoformalizer && tar -xzf results/runs_2026-11-26.tar.gz` (recreates `runs/`).
-Files that existed only on the A2 machine (E2 runs, E3 Mathlib-gap tag, 1750 new search-cache
-entries, the vLLM log) are in `autoformalizer/results/runs_2026-11-29_local.tar.gz` (2026-11-29;
-extract it last, it overlaps no other snapshot except the vLLM log, which it extends).
+`runs/` is git-ignored. Since 2026-11-30 one archive holds all of it:
+`cd autoformalizer && tar -xzf results/runs_final.tar.gz` (recreates `runs/`); then
+`bash scripts/export_results.sh` rebuilds `results/E0..E4/` byte-identically (`REPRODUCE.md`).
+The seven older, overlapping `runs_2026-11-2*.tar.gz` snapshots were removed on `exp/fix` (they
+remain in git history). After changing `runs/`, refresh `runs_final.tar.gz` and re-run the export.
 Keys (`deepseek_key`, `anthropic_key`) and `vast/` are not in git — copy them by hand.
 
 Rental #1 attempt 2026-11-26 failed: the university network blocks outbound high ports, so
