@@ -1,0 +1,1 @@
+{"query": "CartanMatrix.Generators.E", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning CartanMatrix.Generators.E.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Lie.SerreConstruction", "name": "CartanMatrix.Generators.E", "type": " {B : Type v} : B → CartanMatrix.Generators B"}]}}

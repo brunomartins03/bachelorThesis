@@ -1,0 +1,1 @@
+{"query": "Nat.Coprime.mul_right", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.Coprime.mul_right.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Coprime", "name": "Nat.Coprime.mul_right", "type": " {k m n : ℕ} (H1 : k.Coprime m) (H2 : k.Coprime n) : k.Coprime (m * n)"}]}}

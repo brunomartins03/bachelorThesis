@@ -1,0 +1,1 @@
+{"query": "div_mul_cancel₀", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning div_mul_cancel₀.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.GroupWithZero.Units.Basic", "name": "div_mul_cancel₀", "type": " {G₀ : Type u_3} [GroupWithZero G₀] {b : G₀} (a : G₀) (h : b ≠ 0) : a / b * b = a"}]}}

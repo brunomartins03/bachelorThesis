@@ -1,0 +1,132 @@
+     expr-01 [expression] success after 1 attempt(s) (170.3s)
+     expr-02 [expression] success after 1 attempt(s) (4.7s)
+     expr-03 [expression] success after 1 attempt(s) (3.8s)
+     expr-04 [expression] success after 1 attempt(s) (3.4s)
+     expr-05 [expression] success after 1 attempt(s) (3.9s)
+     expr-06 [expression] success after 1 attempt(s) (4.4s)
+     expr-07 [expression] success after 1 attempt(s) (3.5s)
+     expr-08 [expression] success after 1 attempt(s) (4.6s)
+     expr-09 [expression] success after 1 attempt(s) (4.4s)
+     expr-10 [expression] success after 1 attempt(s) (4.5s)
+     expr-11 [expression] success after 1 attempt(s) (4.1s)
+     expr-12 [expression] success after 1 attempt(s) (6.3s)
+     stmt-01 [statement] success after 1 attempt(s) (3.9s)
+     stmt-02 [statement] success after 1 attempt(s) (4.1s)
+     stmt-03 [statement] success after 1 attempt(s) (3.3s)
+     stmt-04 [statement] success after 1 attempt(s) (4.6s)
+     stmt-05 [statement] success after 1 attempt(s) (3.8s)
+     stmt-06 [statement] success after 1 attempt(s) (4.7s)
+     stmt-07 [statement] success after 1 attempt(s) (4.5s)
+     stmt-08 [statement] success after 1 attempt(s) (5.4s)
+     stmt-09 [statement] success after 1 attempt(s) (4.1s)
+     stmt-10 [statement] success after 1 attempt(s) (4.8s)
+     stmt-11 [statement] success after 1 attempt(s) (4.4s)
+     stmt-12 [statement] success after 2 attempt(s) (11.3s)
+    proof-01 [proof] success after 1 attempt(s) (6.4s)
+    proof-02 [proof] success after 1 attempt(s) (4.7s)
+    proof-03 [proof] success after 1 attempt(s) (4.0s)
+    proof-04 [proof] success after 1 attempt(s) (8.4s)
+    proof-05 [proof] success after 1 attempt(s) (9.7s)
+    proof-06 [proof] success after 1 attempt(s) (9.8s)
+    proof-07 [proof] success after 1 attempt(s) (5.7s)
+    proof-08 [proof] success after 1 attempt(s) (8.2s)
+    proof-09 [proof] success after 1 attempt(s) (8.2s)
+    proof-10 [proof] success after 1 attempt(s) (9.5s)
+doc-divisibility [document] 6/8 units (89.1s)
+doc-divisibility-prove [document] 6/8 units (115.7s)
+doc-divisibility [document] 8/8 units (254.1s)
+doc-divisibility-prove [document] 8/8 units (56.0s)
+  doc-thesis [document] 10/10 units (43.7s)
+doc-thesis-prove [document] 10/10 units (63.2s)
+{
+  "llm": "claude-code:haiku",
+  "max_attempts": 3,
+  "prove": false,
+  "items": "benchmarks/baseline.jsonl",
+  "finished": "2026-11-03T21:51:36+00:00",
+  "levels": {
+    "document/definition": {
+      "n": 10,
+      "success": 10,
+      "partial": 0,
+      "failed": 0,
+      "error": 0,
+      "success_rate": 1.0,
+      "success_at_1": 0.9,
+      "compile_rate": 1.0,
+      "mean_attempts": 1.1,
+      "llm_seconds": 91.3,
+      "lean_seconds": 193.4
+    },
+    "document/proof": {
+      "n": 8,
+      "success": 8,
+      "partial": 0,
+      "failed": 0,
+      "error": 0,
+      "success_rate": 1.0,
+      "success_at_1": 1.0,
+      "compile_rate": 1.0,
+      "mean_attempts": 1.0,
+      "llm_seconds": 57.3,
+      "lean_seconds": 2.4
+    },
+    "document/statement": {
+      "n": 18,
+      "success": 18,
+      "partial": 0,
+      "failed": 0,
+      "error": 0,
+      "success_rate": 1.0,
+      "success_at_1": 1.0,
+      "compile_rate": 1.0,
+      "mean_attempts": 1.0,
+      "llm_seconds": 66.5,
+      "lean_seconds": 4.5
+    },
+    "expression": {
+      "n": 12,
+      "success": 12,
+      "partial": 0,
+      "failed": 0,
+      "error": 0,
+      "success_rate": 1.0,
+      "success_at_1": 1.0,
+      "compile_rate": 1.0,
+      "mean_attempts": 1.0,
+      "llm_seconds": 49.7,
+      "lean_seconds": 168.0
+    },
+    "proof": {
+      "n": 10,
+      "success": 10,
+      "partial": 0,
+      "failed": 0,
+      "error": 0,
+      "success_rate": 1.0,
+      "success_at_1": 1.0,
+      "compile_rate": 1.0,
+      "mean_attempts": 1.0,
+      "llm_seconds": 70.8,
+      "lean_seconds": 3.9
+    },
+    "statement": {
+      "n": 12,
+      "success": 12,
+      "partial": 0,
+      "failed": 0,
+      "error": 0,
+      "success_rate": 1.0,
+      "success_at_1": 0.917,
+      "compile_rate": 1.0,
+      "mean_attempts": 1.08,
+      "llm_seconds": 56.0,
+      "lean_seconds": 2.8
+    },
+    "document": {
+      "n": 4,
+      "units": 36,
+      "final_file_compiles": 4
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"query": "List.dropLast_append_getLast", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning List.dropLast_append_getLast.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.List.Basic", "name": "List.dropLast_append_getLast", "type": " {α : Type u} {l : List α} (h : l ≠ []) : l.dropLast ++ [l.getLast h] = l"}]}}

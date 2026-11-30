@@ -1,0 +1,1 @@
+{"query": "Int.le_of_dvd", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Int.le_of_dvd.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Int.DivMod.Lemmas", "name": "Int.le_of_dvd", "type": " {a b : ℤ} (bpos : 0 < b) (H : a ∣ b) : a ≤ b"}]}}

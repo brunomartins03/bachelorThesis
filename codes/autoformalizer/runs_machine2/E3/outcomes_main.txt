@@ -1,0 +1,6 @@
+unb-BrunoZabanSilva 14 {'partial_structural': 14} $2.58
+unb-AryelKathleenDeAraujoSilva 40 {'partial_structural': 36, 'dependency_compromised': 3, 'full_success': 1} $7.41
+arx2611.14162 25 {'partial_structural': 25} $5.00
+arx2611.13357 12 {'semantic_type': 1, 'dependency_compromised': 3, 'partial_structural': 8} $1.91
+arx2611.12688 3 {'partial_structural': 2, 'dependency_compromised': 1} $0.46
+total $17.36

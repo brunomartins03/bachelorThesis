@@ -1,0 +1,1 @@
+{"query": "LaurentPolynomial.coeff", "n": 16, "response": {"error": "unknown identifier 'LaurentPolynomial.coeff'", "heartbeats": 0, "suggestions": ["\"LaurentPolynomial.coeff\""]}}

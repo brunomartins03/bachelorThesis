@@ -1,0 +1,106 @@
+% Exact regions for R=24, delta=0.6 and K=[-6,0.5] x [-2.8,2.8].
+% The maximum of |xi+eta^2/2| on K intersect (A\A_r) is <0.387.
+\begin{tikzpicture}[font=\normalsize,line join=round,line cap=round]
+\definecolor{diskblue}{RGB}{34,96,154}
+\definecolor{limitorange}{RGB}{184,104,38}
+\tikzset{diskedge/.style={diskblue,line width=0.75pt},
+  limitedge/.style={limitorange,line width=0.65pt,densely dashed},
+  regionaxis/.style={black!55,line width=0.4pt,->}}
+
+\node at (3.25,2.98) {Global geometry};
+\node at (10.5,2.98) {A fixed rectangle};
+\node[font=\small] at (3.25,2.69) {$R=24,\quad\delta=0.6$};
+\node[font=\small] at (10.5,2.69)
+  {$K=[-6,0.5]\times[-2.8,2.8]$};
+
+% Normalized drawing coordinates: u=xi/R, v=eta/sqrt(R).
+\begin{scope}[shift={(6.1,0)},x=2.7cm,y=1.7cm]
+  \begin{scope}
+    \clip (-2.2,-1.3) rectangle (0.22,1.3);
+    \fill[limitorange!14] (-2.2,-1.3)
+      -- plot[domain=-1.3:1.3,samples=100,variable=\yy]
+        ({-\yy*\yy/2},\yy) -- (-2.2,1.3) -- cycle;
+    \fill[white] (-1,0) ellipse (1 and 1);
+    \fill[diskblue!13] (-1,0) ellipse (1 and 1);
+    \draw[limitedge] plot[domain=-1.3:1.3,samples=100,variable=\yy]
+      ({-\yy*\yy/2},\yy);
+    \draw[diskedge] (-1,0) ellipse (1 and 1);
+  \end{scope}
+  \draw[regionaxis] (-2.2,0)--(0.27,0) node[above] {$\xi$};
+  \draw[regionaxis] (0,-1.3)--(0,1.4) node[above] {$\eta$};
+  \foreach \xx/\lab in {-2/{-2R},-1/{-R},0/{0}}
+    {\draw[black!45,line width=0.3pt] (\xx,-0.025)--(\xx,0.025);
+     \node[below=3pt] at (\xx,0) {$\lab$};}
+  \foreach \yy/\lab in {-1/{-\sqrt R},1/{\sqrt R}}
+    {\draw[black!45,line width=0.3pt] (-0.015,\yy)--(0.015,\yy);
+     \node[left=3pt] at (0,\yy) {$\lab$};}
+  \fill (-1,0) circle[radius=0.7pt];
+  \node[above=4pt] at (-1,0) {$(-R,0)$};
+  \node at (-1,-0.55) {$A_r$};
+  \node[anchor=west] at (-2.12,1.16) {$A$};
+  \foreach \yy in {-1.12,0,1.12}
+    \draw[limitorange,line width=0.45pt,->] (-2.03,\yy)--(-2.17,\yy);
+  \draw[black!85,line width=0.55pt]
+    (-0.25,{-2.8/sqrt(24)}) rectangle ({0.5/24},{2.8/sqrt(24)});
+  \node[above right=1pt] at ({0.5/24},{2.8/sqrt(24)}) {$K$};
+\end{scope}
+
+% Local view in the actual (xi,eta) coordinates, with equal axis scales.
+\begin{scope}[shift={(12.5,0)},x=0.75cm,y=0.75cm]
+  \begin{scope}
+    \clip (-6.6,-3.2) rectangle (1.4,3.2);
+    \fill[limitorange!14] (-6.6,-3.2)
+      -- plot[domain=-3.2:3.2,samples=150,variable=\yy]
+        ({-\yy*\yy/2},\yy) -- (-6.6,3.2) -- cycle;
+    \fill[white] (-6.6,-3.2)
+      -- plot[domain=-3.2:3.2,samples=150,variable=\yy]
+        ({-24+sqrt(576-24*\yy*\yy)},\yy) -- (-6.6,3.2) -- cycle;
+    \fill[diskblue!13] (-6.6,-3.2)
+      -- plot[domain=-3.2:3.2,samples=150,variable=\yy]
+        ({-24+sqrt(576-24*\yy*\yy)},\yy) -- (-6.6,3.2) -- cycle;
+    \foreach \xx in {-6,-4,-2,0}
+      \draw[black!10,line width=0.25pt] (\xx,-3.2)--(\xx,3.2);
+    \foreach \yy in {-2,0,2}
+      \draw[black!10,line width=0.25pt] (-6.6,\yy)--(1.4,\yy);
+    \begin{scope}
+      \clip (-6,-2.8) rectangle (0.5,2.8);
+      \clip plot[domain=-2.8:2.8,samples=120,variable=\yy]
+          ({-\yy*\yy/2-0.6},\yy)
+        -- plot[domain=2.8:-2.8,samples=120,variable=\yy]
+          ({-\yy*\yy/2+0.6},\yy) -- cycle;
+      \foreach \xx in {-12,-11.75,...,3}
+        \draw[black!48,line width=0.25pt] (\xx,-3.2)--({\xx+6.4},3.2);
+    \end{scope}
+    \draw[limitedge] plot[domain=-3.2:3.2,samples=150,variable=\yy]
+      ({-\yy*\yy/2},\yy);
+    \draw[diskedge] plot[domain=-3.2:3.2,samples=150,variable=\yy]
+      ({-24+sqrt(576-24*\yy*\yy)},\yy);
+  \end{scope}
+  \draw[regionaxis] (-6.6,0)--(1.6,0) node[right] {$\xi$};
+  \draw[regionaxis] (0,-3.2)--(0,3.35) node[below right] {$\eta$};
+  \draw[black!85,line width=0.55pt] (-6,-2.8) rectangle (0.5,2.8);
+  \foreach \xx in {-6,-4,-2,0}
+    \node[below=3pt] at (\xx,-3.2) {$\xx$};
+  \foreach \yy in {-2,0,2}
+    \node[left=3pt] at (-6.6,\yy) {$\yy$};
+  \node at (-2.75,0.7) {$A_r$};
+  \node[anchor=west] at (-1.48,1.95) {$\partial A$};
+  \node[above right=1pt] at (-6,2.8) {$K$};
+\end{scope}
+
+% Shared compact legend, kept out of the caption.
+\fill[diskblue!13] (0.55,-3.46) rectangle (1.0,-3.24);
+\draw[diskedge] (0.55,-3.35)--(1.0,-3.35);
+\node[anchor=west] at (1.10,-3.35) {$A_r$};
+\fill[limitorange!14] (3.15,-3.46) rectangle (3.6,-3.24);
+\draw[limitedge] (3.15,-3.35)--(3.6,-3.35);
+\node[anchor=west] at (3.70,-3.35) {$A\setminus A_r$};
+\begin{scope}
+  \clip (7.0,-3.46) rectangle (7.45,-3.24);
+  \foreach \xx in {6.8,6.93,...,7.45}
+    \draw[black!48,line width=0.3pt] (\xx,-3.46)--({\xx+0.22},-3.24);
+\end{scope}
+\node[anchor=west] at (7.55,-3.35) {$B_{\delta,K}$};
+\draw[black!85,line width=0.55pt] (10.8,-3.46) rectangle (11.25,-3.24);
+\node[anchor=west] at (11.35,-3.35) {$K$};
+\end{tikzpicture}

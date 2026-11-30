@@ -1,0 +1,25 @@
+\section{Preliminaries}
+\label{sec:prelim}
+
+We only recall the notions used in this paper and refer to \cite{Hodges1997} for model theory, to \cite{BodirskyPinskerPongracz2021,BartoOprsalPinsker2018} for function clones and their topology, and to \cite{BourbakiTopology1} for uniform spaces.
+
+\emph{Permutation groups and structures.}
+Any permutation group $G \actson D$ acts componentwise on $D^m$, and $G\actson D$ is \emph{oligomorphic} if this action has only finitely many orbits for every $m \geq 1$. We write $\overline{G} \subseteq D^D$ for the closure of $G$ in the space of all functions of $D^D$ (not just bijections) with respect to the topology of pointwise convergence; $\overline{G}$ is a monoid of injections.\newline
+A relational structure $\Delta$ is \emph{homogeneous} if every isomorphism between finite substructures of $\Delta$ extends to an automorphism of $\Delta$. If $\Delta$ is homogeneous in a finite relational language, then $\Aut(\Delta)$ is oligomorphic, since the orbit of a tuple is determined by its quantifier-free type; hence $\Delta$ is $\omega$-categorical by the theorem of Engeler, Ryll-Nardzewski and Svenonius \cite{Hodges1997}. A \emph{first-order reduct} of $\Delta$ is a structure on the same domain all of whose relations are first-order definable in $\Delta$ without parameters; its automorphism group contains $\Aut(\Delta)$.\newline
+The \emph{age} of $\Delta$ is the class of finite structures that embed into $\Delta$. It has the \emph{Ramsey property} if for all $A, B$ in the age there is some $C$ in the age such that for every colouring of the embeddings $A \to C$ with two colours there exists an embedding $e\colon B \to C$ such that all embeddings $e \circ a$, where $a\colon A \to B$ is an embedding, have the same colour. We call $\Delta$ \emph{Ramsey} if its age has the Ramsey property. By the Kechris--Pestov--Todor\v{c}evi\'c correspondence \cite{KPT05}, a countable homogeneous structure is Ramsey if and only if its automorphism group is extremely amenable; see also \cite[Sec.~1]{BodirskyPinsker2021}.
+
+\emph{Function clones and topology.}
+A \emph{function clone} $\CC$ on $D$ is a set of finitary operations on $D$ which is closed under composition and contains all projections $\pi_i^k$; we write $\CC^{(k)}$ for its $k$-ary part. The \emph{polymorphism clone} $\Pol(\Gamma)$ of a structure $\Gamma$ consists of all finitary operations preserving all relations of $\Gamma$. We equip $D^{D^k}$ with the topology of pointwise convergence, i.e.\ the product topology where $D$ is discrete, and the set of all finitary operations on $D$ with the corresponding sum topology. A function clone is \emph{closed} if it is closed in this space; the closed function clones are precisely the polymorphism clones \cite[Cor.~6.1.6]{Bodirsky2021}. In particular, if $\Gamma$ is a first-order reduct of $\Delta$, then $\Pol(\Gamma)$ is a closed function clone containing $\Aut(\Delta)$.\newline
+Analogously, $D$ carries the discrete uniformity, $D^{D^k}$ the corresponding product uniformity, whose basic entourages are the sets $\{(f,g) \mid f|_F = g|_F\}$ for finite $F \subseteq D^k$, and the set of all finitary operations the corresponding sum uniformity.
+
+\emph{Clone homomorphisms.}
+A \emph{clone homomorphism} $\xi\colon \CC \to \CB$ between function clones preserves arities, sends each projection $\pi_i^k$ to $\pi_i^k$, and preserves composition. We write $\CP$ for the clone of projections on $\{0,1\}$, which is finite in each arity and discrete. Clone homomorphisms to $\CP$ are called \emph{projective}; every projective clone homomorphism sends all unary operations to $\pi_1^1$. Since $\CP$ is discrete, an arity-preserving map $\xi\colon \CC \to \CP$ is
+\begin{itemize}
+    \item \emph{continuous} if and only if for every $f \in \CC^{(k)}$ there is a finite $F \subseteq D^k$ such that $\xi(g) = \xi(f)$ for all $g \in \CC^{(k)}$ with $g|_F = f|_F$, and
+    \item \emph{uniformly continuous} if and only if for every $k \geq 1$ there is a finite $F \subseteq D^k$ such that $\xi(f) = \xi(g)$ for all $f,g \in \CC^{(k)}$ with $f|_F = g|_F$.
+\end{itemize}
+If $D$ is finite, every such map is uniformly continuous; hence we may and do assume that $D$ is countably infinite.
+
+\begin{fct}[{\cite{BodirskyPinsker2015}, see \cite[Prop.~1.1]{BodirskyPinskerPongracz2021}}]\label{fct:BP}
+    Let $\Gamma$ be a countable $\omega$-categorical structure. Then $\Pol(\Gamma)$ has a continuous projective clone homomorphism if and only if $\Gamma$ primitively positively interprets all finite structures.
+\end{fct}

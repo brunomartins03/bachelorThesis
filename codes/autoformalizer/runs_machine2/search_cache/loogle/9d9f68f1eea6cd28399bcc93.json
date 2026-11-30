@@ -1,0 +1,1 @@
+{"query": "Infinite ?α -> Nonempty (?α × ?α ≃ ?α)", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning Equiv, Nonempty, Infinite, and Prod.\nOf these, 0 match your pattern(s).\n", "heartbeats": 54, "hits": []}}

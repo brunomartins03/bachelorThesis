@@ -1,0 +1,1 @@
+{"query": "Fact (Nat.Prime 3)", "n": 16, "response": {"count": 1, "header": "Found 412 declarations mentioning Nat.Prime, Fact, instOfNatNat, Nat, and OfNat.ofNat.\nOf these, one matches your pattern(s).\n", "heartbeats": 853, "hits": [{"doc": null, "module": "Mathlib.Data.Nat.Prime.Defs", "name": "Nat.fact_prime_three", "type": " : Fact (Nat.Prime 3)"}]}}

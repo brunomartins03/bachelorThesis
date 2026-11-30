@@ -1,0 +1,1 @@
+{"query": "Cardinal.mk (_ × _) = Cardinal.mk _", "n": 16, "response": {"count": 0, "header": "Found 4 declarations mentioning Cardinal, Cardinal.mk, Prod, and Eq.\nOf these, 0 match your pattern(s).\n", "heartbeats": 340, "hits": [], "suggestions": ["Cardinal, Cardinal.mk, Prod, Eq"]}}

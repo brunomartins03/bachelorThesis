@@ -1,0 +1,1 @@
+{"query": "Functor.CoreMonoidal", "n": 16, "response": {"error": "unknown identifier 'Functor.CoreMonoidal'", "heartbeats": 0, "suggestions": ["\"Functor.CoreMonoidal\"", "CategoryTheory.Functor.CoreMonoidal"]}}

@@ -1,0 +1,1 @@
+{"query": "Set.mem_iUnion₂", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Set.mem_iUnion₂.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.Set.Lattice.Indexed", "name": "Set.mem_iUnion₂", "type": " {γ : Type u_3} {ι : Sort u_4} {κ : ι → Sort u_7} {x : γ} {s : (i : ι) → κ i → Set γ} : x ∈ ⋃ i, ⋃ j, s i j ↔ ∃ i j, x ∈ s i j"}]}}

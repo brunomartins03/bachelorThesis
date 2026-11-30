@@ -1,0 +1,1 @@
+{"query": "even_iff_two_dvd", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning even_iff_two_dvd.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Ring.Parity", "name": "even_iff_two_dvd", "type": " {α : Type u_2} [Semiring α] {a : α} : Even a ↔ 2 ∣ a"}]}}

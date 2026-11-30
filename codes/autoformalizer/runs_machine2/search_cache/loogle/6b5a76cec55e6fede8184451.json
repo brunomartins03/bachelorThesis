@@ -1,0 +1,1 @@
+{"query": "Nat.div_eq_of_lt", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.div_eq_of_lt.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Div.Basic", "name": "Nat.div_eq_of_lt", "type": " {a b : ℕ} (h₀ : a < b) : a / b = 0"}]}}

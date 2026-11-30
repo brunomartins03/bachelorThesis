@@ -1,0 +1,1 @@
+{"query": "sInf ∈ closure", "n": 16, "response": {"count": 0, "header": "Found 2 declarations mentioning Membership.mem, closure, InfSet.sInf, and Set.\nOf these, 0 match your pattern(s).\n", "heartbeats": 195, "hits": [], "suggestions": ["Membership.mem, closure, InfSet.sInf, Set"]}}

@@ -1,0 +1,203 @@
+\section{Ramsey: every operation is cognate with a canonical one}\label{sec:ramsey}
+
+Throughout this section, we work in the setting of Section~\ref{sec:cognacy}, where moreover $G = \Aut(\Delta)$ for a countably infinite homogeneous Ramsey structure $\Delta$ in a finite relational language, all of whose relations have arity at most $r$, for some $r \in \BN_{\geq 2}$. For $s,t \in D^m$ we write $s \equiv t$ if $s$ and $t$ lie in the same orbit of the componentwise action of $G$ on $D^m$, and we write $\Orb_r$ for the set of orbits of the componentwise action of $G$ on $D^r$, which is finite since $G$ is oligomorphic. Operations are applied to tuples componentwise, i.e.\ for $g\colon D^k \to D$ and $s^1, \dots, s^k \in D^m$ we write $g(s^1,\dots,s^k) = \bigl(g(s^1_1,\dots,s^k_1), \dots, g(s^1_m,\dots,s^k_m)\bigr)$. The following notion of canonicity is taken from \cite{BPT-decidability-definability}.
+
+\begin{definition}\label{def:canonical}
+An operation $g\colon D^k\to D$ is \emph{canonical} if for all $m\geq1$ and all $s^1,\dots,s^k,t^1,\dots,t^k\in D^m$ with $s^i\equiv t^i$ for all $i \leq k$ we have $g(s^1,\dots,s^k)\equiv g(t^1,\dots,t^k)$. If this holds for all tuples with entries in a set $F \subseteq D$, we say that $g$ is \emph{canonical on $F$}.
+\end{definition}
+
+Since $\Delta$ is homogeneous in a finite relational language, the orbit of a tuple is determined by the orbits of its $r$-subtuples. Hence, it suffices to check canonicity for $m = r$, and a canonical $g$ induces a map $\beh(g)\colon \Orb_r^k \to \Orb_r$, its \emph{behaviour}; canonical operations with the same behaviour are locally equal modulo $G$.
+
+Since $\Delta$ is Ramsey, the following is a direct consequence of \cite[Lemma~8]{BPT-decidability-definability}. It is obtained from the Canonisation Theorem \cite[Thm.~5]{BodirskyPinsker2021} using a characterisation of the Ramsey property \cite{KPT05}, as well.
+
+\begin{lemma}\label{lem:Ramsey}
+Let $f \in \CD^{(k)}$ and $F \subseteq D$ finite. Then there are $\alpha_1, \dots, \alpha_k \in G$ such that $f(\alpha_1, \dots, \alpha_k)$ is canonical on $F$.
+\end{lemma}
+
+\begin{lemma}\label{lem:cognatedtosimilarcanonical}
+For every $f \in \CD^{(k)}$ there exists some $N_f \in \BN$ such that a canonical $g \in \CD^{(k)}$ is cognate with $f$ if and only if it is $D_{N_f}$-cognate with $f$. Moreover, if $f' \in \CD^{(k)}$ agrees with $f$ on $D_{N_f}^k$, then some canonical $g \in \CD^{(k)}$ is cognate with both $f$ and $f'$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:Ramsey}, for every $n$ there are $\alpha^{(n)}_1, \dots, \alpha^{(n)}_k \in G$ such that $f(\alpha^{(n)}_1, \dots, \alpha^{(n)}_k)$ is canonical on $D_n$. By Lemmas~\ref{lem:compactness} and~\ref{lem:liftconvergence}, a subsequence converges modulo $G$ to some $g \in \CD^{(k)}$, which is canonical; $f$ and $g$ are finitely cognate (with $L_F = f$), hence cognate by Proposition~\ref{prop:universalcognacy}. So every operation in $\CD^{(k)}$ is cognate with a canonical one.
+
+There are only finitely many $\eqG$-classes of canonical operations, and the set of those classes that are $D_n$-cognate with $f$ decreases in $n$. Hence it is constant from some $N_f$ on, and then consists of the classes finitely cognate, i.e.\ by Proposition~\ref{prop:universalcognacy} cognate, with $f$.
+
+For the second statement, let $g$ be canonical and cognate with $f'$. Then $g$ is $D_{N_f}$-cognate with $f'$, hence with $f$, so $g$ is cognate with $f$.
+\end{proof}
+
+% \begin{definition}\label{def:canonical}
+% An operation $g\colon D^k\to D$ is \emph{canonical} if for all $m\geq1$ and all $s^1,\dots,s^k,t^1,\dots,t^k\in D^m$ with $s^i\equiv t^i$ for all $i \leq k$ we have $g(s^1,\dots,s^k)\equiv g(t^1,\dots,t^k)$. %An operation $f\colon D^k\to D$ \emph{locally interpolates} $g$ if for every finite $F\subseteq D$ there are $\beta,\alpha_1,\dots,\alpha_k\in G$ with $g=\beta\circ f(\alpha_1,\dots,\alpha_k)$ on $F^k$.
+% \end{definition}
+
+% In other words, an operation $g: D^k \to D$ is canonical if and only if for each $m\geq 1$, it induces a well-defined function on the orbits of $m$-tuples $\beh(g): \CO_m^k \to \CO_m$. %(see Def.~\ref{def:behaviour} below). %and $f$ locally interpolates $g$ if and only if $g$ lies in the closure of $\{\beta \circ f(\alpha_1,\dots,\alpha_k) \mid \beta,\alpha_1,\dots,\alpha_k \in G\}$.
+
+%\begin{rem}
+%     \label{rem:localinterpoloationimpliescognacy}
+%     Also, notice that locally equal operations modulo $G$ (see Def.~\ref{def:locEqModG}) locally interpolate one another and that local interpolation implies cognacy.
+% \end{rem}
+
+% \begin{definition}\label{def:behaviour}
+% Let $g\colon D^k \to D$ be canonical. The \emph{behaviour} of $g$ is the map $\beh(g)\colon \Orb_r^k \to \Orb_r$ sending $(O_1,\dots,O_k)$ to the orbit of $g(s^1,\dots,s^k)$ for some (equivalently, any) $s^1 \in O_1, \dots, s^k \in O_k$.
+% \end{definition}
+
+% \begin{rem}\label{rem:behaviour}
+%     Since $\Delta$ is homogeneous in a finite relational language, the orbit of an $m$-tuple $a$ is determined by the orbits of the $r$-tuples $(a_{i_1}, \dots, a_{i_r})$ with $i_1, \dots, i_r \leq m$: if these agree for $a$ and $b$, then $a_i \mapsto b_i$ is a well-defined partial isomorphism, since $r \geq 2$ and all relations have arity at most $r$, and it extends to an automorphism of $\Delta$ by homogeneity. Consequently, it suffices to check the condition in Definition~\ref{def:canonical} for $m = r$, i.e.\ canonicity is equivalent to realising a behaviour $\Orb_r^k \to \Orb_r$.
+% \end{rem}
+
+% Directly from the definition of canonical functions and behaviours, we obtain the following corollary.
+
+% \begin{cor}\label{cor:orbit}
+% Any two canonical operations in $\CD^{(k)}$ with the same behaviour are equal modulo $G$. In particular, they have the same image under every projective clone homomorphism.
+% \end{cor}
+
+% \begin{proof}
+% Let $\xi:\mathcal D\to\mathcal P$ be a projective clone homomorphism, and let $h, h' \in \CD^{(k)}$ be canonical with the same behaviour. Then $h$ locally equals $h'$ modulo $G$, so $h$ and $h'$ are cognate by Remark~\ref{rem:eqGgivescognacy}. Corollary~\ref{cor:xi} yields $\xi(h) = \xi(h')$.
+% \end{proof}
+
+% The above corollary gives rise to the following definition.
+
+% \begin{definition}\label{def:cognatebehaviour}
+% Let $f \in \CD^{(k)}$, $B\colon \Orb_r^k \to \Orb_r$ a behaviour and $F \subseteq D$ finite. We say that $f$ is \emph{(F-)cognate with $B$} if $f$ is (F-)cognate with some canonical $g \in \CD^{(k)}$ with $\beh(g) = B$.
+% \end{definition}
+
+% Furthermore, we can define the set of all behaviours $D_n$-cognate with $f$. This set is of interest because we will tie the value of $\xi(f)$ to behaviours $D_n$-cognate with $f$ (for some large enough $n$) to establish automatic continuity of $\xi$. 
+
+% \begin{Def}
+%     The set of behaviours $D_n$-cognate with $f$ is denoted 
+%     \begin{multline*}
+%     B_n(f) = \left\{B: \CO_r^k \to \CO_r \mid B \text{ is $D_n$-cognate with } f\right\} =\\
+%     \left\{B: \CO_r^k \to \CO_r \mid \exists g \in \CD^{(k)} \exists e_1,\dots,e_k \in \clG: f|_{D_n^k} = g|_{D_n^k}, \beh(g(e_1,\dots,e_k)) = B \text{ on } D_n^k\right\}.
+% \end{multline*}
+% \end{Def}
+
+% Next, we use the Ramsey property to establish that these sets of behaviours $D_n$-cognate with $f$ are nonempty. Recall that a topological group is \emph{extremely amenable} if every continuous action on a nonempty compact Hausdorff space has a fixed point. By the Kechris--Pestov--Todor\v{c}evi\'c correspondence \cite{KPT05}, the automorphism group of a structure is extremely amenable if and only if the structure is Ramsey (cf. \cite{Bodirsky-ramsey-classes} for more information about the Ramsey property). Proposition~\ref{prop:canon} follows from the Canonisation Theorem~\cite[Thm. 5]{BodirskyPinsker2021}, since finite products of extremely amenable groups are extremely amenable.
+
+% \begin{prop}[Canonisation]\label{prop:canon}
+% Assume that $G$ is extremely amenable. Then every $f\colon D^k\to D$ locally interpolates a canonical $g\colon D^k\to D$.
+% \end{prop}
+
+% Extreme amenability has a second consequence which we need below. While Proposition~\ref{prop:canon} canonises a single operation with respect to the inner action of $G^k$, the following proposition canonises a pair of self-embeddings with respect to the action of $G^2$. It provides two copies of $\Delta$ inside $\Delta$ which are independent in the sense that the orbit of a tuple with entries from both copies only depends on the orbits of its two parts.
+
+% \begin{prop}\label{prop:independentcopies}
+% Assume that $G$ is extremely amenable. Then there are $e_1, e_2 \in \overline{G}$ such that for all tuples $s, s' \in D^m$ and $t, t' \in D^{m'}$ with $s \equiv s'$ and $t \equiv t'$ we have
+% \[
+%     \bigl(e_1(s), e_2(t)\bigr) \equiv \bigl(e_1(s'), e_2(t')\bigr),
+% \]
+% where $(e_1(s), e_2(t))$ denotes the concatenated $(m+m')$-tuple.
+% \end{prop}
+
+% \begin{proof}
+% Let $X = D \times \{1,2\}$. We identify a pair $(e_1, e_2)$ of maps $D \to D$ with the map $X \to D$, $(x,i) \mapsto e_i(x)$, and apply the results of Section~\ref{sec:equalitymoduloG} with $Y = D$, where $G$ acts on $D^X$ from the outside, i.e.\ simultaneously on both coordinates.
+
+% The closed set $\overline{G}^2$ is a union of $\eqG$ classes, so its image $K = \pi_{\eqG}(\overline{G}^2)$ under the quotient map is closed in the compact Hausdorff space $D^X/_{\eqG}$ (Compactness Lemma~\ref{lem:compactness}), thus compact and Hausdorff itself. The action $G^2 \actson K$ defined by
+% \[
+%     (\alpha, \beta) \cdot [(e_1, e_2)] = [(e_1 \circ \alpha^{-1}, e_2 \circ \beta^{-1})].
+% \]
+% is continuous, as can be elementarily checked using the basic open sets $\pi_{\eqG}(V_F(e_1,e_2))$ which form a neighbourhood base for every $[(e_1,e_2)]$ in $D^X/_{\eqG}$.
+
+% By extreme amenability of $G^2$, the action has a fixed point $[(e_1,e_2)]$ in $K$. Let $s \equiv s'$ and $t \equiv t'$, and choose $\alpha, \beta \in G$ with $\alpha(s') = s$ and $\beta(t') = t$. Since $[(e_1\alpha^{-1}, e_2\beta^{-1})] = [(e_1,e_2)]$, there is some $\gamma \in G$ with
+% \[
+%     \gamma\bigl(e_1\alpha^{-1}(s), e_2\beta^{-1}(t)\bigr) = \bigl(e_1(s), e_2(t)\bigr),
+% \]
+% i.e.\ $\gamma(e_1(s'), e_2(t')) = (e_1(s), e_2(t))$, which shows the claim.
+% \end{proof}
+
+% Notice that $e_1$ and $e_2$ are in general not surjective, and that the images of $e_1$ and $e_2$ may intersect; Proposition~\ref{prop:independentcopies} only asserts that, from the point of view of orbits, $e_1$ and $e_2$ never correlate any two parts of a tuple.
+
+% The canonical operation obtained from Proposition~\ref{prop:canon} need not agree with $f$ on a given finite set, and the inner automorphisms used in its construction may differ between coordinates. Combining it with Proposition~\ref{prop:independentcopies}, we can achieve both on a finite set: the operation is only modified by inner automorphisms fixing the finite set pointwise, and canonicity is obtained after composing with one and the same self-embedding in every coordinate.
+
+% From now on, we assume that $G=\operatorname{Aut}(\Delta)$ is extremely amenable, since we will use Propositions~\ref{prop:canon} and \ref{prop:independentcopies}.
+
+% The following proposition is one of the main ingredients in the proof of Theorem~\ref{thm:main}.
+
+% \begin{prop}[Local diagonal canonisation]\label{prop:localcanon}
+% Let $f \in \CD^{(k)}$ and let $X \subseteq D$ be finite. Then there are $g \in \CD^{(k)}$ and $\varepsilon \in \overline{G}$ such that $g|_{X^k} = f|_{X^k}$ and $g(\varepsilon, \dots, \varepsilon)$ is canonical on $X$.
+% \end{prop}
+
+% \begin{proof}
+% Let $\bar{x} = (x'_1,\dots, x'_n)$ be an enumeration of $X$.
+
+% Let $e_1, e_2 \in \overline{G}$ be as in Proposition~\ref{prop:independentcopies}. Since $e_1 \in \overline{G}$, we have $e_1(\bar{x}) \equiv \bar{x}$, so there is some $\gamma \in G$ with $\gamma(e_1(\bar{x})) = \bar{x}$. Replacing $e_1$ and $e_2$ by $\gamma \circ e_1$ and $\gamma \circ e_2$, we may assume that $e_1(\bar{x}) = \bar{x}$; the property of Proposition~\ref{prop:independentcopies} is preserved, since post-composition with $\gamma$ does not change orbits.
+
+% By Proposition~\ref{prop:canon}, $f(e_2,\dots,e_2)$ locally interpolates a canonical operation $h$, so there are $\beta, \alpha_1, \dots, \alpha_k \in G$ with
+% \[
+%     h|_{X^k} = \bigl(\beta \circ f(e_2 \circ \alpha_1, \dots, e_2 \circ \alpha_k)\bigr)|_{X^k}.
+% \]
+% Since post-composition with $\beta^{-1}$ does not change the realised behaviour, $f(e_2 \circ \alpha_1, \dots, e_2 \circ \alpha_k)$ realises $\beh(h)$ on $X$.
+
+% Let $i \leq k$. Since $\alpha_1(\bar{x}) \equiv \bar{x} \equiv \alpha_i(\bar{x})$ and $e_1(\bar{x}) = \bar{x}$, Proposition~\ref{prop:independentcopies} yields
+% \[
+%     \bigl(\bar{x}, e_2\alpha_1(\bar{x})\bigr) \equiv \bigl(\bar{x}, e_2\alpha_i(\bar{x})\bigr).
+% \]
+% Hence, there is some $\sigma_i \in G$ which fixes $X$ pointwise and maps $e_2\alpha_1(\bar{x})$ to $e_2\alpha_i(\bar{x})$. Set $g = f(\sigma_1, \dots, \sigma_k)$ and $\varepsilon = e_2 \circ \alpha_1$. Then $g \in \CD^{(k)}$, $\varepsilon \in \overline{G}$, and $g$ agrees with $f$ on $X^k$, since each $\sigma_i$ fixes $X$ pointwise. Moreover, for $x_1, \dots, x_k \in X$ we have
+% \[
+%     g(\varepsilon x_1, \dots, \varepsilon x_k) = f(\sigma_1 e_2\alpha_1 x_1, \dots, \sigma_k e_2\alpha_1 x_k) = f(e_2\alpha_1 x_1, \dots, e_2\alpha_k x_k) = \beta^{-1} \circ h(x_1,\dots,x_k),
+% \]
+% so $g(\varepsilon, \dots, \varepsilon)$ realises $\beh(h)$ on $X$.
+% \end{proof}
+
+% As a consequence, we obtain the following lemma.
+
+% \begin{lemma}
+%     \label{lem:compbehaviours}
+%     Let $f \in \CD^{(k)}$. The sets of behaviours compatible with $f$ on $D_n$ have the following properties:
+%     \begin{myenumerate2}
+%         \item For every $n \in \BN$ the set $B_n(f)$ is non-empty.
+%         \item The descending sequence of compatible behaviours $B_1(f) \supseteq B_2(f) \supseteq \dots$ stabilises. Set $B_{\infty}(f) = B_{N_f}(f)$.
+%         \item For every $f' \in \CD^{(k)}$ with $f'|_{D_{N_f}^k} = f|_{D_{N_f}^k}$ we have $B_{\infty}(f') \subseteq B_{\infty}(f)$.
+%     \end{myenumerate2}
+% \end{lemma}
+
+% \begin{proof}
+%     \begin{myenumerate2}
+%         \item This is an immediate consequence of Proposition~\ref{prop:localcanon}.
+%         \item By (i) and since there are only finitely many behaviours, the sets $B_n(f)$ form a descending sequence of non-empty subsets of a finite set, so the sequence stabilises.
+%         \item Since $B_{N_f}(f)$ only depends on $f|_{D_{N_f}^k}$ and $f'$ agrees with $f$ on $D_{N_f}^k$, we conclude.
+%     \end{myenumerate2}
+% \end{proof}
+
+% Together with Proposition~\ref{prop:universalcognacy} we obtain the following two corollaries used in the proof of Theorem~\ref{thm:main}.
+
+% \begin{cor}\label{cor:canonicalcognacy}
+% Every $f \in \CD^{(k)}$ is cognate with a canonical $h\in\CD^{(k)}$, in particular, it is cognate with the behaviour $\beh(h)$.
+% \end{cor}
+
+% \begin{proof}
+% Choose some behaviour $B \in B_{\infty}(f)$ which is possible by Lemma~\ref{lem:compbehaviours} and let $h \in \CD^{(k)}$ be any canonical operation with behaviour $B$. By the definition of $B_{\infty}(f)$ there exist $(g_n)_{n \in \BN}$ in $\CD^{(k)}$ and $(e_n)_{n \in \BN}$ in $\clG$ such that for every $n \in \BN$ we have that $g_n|_{D_n^k} = f|_{D_n^k}$ and $g_n(e_n,\dots,e_n)$ is canonical with behaviour $B$ on $D_n^k$. Since all canonical operations that admit behaviour $B$ are locally equal modulo $G$, the $g_n$'s are finite cognacy witnesses, so $f$ is cognate with $h$ by Proposotion \ref{prop:universalcognacy}.
+% \end{proof}
+
+% Hence, if $G$ is extremely amenable, every projective clone homomorphism $\xi$ is determined by its values on the canonical members of $\CD$. By \cref{cor:orbit}, these values depend only on the behaviour, so setting $\nu_\xi(B) = \xi(h)$ for any canonical $h \in \CD^{(k)}$ with $\beh(h) = B$ defines a map $\nu_\xi$ from the behaviours realised in $\CD^{(k)}$ to $\CP^{(k)}$. This yields a value formula for $\xi$: we have $\xi(f)=\nu_{\xi}(\beh(h))$ for every canonical $h$ that is cognate with $f \in \CD^{(k)}$. Thus, we want to extend the notion of cognacy to behaviours.
+
+% \begin{cor}\label{cor:cognatedbehaviours}
+%     For every $f \in \CD^{(k)}$ there exists some $N_f \in \BN$ such that any behaviour $D_{N_f}$-cognate with $f$ is already cognate with $f$.
+% \end{cor}
+
+% \begin{proof}
+% Let $N_f$ be as in Lemma~\ref{lem:compbehaviours}. Then every behaviour $B$ that is $D_{N_f}$-cognate with $f$, i.e. is an element of $B_{N_f}(f)$ is finitely cognate with $f$ since it lies in $B_{\infty}(f)$. Proposition~\ref{prop:universalcognacy} implies that B is actually cognate with $f$.
+% \end{proof}
+
+
+% ****************************************
+
+% The following lemma is essentially taken from \cite[Lem.~8]{BPT-decidability-definability}. This lemma uses the Ramsey assumption.
+
+% \begin{lemma}
+%     \label{lem:Ramsey}
+%     Let $f \in \CD^{(k)}$ be a function. Then for all finite $F \subseteq D$ there is a copy of $F$ in $D$ on which $f$ is canonical, i.e. there exist embeddings $e_1,\dots,e_k \in \clG$ such that $f(e_1,\dots,e_k)$ is canonical on $F$.
+% \end{lemma}
+
+% As a consequence we obtain the following statement on which the proof of Theorem~\ref{thm:main} rests.
+
+% \begin{lemma}
+%     \label{lem:cognatedtosimilarcanonical}
+%     For every $f \in \CD^{(k)}$ there exists some $N_f$ such that for all canonical operations $g \in \CD^{(k)}$ we have that $g$ is cognate with $f$ if and only if $g$ is $D_{N_f}$-cognate with $f$.\newline
+%     Moreover, if $f' \in \CD^{(k)}$ agrees with $f$ on $D_{N_f}^k$, then there exists a canonical operation $g$ such that $g$ is cognate with both $f$ and $f'$.
+% \end{lemma}
+
+% \begin{proof}
+%     Clearly, cognacy implies finite cognacy.\newline
+%     Conversly, Lemma~\ref{lem:Ramsey} yields that for any $n$ there exist embeddings $e_1^{(n)},\dots, e_k^{(n)} \in \clG$ such that $f(e_1,\dots,e_k)$ is canonical on $D_n$. The sequence $\left([f(e_1^{(n)}, \dots,e_n^{(n)})]\right)_{n \in \BN}$ converges along a subsequence in $\CD^{(k)}/_{\eqG}$ (compact by Prop~\ref{lem:compactness}) to $[g]$ for a canonical $g \in \CD^{(k)}$ (use i.e. the lifting lemma \ref{lem:liftconvergence} to see that $g$ can be taken to be canonical). Since finite cognacy implies cognacy by Proposition~\ref{prop:universalcognacy}, we conclude that $f$ is cognate with $g$. Furthermore, since there are only finitely many equivalence classes of equality modulo $G$ containing a canonical function (by oligomorphicity of $G\actson D$), we can choose $N_f \in \BN$ large enough such that $g$ is $D_{N_f}$-cognate to $f$ iff there exists a subsequence of a sequence as before with limit $[g]$, i.e. if $g$ is finitely cognate with $f$, hence cognate with $f$.
+
+%     For the second statement, let $g$ be a canonical function cognate with $f'$. It is, in particular, $D_{N_f}^k$-cognate with $f'$, hence, $D_{N_f}$-cognate with $f$. By the first statement, we conclude that also $f$ is cognate with $g$.
+% \end{proof}

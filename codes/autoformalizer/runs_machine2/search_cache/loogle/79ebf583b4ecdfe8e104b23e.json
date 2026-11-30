@@ -1,0 +1,1 @@
+{"query": "IsTorsionFree", "n": 16, "response": {"error": "unknown identifier 'IsTorsionFree'", "heartbeats": 0, "suggestions": ["\"IsTorsionFree\"", "Module.IsTorsionFree", "Module.Basis.isTorsionFree", "IsLocalizedModule.isTorsionFree", "IsIntegralClosure.isTorsionFree", "Module.Flat.isTorsionFree"]}}

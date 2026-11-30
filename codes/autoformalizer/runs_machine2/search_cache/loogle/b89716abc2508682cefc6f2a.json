@@ -1,0 +1,1 @@
+{"query": "Odd _ -> Even (_ + 1)", "n": 16, "response": {"count": 1, "header": "Found 15 declarations mentioning Odd, HAdd.hAdd, Even, and OfNat.ofNat.\nOf these, one matches your pattern(s).\n", "heartbeats": 225, "hits": [{"doc": null, "module": "Mathlib.Algebra.Ring.Parity", "name": "Odd.add_one", "type": " {α : Type u_2} [Semiring α] {a : α} (h : Odd a) : Even (a + 1)"}]}}

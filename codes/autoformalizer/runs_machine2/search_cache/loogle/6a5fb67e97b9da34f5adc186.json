@@ -1,0 +1,1 @@
+{"query": "Scheme", "n": 16, "response": {"error": "unknown identifier 'Scheme'", "heartbeats": 1, "suggestions": ["\"Scheme\"", "Std.Http.URI.Scheme", "Std.Http.URI.scheme", "Std.Http.URI.Builder.scheme", "Std.Http.URI.Origin.scheme", "AlgebraicGeometry.Scheme", "AlgebraicGeometry.LocallyRingedSpace.IsOpenImmersion.scheme"]}}

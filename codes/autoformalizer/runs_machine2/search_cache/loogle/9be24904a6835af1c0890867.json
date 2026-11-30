@@ -1,0 +1,1 @@
+{"query": "Classical.choose _ = Classical.choose _", "n": 16, "response": {"count": 0, "header": "Found 25 declarations mentioning Classical.choose and Eq.\nOf these, 0 match your pattern(s).\n", "heartbeats": 507, "hits": [], "suggestions": ["Classical.choose, Eq"]}}

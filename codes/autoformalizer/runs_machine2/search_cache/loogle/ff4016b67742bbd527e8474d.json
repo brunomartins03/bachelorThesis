@@ -1,0 +1,1 @@
+{"query": "Submodule.mem_bot", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Submodule.mem_bot.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Module.Submodule.Lattice", "name": "Submodule.mem_bot", "type": " (R : Type u_1) {M : Type u_3} [Semiring R] [AddCommMonoid M] [Module R M] {x : M} : x ∈ ⊥ ↔ x = 0"}]}}

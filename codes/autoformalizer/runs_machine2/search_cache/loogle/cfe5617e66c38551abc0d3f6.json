@@ -1,0 +1,1 @@
+{"query": "Int.ediv_lt_iff_lt_mul", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Int.ediv_lt_iff_lt_mul.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Int.DivMod.Lemmas", "name": "Int.ediv_lt_iff_lt_mul", "type": " {a b c : ℤ} (H : 0 < c) : a / c < b ↔ a < b * c"}]}}

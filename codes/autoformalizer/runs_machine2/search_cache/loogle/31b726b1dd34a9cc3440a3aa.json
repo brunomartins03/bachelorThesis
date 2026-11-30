@@ -1,0 +1,1 @@
+{"query": "MonoidHom.range_eq_map", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning MonoidHom.range_eq_map.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Group.Subgroup.Ker", "name": "MonoidHom.range_eq_map", "type": " {G : Type u_1} [Group G] {N : Type u_4} [Group N] (f : G →* N) : f.range = Subgroup.map f ⊤"}]}}

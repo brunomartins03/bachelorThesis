@@ -1,0 +1,1 @@
+{"query": "CategoryTheory.Functor.Additive PreservesZeroMorphisms", "n": 16, "response": {"error": "Unknown identifier `PreservesZeroMorphisms`", "heartbeats": 1, "suggestions": ["CategoryTheory.Functor.Additive CategoryTheory.Functor.PreservesZeroMorphisms", "CategoryTheory.Functor.Additive CategoryTheory.Functor.FullyFaithful.preservesZeroMorphisms"]}}

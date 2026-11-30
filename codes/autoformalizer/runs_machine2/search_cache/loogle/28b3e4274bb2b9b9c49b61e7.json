@@ -1,0 +1,1 @@
+{"query": "isClosed_univ", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning isClosed_univ.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Topology.Basic", "name": "isClosed_univ", "type": " {X : Type u} [TopologicalSpace X] : IsClosed Set.univ"}]}}

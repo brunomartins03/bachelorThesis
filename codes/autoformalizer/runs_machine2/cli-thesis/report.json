@@ -1,0 +1,330 @@
+{
+  "document": "benchmarks/documents/thesis/main.tex",
+  "llm": "claude-code:haiku",
+  "seconds": 236.0,
+  "final_check": {
+    "compiles": true,
+    "uses_sorry": true,
+    "timed_out": false,
+    "lean_seconds": 0.35,
+    "errors": []
+  },
+  "summary": {
+    "document/definition": {
+      "n": 2,
+      "success": 2,
+      "partial": 0,
+      "failed": 0,
+      "error": 0,
+      "success_rate": 1.0,
+      "success_at_1": 1.0,
+      "compile_rate": 1.0,
+      "mean_attempts": 1.0,
+      "llm_seconds": 13.1,
+      "lean_seconds": 0.7
+    },
+    "document/proof": {
+      "n": 5,
+      "success": 5,
+      "partial": 0,
+      "failed": 0,
+      "error": 0,
+      "success_rate": 1.0,
+      "success_at_1": 1.0,
+      "compile_rate": 1.0,
+      "mean_attempts": 1.0,
+      "llm_seconds": 34.1,
+      "lean_seconds": 175.8
+    },
+    "document/statement": {
+      "n": 3,
+      "success": 3,
+      "partial": 0,
+      "failed": 0,
+      "error": 0,
+      "success_rate": 1.0,
+      "success_at_1": 1.0,
+      "compile_rate": 1.0,
+      "mean_attempts": 1.0,
+      "llm_seconds": 10.9,
+      "lean_seconds": 0.8
+    },
+    "document": {
+      "n": 1,
+      "units": 10,
+      "final_file_compiles": 1
+    }
+  },
+  "units": [
+    {
+      "id": "lemma-1",
+      "label": "lem:inverse-unique",
+      "section": "Groups > Basic facts",
+      "latex": "For all $a, b \\in G$, if $ab = e$ then $b = a^{-1}$.",
+      "level": "proof",
+      "kind": "lemma",
+      "status": "success",
+      "code": "theorem group_eq_inv_of_mul_eq_one {G : Type*} [Group G] (a b : G) (h : a * b = 1) :\n    b = a⁻¹ := by\n  calc b = a⁻¹ * (a * b) := by rw [← mul_assoc, inv_mul_cancel, one_mul]\n    _ = a⁻¹ := by rw [h, mul_one]",
+      "attempts": [
+        {
+          "code": "theorem group_eq_inv_of_mul_eq_one {G : Type*} [Group G] (a b : G) (h : a * b = 1) :\n    b = a⁻¹ := by\n  calc b = a⁻¹ * (a * b) := by rw [← mul_assoc, inv_mul_cancel, one_mul]\n    _ = a⁻¹ := by rw [h, mul_one]",
+          "feedback": "",
+          "llm_seconds": 5.18,
+          "usage": {
+            "input_tokens": 1045,
+            "output_tokens": 776,
+            "total_tokens": 1821
+          },
+          "compiles": true,
+          "uses_sorry": false,
+          "timed_out": false,
+          "lean_seconds": 174.62,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "lemma-2",
+      "label": null,
+      "section": "Groups > Basic facts",
+      "latex": "For all $a, b \\in G$, $(ab)^{-1} = b^{-1} a^{-1}$.",
+      "level": "proof",
+      "kind": "lemma",
+      "status": "success",
+      "code": "theorem inv_mul_rev_of_group_basic {G : Type*} [Group G] (a b : G) :\n    (a * b)⁻¹ = b⁻¹ * a⁻¹ := by\n  have h : (a * b) * (b⁻¹ * a⁻¹) = 1 := by\n    simp [mul_assoc]\n  exact (group_eq_inv_of_mul_eq_one (a * b) (b⁻¹ * a⁻¹) h).symm",
+      "attempts": [
+        {
+          "code": "theorem inv_mul_rev_of_group_basic {G : Type*} [Group G] (a b : G) :\n    (a * b)⁻¹ = b⁻¹ * a⁻¹ := by\n  have h : (a * b) * (b⁻¹ * a⁻¹) = 1 := by\n    simp [mul_assoc]\n  exact (group_eq_inv_of_mul_eq_one (a * b) (b⁻¹ * a⁻¹) h).symm",
+          "feedback": "",
+          "llm_seconds": 9.74,
+          "usage": {
+            "input_tokens": 1230,
+            "output_tokens": 1827,
+            "total_tokens": 3057
+          },
+          "compiles": true,
+          "uses_sorry": false,
+          "timed_out": false,
+          "lean_seconds": 0.24,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "definition-3",
+      "label": null,
+      "section": "Groups > Exponent two",
+      "latex": "A group $G$ has \\emph{exponent two} if $g^2 = e$ for every $g \\in G$.",
+      "level": "definition",
+      "kind": "definition",
+      "status": "success",
+      "code": "/-- A group `G` has exponent two if `g ^ 2 = 1` for every `g ∈ G`. -/\ndef HasExponentTwo (G : Type*) [Group G] : Prop :=\n  ∀ g : G, g ^ 2 = 1",
+      "attempts": [
+        {
+          "code": "/-- A group `G` has exponent two if `g ^ 2 = 1` for every `g ∈ G`. -/\ndef HasExponentTwo (G : Type*) [Group G] : Prop :=\n  ∀ g : G, g ^ 2 = 1",
+          "feedback": "",
+          "llm_seconds": 5.51,
+          "usage": {
+            "input_tokens": 1403,
+            "output_tokens": 697,
+            "total_tokens": 2100
+          },
+          "compiles": true,
+          "uses_sorry": false,
+          "timed_out": false,
+          "lean_seconds": 0.24,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "proposition-4",
+      "label": "prop:exp-two-abelian",
+      "section": "Groups > Exponent two",
+      "latex": "Every group of exponent two is abelian.",
+      "level": "proof",
+      "kind": "proposition",
+      "status": "success",
+      "code": "theorem group_exponent_two_is_abelian {G : Type*} [Group G] (hG : HasExponentTwo G) :\n    ∀ a b : G, a * b = b * a := by\n  have hG' : ∀ g : G, g ^ 2 = 1 := hG\n  have hinv : ∀ g : G, g⁻¹ = g := by\n    intro g\n    have h2 : g * g = 1 := by\n      rw [← pow_two]\n      exact hG' g\n    exact (group_eq_inv_of_mul_eq_one g g h2).symm\n  intro a b\n  calc a * b = (a * b)⁻¹ := (hinv (a * b)).symm\n    _ = b⁻¹ * a⁻¹ := inv_mul_rev_of_group_basic a b\n    _ = b * a := by rw [hinv b, hinv a]",
+      "attempts": [
+        {
+          "code": "theorem group_exponent_two_is_abelian {G : Type*} [Group G] (hG : HasExponentTwo G) :\n    ∀ a b : G, a * b = b * a := by\n  have hG' : ∀ g : G, g ^ 2 = 1 := hG\n  have hinv : ∀ g : G, g⁻¹ = g := by\n    intro g\n    have h2 : g * g = 1 := by\n      rw [← pow_two]\n      exact hG' g\n    exact (group_eq_inv_of_mul_eq_one g g h2).symm\n  intro a b\n  calc a * b = (a * b)⁻¹ := (hinv (a * b)).symm\n    _ = b⁻¹ * a⁻¹ := inv_mul_rev_of_group_basic a b\n    _ = b * a := by rw [hinv b, hinv a]",
+          "feedback": "",
+          "llm_seconds": 7.51,
+          "usage": {
+            "input_tokens": 1486,
+            "output_tokens": 1321,
+            "total_tokens": 2807
+          },
+          "compiles": true,
+          "uses_sorry": false,
+          "timed_out": false,
+          "lean_seconds": 0.25,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "theorem-5",
+      "label": null,
+      "section": "Groups > Finite groups",
+      "latex": "If $H$ is a subgroup of a finite group $G$, then $|H|$ divides $|G|$.",
+      "level": "statement",
+      "kind": "theorem",
+      "status": "success",
+      "code": "theorem card_subgroup_dvd_card_of_finite_group {G : Type*} [Group G] [Fintype G]\n    (H : Subgroup G) [Fintype H] :\n    Fintype.card H ∣ Fintype.card G := by\n  sorry",
+      "attempts": [
+        {
+          "code": "theorem card_subgroup_dvd_card_of_finite_group {G : Type*} [Group G] [Fintype G]\n    (H : Subgroup G) [Fintype H] :\n    Fintype.card H ∣ Fintype.card G := by\n  sorry",
+          "feedback": "warning at line 1, col 8:\ndeclaration uses `sorry`",
+          "llm_seconds": 2.69,
+          "usage": {
+            "input_tokens": 1797,
+            "output_tokens": 96,
+            "total_tokens": 1893
+          },
+          "compiles": true,
+          "uses_sorry": true,
+          "timed_out": false,
+          "lean_seconds": 0.25,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "theorem-6",
+      "label": null,
+      "section": "Groups > Finite groups",
+      "latex": "Every finite group of exponent two has order a power of $2$.",
+      "level": "statement",
+      "kind": "theorem",
+      "status": "success",
+      "code": "theorem finite_exponent_two_group_card_is_power_of_two {G : Type*} [Group G] [Fintype G]\n    (hG : HasExponentTwo G) :\n    ∃ k : ℕ, Fintype.card G = 2 ^ k := by\n  sorry",
+      "attempts": [
+        {
+          "code": "theorem finite_exponent_two_group_card_is_power_of_two {G : Type*} [Group G] [Fintype G]\n    (hG : HasExponentTwo G) :\n    ∃ k : ℕ, Fintype.card G = 2 ^ k := by\n  sorry",
+          "feedback": "warning at line -4, col 8:\ndeclaration uses `sorry`\n\nwarning at line 1, col 8:\ndeclaration uses `sorry`",
+          "llm_seconds": 4.1,
+          "usage": {
+            "input_tokens": 1865,
+            "output_tokens": 434,
+            "total_tokens": 2299
+          },
+          "compiles": true,
+          "uses_sorry": true,
+          "timed_out": false,
+          "lean_seconds": 0.26,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "definition-7",
+      "label": null,
+      "section": "Sequences of real numbers",
+      "latex": "A sequence $(a_n)$ of real numbers \\emph{converges} to $L \\in \\R$ if for every $\\varepsilon > 0$\nthere is $N$ such that $\\abs{a_n - L} < \\varepsilon$ for all $n \\ge N$.",
+      "level": "definition",
+      "kind": "definition",
+      "status": "success",
+      "code": "/-- A real sequence `a : ℕ → ℝ` converges to `L` in the sense of the epsilon-N definition.\nThis is Mathlib's standard topological notion: `a` tends to `L` along `atTop` in the usual topology on `ℝ`. -/\ndef RealSeqConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=\n  Filter.Tendsto a Filter.atTop (nhds L)\n\n/-- Unfolding the definition gives the epsilon-N statement: for every `ε > 0` there is `N`\nsuch that `|a n - L| < ε` for all `n ≥ N`. -/\ntheorem realSeqConvergesTo_iff_epsilon_N (a : ℕ → ℝ) (L : ℝ) :\n    RealSeqConvergesTo a L ↔\n      ∀ ε > 0, ∃ N : ℕ, ∀ n : ℕ, n ≥ N → |a n - L| < ε := by\n  unfold RealSeqConvergesTo\n  rw [Metric.tendsto_atTop]\n  simp only [Real.dist_eq]",
+      "attempts": [
+        {
+          "code": "/-- A real sequence `a : ℕ → ℝ` converges to `L` in the sense of the epsilon-N definition.\nThis is Mathlib's standard topological notion: `a` tends to `L` along `atTop` in the usual topology on `ℝ`. -/\ndef RealSeqConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=\n  Filter.Tendsto a Filter.atTop (nhds L)\n\n/-- Unfolding the definition gives the epsilon-N statement: for every `ε > 0` there is `N`\nsuch that `|a n - L| < ε` for all `n ≥ N`. -/\ntheorem realSeqConvergesTo_iff_epsilon_N (a : ℕ → ℝ) (L : ℝ) :\n    RealSeqConvergesTo a L ↔\n      ∀ ε > 0, ∃ N : ℕ, ∀ n : ℕ, n ≥ N → |a n - L| < ε := by\n  unfold RealSeqConvergesTo\n  rw [Metric.tendsto_atTop]\n  simp only [Real.dist_eq]",
+          "feedback": "warning at line -10, col 8:\ndeclaration uses `sorry`\n\nwarning at line -4, col 8:\ndeclaration uses `sorry`",
+          "llm_seconds": 7.6,
+          "usage": {
+            "input_tokens": 2112,
+            "output_tokens": 1385,
+            "total_tokens": 3497
+          },
+          "compiles": true,
+          "uses_sorry": false,
+          "timed_out": false,
+          "lean_seconds": 0.45,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "lemma-8",
+      "label": null,
+      "section": "Sequences of real numbers",
+      "latex": "If $(a_n)$ converges to $L$ and to $M$, then $L = M$.",
+      "level": "proof",
+      "kind": "lemma",
+      "status": "success",
+      "code": "-- lemma (Sequences of real numbers)\ntheorem realSeqConvergesTo_limit_unique (a : ℕ → ℝ) (L M : ℝ)\n    (hL : RealSeqConvergesTo a L) (hM : RealSeqConvergesTo a M) :\n    L = M := by\n  unfold RealSeqConvergesTo at hL hM\n  exact tendsto_nhds_unique hL hM",
+      "attempts": [
+        {
+          "code": "-- lemma (Sequences of real numbers)\ntheorem realSeqConvergesTo_limit_unique (a : ℕ → ℝ) (L M : ℝ)\n    (hL : RealSeqConvergesTo a L) (hM : RealSeqConvergesTo a M) :\n    L = M := by\n  unfold RealSeqConvergesTo at hL hM\n  exact tendsto_nhds_unique hL hM",
+          "feedback": "warning at line -25, col 8:\ndeclaration uses `sorry`\n\nwarning at line -19, col 8:\ndeclaration uses `sorry`",
+          "llm_seconds": 5.63,
+          "usage": {
+            "input_tokens": 2521,
+            "output_tokens": 666,
+            "total_tokens": 3187
+          },
+          "compiles": true,
+          "uses_sorry": false,
+          "timed_out": false,
+          "lean_seconds": 0.41,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "theorem-9",
+      "label": null,
+      "section": "Sequences of real numbers",
+      "latex": "If $(a_n)$ converges to $L$ and $(b_n)$ converges to $M$, then $(a_n + b_n)$ converges to $L + M$.",
+      "level": "proof",
+      "kind": "theorem",
+      "status": "success",
+      "code": "theorem realSeqConvergesTo_add_of_converges (a b : ℕ → ℝ) (L M : ℝ)\n    (ha : RealSeqConvergesTo a L) (hb : RealSeqConvergesTo b M) :\n    RealSeqConvergesTo (fun n => a n + b n) (L + M) := by\n  unfold RealSeqConvergesTo at ha hb ⊢\n  exact ha.add hb",
+      "attempts": [
+        {
+          "code": "theorem realSeqConvergesTo_add_of_converges (a b : ℕ → ℝ) (L M : ℝ)\n    (ha : RealSeqConvergesTo a L) (hb : RealSeqConvergesTo b M) :\n    RealSeqConvergesTo (fun n => a n + b n) (L + M) := by\n  unfold RealSeqConvergesTo at ha hb ⊢\n  exact ha.add hb",
+          "feedback": "warning at line -33, col 8:\ndeclaration uses `sorry`\n\nwarning at line -27, col 8:\ndeclaration uses `sorry`",
+          "llm_seconds": 6.0,
+          "usage": {
+            "input_tokens": 2684,
+            "output_tokens": 938,
+            "total_tokens": 3622
+          },
+          "compiles": true,
+          "uses_sorry": false,
+          "timed_out": false,
+          "lean_seconds": 0.29,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "id": "theorem-10",
+      "label": null,
+      "section": "Sequences of real numbers",
+      "latex": "Every bounded, non-decreasing sequence of real numbers converges.",
+      "level": "statement",
+      "kind": "theorem",
+      "status": "success",
+      "code": "theorem monotone_bounded_realSeq_converges (a : ℕ → ℝ) (hmono : Monotone a)\n    (hbdd : ∃ M : ℝ, ∀ n : ℕ, |a n| ≤ M) :\n    ∃ L : ℝ, RealSeqConvergesTo a L := by\n  sorry",
+      "attempts": [
+        {
+          "code": "theorem monotone_bounded_realSeq_converges (a : ℕ → ℝ) (hmono : Monotone a)\n    (hbdd : ∃ M : ℝ, ∀ n : ℕ, |a n| ≤ M) :\n    ∃ L : ℝ, RealSeqConvergesTo a L := by\n  sorry",
+          "feedback": "warning at line -40, col 8:\ndeclaration uses `sorry`\n\nwarning at line -34, col 8:\ndeclaration uses `sorry`\n\nwarning at line 1, col 8:\ndeclaration uses `sorry`",
+          "llm_seconds": 4.08,
+          "usage": {
+            "input_tokens": 2730,
+            "output_tokens": 403,
+            "total_tokens": 3133
+          },
+          "compiles": true,
+          "uses_sorry": true,
+          "timed_out": false,
+          "lean_seconds": 0.29,
+          "errors": []
+        }
+      ]
+    }
+  ]
+}

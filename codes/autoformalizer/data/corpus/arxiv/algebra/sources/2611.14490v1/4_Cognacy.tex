@@ -1,0 +1,93 @@
+% Bsp. dass cognacy nicht transitiv ist
+
+\section{Cognacy}
+\label{sec:cognacy}
+
+The goal of this section is to identify sets of operations on which every projective clone homomorphism $\xi$ is necessarily constant. To this end, we exploit a property specific to projective clone homomorphisms: they map all unary operations to the same element $\pi_1^1$ of the clone of projections $\CP$. The notion of cognacy is built on this property and yields a sufficient condition for the constancy of projective clone homomorphisms on certain sets: whenever two operations are cognate, their images under $\xi$ agree (see Corollary~\ref{cor:xi}).
+
+Let $D$ be a countably infinite set, $G \actson D$ an oligomorphic permutation group and $\overline{G} \subseteq D^D$ its closure in the topology of pointwise convergence. Let $\CD$ be a closed function clone on $D$ that contains $G$. Since $\CD$ is closed, it also contains $\overline{G}$. We fix an enumeration $d_0, d_1, \dots$ of $D$ and set $D_n = \{d_0, \dots, d_n\}$.
+
+\begin{definition}\label{def:linked}
+The operations $f,g \in \CD^{(k)}$ are \emph{cognate} if there are $L\in\CD^{(k)}$ and elements $e_1,\dots,e_k,e_1',\dots,e_k'\in\overline{G}$ such that
+\begin{equation}\label{eq:linked}
+f \eqG L(e_1,\dots, e_k)\qquad\text{and}\qquad L(e_1',\dots,e_k') \eqG g.
+\end{equation}
+We call $L$ a \emph{cognacy witness} for $f$ and $g$.\newline
+For a finite set $F \subseteq D$ the operations $f$ and $g$ are \emph{F-cognate} if there is $L_F \in \CD^{(k)}$ such that both identities in \eqref{eq:linked} hold on $F^k$.\newline
+The operations $f$ and $g$ are \emph{finitely cognate} if they are $F$-cognate for every finite $F \subseteq D$.
+\end{definition}
+
+\begin{rem}\label{rem:eqGgivescognacy}
+    Notice that cognacy is symmetric, and that $f \eqG g$ implies that $f$ and $g$ are cognate, as witnessed by $L = f$ and $e_i = e'_i = \mathrm{id}$.
+\end{rem}
+
+The following lemma is an immediate consequence of the above definitions.
+
+\begin{lemma}
+    \label{lem:eqModGandLinkedness}
+    If $f \eqG g$ and $g$ is (finitely) cognate with $h$, then $f$ is (finitely) cognate with $h$.
+\end{lemma}
+
+\begin{proof}
+    The same witness establishes cognacy, and the same family of witnesses establishes finite cognacy.
+\end{proof}
+
+As a corollary, we obtain that the notion of (finite) cognacy is well-defined on the equivalence classes of local equality modulo $G$ from Section~\ref{sec:equalitymoduloG}.
+
+\begin{cor}
+    For $f,g \in \CD^{(k)}$ the following are equivalent.
+    \begin{myenumerate2}
+        \item $f$ and $g$ are (finitely) cognate.
+        \item For all $f' \in [f]$ and $g' \in [g]$ the operations $f'$ and $g'$ are (finitely) cognate.
+    \end{myenumerate2}
+    Whenever these conditions are satisfied, we say that $[f]$ and $[g]$ are (finitely) cognate.
+\end{cor}
+
+\begin{proof}
+    The implication $(ii) \implies (i)$ is immediate. Suppose $f$ and $g$ are (finitely) cognate and let $f' \in [f]$ and $g' \in [g]$. By applying Lemma~\ref{lem:eqModGandLinkedness} twice, using the symmetry of (finite) cognacy, we obtain that $f'$ and $g'$ are (finitely) cognate.
+\end{proof}
+
+We now use the setting of Section~\ref{sec:equalitymoduloG} to show that the notions of finite cognacy and cognacy agree.
+
+\begin{prop}\label{prop:universalcognacy}
+Let $f,g \in \CD^{(k)}$. Then $f$ and $g$ are finitely cognate if and only if they are cognate.
+\end{prop}
+
+\begin{proof}
+    Clearly, cognacy implies finite cognacy.\newline
+    Conversely, let $f$ and $g$ be finitely cognate and let $L_n \in \CD^{(k)}$ and $\alpha_{n,j}, \alpha'_{n,j} \in G$ be finite cognacy witnesses for $F = D_n$, i.e.\
+\begin{equation}\label{eq:finLinked}
+    f \eqG L_n(\alpha_{n,1},\dots, \alpha_{n,k})\qquad\text{and}\qquad L_n(\alpha'_{n,1}, \dots,\alpha'_{n,k}) \eqG g
+\end{equation}
+    hold on $D_n^k$. %When passing to subsequences below, we keep the indices of the original sequence, so that \eqref{eq:finLinked} still holds on $D_n^k$ for the $n$-th term.
+
+\emph{Inner normalisation.}
+    We first normalise all $\alpha_{n,j}$ and $\alpha'_{n,j}$ simultaneously by a single element of $G$ from the outside. To this end, let $G$ act diagonally on $D^{2k}$, which is again oligomorphic, and consider the functions
+    $$a_n\colon D \to D^{2k},\quad x \mapsto \left(\alpha_{n,1}(x), \dots, \alpha_{n,k}(x), \alpha'_{n,1}(x), \dots, \alpha'_{n,k}(x)\right).$$
+    By Lemma~\ref{lem:compactness}, the sequence $([a_n])_{n \in \BN}$ in $(D^{2k})^D/_{\eqG}$ admits a subsequence converging to some $[e]$. Applying the convergence lifting Lemma~\ref{lem:liftconvergence} yields a sequence $(\sigma_n)_{n \in \BN}$ in $G$ with $\sigma_n \circ a_n$ converging to $e$ in $(D^{2k})^D$ along the subsequence. Writing $e = (e_1, \dots, e_k, e'_1, \dots, e'_k)$, this means that $\sigma_n \circ \alpha_{n,j} \to e_j$ and $\sigma_n \circ \alpha'_{n,j} \to e'_j$ along the subsequence for all $j \leq k$. Since they are limits of elements of $G$, we have $e_j, e'_j \in \overline{G}$.
+
+\emph{A global witness.}
+    After reindexing the convergent subsequence, define $L_n^* = L_n(\sigma_n^{-1}, \dots, \sigma_n^{-1}) \in \CD^{(k)}$. These functions are finite cognacy witnesses for $D_n$ since they satisfy:
+
+\begin{equation}\label{eq:newfinLinks}
+    f \eqG L_n^*(\sigma_n \circ \alpha_{n,1}, \dots, \sigma_n \circ \alpha_{n,k})\qquad\text{and}\qquad L_n^*(\sigma_n \circ\alpha'_{n,1}, \dots,\sigma_n \circ\alpha'_{n,k}) \eqG g
+\end{equation}
+
+    on $D_n^k$.
+    Again, by the Compactness Lemma~\ref{lem:compactness}, the sequence $([L_n^*])_{n \in \BN}$ in $D^{D^k}/_{\eqG}$ admits a subsequence $[L_i^*]_{i \in I}$ converging to some $[L]$. We claim that $L$ is a cognacy witness for $f$ and $g$ satisfying the identities
+\begin{equation}\label{eq:globalLink}
+    f \eqG L(e_1,\dots,e_k)\qquad\text{and}\qquad L(e'_1, \dots, e'_k) \eqG g.
+\end{equation}
+
+    Indeed, by \eqref{eq:newfinLinks}, the sequence $[L_n^*(\sigma_n \circ \alpha_{n,1}, \dots, \sigma_n \circ \alpha_{n,k})]$ converges to $[f]$ and along the subsequence $([L_i^*])_{i \in I}$ it converges to $[L(e_1,\dots,e_k)]$. Since $D^{D^k}/_{\eqG}$ is Hausdorff by Lemma~\ref{lem:compactness}, we conclude that $[f] = [L(e_1,\dots,e_k)]$, i.e. $f \eqG L(e_1, \dots, e_k)$. The same argument applied to $g$ yields $[g] = [L(e'_1,\dots,e'_k)]$.
+\end{proof}
+
+As a corollary, we obtain that even finite cognacy of two operations is sufficient for their images to agree under every projective clone homomorphism.
+
+\begin{cor}\label{cor:xi}
+Let $\xi\colon\CD\to\CP$ be a projective clone homomorphism, and let $f$ and $g$ be finitely cognate. Then $\xi(f)=\xi(g)$.
+\end{cor}
+
+\begin{proof}
+By \cref{prop:universalcognacy}, $f$ and $g$ are cognate. Let $L$ be a cognacy witness. By Lemma~\ref{lem:lift}, $f$ and $L(e_1,\dots,e_k)$ are globally equal modulo $\overline{G}$, and since $\xi$ maps unary operations to $\pi^1_1$, we obtain $\xi(f) = \xi(L(e_1,\dots,e_k)) = \xi(L)$; similarly $\xi(g) = \xi(L)$.
+\end{proof}

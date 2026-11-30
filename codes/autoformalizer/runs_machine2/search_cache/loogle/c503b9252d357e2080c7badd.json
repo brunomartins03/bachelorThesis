@@ -1,0 +1,1 @@
+{"query": "PadicInt, Function.Injective, (ℕ → ℤ) →+ _", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning PadicInt, AddMonoid.toAddZeroClass, AddZeroClass.toAddZero, Int, Int.instAddMonoid, Pi.addZeroClass, Nat, Function.Injective, and AddMonoidHom.\nOf these, 0 match your pattern(s).\n", "heartbeats": 249, "hits": []}}

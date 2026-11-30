@@ -1,0 +1,1 @@
+{"query": "Complex.norm_real", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Complex.norm_real.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Analysis.Complex.Norm", "name": "Complex.norm_real", "type": " (r : ℝ) : ‖↑r‖ = ‖r‖"}]}}

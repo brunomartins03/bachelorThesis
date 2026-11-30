@@ -1,0 +1,1 @@
+{"query": "IsClosed.isComplete", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning IsClosed.isComplete.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Topology.UniformSpace.Cauchy", "name": "IsClosed.isComplete", "type": " {α : Type u} [uniformSpace : UniformSpace α] [CompleteSpace α] {s : Set α} (h : IsClosed s) : IsComplete s"}]}}

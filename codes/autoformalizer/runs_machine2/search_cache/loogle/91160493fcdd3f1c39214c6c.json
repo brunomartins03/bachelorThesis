@@ -1,0 +1,1 @@
+{"query": "Finite (Subgroup), finite_of_le", "n": 16, "response": {"error": "Application type mismatch: The argument\n  Subgroup\nhas type\n  (G : Type ?u.2) → [Group G] → Type ?u.2\nbut is expected to have type\n  Type ?u.2\nin the application\n  Finite Subgroup", "heartbeats": 65}}

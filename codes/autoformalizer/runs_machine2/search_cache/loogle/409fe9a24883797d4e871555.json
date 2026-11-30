@@ -1,0 +1,1 @@
+{"query": "PowerSeries.C _ _ _", "n": 16, "response": {"error": "Function expected at\n  PowerSeries.C ?m.4 ?m.5\nbut this term has type\n  ?m.1\n\nNote: Expected a function because this term is being applied to the argument\n  _", "heartbeats": 16}}

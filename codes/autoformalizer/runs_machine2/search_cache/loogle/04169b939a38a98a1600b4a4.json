@@ -1,0 +1,1 @@
+{"query": "pow_le_one₀", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning pow_le_one₀.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.GroupWithZero.Basic", "name": "pow_le_one₀", "type": " {M₀ : Type u_2} [MonoidWithZero M₀] [Preorder M₀] {a : M₀} [PosMulMono M₀] {n : ℕ} (ha₀ : 0 ≤ a) (ha₁ : a ≤ 1) : a ^ n ≤ 1"}]}}

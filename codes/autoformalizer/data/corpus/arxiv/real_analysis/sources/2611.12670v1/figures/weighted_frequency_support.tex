@@ -1,0 +1,49 @@
+\begin{tikzpicture}[
+  x=1.55cm,y=1.55cm,font=\small,
+  wf axis/.style={-{Stealth[length=3.8pt]},draw=black!55,line width=.45pt},
+  wf edge/.style={draw=black!60,line width=.6pt},
+  wf point/.style={circle,fill=black!80,inner sep=1.6pt},
+  wf selected/.style={circle,inner sep=2pt},
+  wf normal/.style={-{Stealth[length=4.5pt]},line width=.8pt},
+  wf line/.style={line width=.95pt},
+  pics/wf hull/.style={code={
+    \filldraw[wf edge,fill=black!6] (0,0)--(1,0)--(.6,1.5)--(0,2)--cycle;
+  }},
+  pics/wf axes/.style={code={
+    \draw[wf axis] (-.20,0)--(1.72,0) node[right,black] {$\Re\nu$};
+    \draw[wf axis] (0,-.13)--(0,2.27) node[left,black] {$\Im\nu$};
+  }}]
+  \definecolor{wfTeal}{RGB}{24,109,116}
+  \definecolor{wfRust}{RGB}{157,62,40}
+  \definecolor{wfSlate}{RGB}{60,80,126}
+
+  \begin{scope}
+    \pic {wf hull};
+    \pic {wf axes};
+    \draw[wf line,wfTeal] (1,-.12)--(1,2.11)
+      node[below right,wfTeal] {$L_1$};
+    \draw[wf normal,wfTeal] (0,0)--(.93,0);
+    \draw[thin,wfTeal] (.88,0)--(.88,.12)--(1,.12);
+    \node[wf point,label=below left:$0$] at (0,0) {};
+    \node[wf selected,fill=wfTeal,label=below:$1$] at (1,0) {};
+    \node[wf point,label=above right:$\eta$] at (.6,1.5) {};
+    \node[wf point,label=left:$2i$] at (0,2) {};
+    \node at (.82,-.45) {(a) $\omega=1$};
+  \end{scope}
+
+  \begin{scope}[shift={(3.78,0)}]
+    \pic {wf hull};
+    \fill[wfRust!23] (0,1.74)--(.6,1.5)--(0,2)--cycle;
+    \draw[wf edge] (0,2)--(.6,1.5);
+    \pic {wf axes};
+    \draw[wfSlate,dashed,line width=.85pt] (-.06,2.16)--(1.68,.42);
+    \draw[wf line,wfRust] (-.17,1.808)--(1.68,1.068)
+      node[above,wfRust] {$L_\eta$};
+    \draw[wf normal,wfRust] (0,0)--(.57,1.425);
+    \node[wf point,label=below left:$0$] at (0,0) {};
+    \node[wf point,label=below:$1$] at (1,0) {};
+    \node[wf selected,fill=wfRust,label=above right:$\eta$] at (.6,1.5) {};
+    \node[wf point,label=left:$2i$] at (0,2) {};
+    \node at (.82,-.45) {(b) $\omega=\eta$};
+  \end{scope}
+\end{tikzpicture}

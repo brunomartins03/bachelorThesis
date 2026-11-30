@@ -1,0 +1,118 @@
+\section{Introduction}
+\label{sec:intro}
+
+A central achievement of the algebraic approach to constraint satisfaction is that computational complexity can be governed by algebraic identities. For finite templates, this principle culminated in the CSP dichotomy theorem (\cite{Bulatov2017}, \cite{Zhuk2017}). Over infinite domains, the connection between algebra and computation involves an additional ingredient: topology. This paper addresses a basic question at this interface. When a constraint language can express every finite constraint satisfaction problem by a primitive positive interpretation, is this expressive power already determined by the identities of its polymorphisms? %We give an affirmative answer for templates admitting a homogeneous Ramsey expansion in a finite relational language. In fact, we prove the stronger statement that every projective clone homomorphism in this setting is automatically uniformly continuous.
+
+\subsection{Primitive positive interpretations and CSPs}
+
+A \emph{constraint satisfaction problem} asks whether a finite collection of local requirements can be satisfied simultaneously. Formally, fix a relational structure $\Gamma$ in a finite relational language. The problem $\CSP(\Gamma)$ takes as input a finite structure in the same language and asks whether it admits a homomorphism to $\Gamma$. Equivalently, the input is a conjunction of atomic formulas, and the task is to find an assignment satisfying them in $\Gamma$. For example, choosing the complete graph $K_3$ as the template gives graph 3-colourability. Varying the template changes the available constraints and, with them, the complexity of the problem.
+
+To compare templates, one needs a way to express the constraints of one within another. \emph{Primitive positive interpretations} provide such a mechanism. A primitive positive (pp) formula is an existentially quantified conjunction of atomic formulas. A pp-interpretation represents one structure inside a finite power of another: its domain is a quotient of a pp-definable set, and both equality on the quotient and the basic relations have pp-definable preimages. If $\Gamma$ pp-interprets $\Lambda$, then $\CSP(\Lambda)$ reduces to $\CSP(\Gamma)$ in polynomial time, by replacing variables with tuples and constraints with their defining formulas. This principle is fundamental to the algebraic approach of Bulatov, Jeavons, and Krokhin~\cite{BJK2005}. A template that pp-interprets all finite structures therefore provides a uniform means of expressing every finite-domain CSP, and its own CSP is NP-hard.
+
+For finite templates, this expressive power identifies precisely the hard side of the algebraic dichotomy. Feder and Vardi conjectured that every finite-domain CSP is in P or NP-complete~\cite{FV1998}. The algebraic approach connects this complexity distinction to \emph{polymorphisms}: operations preserving all relations of the template, or equivalently homomorphisms $\Gamma^k\to\Gamma$, for $k\geq1$. These operations form a clone $\Pol(\Gamma)$, containing the projections and closed under composition. After passing to a core and adding all unary singleton relations, one may assume that this clone is idempotent, meaning that $f(x,\ldots,x)=x$ for every polymorphism $f$. This normalisation preserves the CSP up to polynomial-time equivalence \cite{BJK2005}. In this setting, the algebraic dichotomy conjecture of Bulatov, Jeavons, and Krokhin predicts NP-completeness when the template pp-interprets all finite structures, and polynomial-time solvability otherwise~\cite{BJK2005}. The independent proofs of Bulatov and Zhuk established this classification and settled the Feder--Vardi conjecture~\cite{Bulatov2017,Zhuk2017}.
+
+The decisive point is that the interpretation condition has a purely algebraic description. Write $\Pcl$ for the clone of projections on a two-element set. A finite structure $\Gamma$ pp-interprets all finite structures if and only if there is a clone homomorphism $\Pol(\Gamma)\to\Pcl$, that is, a map preserving arities, projections, and composition~\cite{BJK2005,BodirskyPinsker2015}. Such a map is called \emph{projective}. Its existence means that the polymorphisms satisfy no non-trivial identities: every finite system of identities they satisfy can also be satisfied by projections.
+
+For infinite templates, countable $\omega$-categorical structures offer a setting in which much of this programme remains possible. Their automorphism groups have only finitely many orbits on tuples of each fixed length, providing a form of finiteness despite the infinite domain. The Bodirsky--Pinsker dichotomy conjecture concerns finite-signature first-order reducts of finitely bounded homogeneous structures. Here homogeneity means that every isomorphism between finite substructures extends to an automorphism, and finite boundedness means that the finite substructures are characterised by finitely many forbidden induced substructures. The conjecture predicts NP-completeness when the model-complete core, expanded by finitely many constants, pp-interprets all finite structures, and membership in P otherwise~\cite[Conjecture~1.2]{BodirskyPinskerPongracz2021}.
+
+An exact interpretation criterion is already available more generally. For every countable $\omega$-categorical structure $\Gamma$, \emph{Topological Birkhoff}~\cite{BodirskyPinsker2015} gives that $\Gamma$ pp-interprets all finite structures if and only if $\Pol(\Gamma)$ admits a continuous projective clone homomorphism.
+
+The topology is that of pointwise convergence on operations, with the domain discrete. Continuity requires the image of an operation to be determined locally by finitely many of its values. For finite domains this requirement is automatic; for infinite domains it is an additional condition. Whether it is needed for the existence of a projective homomorphism is an open question for general countable $\omega$-categorical structures~\cite{BodirskyPinskerPongracz2021,MarimonPinsker2025}. Removing it would recover the same purely algebraic criterion for parameter-free pp-interpretability that holds over finite domains.
+
+\subsection{Variants of the question}
+
+The importance of this criterion has led to several closely related questions. Their answers show why the precise form of the original problem matters.
+
+First, one can allow parameters in interpretations. For countable $\omega$-categorical model-complete cores, Barto and Pinsker proved in \emph{Topology is irrelevant} that an algebraic characterisation is then possible~\cite{BartoPinsker2020}. More precisely, some expansion by finitely many constants has a polymorphism clone admitting a projective homomorphism if and only if some such expansion admits a continuous one; the two tuples of constants need not coincide. Equivalently, the structure pp-interprets all finite structures with parameters if and only if its polymorphism clone has no pseudo-Siggers operation, that is, no operations $s$ of arity six and $\alpha,\beta$ of arity one satisfying
+\[
+\alpha s(x,y,x,z,y,z)=\beta s(y,x,z,x,z,y).
+\]
+Naming constants thus yields a purely algebraic criterion, but does not settle the question for interpretations in the original structure without parameters.
+
+Second, one can enlarge the allowed reductions to \emph{pp-constructions}, which also permit homomorphic equivalence. For countable $\omega$-categorical structures, pp-constructibility of all finite structures corresponds to the existence of a uniformly continuous \emph{minion homomorphism} to $\Pcl$~\cite{BartoOprsalPinsker2018}. Such a map preserves arities and minors---permuting or identifying variables and adding dummy variables---without having to preserve arbitrary composition. Here topology cannot be omitted in general: \emph{Topology is relevant} constructs an $\omega$-categorical structure whose polymorphism clone admits a minion homomorphism to $\Pcl$ but no uniformly continuous one~\cite{BMOOPW2019}. However, the example lies outside the class of reducts of finitely bounded homogeneous structures, and hence outside the scope of the Bodirsky--Pinsker conjecture.
+
+These results leave the original question which appears in \cite{BodirskyPinskerPongracz2021}, \cite{BartoPinsker2020}, and again in the recent guide to topological reconstruction~\cite{MarimonPinsker2025}, unresolved: for projective clone homomorphisms, with no constants added, does existence imply continuous existence? Its persistence reflects the gap between the algebraic information carried by identities and the finite descriptions required for pp-interpretations.
+
+\subsection{The mathematical appeal of automatic continuity}
+
+The same gap has a classical universal-algebraic formulation. Let $\mathbb A_\Gamma$ have one fundamental operation for every member of $\Pol(\Gamma)$. A projective clone homomorphism exists precisely when the variety $\mathrm{HSP}(\mathbb A_\Gamma)$ contains a two-element algebra, in this same signature, all of whose fundamental operations are projections~\cite{Birkhoff-abstract-algebras,BodirskyPinskerPongracz2021}. For countable $\omega$-categorical $\Gamma$, a continuous projective homomorphism exists precisely when such an algebra belongs to $\mathrm{HSP}_{\mathrm{fin}}(\mathbb A_\Gamma)$~\cite{BodirskyPinsker2015}. The latter consists of homomorphic images of subalgebras of finite powers, and is the pseudovariety generated by $\mathbb A_\Gamma$. Thus our question asks whether the existence of a two-element projection algebra in the generated variety already forces the existence of one in the generated pseudovariety. Viewed this way, it concerns the passage from arbitrary powers to finite powers, connecting CSP theory to questions about algebraic representation that long predate it.
+
+Topology enters model theory through a similar connection with interpretations. By the theorem of Ahlbrandt and Ziegler, the topological automorphism group of a countably infinite $\omega$-categorical structure determines it up to first-order bi-interpretability~\cite{AZ1986}. Topological polymorphism clones play the corresponding role for pp-bi-interpretability~\cite{BodirskyPinsker2015}. This motivates the broader study of when the abstract algebraic structure already determines the relevant topological information; see~\cite{BPP2017,MarimonPinsker2025}.
+
+For the problem at hand, a particularly strong answer would be \emph{automatic continuity with respect to $\Pcl$}: every projective clone homomorphism is continuous. This asks more than the existence of one continuous homomorphism whenever an abstract one exists. In general, the stronger statement is false. Bodirsky, Pinsker, and Pongr\'acz exhibited an $\omega$-categorical structure, first-order definable in a Cherlin--Hrushovski structure, whose polymorphism clone has a discontinuous projective homomorphism~\cite{BodirskyPinskerPongracz2021}.
+
+The construction has a group-theoretic counterpart. The automorphism group of the Cherlin--Hrushovski structure has a continuous quotient $(\mathbb Z/2\mathbb Z)^{\mathbb N}$~\cite{Tsankov2012}; a non-principal ultrafilter yields a discontinuous homomorphism from this product to $\mathbb Z/2\mathbb Z$. At the clone level, an ultrafilter similarly selects argument positions from operations on two-element quotients. This is a common construction mechanism, rather than an extension of the group homomorphism: a projective clone homomorphism necessarily sends every unary operation to the identity. However, the counterexample does not rule out automatic continuity for templates in the Bodirsky--Pinsker class. It does show that an affirmative result must use more than $\omega$-categoricity alone.
+
+\subsection{Our contribution}
+
+We settle the question of whether the existence of a clone homomorphism implies the existence of a continuous one in a strong fashion under the additional assumption of the Ramsey property: we provide automatic continuity when the template admits a homogeneous Ramsey expansion in a finite relational language. Notably, we don't require finite boundedness.
+
+The Ramsey hypothesis connects the theorem to an established approach to infinite-domain CSPs. Ramsey expansions allow arbitrary polymorphisms to be studied through \emph{canonical} operations, whose behaviour is controlled by the orbits of tuples. Besides their role in analysing CSP templates, these methods underlie the decidability results for pp-definability in~\cite{BPT-decidability-definability} and for pp-bi-interpretability in~\cite{FP2026}. They also interact well with the passage to cores: Mottet and the second author proved that the existence of an $\omega$-categorical homogeneous Ramsey expansion is preserved by taking the model-complete core, with finite boundedness preserved when present~\cite{MottetPinsker-cores-ramsey}. We remark, that the Ramsey property is a standard additional assumption when dealing with structures in the scope of the Bodirsky-Pinsker conjecture and that the known classifications projects classify reducts of structures that have the Ramsey property. Moreover, it is an open question whether all countable homogeneous structures in a finite relational language admit a homogeneous Ramsey expansion in a finite relational language (cf. \cite{BPT-decidability-definability, Bodirsky-ramsey-classes, NguyenVanThe-KPT-correspondence, MottetPinsker-cores-ramsey}). If this question is answered positively, our result provides automatic continuity for all structures in the scope of the Bodirsky-Pinsker conjecture (and more).
+
+\begin{restatable}{thm}{MainThm}\label{thm:main}
+  Let $\Delta$ be a countable homogeneous Ramsey structure in a finite relational language and $\CD$ a closed function clone containing $\Aut(\Delta)$. Then every projective clone homomorphism $\xi\colon \CD \to \CP$ is uniformly continuous.\newline
+  In particular, the polymorphism clone of every first-order reduct of $\Delta$ has automatic continuity with respect to $\CP$.
+\end{restatable}
+
+For closed function clones containing $\Aut(\Delta)$, Theorem~\ref{thm:main} answers \cite[Questions~1.3 and~2.1]{BodirskyPinskerPongracz2021}, the question in \cite[Sec.~6.1]{BartoPinsker2020} and the first part of \cite[Question~7.2]{MarimonPinsker2025} positively, and it shows that for structures first-order definable in such a $\Delta$, discontinuous projective clone homomorphisms do not exist, which concerns the last part of \cite[Question~7.2]{MarimonPinsker2025}.
+
+The key notion of our proof is \emph{cognacy}: two operations in $\Pol(\Gamma)$ are cognate if, up to local equality modulo $\Aut(\Delta)$, they arise from a common operation by composing with elements of $\overline{\Aut(\Delta)}$ from the inside. Projective clone homomorphisms cannot distinguish cognate operations. Using compactness of $\Pol(\Gamma)$ modulo local equality modulo $\Aut(\Delta)$ and the canonisation theorem for extremely amenable groups~\cite{BodirskyPinsker2021}, we show that every operation in $\Pol(\Gamma)$ is cognate with a canonical one, and that cognacy with a given canonical function is already witnessed on a finite set. Together with the well-known fact that the restriction of any projective clone homomorphism of $\Pol(\Gamma)$ to its canonical functions is  automatically continuous, this yields continuity of the entire homomorphism. It is well-known that uniform continuity then follows from compactness.
+
+We obtain the following corollary. The equivalence of the primed items was shown in \cite{Birkhoff-abstract-algebras} and the equivalence of the non-primed items in \cite{BodirskyPinsker2015}. Theorem~\ref{thm:main} establishes the equivalence of the primed and non-primed items.
+
+\begin{restatable}{cor}{MainCor}\label{cor:main}
+    Let $\Gamma$ be a first-order reduct of a structure $\Delta$ as in Theorem~\ref{thm:main}, and let $\FA_\Gamma$ be the algebra on the domain of $\Gamma$ whose operations are the members of $\Pol(\Gamma)$. Then the following are equivalent.
+    \begin{myenumerate2}
+        \item[(i)] $\Pol(\Gamma)$ has a uniformly continuous projective clone homomorphism.
+        \item[(i')] $\Pol(\Gamma)$ has a projective clone homomorphism.
+        \item[(ii)] The pseudovariety generated by $\FA_\Gamma$ contains a two-element algebra all of whose operations are projections.
+        \item[(ii')] The variety generated by $\FA_\Gamma$ contains a two-element algebra all of whose operations are projections.
+        \item[(iii)] $\Gamma$ primitively positively interprets all finite structures.
+    \end{myenumerate2}
+\end{restatable}
+
+In particular, Corollary~\ref{cor:main} provides a purely algebraic characterisation of when a structure pp-interprets all finite structures for structures in the scope of the Bodirsky-Pinsker conjecture with the Ramsey property.
+
+\subsection{Organisation of the paper} Section~\ref{sec:prelim} recalls the necessary notions. Section~\ref{sec:equalitymoduloG} recalls local equality modulo a permutation group, following \cite{BodirskyPinsker2021}, and Section~\ref{sec:cognacy} introduces the notion of cognacy. In Section~\ref{sec:ramsey} we show that every operation is cognate with some canonical one, using the extreme amenability of $\Aut(\Delta)$. The main theorem and its corollary are proved in Section~\ref{sec:automaticcontinuity}.
+
+% Ideen für obige Intro
+
+%- Was ist CSP?
+
+%- bulatov jeavons krokhin -paper: pp-int geben reduktionen zwischen CSPs
+
+% - under cosmetic assumption (Pol ist idempotent) a conjecture: wann kann eine endliche struktur alle endlichen pp-int. - rein algebaische charakterisierung (feder-vardi ist vermutung; bulatov-zhuk als lösung)
+
+% - wann kann eine $\omega$-kat. struktur alle endlichen pp-int.? conjecture bodirsky-pinsker; sowie topologisch \& algebraische charakterisierung zb in topological birkhoff
+
+% rein algebraische characterisierung im unendlichen bis heute offen
+
+% \subsection{variants of this question}
+
+% problem ist so wichtig, dass varianten existieren.
+
+% - interpretieren mit konstanten beantwortet in barto \& pinsker für $\omega$-kat. (pp-interpretations with constants in cores) topology is irrelevant
+
+% - pp-constructions macht es unterschied: topology is relevant (gegenbeispiel nicht mal im conjecture scope)
+
+% - ursprüngliche frage ist offen geblieben, deswegen frage in literatur öfter wiederholt.
+
+% \subsection{Mathematical appeal: pseudovarietäten in universeller algebra}
+
+% ist projection clon in HSPfin von einem anderen
+
+% daher: kann man das algebraisch charakterisieren auch von mathematischem interesse (geht viel weiter zurück als CSPs).
+
+% thema von automatic continuity von algebra-topologischen objekten ist interessantes thema in der modelltheorie: guide topological reconstruction; weitere quellen aus dem Guide
+
+% automatic continuity ist besonders starke form von exists -> exists. Bsp. dass automatische continuity nicht immer gilt: hrushovski (projective clone homomorphisms) baut auf auf nicht-stetigem gruppenhomomorphismus von automorphismengruppe $\omega$-kat. struktur nach $Z_2$.
+
+% für omega-kat. strukturen gilt es nicht. Für BP-structures könnte es sehr wohl sein.
+
+% \subsection{Theorem und Ramsey property}
+
+% Wir beantworten die Frage unter der zusätzlichen annahme von Ramsey (brauchen finite boundedness gar nicht!). Ramsey ist standardannahme; Ramsey Expansion vermutung. (decidability of definability; decidability of interpretability)
+
+% "wenn jemand die conjecture für alle Ramsey strukturen zeigen würde, wäre das unglaublich"; alle bekannten klassifikationen/methoden sind unter RAmsey annahme (decidability of interpretation, cores of ramsey structures)
+
+% entgegenwirken des kommentars "Ramsey ist eine zu starke annahme"

@@ -1,0 +1,1 @@
+{"query": "csInf_mem", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning csInf_mem.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Order.ConditionallyCompleteLattice.Basic", "name": "csInf_mem", "type": " {α : Type u_1} [ConditionallyCompleteLinearOrder α] {s : Set α} [WellFoundedLT α] (hs : s.Nonempty) : sInf s ∈ s"}]}}

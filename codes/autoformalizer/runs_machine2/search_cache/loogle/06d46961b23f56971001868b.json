@@ -1,0 +1,1 @@
+{"query": "div_eq_iff", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning div_eq_iff.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.GroupWithZero.Units.Basic", "name": "div_eq_iff", "type": " {G₀ : Type u_3} [GroupWithZero G₀] {a b c : G₀} (hb : b ≠ 0) : a / b = c ↔ a = c * b"}]}}

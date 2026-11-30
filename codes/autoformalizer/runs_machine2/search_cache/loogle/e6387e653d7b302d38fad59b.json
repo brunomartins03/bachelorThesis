@@ -1,0 +1,1 @@
+{"query": "SMul (ConjAct ?G) (Subgroup ?G)", "n": 16, "response": {"count": 0, "header": "Found one declaration mentioning SMul, Subgroup, and ConjAct.\nOf these, 0 match your pattern(s).\n", "heartbeats": 18, "hits": [], "suggestions": ["SMul, Subgroup, ConjAct"]}}

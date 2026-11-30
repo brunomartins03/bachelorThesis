@@ -1,0 +1,1 @@
+{"query": "intervalIntegral.integral_comp_mul_add deriv", "n": 16, "response": {"count": 0, "header": "Found one declaration mentioning intervalIntegral.integral_comp_mul_add.\nOf these, 0 match your pattern(s).\n", "heartbeats": 143, "hits": [], "suggestions": ["intervalIntegral.integral_comp_mul_add"]}}

@@ -1,0 +1,1 @@
+{"query": "List.length_append", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning List.length_append.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.List.Basic", "name": "List.length_append", "type": " {α : Type u} {as bs : List α} : (as ++ bs).length = as.length + bs.length"}]}}

@@ -1,0 +1,1 @@
+{"query": "Cardinal IsRegular Functor Final", "n": 16, "response": {"error": "Function expected at\n  Cardinal.{?u.1}\nbut this term has type\n  Type (?u.1 + 1)\n\nNote: Expected a function because this term is being applied to the argument\n  IsRegular", "heartbeats": 7}}

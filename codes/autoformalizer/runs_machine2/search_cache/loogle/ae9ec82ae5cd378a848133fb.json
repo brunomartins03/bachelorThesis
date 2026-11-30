@@ -1,0 +1,1 @@
+{"query": "\"ae\" MeasurableSpace", "n": 16, "response": {"error": "Function expected at\n  \"ae\"\nbut this term has type\n  String\n\nNote: Expected a function because this term is being applied to the argument\n  MeasurableSpace", "heartbeats": 6}}

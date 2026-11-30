@@ -1,0 +1,1 @@
+{"query": "Nat.dvd_sub", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.dvd_sub.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Dvd", "name": "Nat.dvd_sub", "type": " {k m n : ℕ} (h₁ : k ∣ m) (h₂ : k ∣ n) : k ∣ m - n"}]}}

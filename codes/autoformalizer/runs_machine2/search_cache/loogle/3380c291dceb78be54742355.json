@@ -1,0 +1,1 @@
+{"query": "Finset.prod_range_one", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Finset.prod_range_one.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.BigOperators.Group.Finset.Basic", "name": "Finset.prod_range_one", "type": " {M : Type u_4} [CommMonoid M] (f : ℕ → M) : ∏ k ∈ Finset.range 1, f k = f 0"}]}}
