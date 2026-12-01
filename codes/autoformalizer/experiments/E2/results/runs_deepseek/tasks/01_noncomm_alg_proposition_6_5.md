@@ -4,7 +4,111 @@
 
 ## Task (AutoformBench)
 
-Not available: the AutoformBench checkout (`data/benchmarks/autoformbench/`, rev `af1aa38`) is not on this machine, and the run log does not store the task files. Re-run this script once it is there to include `Submission.lean` and `ChallengeDeps.lean`.
+`Submission.lean`:
+
+```lean
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+This source code is licensed under the CC BY-NC 4.0 license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+import ChallengeDeps
+import Submission.Helpers
+
+open Autoform_Noncommutative_Algebra_noncomm_alg_proposition_6_5
+
+universe u v
+
+namespace Submission
+
+theorem proposition_6_5 (R : Type u) [Ring R]
+    (M : Type v) [AddCommGroup M] [Module R M] :
+    Nonempty (ProjectiveSurjection R M) := by
+  sorry
+
+end Submission
+```
+
+`ChallengeDeps.lean`:
+
+```lean
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+This source code is licensed under the CC BY-NC 4.0 license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+import Mathlib
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+universe u v
+
+namespace Autoform_Noncommutative_Algebra_noncomm_alg_proposition_6_5
+
+
+
+
+
+
+
+
+
+
+
+structure ProjectiveSurjection
+    (R : Type u) [Ring R]
+    (M : Type v) [AddCommGroup M] [Module R M] where
+  P : Type (max u v)
+  [P_addCommGroup : AddCommGroup P]
+  [P_module : Module R P]
+  [P_projective : Module.Projective R P]
+  quotientMap : P →ₗ[R] M
+  quotientMap_surjective : Function.Surjective quotientMap
+
+attribute [instance] ProjectiveSurjection.P_addCommGroup
+attribute [instance] ProjectiveSurjection.P_module
+attribute [instance] ProjectiveSurjection.P_projective
+
+
+
+end Autoform_Noncommutative_Algebra_noncomm_alg_proposition_6_5
+```
+
+## Comparison with the leaderboard
+
+Leaderboard = AutoformBench's published DeepSeek V4.1 Flash run (`leaderboard_data/deepseek-v4.1-flash.csv`). It is not directly comparable: it used its own agent scaffold, tools, token budget and stopping policy, and source excerpts that our run did not see (not redistributed with the benchmark); its turns are agent turns, ours are compile-repair attempts; its cost prices cached input reads at the cached rate, ours prices all input as uncached (an upper bound).
+
+| | ours | leaderboard |
+|---|---|---|
+| result | ✔ accepted | ✔ passed |
+| stop / end reason | success | success |
+| cost | $0.0106 | $0.0291 |
+| attempts (ours) / turns (leaderboard) | 1 | 15 |
+| input tokens | 21683 | 444741 (400960 cached reads, 43264 cache writes) |
+| output tokens | 3382 | 11333 |
+| context compactions | — | 0 |
+| added code (lines) | — | 19 |
 
 ## Run (DeepSeek V4.1 Flash, E1 S2b loop at `lean_proof` level)
 

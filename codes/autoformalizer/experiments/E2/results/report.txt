@@ -1,0 +1,6 @@
+diff_analysis_lemma_5_2                            unsolved  attempts  6 $0.182 repetition
+number_theory_Theorem18_29                         accepted  attempts  4 $0.135 success
+arith_geom_quadraticForm_equivalent_diagonal       accepted  attempts  1 $0.003 success
+lie_proposition_12_4                               unsolved  attempts 40 $1.529 budget
+noncomm_alg_proposition_6_5                        accepted  attempts  1 $0.011 success
+solved 3/5, cost $1.86

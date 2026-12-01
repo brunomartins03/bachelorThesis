@@ -4,7 +4,45 @@
 
 ## Task (AutoformBench)
 
-Not available: the AutoformBench checkout (`data/benchmarks/autoformbench/`, rev `af1aa38`) is not on this machine, and the run log does not store the task files. Re-run this script once it is there to include `Submission.lean` and `ChallengeDeps.lean`.
+`Submission.lean`:
+
+```lean
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+This source code is licensed under the CC BY-NC 4.0 license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+import Mathlib
+import Submission.Helpers
+
+namespace Submission
+
+theorem lemma_5_2 {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {C : Set H} (hC_closed : IsClosed C) (hC_convex : Convex ℝ C) (hC_nonempty : C.Nonempty) :
+    ∃! v ∈ C, ∀ w ∈ C, ‖v‖ ≤ ‖w‖ := by
+  sorry
+
+end Submission
+```
+
+`ChallengeDeps.lean`: not in the workspace.
+
+## Comparison with the leaderboard
+
+Leaderboard = AutoformBench's published DeepSeek V4.1 Flash run (`leaderboard_data/deepseek-v4.1-flash.csv`). It is not directly comparable: it used its own agent scaffold, tools, token budget and stopping policy, and source excerpts that our run did not see (not redistributed with the benchmark); its turns are agent turns, ours are compile-repair attempts; its cost prices cached input reads at the cached rate, ours prices all input as uncached (an upper bound).
+
+| | ours | leaderboard |
+|---|---|---|
+| result | · unsolved | ✔ passed |
+| stop / end reason | repetition | success |
+| cost | $0.1817 | $0.061 |
+| attempts (ours) / turns (leaderboard) | 6 | 24 |
+| input tokens | 124297 | 1067504 (998272 cached reads, 68288 cache writes) |
+| output tokens | 120337 | 28497 |
+| context compactions | — | 0 |
+| added code (lines) | — | 46 |
 
 ## Run (DeepSeek V4.1 Flash, E1 S2b loop at `lean_proof` level)
 

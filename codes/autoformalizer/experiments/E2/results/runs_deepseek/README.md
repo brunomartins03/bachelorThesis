@@ -6,17 +6,19 @@ DeepSeek V4.1 Flash with the E1 S2b loop at `lean_proof` level (40 attempts, 8 s
 
 **Solved 3/5, cost $1.86** (token-priced, all input uncached: an upper bound).
 
-Task files: **not included** (AutoformBench checkout missing).
+Task files: included.
 
 ## Tasks
 
-| # | task | verdict | status / stop | attempts | searches | cost |
-|---|---|---|---|---|---|---|
-| 1 | [noncomm_alg_proposition_6_5](tasks/01_noncomm_alg_proposition_6_5.md) | **✔ accepted** | success / success | 1 | 8 | $0.0106 |
-| 2 | [diff_analysis_lemma_5_2](tasks/02_diff_analysis_lemma_5_2.md) | **· unsolved** | failed / repetition | 6 | 8 | $0.1817 |
-| 3 | [number_theory_Theorem18_29](tasks/03_number_theory_Theorem18_29.md) | **✔ accepted** | success / success | 4 | 8 | $0.1353 |
-| 4 | [arith_geom_quadraticForm_equivalent_diagonal](tasks/04_arith_geom_quadraticForm_equivalent_diagonal.md) | **✔ accepted** | success / success | 1 | 3 | $0.0033 |
-| 5 | [lie_proposition_12_4](tasks/05_lie_proposition_12_4.md) | **· unsolved** | failed / budget | 40 | 8 | $1.5291 |
+Leaderboard on the same tasks: **solved 5/5, cost $0.41**. Leaderboard = AutoformBench's published DeepSeek V4.1 Flash run (`leaderboard_data/deepseek-v4.1-flash.csv`). It is not directly comparable: it used its own agent scaffold, tools, token budget and stopping policy, and source excerpts that our run did not see (not redistributed with the benchmark); its turns are agent turns, ours are compile-repair attempts; its cost prices cached input reads at the cached rate, ours prices all input as uncached (an upper bound).
+
+| # | task | verdict | status / stop | attempts | searches | cost | leaderboard | lb cost | lb turns |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | [noncomm_alg_proposition_6_5](tasks/01_noncomm_alg_proposition_6_5.md) | **✔ accepted** | success / success | 1 | 8 | $0.0106 | ✔ passed | $0.0291 | 15 |
+| 2 | [diff_analysis_lemma_5_2](tasks/02_diff_analysis_lemma_5_2.md) | **· unsolved** | failed / repetition | 6 | 8 | $0.1817 | ✔ passed | $0.061 | 24 |
+| 3 | [number_theory_Theorem18_29](tasks/03_number_theory_Theorem18_29.md) | **✔ accepted** | success / success | 4 | 8 | $0.1353 | ✔ passed | $0.1105 | 30 |
+| 4 | [arith_geom_quadraticForm_equivalent_diagonal](tasks/04_arith_geom_quadraticForm_equivalent_diagonal.md) | **✔ accepted** | success / success | 1 | 3 | $0.0033 | ✔ passed | $0.092 | 35 |
+| 5 | [lie_proposition_12_4](tasks/05_lie_proposition_12_4.md) | **· unsolved** | failed / budget | 40 | 8 | $1.5291 | ✔ passed | $0.1151 | 45 |
 
 ## Discarded bug runs (not counted)
 

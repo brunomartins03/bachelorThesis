@@ -5,10 +5,12 @@
 
 Output (default ``results/<csv stem>/``):
 
-  README.md               totals, one row per task, and the discarded bug runs
+  README.md               totals, one row per task next to the leaderboard's DeepSeek result, and
+                          the discarded bug runs
   tasks/NN_<id>.md        the task files (if the AutoformBench checkout is present), the grader
-                          verdict, the final Lean file, cost, and every attempt with its compiler
-                          feedback and searches; then any discarded bug run of that task
+                          verdict, the comparison with the leaderboard, the final Lean file, cost,
+                          and every attempt with its compiler feedback and searches; then any
+                          discarded bug run of that task
 
 Nothing is computed from scratch: verdicts and costs come from the CSV, texts from
 ``runs/runs_deepseek.jsonl`` (and ``runs/bug_*.jsonl``, shown apart and never counted). The task
@@ -17,6 +19,9 @@ files (``Submission.lean``, ``ChallengeDeps.lean``) are read from
 not store them, so without it the pages say so. Before writing, every CSV row is checked against
 the run log (every field, cost against the tokens, verdict against status and grader reason) and
 the task list against ``data/e2_ids.txt``; any mismatch aborts.
+
+The leaderboard columns are copied from AutoformBench's ``leaderboard_data/deepseek-v4.1-flash.csv``
+(when present); every task must have one row there, solved for at most $0.12 (E2's selection rule).
 """
 
 from __future__ import annotations
@@ -37,6 +42,18 @@ RESULTS = HERE / "results"
 ROOT = HERE.parents[1]
 BENCH = ROOT / "data/benchmarks/autoformbench"
 IDS = ROOT / "data/e2_ids.txt"
+LEADERBOARD = BENCH / "leaderboard_data/deepseek-v4.1-flash.csv"
+SELECTION_MAX_USD = 0.12  # E2 tasks: solved by DeepSeek on the leaderboard for at most this
+# wording follows the AutoformBench README ("Pass rates should be compared together with each
+# run's model, agent scaffold, source access, tool access, token budget, and stopping policy")
+LB_NOTE = (
+    "Leaderboard = AutoformBench's published DeepSeek V4.1 Flash run "
+    "(`leaderboard_data/deepseek-v4.1-flash.csv`). It is not directly comparable: it used its "
+    "own agent scaffold, tools, token budget and stopping policy, and source excerpts that our "
+    "run did not see (not redistributed with the benchmark); its turns are agent turns, ours are "
+    "compile-repair attempts; its cost prices cached input reads at the cached rate, ours prices "
+    "all input as uncached (an upper bound)."
+)
 
 # as e2.py (not imported: it needs the AutoformBench checkout at import time)
 PRICE = (0.30, 1.20)  # $ per 1M input / output tokens, all input priced uncached
@@ -145,7 +162,55 @@ def task_files(pid: str) -> list[str]:
     return out
 
 
-def task_page(n: int, g: dict[str, Any], bugs: list[tuple[str, dict[str, Any]]]) -> str:
+def load_leaderboard(ids: list[str]) -> dict[str, dict[str, str]] | None:
+    if not LEADERBOARD.exists():
+        return None
+    with LEADERBOARD.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    errors = []
+    for pid in ids:
+        mine = [r for r in rows if r["problem_id"] == pid]
+        if len(mine) != 1:
+            errors.append(f"{pid}: {len(mine)} leaderboard rows")
+        elif mine[0]["passed"] != "true" or float(mine[0]["cost_usd"]) > SELECTION_MAX_USD:
+            errors.append(f"{pid}: leaderboard row breaks the selection rule: {mine[0]}")
+    if errors:
+        sys.exit("leaderboard check failed:\n  " + "\n  ".join(errors))
+    return {r["problem_id"]: r for r in rows if r["problem_id"] in ids}
+
+
+def lb_result(r: dict[str, str]) -> str:
+    return "✔ passed" if r["passed"] == "true" else "✘ not passed"
+
+
+def comparison(g: dict[str, Any], lb: dict[str, str]) -> list[str]:
+    t = tokens(g["attempts"])
+    return [
+        "## Comparison with the leaderboard",
+        "",
+        LB_NOTE,
+        "",
+        "| | ours | leaderboard |",
+        "|---|---|---|",
+        f"| result | {VERDICT.get(g['verdict'], g['verdict'])} | {lb_result(lb)} |",
+        f"| stop / end reason | {g['stop_reason'] or '—'} | {lb['end_reason']} |",
+        f"| cost | ${g['cost_usd']:.4f} | ${lb['cost_usd']} |",
+        f"| attempts (ours) / turns (leaderboard) | {len(g['attempts'])} | {lb['turns']} |",
+        f"| input tokens | {t[0]} | {lb['input_tokens']} ({lb['cached_read_tokens']} cached "
+        f"reads, {lb['cache_write_tokens']} cache writes) |",
+        f"| output tokens | {t[1]} | {lb['output_tokens']} |",
+        f"| context compactions | — | {lb['compactions']} |",
+        f"| added code (lines) | — | {lb['added_code_loc']} |",
+        "",
+    ]
+
+
+def task_page(
+    n: int,
+    g: dict[str, Any],
+    bugs: list[tuple[str, dict[str, Any]]],
+    lb: dict[str, str] | None,
+) -> str:
     pid = g["problem_id"]
     out = [
         f"# {n:02d} · {pid}",
@@ -155,6 +220,7 @@ def task_page(n: int, g: dict[str, Any], bugs: list[tuple[str, dict[str, Any]]])
         "## Task (AutoformBench)",
         "",
         *task_files(pid),
+        *(comparison(g, lb) if lb else []),
         "## Run (DeepSeek V4.1 Flash, E1 S2b loop at `lean_proof` level)",
         "",
         *run_body(g, "###"),
@@ -187,6 +253,8 @@ def main() -> None:
     ids = IDS.read_text().split()
     validate(rows, runs, ids)
     print(f"validated {len(rows)} rows against runs/runs_deepseek.jsonl and {IDS.name}")
+    lbs = load_leaderboard(ids)
+    print("leaderboard: " + (f"{len(lbs)} rows checked" if lbs else "not found, columns left out"))
 
     bugs: dict[str, list[tuple[str, dict[str, Any]]]] = {}
     for p in sorted(RUNS.glob("bug_*_runs_deepseek.jsonl")):
@@ -198,7 +266,7 @@ def main() -> None:
     pages = {pid: f"{n:02d}_{pid}.md" for n, pid in enumerate(order, 1)}
     (out_dir / "tasks").mkdir(parents=True, exist_ok=True)
     for n, pid in enumerate(order, 1):
-        page = task_page(n, runs[pid], bugs.get(pid, []))
+        page = task_page(n, runs[pid], bugs.get(pid, []), lbs[pid] if lbs else None)
         (out_dir / "tasks" / pages[pid]).write_text(page, encoding="utf-8")
 
     solved = sum(runs[p]["verdict"] == "accepted" for p in order)
@@ -212,8 +280,8 @@ def main() -> None:
         "",
         "DeepSeek V4.1 Flash with the E1 S2b loop at `lean_proof` level (40 attempts, 8 searches), "
         "graded by the benchmark's Comparator + independent-kernel replay. The 5 tasks are among "
-        "those DeepSeek solved on the leaderboard for ≤ $0.12, so this is a solve rate on the "
-        "cheapest-solved tasks, not on AutoformBench.",
+        f"those DeepSeek solved on the leaderboard for ≤ ${SELECTION_MAX_USD:.2f}, so this is a "
+        "solve rate on the cheapest-solved tasks, not on AutoformBench.",
         "",
         f"**Solved {solved}/{len(order)}, cost ${cost:.2f}** (token-priced, all input uncached: "
         "an upper bound).",
@@ -223,9 +291,23 @@ def main() -> None:
         "",
         "## Tasks",
         "",
-        "| # | task | verdict | status / stop | attempts | searches | cost |",
-        "|---|---|---|---|---|---|---|",
     ]
+    if lbs:
+        lb_solved = sum(lbs[p]["passed"] == "true" for p in order)
+        lb_cost = sum(float(lbs[p]["cost_usd"]) for p in order)
+        md += [
+            f"Leaderboard on the same tasks: **solved {lb_solved}/{len(order)}, cost "
+            f"${lb_cost:.2f}**. {LB_NOTE}",
+            "",
+            "| # | task | verdict | status / stop | attempts | searches | cost "
+            "| leaderboard | lb cost | lb turns |",
+            "|---|---|---|---|---|---|---|---|---|---|",
+        ]
+    else:
+        md += [
+            "| # | task | verdict | status / stop | attempts | searches | cost |",
+            "|---|---|---|---|---|---|---|",
+        ]
     for n, pid in enumerate(order, 1):
         g = runs[pid]
         s = sum(len(a["searches"]) for a in g["attempts"])
@@ -233,6 +315,11 @@ def main() -> None:
             f"| {n} | [{pid}](tasks/{pages[pid]}) | **{VERDICT.get(g['verdict'], g['verdict'])}** "
             f"| {g['status']} / {g['stop_reason'] or '—'} | {len(g['attempts'])} | {s} "
             f"| ${g['cost_usd']:.4f} |"
+            + (
+                f" {lb_result(lbs[pid])} | ${lbs[pid]['cost_usd']} | {lbs[pid]['turns']} |"
+                if lbs
+                else ""
+            )
         )
     if bugs:
         md += [

@@ -4,8 +4,8 @@
 # Run from codes/autoformalizer after restoring runs/ (see REPRODUCE.md). Deterministic: running it
 # twice on the same runs/ gives identical files.
 #
-# E2's report needs the AutoformBench checkout (data/benchmarks/autoformbench); without it E2
-# gets the CSV only.
+# E2's report needs the AutoformBench subset in data/benchmarks/autoformbench (in git); without it
+# E2 gets the CSV and pages without the task files.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 R=$PWD/results

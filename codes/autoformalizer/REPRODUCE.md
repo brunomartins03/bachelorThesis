@@ -49,12 +49,12 @@ API keys (git-ignored, one line each): `codes/deepseek_key` (DeepSeek, model `de
 DeepSeek-V4.1-Flash at `https://api.deepseek.com`) and `codes/anthropic_key` (Claude Haiku 5.5,
 the back-translation judge).
 
-Data (paths the scripts expect; only AutoformBench and the PDFs must be added by hand):
+Data (paths the scripts expect; only the PDFs must be added by hand):
 
 | Data | Path | Used by |
 |---|---|---|
 | MathAtlas (HF rev `52bfda12`) | `data/benchmarks/mathatlas/` | in git; E0, E1 |
-| AutoformBench @ `af1aa38` | `data/benchmarks/autoformbench/` | not in git; E2 (run, grade, report) |
+| AutoformBench @ `af1aa38` | `data/benchmarks/autoformbench/` | in git, only the E2 subset (see its `SUBSET.md`); E2 (run, grade, report, pages) |
 | UnB theses, Mathpix LaTeX | `data/corpus/<doc_id>/latex.tex` (+ PDF) | `latex.tex` in git, PDF not; E3 Stage A |
 | arXiv sources (`arxiv_scraper`) | `data/corpus/arxiv/<area>/sources/` | in git; E3 Stage A |
 

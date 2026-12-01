@@ -4,7 +4,95 @@
 
 ## Task (AutoformBench)
 
-Not available: the AutoformBench checkout (`data/benchmarks/autoformbench/`, rev `af1aa38`) is not on this machine, and the run log does not store the task files. Re-run this script once it is there to include `Submission.lean` and `ChallengeDeps.lean`.
+`Submission.lean`:
+
+```lean
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+This source code is licensed under the CC BY-NC 4.0 license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+import ChallengeDeps
+import Submission.Helpers
+
+open Autoform_Lie_groups_lie_algebras_lie_proposition_12_4
+open UniversalEnvelopingAlgebra
+
+universe u v
+
+variable (K : Type u) (L : Type v)
+variable [Field K] [LieRing L] [LieAlgebra K L]
+
+namespace Submission
+
+theorem proposition_12_4 :
+    Subalgebra.center K (UEA K L) = adInvariantSubalgebra K L := by
+  sorry
+
+end Submission
+```
+
+`ChallengeDeps.lean`:
+
+```lean
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+This source code is licensed under the CC BY-NC 4.0 license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+import Mathlib
+
+universe u v
+
+open UniversalEnvelopingAlgebra
+
+namespace Autoform_Lie_groups_lie_algebras_lie_proposition_12_4
+
+variable (K : Type u) (L : Type v)
+variable [Field K] [LieRing L] [LieAlgebra K L]
+
+
+abbrev UEA : Type (max u v) :=
+  UniversalEnvelopingAlgebra K L
+
+abbrev ι : L → UEA K L :=
+  fun x => (UniversalEnvelopingAlgebra.ι K) x
+
+
+
+
+
+
+
+
+
+
+def adInvariantSubalgebra : Subalgebra K (UEA K L) :=
+  Subalgebra.centralizer K (Set.range (ι K L))
+
+
+
+end Autoform_Lie_groups_lie_algebras_lie_proposition_12_4
+```
+
+## Comparison with the leaderboard
+
+Leaderboard = AutoformBench's published DeepSeek V4.1 Flash run (`leaderboard_data/deepseek-v4.1-flash.csv`). It is not directly comparable: it used its own agent scaffold, tools, token budget and stopping policy, and source excerpts that our run did not see (not redistributed with the benchmark); its turns are agent turns, ours are compile-repair attempts; its cost prices cached input reads at the cached rate, ours prices all input as uncached (an upper bound).
+
+| | ours | leaderboard |
+|---|---|---|
+| result | · unsolved | ✔ passed |
+| stop / end reason | budget | success |
+| cost | $1.5291 | $0.1151 |
+| attempts (ours) / turns (leaderboard) | 40 | 45 |
+| input tokens | 521292 | 2997480 (2893248 cached reads, 102720 cache writes) |
+| output tokens | 1143960 | 55424 |
+| context compactions | — | 0 |
+| added code (lines) | — | 66 |
 
 ## Run (DeepSeek V4.1 Flash, E1 S2b loop at `lean_proof` level)
 
