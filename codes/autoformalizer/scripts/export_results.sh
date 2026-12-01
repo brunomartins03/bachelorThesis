@@ -12,7 +12,7 @@ R=$PWD/results
 UV=${UV:-uv}
 csv() { "$UV" run python scripts/export_csv.py "runs/$1" "$R/$2"; }
 report() { out=$1; shift; (cd experiments && "$UV" run python "$@") > "$R/$out"; }
-mkdir -p "$R"/E0 "$R"/E2 "$R"/E3 "$R"/E4
+mkdir -p "$R"/E0 "$R"/E3 "$R"/E4
 
 # E0 smoke test (report phase queries the DeepSeek balance, so its outputs are copied instead)
 cp runs/E0/smoke_summary.json "$R/E0/"
@@ -30,9 +30,13 @@ done
 (cd "$E1" && "$UV" run python e1.py flags --judge 32b) > "$E1/results/flags.txt"
 "$UV" run python scripts/export_csv.py "$E1/runs/flags.jsonl" "$E1/results/flags.csv"
 
-# E2 AutoformBench proofs
-if [ -d data/benchmarks/autoformbench ]; then report E2/report.txt e2.py report; fi
-csv E2/runs_deepseek.jsonl E2/runs_deepseek.csv
+# E2 AutoformBench proofs (self-contained in experiments/E2/: runs/ in, results/ out)
+E2=experiments/E2
+mkdir -p "$E2/results"
+if [ -d data/benchmarks/autoformbench ]; then
+  (cd "$E2" && "$UV" run python e2.py report) > "$E2/results/report.txt"
+fi
+"$UV" run python scripts/export_csv.py "$E2/runs/runs_deepseek.jsonl" "$E2/results/runs_deepseek.csv"
 
 # E3 case study
 report E3/stageA.txt e3.py report

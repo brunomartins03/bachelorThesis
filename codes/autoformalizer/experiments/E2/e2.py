@@ -1,6 +1,9 @@
 """E2 -- proofs on AutoformBench (plan §5, E2), shrunk to a low-budget subset.
 
-Usage: ``python experiments/e2.py run [ID ...] | grade ID FILE | report``
+Usage (from experiments/E2/): ``python e2.py run [ID ...] | grade ID FILE | report``
+
+Outputs go to runs/ here (runs_deepseek.jsonl; bug_*.jsonl are the runs discarded for the
+autoImplicit / universe bugs); ids come from codes/autoformalizer/data/e2_ids.txt.
 
 The agent is the E1 S2b unit loop (compile-repair with ``loogle`` / ``leansearch``) at level
 ``lean_proof``: the model sees ``ChallengeDeps.lean`` and ``Submission.lean`` and returns the
@@ -28,19 +31,22 @@ import tempfile
 import threading
 from pathlib import Path
 
-from e0_smoke import append, read_jsonl, spec
-from E1.e1 import CACHE, LockedServer
+# e0_smoke and E1/ live one level up, in experiments/
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from e0_smoke import append, read_jsonl, spec  # noqa: E402
+from E1.e1 import CACHE, LockedServer  # noqa: E402
 
-from autoformalizer.graph import build_unit_graph, run_unit
-from autoformalizer.lean import DEFAULT_WORKSPACE
-from autoformalizer.llm import make_llm
-from autoformalizer.prompts import Task
-from autoformalizer.search import MathlibSearch
+from autoformalizer.graph import build_unit_graph, run_unit  # noqa: E402
+from autoformalizer.lean import DEFAULT_WORKSPACE  # noqa: E402
+from autoformalizer.llm import make_llm  # noqa: E402
+from autoformalizer.prompts import Task  # noqa: E402
+from autoformalizer.search import MathlibSearch  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent  # experiments/E2
+ROOT = HERE.parents[1]  # codes/autoformalizer
 BENCH = ROOT / "data/benchmarks/autoformbench"
 IDS = ROOT / "data/e2_ids.txt"
-OUT = ROOT / "runs/E2"
+OUT = HERE / "runs"
 TOOLS = Path(os.environ.get("AFB_TOOLS", Path.home() / "tools/autoformbench")) / "bin"
 
 N_ATTEMPTS = 40  # plan §5 E2: 40 turns per task

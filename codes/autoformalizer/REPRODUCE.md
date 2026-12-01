@@ -132,8 +132,10 @@ call tools, so it gets S2a/S3a. `--n N` runs a pilot of N ids into `experiments/
 
 ### E2 — AutoformBench proofs, 5 tasks (2026-11-26)
 
+E2 is self-contained in `experiments/E2/` (`e2.py`, `runs/`, `results/`); run these from there.
+
 ```bash
-bash ../scripts/build_grader.sh            # Comparator + nanoda into ~/tools/autoformbench/bin
+bash ../../scripts/build_grader.sh         # Comparator + nanoda into ~/tools/autoformbench/bin
 python e2.py run                           # the 5 ids in data/e2_ids.txt, $10 cap; ~$1.9
 python e2.py report
 ```
