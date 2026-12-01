@@ -1,8 +1,8 @@
 """E3 -- case study on recent UnB theses and arXiv papers (plan §5, E3).
 
-Usage (from experiments/E3/): ``python e3.py stageA | report | statements [DOC_ID ...] | proofs [DOC_ID ...]
-| judge backtrans|critic [NAME] | judge_report [NAME] | finish | reassemble | gap [N]
-| flags | statements_report | proofs_report``
+Usage (from experiments/E3/): ``python e3.py stageA | report | statements [DOC_ID ...]
+| proofs [DOC_ID ...] | judge backtrans|critic [NAME] | judge_report [NAME] | finish | reassemble
+| gap [N] | flags | statements_report | proofs_report``
 
 Stage A turns each document into one entity row per definition / lemma / proposition / theorem /
 corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id list
@@ -857,15 +857,13 @@ def kappa(a: list[bool], b: list[bool]) -> float:
     return (po - pe) / (1 - pe) if pe < 1 else 1.0
 
 
-def judge_report(name: str) -> None:
-    """Statement faithfulness per document with CriticLean ``name`` (plan §4.1; user decisions
+def statement_correctness(name: str) -> tuple[dict[str, bool], dict[str, bool]]:
+    """(Correct, chain-correct) per entity with CriticLean ``name`` (plan §4.1; user decisions
     2026-11-28): Correct = compiles and both judges ok (no verdict = not ok); chain-correct =
-    Correct and every transitive statement dependency Correct; Faithful Full Success = Full
-    Success and Correct (main run and with the finish pass); kappa vs Haiku and vs the 8B judge."""
+    Correct and every transitive statement dependency Correct."""
     ents = {r["entity_id"]: r for r in read_jsonl(ENTITIES)}
     stmts = {r["entity_id"]: r for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
     crit = {r["entity_id"]: r["critic_ok"] for r in read_jsonl(OUT / f"{name}_statements.jsonl")}
-    c8 = {r["entity_id"]: r["critic_ok"] for r in read_jsonl(OUT / "critic_8b_statements.jsonl")}
     bt = {r["entity_id"]: r["backtrans_ok"] for r in read_jsonl(OUT / "backtrans_statements.jsonl")}
     correct = {
         e: stmts.get(e, {}).get("status") == "success" and bool(crit.get(e)) and bool(bt.get(e))
@@ -875,6 +873,20 @@ def judge_report(name: str) -> None:
     def chain_ok(e: str, seen: frozenset[str] = frozenset()) -> bool:
         deps = [d for d in ents[e]["statement_deps"] if d in ents and d not in seen]
         return correct[e] and all(chain_ok(d, seen | {e}) for d in deps)
+
+    return correct, {e: chain_ok(e) for e in ents}
+
+
+def judge_report(name: str) -> None:
+    """Statement faithfulness per document with CriticLean ``name``: Correct and chain-correct
+    (:func:`statement_correctness`); Faithful Full Success = Full Success and Correct (main run
+    and with the finish pass); kappa vs Haiku and vs the 8B judge."""
+    ents = {r["entity_id"]: r for r in read_jsonl(ENTITIES)}
+    stmts = {r["entity_id"]: r for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
+    crit = {r["entity_id"]: r["critic_ok"] for r in read_jsonl(OUT / f"{name}_statements.jsonl")}
+    c8 = {r["entity_id"]: r["critic_ok"] for r in read_jsonl(OUT / "critic_8b_statements.jsonl")}
+    bt = {r["entity_id"]: r["backtrans_ok"] for r in read_jsonl(OUT / "backtrans_statements.jsonl")}
+    correct, chain = statement_correctness(name)
 
     main, fin = proof_outcomes("proofs_assembled_main.jsonl"), proof_outcomes()
     print(
@@ -895,7 +907,7 @@ def judge_report(name: str) -> None:
             sum(bool(bt.get(e)) for e in ids),
             sum(correct[e] for e in ids),
             f"{sum(correct[e] for e in verdict)}/{len(verdict)}",
-            sum(chain_ok(e) for e in ids),
+            sum(chain[e] for e in ids),
             len(fs),
             sum(correct[e] for e in fs),
             len(fs2),

@@ -58,6 +58,7 @@ e3csv proofs_assembled_main.jsonl proofs_main.csv
 e3csv proofs_assembled.jsonl proofs_finish.csv
 e3csv flags.jsonl flags.csv
 e3csv mathlib_gap.jsonl mathlib_gap.csv
+"$UV" run python "$E3/to_markdown.py" >/dev/null  # per-entity pages (results/entities/)
 
 # E4 ablations
 report E4/report.txt e4.py report critic_32b

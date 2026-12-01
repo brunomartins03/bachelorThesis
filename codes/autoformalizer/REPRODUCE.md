@@ -163,6 +163,8 @@ python e3.py judge critic critic_8b_bf16
 python e3.py flags                         # needs Lean
 python e3.py report; python e3.py statements_report; python e3.py proofs_report
 python e3.py judge_report critic_32b; python e3.py judge_report critic_8b_bf16
+# human-readable pages per entity (results/entities/), after scripts/export_results.sh
+python to_markdown.py
 ```
 
 The proof budget caps (`GOAL_ATTEMPTS`, the per-entity $0.12 and global caps in `e3.py`) bind,

@@ -41,13 +41,13 @@ def mark(v: bool | None, judged: bool = True) -> str:
     return "?" if v is None else "✔" if v else "✘"
 
 
-def attempts_section(attempts: list[dict[str, Any]]) -> list[str]:
+def attempts_section(attempts: list[dict[str, Any]], heading: str = "###") -> list[str]:
     """The ``run_unit`` attempt history: a summary table, then each attempt's code, the compiler
     feedback sent back to the model and its searches, in collapsed blocks."""
     if not attempts:
         return []
     out = [
-        "### Attempts",
+        f"{heading} Attempts",
         "",
         "| # | compiles | uses sorry | timed out | errors (first line; full text below) "
         "| searches |",
