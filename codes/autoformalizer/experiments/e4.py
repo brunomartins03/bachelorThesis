@@ -29,7 +29,7 @@ from typing import Any
 
 from e0_smoke import append, read_jsonl, spec
 from E1.e1 import CACHE, N_ATTEMPTS, TOP_K, LockedServer, haiku
-from e3 import (
+from E3.e3 import (
     ENTITIES,
     ROOT,
     STANDARD_AXIOMS,
@@ -39,7 +39,7 @@ from e3 import (
     statement_task,
     usage_cost,
 )
-from e3 import OUT as E3
+from E3.e3 import OUT as E3
 
 from autoformalizer.graph import build_unit_graph, run_unit
 from autoformalizer.judge import back_translate, critic

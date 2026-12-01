@@ -1,6 +1,6 @@
 """E3 -- case study on recent UnB theses and arXiv papers (plan §5, E3).
 
-Usage: ``python experiments/e3.py stageA | report | statements [DOC_ID ...] | proofs [DOC_ID ...]
+Usage (from experiments/E3/): ``python e3.py stageA | report | statements [DOC_ID ...] | proofs [DOC_ID ...]
 | judge backtrans|critic [NAME] | judge_report [NAME] | finish | reassemble | gap [N]
 | flags | statements_report | proofs_report``
 
@@ -25,7 +25,7 @@ corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id
 * Provenance: the PDF page whose text contains the entity's header (Mathpix) or the first words
   of its statement, up to 40 characters apart (LaTeX; None when math-only).
 
-Raw LLM answers are logged to ``runs/E3/stageA_llm.jsonl``; re-running skips logged entities.
+Raw LLM answers are logged to ``runs/stageA_llm.jsonl``; re-running skips logged entities.
 
 Stage B, statements (``statements``): every entity is formalized by DeepSeek with E1's S3b setup
 (compile-repair loop, N = 8; agentic ``loogle``/``leansearch``, 8 searches; dependency bundle =
@@ -33,19 +33,19 @@ the LaTeX of its ``statement_deps`` plus the prose notation). Definitions are fo
 definitions, results as theorems with ``sorry``. Documents run in reading order (dependencies
 always come earlier) with a context file: the Lean code of every earlier accepted unit, tagged
 ``-- [entity_id]``, is in scope and shown to the model (plan §2.3; H4). Results go to
-``runs/E3/statements_deepseek.jsonl``; a restart resumes and rebuilds the context from it.
+``runs/statements_deepseek.jsonl``; a restart resumes and rebuilds the context from it.
 Cost is priced from tokens with all input uncached (an upper bound, as in E2).
 
 Mathlib-gap tag (``gap``; plan §5 E3, a stratification variable only): per entity, LeanSearch on
 the statement (hits filtered by ``#check`` on the pinned Mathlib) and one DeepSeek call asking
 whether the concept/result is already in Mathlib, buildable from Mathlib, or needs theory missing
-from Mathlib. Output: ``runs/E3/mathlib_gap.jsonl``.
+from Mathlib. Output: ``runs/mathlib_gap.jsonl``.
 
 Judging the statements (``judge``; plan §4): ``backtrans`` = Claude Haiku back-translation
 (plan §4.2 prompt, as in E1), ``critic`` = CriticLeanGPT served by the local vLLM; pass the run
 name: ``critic_32b`` (INT8 32B, headline) or ``critic_8b_bf16`` (``critic_8b`` is the superseded
 FP8 8B run). Each statement's own code is judged; earlier declarations it
-uses appear by name only. Output: ``runs/E3/<judge>_statements.jsonl``.
+uses appear by name only. Output: ``runs/<judge>_statements.jsonl``.
 
 Stage B, proofs (``proofs``; user decision 2026-11-27: have-skeleton, $8 cap): for every result
 with an informal proof whose statement compiled, the statement is fixed and the model writes a
@@ -60,7 +60,9 @@ earlier result that is a ``sorry`` stub -- ``sorryAx`` in its axioms -- or some 
 proved),
 Partial Structural (skeleton compiles, some goal open), else the skeleton's last error class
 (syntactic / semantic_type / unsolved_goals / timeout). Results go to
-``runs/E3/proofs_deepseek.jsonl``; no unit starts once $16 is spent (documents interleaved).
+``runs/proofs_deepseek.jsonl``; no unit starts once $16 is spent (documents interleaved).
+
+Paths: ``runs/`` is experiments/E3/runs; ``data/`` is codes/autoformalizer/data.
 """
 
 from __future__ import annotations
@@ -76,9 +78,12 @@ from itertools import zip_longest
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from e0_smoke import append, read_jsonl, spec
-from E1.e1 import CACHE, MAX_DEP_CHARS, N_ATTEMPTS, TOP_K, LockedServer, haiku
 from langchain_core.messages import HumanMessage, SystemMessage
+
+# e0_smoke and E1/ live one level up, in experiments/
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from e0_smoke import append, read_jsonl, spec  # noqa: E402
+from E1.e1 import CACHE, MAX_DEP_CHARS, N_ATTEMPTS, TOP_K, LockedServer, haiku  # noqa: E402
 
 from autoformalizer.flags import (
     VACUOUS_TACTICS,
@@ -113,9 +118,10 @@ from autoformalizer.skeleton import (
     split_target,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent  # experiments/E3
+ROOT = HERE.parents[1]  # codes/autoformalizer
 CORPUS = ROOT / "data/corpus"
-OUT = ROOT / "runs/E3"
+OUT = HERE / "runs"
 ENTITIES = ROOT / "data/e3/entities.jsonl"
 IDS = ROOT / "data/e3_ids.txt"
 
@@ -535,7 +541,7 @@ def assemble_and_check(
 
 def reassemble() -> None:
     """Re-run assembly from the logged skeletons and goals (no LLM) into
-    ``runs/E3/proofs_assembled.jsonl``, which :func:`proof_outcomes` prefers."""
+    ``runs/proofs_assembled.jsonl``, which :func:`proof_outcomes` prefers."""
     rows = read_jsonl(ENTITIES)
     stmts = {r["entity_id"]: r for r in read_jsonl(OUT / "statements_deepseek.jsonl")}
     contexts = proof_contexts(rows, stmts)
@@ -575,7 +581,7 @@ FINISH_BUDGET_USD = 2.5
 def finish() -> None:
     """Second pass (user, 2026-11-27, balance $10.22): for entities whose only open goals were
     skipped by the $0.12 per-entity cap (none failed, none unextractable), prove those goals with
-    the same goal settings. Logged separately to ``runs/E3/proofs_finish.jsonl`` (one row per goal,
+    the same goal settings. Logged separately to ``runs/proofs_finish.jsonl`` (one row per goal,
     merged by :func:`reassemble`) so the main run's numbers stay as they were."""
     rows = read_jsonl(ENTITIES)
     by_id = {r["entity_id"]: r for r in rows}
@@ -913,7 +919,7 @@ FLAG_WORKERS = 4  # one Lean server each
 
 
 def flags() -> None:
-    """Plan §4.3 mechanical flags per compiled statement -> ``runs/E3/flags.jsonl`` (resumable):
+    """Plan §4.3 mechanical flags per compiled statement -> ``runs/flags.jsonl`` (resumable):
     trivial / vacuous tactic (results only, in the statement's context file), axiom flag of the
     main-run proof, ``stmt_dep_ref_rate`` (``statement_deps`` in the statement code) and
     ``dep_ref_rate`` (``depends_on`` in the statement + main-run proof code; entities with a

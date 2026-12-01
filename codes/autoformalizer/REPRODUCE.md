@@ -144,13 +144,15 @@ python to_markdown.py results/runs_deepseek.csv
 
 ### E3 — UnB theses + arXiv case study (2026-11-27 – 11-29)
 
+E3 is self-contained in `experiments/E3/` (`e3.py`, `runs/`, `results/`); run these from there.
+
 ```bash
 python e3.py stageA                        # data/e3/entities.jsonl + data/e3_ids.txt; $0.60
 python e3.py statements                    # 162 statements; $2.44
 python e3.py proofs                        # have-skeleton + goals, cap $17.5; $17.36
 python e3.py reassemble                    # assembly from the logged goals (Lean, no LLM)
-mv ../runs/E3/proofs_assembled.jsonl ../runs/E3/proofs_assembled_main.jsonl   # main-run headline
-python e3.py proofs_report > ../runs/E3/outcomes_main.txt
+mv runs/proofs_assembled.jsonl runs/proofs_assembled_main.jsonl   # main-run headline
+python e3.py proofs_report > runs/outcomes_main.txt
 python e3.py finish                        # budget-sensitivity pass on 9 entities; $2.33
 python e3.py reassemble                    # proofs_assembled.jsonl = main run + finish pass
 python e3.py gap                           # Mathlib-gap tag; $0.19
@@ -183,6 +185,6 @@ E3 must have been run first (E4 reuses its context file, bundle and statements).
 
 ## Not reproducible from this repository
 
-- The old FP8 CriticLean-8B verdicts (`experiments/E1/runs/critic_8b.jsonl`, `runs/E3/critic_8b_statements.jsonl`,
+- The old FP8 CriticLean-8B verdicts (`experiments/E1/runs/critic_8b.jsonl`, `experiments/E3/runs/critic_8b_statements.jsonl`,
   E1 pilot): FP8 on vLLM 0.11 had a q/k/v scale bug; superseded by `critic_8b_bf16`.
 - E0, as above.

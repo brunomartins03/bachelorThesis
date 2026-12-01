@@ -12,7 +12,7 @@ R=$PWD/results
 UV=${UV:-uv}
 csv() { "$UV" run python scripts/export_csv.py "runs/$1" "$R/$2"; }
 report() { out=$1; shift; (cd experiments && "$UV" run python "$@") > "$R/$out"; }
-mkdir -p "$R"/E0 "$R"/E3 "$R"/E4
+mkdir -p "$R"/E0 "$R"/E4
 
 # E0 smoke test (report phase queries the DeepSeek balance, so its outputs are copied instead)
 cp runs/E0/smoke_summary.json "$R/E0/"
@@ -39,21 +39,25 @@ fi
 "$UV" run python scripts/export_csv.py "$E2/runs/runs_deepseek.jsonl" "$E2/results/runs_deepseek.csv"
 "$UV" run python "$E2/to_markdown.py" "$E2/results/runs_deepseek.csv" >/dev/null  # per-task pages
 
-# E3 case study
-report E3/stageA.txt e3.py report
-report E3/statements.txt e3.py statements_report
-report E3/proofs_finish.txt e3.py proofs_report
-cp runs/E3/outcomes_main.txt "$R/E3/proofs_main.txt"
-for j in critic_32b critic_8b_bf16; do report "E3/judges_$j.txt" e3.py judge_report "$j"; done
-report E3/flags.txt e3.py flags
-csv E3/statements_deepseek.jsonl E3/statements.csv
-csv E3/backtrans_statements.jsonl E3/backtrans_statements.csv
-csv E3/critic_32b_statements.jsonl E3/critic_32b_statements.csv
-csv E3/critic_8b_bf16_statements.jsonl E3/critic_8b_bf16_statements.csv
-csv E3/proofs_assembled_main.jsonl E3/proofs_main.csv
-csv E3/proofs_assembled.jsonl E3/proofs_finish.csv
-csv E3/flags.jsonl E3/flags.csv
-csv E3/mathlib_gap.jsonl E3/mathlib_gap.csv
+# E3 case study (self-contained in experiments/E3/: runs/ in, results/ out)
+E3=experiments/E3
+mkdir -p "$E3/results"
+e3() { out=$1; shift; (cd "$E3" && "$UV" run python e3.py "$@") > "$E3/results/$out"; }
+e3csv() { "$UV" run python scripts/export_csv.py "$E3/runs/$1" "$E3/results/$2"; }
+e3 stageA.txt report
+e3 statements.txt statements_report
+e3 proofs_finish.txt proofs_report
+cp "$E3/runs/outcomes_main.txt" "$E3/results/proofs_main.txt"
+for j in critic_32b critic_8b_bf16; do e3 "judges_$j.txt" judge_report "$j"; done
+e3 flags.txt flags
+e3csv statements_deepseek.jsonl statements.csv
+e3csv backtrans_statements.jsonl backtrans_statements.csv
+e3csv critic_32b_statements.jsonl critic_32b_statements.csv
+e3csv critic_8b_bf16_statements.jsonl critic_8b_bf16_statements.csv
+e3csv proofs_assembled_main.jsonl proofs_main.csv
+e3csv proofs_assembled.jsonl proofs_finish.csv
+e3csv flags.jsonl flags.csv
+e3csv mathlib_gap.jsonl mathlib_gap.csv
 
 # E4 ablations
 report E4/report.txt e4.py report critic_32b
