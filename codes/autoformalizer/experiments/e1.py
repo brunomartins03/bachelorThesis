@@ -269,7 +269,8 @@ def report() -> None:
                 **{k: g[k] for k in ("entity_id", "model", "condition", "type", "depth")},
                 **{k: g[k] for k in ("stratum", "hard", "status", "stop_reason")},
                 "compiles": g["status"] == "success",
-                "compiles_at_1": bool(attempts) and attempts[0]["compiles"],
+                # accepted on the first attempt (a raw `compiles` also passes a disallowed `sorry`)
+                "compiles_at_1": g["status"] == "success" and len(attempts) == 1,
                 "critic_ok": c.get("critic_ok"),
                 "backtrans_ok": b.get("backtrans_ok"),
                 "correct": bool(c.get("critic_ok") and b.get("backtrans_ok")),

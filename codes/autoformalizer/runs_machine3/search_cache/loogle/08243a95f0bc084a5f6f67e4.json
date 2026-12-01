@@ -1,1 +1,0 @@
-{"query": "PNat, Finset.prod", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Finset.prod and PNat.\n", "heartbeats": 3, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.BigOperators.Ring.Finset", "name": "Finset.PNat.coe_prod", "type": " {ι : Type u_4} (f : ι → ℕ+) (s : Finset ι) : ↑(∏ i ∈ s, f i) = ∏ i ∈ s, ↑(f i)"}]}}

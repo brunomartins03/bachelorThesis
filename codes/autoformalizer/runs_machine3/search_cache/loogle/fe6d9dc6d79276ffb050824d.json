@@ -1,1 +1,0 @@
-{"query": "Int.emod_nonneg", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Int.emod_nonneg.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Int.DivMod.Bootstrap", "name": "Int.emod_nonneg", "type": " (a : ℤ) {b : ℤ} : b ≠ 0 → 0 ≤ a % b"}]}}

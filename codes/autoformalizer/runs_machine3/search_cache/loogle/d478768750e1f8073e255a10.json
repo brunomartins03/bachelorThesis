@@ -1,1 +1,0 @@
-{"query": "IsUnit.eq_one", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning IsUnit.eq_one.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Group.Units.Defs", "name": "IsUnit.eq_one", "type": " {M : Type u_1} [Monoid M] {a : M} [Subsingleton Mˣ] : IsUnit a → a = 1"}]}}

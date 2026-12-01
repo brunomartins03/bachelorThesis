@@ -1,1 +1,0 @@
-{"query": "isUnit_iff_ne_zero", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning isUnit_iff_ne_zero.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.GroupWithZero.Units.Basic", "name": "isUnit_iff_ne_zero", "type": " {G₀ : Type u_3} [GroupWithZero G₀] {a : G₀} : IsUnit a ↔ a ≠ 0"}]}}

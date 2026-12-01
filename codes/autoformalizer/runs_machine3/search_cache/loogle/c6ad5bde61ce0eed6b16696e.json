@@ -1,1 +1,0 @@
-{"query": "Nat.gcd, Nat.ModEq, exists, coprime", "n": 16, "response": {"error": "<input>:1:26: expected '(', '_' or identifier", "heartbeats": 0}}

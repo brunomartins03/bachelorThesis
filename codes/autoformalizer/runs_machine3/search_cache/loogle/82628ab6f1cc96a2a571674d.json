@@ -1,1 +1,0 @@
-{"query": "Finset.univ.prod id = -1", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning Finset.univ, id, Finset.prod, OfNat.ofNat, Eq, and Neg.neg.\nOf these, 0 match your pattern(s).\n", "heartbeats": 443, "hits": []}}

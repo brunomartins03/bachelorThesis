@@ -8,10 +8,15 @@ Two levels:
    ```bash
    cd codes/autoformalizer
    uv sync --extra anthropic
-   tar -xzf results/runs_final.tar.gz          # recreates runs/ (git-ignored)
+   tar -xzf results/runs_final.tar.gz          # recreates runs/ (skip if runs/ is already there)
    bash scripts/export_results.sh              # rewrites results/E0..E4/
    git status results/                         # no changes = reproduced
    ```
+
+   `runs/` merges the runs of the three machines used (2026-11-30, `../milestones.md`,
+   "Merged runs"). It holds everything in the archive plus a few files the archive leaves out
+   (old E0 files, `baseline-haiku/`, `cli-thesis/`, `E3/flags_v1.jsonl`). The export gives the
+   same output from either.
 
 2. **Re-run the pipeline** with the commands below. Expect close but not identical numbers:
    DeepSeek and Claude Haiku are not deterministic at T = 0.6, vLLM with `--seed 0` still
@@ -44,14 +49,14 @@ API keys (git-ignored, one line each): `codes/deepseek_key` (DeepSeek, model `de
 DeepSeek-V4.1-Flash at `https://api.deepseek.com`) and `codes/anthropic_key` (Claude Haiku 5.5,
 the back-translation judge).
 
-Data not in git (to be added by hand; paths the scripts expect):
+Data (paths the scripts expect; only AutoformBench and the PDFs must be added by hand):
 
 | Data | Path | Used by |
 |---|---|---|
 | MathAtlas (HF rev `52bfda12`) | `data/benchmarks/mathatlas/` | in git; E0, E1 |
-| AutoformBench @ `af1aa38` | `data/benchmarks/autoformbench/` | E2 (run, grade, report) |
-| UnB theses, Mathpix LaTeX | `data/corpus/<doc_id>/latex.tex` (+ PDF) | E3 Stage A |
-| arXiv sources (`arxiv_scraper`) | `data/corpus/arxiv/<area>/sources/` | E3 Stage A |
+| AutoformBench @ `af1aa38` | `data/benchmarks/autoformbench/` | not in git; E2 (run, grade, report) |
+| UnB theses, Mathpix LaTeX | `data/corpus/<doc_id>/latex.tex` (+ PDF) | `latex.tex` in git, PDF not; E3 Stage A |
+| arXiv sources (`arxiv_scraper`) | `data/corpus/arxiv/<area>/sources/` | in git; E3 Stage A |
 
 E3 Stage B and E4 need only `data/e3/entities.jsonl` (in git), not the documents.
 

@@ -1,1 +1,0 @@
-{"query": "GaloisField CharP", "n": 16, "response": {"error": "Application type mismatch: The argument\n  CharP\nhas type\n  (R : Type ?u.1) → [AddMonoidWithOne R] → outParam ℕ → Prop\nof sort `Type (?u.1 + 1)` but is expected to have type\n  ℕ\nof sort `Type` in the application\n  @GaloisField CharP", "heartbeats": 67}}

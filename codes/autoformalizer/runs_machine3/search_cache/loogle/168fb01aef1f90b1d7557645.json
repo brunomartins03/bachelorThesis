@@ -1,1 +1,0 @@
-{"query": "Matrix.det_ne_zero, IsUnit", "n": 16, "response": {"error": "unknown identifier 'Matrix.det_ne_zero'", "heartbeats": 0, "suggestions": ["\"Matrix.det_ne_zero\", IsUnit"]}}

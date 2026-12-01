@@ -1,1 +1,0 @@
-{"query": "fderiv gradient normal derivative sphere", "n": 16, "response": {"error": "Application type mismatch: The argument\n  gradient\nhas type\n  (?m.2 → ?m.1) → ?m.2 → ?m.2\nbut is expected to have type\n  Type ?u.3\nin the application\n  @fderiv gradient", "heartbeats": 84}}

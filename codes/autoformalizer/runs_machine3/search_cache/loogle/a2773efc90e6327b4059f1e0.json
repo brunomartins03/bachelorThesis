@@ -1,1 +1,0 @@
-{"query": "abs_sub_comm", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning abs_sub_comm.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.Group.Unbundled.Abs", "name": "abs_sub_comm", "type": " {α : Type u_1} [Lattice α] [AddGroup α] (a b : α) : |a - b| = |b - a|"}]}}

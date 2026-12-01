@@ -1,1 +1,0 @@
-{"query": "StrictMono.injective", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning StrictMono.injective.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Order.Monotone.Basic", "name": "StrictMono.injective", "type": " {α : Type u} {β : Type v} [LinearOrder α] [Preorder β] {f : α → β} (hf : StrictMono f) : Function.Injective f"}]}}

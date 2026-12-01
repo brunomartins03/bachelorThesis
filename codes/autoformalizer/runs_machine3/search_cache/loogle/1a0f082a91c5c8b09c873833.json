@@ -1,1 +1,0 @@
-{"query": "Module.rank _ _ = Cardinal.aleph0", "n": 16, "response": {"count": 0, "header": "Found 16 declarations mentioning Cardinal, Cardinal.aleph0, Module.rank, and Eq.\nOf these, 0 match your pattern(s).\n", "heartbeats": 547, "hits": [], "suggestions": ["Cardinal, Cardinal.aleph0, Module.rank, Eq"]}}

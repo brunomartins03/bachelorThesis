@@ -1,1 +1,0 @@
-{"query": "Subgroup.closure {Multiplicative.ofAdd (3 : ℤ)} index", "n": 16, "response": {"error": "Function expected at\n  Subgroup.closure {Multiplicative.ofAdd 3}\nbut this term has type\n  Subgroup (Multiplicative ℤ)\n\nNote: Expected a function because this term is being applied to the argument\n  index", "heartbeats": 31}}

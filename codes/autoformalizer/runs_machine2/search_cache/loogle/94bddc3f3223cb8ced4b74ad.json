@@ -1,1 +1,0 @@
-{"query": "Functor.Full Functor.Faithful Functor.EssSurj Functor.IsEquivalence", "n": 16, "response": {"error": "Unknown constant `Functor.Full`", "heartbeats": 1, "suggestions": ["CategoryTheory.Functor.Full Functor.Faithful Functor.EssSurj Functor.IsEquivalence"]}}

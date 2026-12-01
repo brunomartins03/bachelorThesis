@@ -1,1 +1,0 @@
-{"query": "div_mul_div_cancel'", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning div_mul_div_cancel'.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Group.Basic", "name": "div_mul_div_cancel'", "type": " {G : Type u_3} [CommGroup G] (a b c : G) : a / b * (c / a) = c / b"}]}}

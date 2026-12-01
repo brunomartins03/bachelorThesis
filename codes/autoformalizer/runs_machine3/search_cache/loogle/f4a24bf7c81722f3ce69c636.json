@@ -1,1 +1,0 @@
-{"query": "CharP.cast_eq_zero_iff", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning CharP.cast_eq_zero_iff.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.CharP.Defs", "name": "CharP.cast_eq_zero_iff", "type": " (R : Type u_2) {inst✝ : AddMonoidWithOne R} (p : outParam ℕ) [self : CharP R p] (x : ℕ) : ↑x = 0 ↔ p ∣ x"}]}}

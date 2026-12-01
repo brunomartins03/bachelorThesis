@@ -1,1 +1,0 @@
-{"query": "Classical.propComplete", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Classical.propComplete.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Classical", "name": "Classical.propComplete", "type": " (a : Prop) : a = True ∨ a = False"}]}}

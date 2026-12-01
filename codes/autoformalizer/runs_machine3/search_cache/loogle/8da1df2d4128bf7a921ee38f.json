@@ -1,1 +1,0 @@
-{"query": "commutator (⊤ : Subgroup _) (⊤ : Subgroup _)", "n": 16, "response": {"error": "Function expected at\n  commutator ↥⊤\nbut this term has type\n  Subgroup ↥⊤\n\nNote: Expected a function because this term is being applied to the argument\n  (⊤ : Subgroup _)", "heartbeats": 48}}

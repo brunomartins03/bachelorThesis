@@ -1,1 +1,0 @@
-{"query": "abs_eq_zero", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning abs_eq_zero.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.Group.Unbundled.Abs", "name": "abs_eq_zero", "type": " {α : Type u_1} [AddGroup α] [LinearOrder α] [AddLeftMono α] {a : α} [AddRightMono α] : |a| = 0 ↔ a = 0"}]}}

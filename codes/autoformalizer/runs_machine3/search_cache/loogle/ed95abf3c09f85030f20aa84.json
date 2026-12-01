@@ -1,1 +1,0 @@
-{"query": "Function.iterate_add_apply", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Function.iterate_add_apply.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Logic.Function.Iterate", "name": "Function.iterate_add_apply", "type": " {α : Type u} (f : α → α) (m n : ℕ) (x : α) : f^[m + n] x = f^[m] (f^[n] x)"}]}}

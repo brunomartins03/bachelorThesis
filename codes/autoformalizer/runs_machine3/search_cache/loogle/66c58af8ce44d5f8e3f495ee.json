@@ -1,1 +1,0 @@
-{"query": "List.map _ ≃ List.map _", "n": 16, "response": {"error": "Application type mismatch: The argument\n  List.map ?m.3\nhas type\n  List ?m.1 → List ?m.2\nbut is expected to have type\n  Sort (max ?u.3 ?u.4)\nin the application\n  Equiv (List.map ?m.3)", "heartbeats": 74}}

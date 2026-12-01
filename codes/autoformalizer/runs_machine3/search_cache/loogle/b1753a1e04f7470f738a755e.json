@@ -1,1 +1,0 @@
-{"query": "Subtype.dist_eq", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Subtype.dist_eq.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Topology.MetricSpace.Pseudo.Constructions", "name": "Subtype.dist_eq", "type": " {α : Type u_1} [PseudoMetricSpace α] {p : α → Prop} (x y : Subtype p) : dist x y = dist ↑x ↑y"}]}}

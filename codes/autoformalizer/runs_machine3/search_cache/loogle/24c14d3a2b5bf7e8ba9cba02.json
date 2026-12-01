@@ -1,1 +1,0 @@
-{"query": "\"delta\" \"integral\" \"time\"", "n": 16, "response": {"error": "Function expected at\n  \"delta\"\nbut this term has type\n  String\n\nNote: Expected a function because this term is being applied to the argument\n  \"integral\"", "heartbeats": 6}}

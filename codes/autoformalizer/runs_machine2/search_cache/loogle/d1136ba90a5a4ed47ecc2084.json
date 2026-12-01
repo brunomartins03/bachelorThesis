@@ -1,1 +1,0 @@
-{"query": "Matrix.isIntegral", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Matrix.isIntegral.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly", "name": "Matrix.isIntegral", "type": " {R : Type u} [CommRing R] {n : Type v} [DecidableEq n] [Fintype n] (M : Matrix n n R) : IsIntegral R M"}]}}

@@ -1,1 +1,0 @@
-{"query": "mul_le_mul_right", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning mul_le_mul_right.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.Monoid.Unbundled.Basic", "name": "mul_le_mul_right", "type": " {α : Type u_1} {b c : α} [Mul α] [LE α] [MulLeftMono α] (bc : b ≤ c) (a : α) : a * b ≤ a * c"}]}}

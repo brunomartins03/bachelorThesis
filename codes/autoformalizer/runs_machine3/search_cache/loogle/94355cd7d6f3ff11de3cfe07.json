@@ -1,1 +1,0 @@
-{"query": "Even (2 * _)", "n": 16, "response": {"count": 1, "header": "Found 46 declarations mentioning HMul.hMul, Even, and OfNat.ofNat.\nOf these, one matches your pattern(s).\n", "heartbeats": 258, "hits": [{"doc": null, "module": "Mathlib.Algebra.Ring.Parity", "name": "even_two_mul", "type": " {α : Type u_2} [Semiring α] (a : α) : Even (2 * a)"}]}}

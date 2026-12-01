@@ -1,1 +1,0 @@
-{"query": "Submodule.span_zero", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Submodule.span_zero.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.LinearAlgebra.Span.Defs", "name": "Submodule.span_zero", "type": " {R : Type u_1} {M : Type u_2} [Semiring R] [AddCommMonoid M] [Module R M] : Submodule.span R 0 = ⊥"}]}}

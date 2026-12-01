@@ -1,1 +1,0 @@
-{"query": "Nat.Prime odd pow", "n": 16, "response": {"error": "Unknown identifier `odd`", "heartbeats": 2, "suggestions": ["Nat.Prime Function.Odd pow", "Nat.Prime Stream'.odd pow", "Nat.Prime DirichletCharacter.Odd pow", "Nat.Prime Nat.IsCarmichael.odd pow"]}}

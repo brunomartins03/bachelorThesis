@@ -1,1 +1,0 @@
-{"query": "IsProP", "n": 16, "response": {"error": "unknown identifier 'IsProP'", "heartbeats": 0, "suggestions": ["\"IsProP\"", "Lean.Expr.isProp", "Lean.Meta.ParamInfo.isProp", "Lean.Meta.isProp"]}}

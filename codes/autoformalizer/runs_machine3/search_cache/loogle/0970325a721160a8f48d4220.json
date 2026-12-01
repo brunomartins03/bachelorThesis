@@ -1,1 +1,0 @@
-{"query": "Nat.Prime, dvd_prime", "n": 16, "response": {"error": "unknown identifier 'dvd_prime'", "heartbeats": 0, "suggestions": ["Nat.Prime, \"dvd_prime\"", "Nat.Prime, Nat.dvd_prime", "Nat.Prime, PNat.dvd_prime"]}}

@@ -1,1 +1,0 @@
-{"query": "Even (_ * 2)", "n": 16, "response": {"count": 0, "header": "Found 46 declarations mentioning HMul.hMul, Even, and OfNat.ofNat.\nOf these, 0 match your pattern(s).\n", "heartbeats": 313, "hits": [], "suggestions": ["HMul.hMul, Even, OfNat.ofNat"]}}

@@ -1,1 +1,0 @@
-{"query": "Even.neg_pow", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Even.neg_pow.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Ring.Parity", "name": "Even.neg_pow", "type": " {α : Type u_2} [Monoid α] [HasDistribNeg α] {n : ℕ} : Even n → ∀ (a : α), (-a) ^ n = a ^ n"}]}}

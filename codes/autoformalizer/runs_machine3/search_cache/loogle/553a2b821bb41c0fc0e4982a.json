@@ -1,1 +1,0 @@
-{"query": "Nat.add_mul_div_left", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.add_mul_div_left.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Div.Basic", "name": "Nat.add_mul_div_left", "type": " (x z : ℕ) {y : ℕ} (H : 0 < y) : (x + y * z) / y = x / y + z"}]}}

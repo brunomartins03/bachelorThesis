@@ -1,1 +1,0 @@
-{"query": "Finset.prod (fun x => x) (Finset.univ.filter fun x => x ^ n = 1)", "n": 16, "response": {"error": "Application type mismatch: The argument\n  fun x => x\nhas type\n  ?m.4 → ?m.4\nbut is expected to have type\n  Finset ?m.1\nin the application\n  Finset.prod fun x => x", "heartbeats": 91}}

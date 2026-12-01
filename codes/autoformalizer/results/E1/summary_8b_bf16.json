@@ -90,7 +90,7 @@
     "completion_tokens": 1363155
   },
   "goedel/S1": {
-    "compiles_at_1": "14/120",
+    "compiles_at_1": "8/120",
     "compiles": "12/120",
     "critic_ok": "3/120",
     "backtrans_ok": "4/120",
@@ -111,7 +111,7 @@
     "completion_tokens": 532397
   },
   "goedel/S2a": {
-    "compiles_at_1": "22/120",
+    "compiles_at_1": "8/120",
     "compiles": "10/120",
     "critic_ok": "6/120",
     "backtrans_ok": "6/120",
@@ -132,7 +132,7 @@
     "completion_tokens": 507897
   },
   "goedel/S3a": {
-    "compiles_at_1": "21/120",
+    "compiles_at_1": "8/120",
     "compiles": "11/120",
     "critic_ok": "5/120",
     "backtrans_ok": "4/120",

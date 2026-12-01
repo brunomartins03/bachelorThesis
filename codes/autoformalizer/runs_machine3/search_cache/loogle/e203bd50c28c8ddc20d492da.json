@@ -1,1 +1,0 @@
-{"query": "RelIso.ext", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning RelIso.ext.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Order.RelIso.Basic", "name": "RelIso.ext", "type": " {α : Type u_1} {β : Type u_2} {r : α → α → Prop} {s : β → β → Prop} ⦃f g : r ≃r s⦄ (h : ∀ (x : α), f x = g x) : f = g"}]}}

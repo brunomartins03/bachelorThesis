@@ -1,1 +1,0 @@
-{"query": "Digraph.mk", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Digraph.mk.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Combinatorics.Digraph.Basic", "name": "Digraph.mk", "type": " {V : Type u_1} (Adj : V → V → Prop) : Digraph V"}]}}

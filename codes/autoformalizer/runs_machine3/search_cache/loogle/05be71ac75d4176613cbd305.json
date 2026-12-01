@@ -1,1 +1,0 @@
-{"query": "RelIso.symm_apply_apply", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning RelIso.symm_apply_apply.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Order.RelIso.Basic", "name": "RelIso.symm_apply_apply", "type": " {α : Type u_1} {β : Type u_2} {r : α → α → Prop} {s : β → β → Prop} (e : r ≃r s) (x : α) : e.symm (e x) = x"}]}}

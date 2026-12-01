@@ -1,1 +1,0 @@
-{"query": "star_star", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning star_star.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Star.Basic", "name": "star_star", "type": " {R : Type u} [InvolutiveStar R] (r : R) : star (star r) = r"}]}}

@@ -1,1 +1,0 @@
-{"query": "?a ^ ?n = ?b ^ ?n, IsCyclic, Finite, |- ∃ c, ?a = ?b * c ^ ?d", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning HMul.hMul, Finite, Exists, HPow.hPow, IsCyclic, and Eq.\nOf these, 0 match your pattern(s).\n", "heartbeats": 385, "hits": []}}

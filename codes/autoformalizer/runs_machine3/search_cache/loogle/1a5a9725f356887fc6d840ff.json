@@ -1,1 +1,0 @@
-{"query": "Nat.choose_succ_succ", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.choose_succ_succ.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.Nat.Choose.Basic", "name": "Nat.choose_succ_succ", "type": " (n k : ℕ) : n.succ.choose k.succ = n.choose k + n.choose k.succ"}]}}

@@ -1,1 +1,0 @@
-{"query": "sInf_image", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning sInf_image.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Order.CompleteLattice.Basic", "name": "sInf_image", "type": " {α : Type u_1} {β : Type u_2} [CompleteLattice α] {s : Set β} {f : β → α} : sInf (f '' s) = ⨅ a ∈ s, f a"}]}}

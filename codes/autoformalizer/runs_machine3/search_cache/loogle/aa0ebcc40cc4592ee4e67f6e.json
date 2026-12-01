@@ -1,1 +1,0 @@
-{"query": "IsCyclic (Units _) Field", "n": 16, "response": {"error": "Function expected at\n  IsCyclic ?m.1ˣ\nbut this term has type\n  Prop\n\nNote: Expected a function because this term is being applied to the argument\n  Field", "heartbeats": 10}}

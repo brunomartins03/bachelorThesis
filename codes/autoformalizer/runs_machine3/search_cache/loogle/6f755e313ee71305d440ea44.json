@@ -1,1 +1,0 @@
-{"query": "List.length_eq_one_iff", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning List.length_eq_one_iff.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.List.Lemmas", "name": "List.length_eq_one_iff", "type": " {α : Type u_1} {l : List α} : l.length = 1 ↔ ∃ a, l = [a]"}]}}

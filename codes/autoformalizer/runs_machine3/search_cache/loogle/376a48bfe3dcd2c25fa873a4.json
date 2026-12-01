@@ -1,1 +1,0 @@
-{"query": "hasDerivAt_pow", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning hasDerivAt_pow.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Analysis.Calculus.Deriv.Pow", "name": "hasDerivAt_pow", "type": " {𝕜 : Type u_1} [NontriviallyNormedField 𝕜] (n : ℕ) (x : 𝕜) : HasDerivAt (fun x => x ^ n) (↑n * x ^ (n - 1)) x"}]}}

@@ -1,1 +1,0 @@
-{"query": "two_mul", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning two_mul.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Ring.Defs", "name": "two_mul", "type": " {α : Type u} [NonAssocSemiring α] (n : α) : 2 * n = n + n"}]}}

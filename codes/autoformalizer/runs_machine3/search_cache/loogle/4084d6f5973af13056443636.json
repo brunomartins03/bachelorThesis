@@ -1,1 +1,0 @@
-{"query": "ZMod.pow_card", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning ZMod.pow_card.\n", "heartbeats": 0, "hits": [{"doc": "A variation on Fermat's little theorem. See `ZMod.pow_card_sub_one_eq_one`", "module": "Mathlib.FieldTheory.Finite.Basic", "name": "ZMod.pow_card", "type": " {p : ℕ} [Fact (Nat.Prime p)] (x : ZMod p) : x ^ p = x"}]}}

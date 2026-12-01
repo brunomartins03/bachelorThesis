@@ -1,1 +1,0 @@
-{"query": "Pi.zero_apply", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Pi.zero_apply.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Notation.Pi.Defs", "name": "Pi.zero_apply", "type": " {ι : Type u_1} {M : ι → Type u_5} [(i : ι) → Zero (M i)] (i : ι) : 0 i = 0"}]}}

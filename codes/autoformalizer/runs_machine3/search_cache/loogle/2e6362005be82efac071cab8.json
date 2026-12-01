@@ -1,1 +1,0 @@
-{"query": "Ring.choose _ 2 = _", "n": 16, "response": {"count": 0, "header": "Found 8 declarations mentioning instOfNatNat, Ring.choose, Nat, OfNat.ofNat, and Eq.\nOf these, 0 match your pattern(s).\n", "heartbeats": 684, "hits": [], "suggestions": ["instOfNatNat, Ring.choose, Nat, OfNat.ofNat, Eq"]}}

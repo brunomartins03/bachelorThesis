@@ -4,6 +4,15 @@
 **Author:** Bruno Martins Valério Bomfim · **Advisor:** Prof. Vinícius de Carvalho Rispoli, Ph.D.
 **Defense:** December 11, 2026 · **Full draft to advisor:** December 2, 2026
 
+> **Status 2026-11-30.** This is the plan as written on Nov 24. Notes marked *Actual* record where
+> execution departed from it. Decisions and findings: `milestones.md`; numbers:
+> `autoformalizer/results/` (rebuilt from `autoformalizer/runs/`). Runs done: E0–E4. Not done:
+> E5 table, E6, ProofNet, advisor spot check, analysis tables/figures (§10), `results-v1` tag.
+> Hypotheses so far: H1 supported (repair buys compilation, not faithfulness); H2 not supported
+> (E1, E4); H3 partly supported (DeepSeek S1 Correct falls with depth, 30% → 18% → 10%, but other
+> conditions are not monotone; S3b 15% on MathAtlas vs 10% on the documents); H4 supported on
+> the Haiku judge only, a tie on Correct; H5 (added: Mathlib search) not supported.
+
 ---
 
 ## 0. TL;DR
@@ -40,6 +49,9 @@
 
 All four are publishable whether confirmed or rejected.
 
+*Actual (2026-11-26):* added **H5**: Mathlib search (passive top-k premises S2a, or agentic
+Loogle/LeanSearch tool calls S2b) improves statement correctness. Not supported in E1.
+
 ---
 
 ## 2. Fixed configuration (decide once, never change mid-experiment)
@@ -67,6 +79,13 @@ All four are publishable whether confirmed or rejected.
 
 **Why these:** models that already appear in the MathAtlas/AutoformBench tables let you attribute differences to **your scaffold**, not the model.
 
+*Actual:* the API model is `deepseek-flash` (= DeepSeek-V4.1-Flash, `reasoning_effort = "low"`).
+Judge 2 is **Claude Haiku 5.5**, which is cross-family, so DeepSeek never grades its own output.
+No GPU was rented: the final Goedel runs (bf16) and the 32B judge ran on a 2× A10 machine. The
+32B was served as INT8 W8A16 (group 128) after a fidelity test; FP8 was rejected. The 8B judge
+was re-run in bf16 because the local FP8 copy had a vLLM q/k/v scale bug. Goedel-Prover-V2 was
+not used.
+
 ### 2.3 Agent loop (from Ch. 5, frozen)
 - Formalization order per document: definitions → auxiliary lemmas (dependency order) → main theorems → corollaries.
 - Proof strategy: source-native decomposition into a `have`-skeleton with `sorry`s, then close each subgoal independently.
@@ -74,9 +93,18 @@ All four are publishable whether confirmed or rejected.
 - Context: system block + theorem block (LaTeX statement, proof, dependency annotation) + Mathlib premises (top-k) + rolling history. Truncation protocol as in §5.4.5.
 - Tools: Lean REPL, Mathlib search (LeanSearch or premise retrieval), thesis context file as import.
 
+*Actual:* Mathlib search = LeanSearch + Loogle, cached on disk, every hit filtered by `#check` on
+the pinned Mathlib, at most 8 searches per unit. E3 proofs: skeleton N = 8 / 8 searches, each
+goal N = 4 / 4 searches, no new goal after $0.12 per entity. That cap left 164 of 375 goals
+unattempted.
+
 ### 2.4 Sampling settings (identical across conditions)
 - Temperature, top-p, max new tokens and max context: fix once (e.g. T = 0.6, top-p = 0.95, max_new_tokens = 8k, max_model_len = 16k) and record them in the repo.
 - Seed fixed where the server supports it. 1 sample per condition (pass@1); report pass@k only if time allows.
+
+*Actual:* fixed as T = 0.6, top_p = 0.95, max_tokens = 8192, max_model_len = 16384, vLLM
+`--seed 0`; pass@1 only. With these limits, 20 Goedel E1 prompts (mostly long LeanSearch premise
+blocks) did not fit and are logged as `context_overflow`.
 
 ---
 
@@ -93,6 +121,12 @@ All four are publishable whether confirmed or rejected.
 **Rental checklist:** download weights first (~16 GB formalizer, ~65 GB judge) → start vLLM → run batch → copy JSONL results out → shut down. Keep launch commands in `infra/`.
 **Fallback:** if rental fails, use CriticLeanGPT-Qwen3-14B-RL (quantized locally) and state that it differs from the MathAtlas judge; report agreement with the back-translation judge.
 
+*Actual:* the rental failed on Nov 26 (the university network blocks Vast's SSH ports). Both
+rental blocks ran on a 2× NVIDIA A10 (2 × 23 GB, 470 GB RAM) on Nov 28–29: Goedel bf16
+generation, then CriticLean-32B (INT8) on E1, E3 and E4, then CriticLean-8B (bf16) on E1 and
+E3. The 32B was used, not the 14B fallback; it is quantized, unlike MathAtlas's judge.
+Agent runs used the DeepSeek API as planned.
+
 ---
 
 ## 4. Evaluation without manual math auditing
@@ -102,6 +136,11 @@ All four are publishable whether confirmed or rejected.
 - **Faithful**: CriticLeanGPT says correct **AND** back-translation judge says equivalent (conservative).
 - **Correct** = Compiles ∧ Faithful. Report each judge separately too, plus the inter-judge agreement (% agreement and Cohen's κ between the two judges).
 - **Proof Full Success**: no errors, no `sorry`, `#print axioms` shows only `propext`, `Classical.choice`, `Quot.sound`, and all predecessor items are also sorry-free.
+
+*Actual:* a CriticLean answer with no parseable verdict counts as not ok. The 32B gave no verdict
+on 82/503 E1 and 18/162 E3 outputs. Added for E3: **chain-correct** (Correct and every transitive
+statement dependency Correct) and **Faithful Full Success** (Full Success and statement Correct).
+Headline Correct uses CriticLean-32B ∧ Haiku. κ 32B vs Haiku: E1 0.37, E3 0.13.
 
 ### 4.2 Back-translation judge (two API calls)
 1. *Informalize:* "Translate this Lean 4 declaration into precise mathematical English. Do not add or remove hypotheses. Lean: `<code>`"
@@ -117,20 +156,30 @@ Store both outputs. The `issue` field gives you a free faithfulness-error taxono
 | `vacuous_flag` | Same hypotheses, goal `False`, try `simp_all` / `aesop` | Contradictory hypotheses |
 | `dep_ref_rate` | For item k, fraction of its declared dependencies whose Lean names appear in its code (regex) | Is the chain actually used? |
 
+*Actual:* tactics run under Lean's default `maxHeartbeats`, not a 20 s wall clock. A tactic
+counts only if `#print axioms` shows no `sorryAx`. Vacuity also tries `omega` / `linarith`
+(recorded separately, so the plan-only count stays available). `dep_ref_rate` is split into
+`stmt_dep_ref_rate` (statement deps in the statement code) and `dep_ref_rate` (all deps in
+statement + proof code, entities with a proof). Results: E1 20 trivial / 0 vacuous of 256
+checked; E3 0 / 0 of 131, axiom_flag 92/93 proofs, rates 0.72 / 0.47.
+
 ### 4.4 Optional sanity check
 Advisor looks at 20 random (LaTeX, Lean, judge verdict) triples for ~30 min. Report as "spot check: x/20 agreed with the automated verdict". Not a κ study.
+
+*Actual:* not done yet.
 
 ---
 
 ## 5. Experiments
 
 ### E0 — Setup & smoke test (Nov 24–25)
-- [ ] Install Lean v4.32.2 + pinned Mathlib; `lake exe cache get`; REPL compiles `import Mathlib` + a trivial theorem.
-- [ ] Clone AutoformBench; run `lake test` on one workspace unchanged (should fail on `sorry`), then on one trivially fixed toy edit.
-- [ ] Download MathAtlas open split (link in the paper, arXiv:2605.14061).
-- [ ] Serve Goedel-Formalizer-V2-8B (quantized) and CriticLeanGPT-8B locally via vLLM.
-- [ ] Harness: `generate → typecheck → log` works end-to-end on **10 MathAtlas entities × 2 models**.
-- **Done when:** 20 JSONL rows with compile results and judge verdicts exist.
+- [x] Install Lean v4.32.2 + pinned Mathlib; `lake exe cache get`; REPL compiles `import Mathlib` + a trivial theorem.
+- [ ] Clone AutoformBench; run `lake test` on one workspace unchanged (should fail on `sorry`), then on one trivially fixed toy edit. *Actual:* cloned; `lake test` not run, superseded by E2's grader (the benchmark's Comparator + nanoda).
+- [x] Download MathAtlas open split (link in the paper, arXiv:2605.14061).
+- [x] Serve Goedel-Formalizer-V2-8B (quantized) and CriticLeanGPT-8B locally via vLLM (FP8, vLLM 0.11).
+- [x] Harness: `generate → typecheck → log` works end-to-end on **10 MathAtlas entities × 2 models**.
+- **Done when:** 20 JSONL rows with compile results and judge verdicts exist. *Actual:* done
+  (`runs/E0/smoke.jsonl`). Correct: Goedel 1/10 (2 compile, it fails all definitions), DeepSeek 3/10.
 
 ### E1 — Statement formalization on MathAtlas (comparison #1)
 - **Data:** ~120 entities from the open split, stratified by dependency depth (0, 1–2, 3–5, 6+), ~60 definitions + ~60 theorems, including ~20 from MA-Hard. Freeze the ID list in `data/e1_ids.txt`.
@@ -146,6 +195,14 @@ Advisor looks at 20 random (LaTeX, Lean, judge verdict) triples for ~30 min. Rep
 - **Metrics:** compile rate; CriticLean correctness; Correct (both judges); correctness by depth; by entity type.
 - **Compare with published:** best single-pass 9.8% (statements), 16.7% (definitions), 2.6% (MA-Hard).
 - **Tests:** H1 (S0 vs S1), H2 (S2 vs S3), H3 (depth trend).
+- *Actual:* 120 entities (60 definitions + 60 theorems; depth strata 0 / 1–2 / 3+ with 25/25/10
+  per type, because depth 6+ has only 3 theorems; 20 from MA-Hard; `data/e1_ids.txt`). S2 was
+  split into **S2a** (passive LeanSearch premises, all models) and **S2b** (agentic search, API
+  model only). S3 was run only on the better S2: S3b for DeepSeek (S2a/S2b tied on Haiku, compile
+  rate broke the tie), S3a for Goedel (it cannot call tools). 840 rows in total. Correct
+  (Compiles ∧ 32B ∧ Haiku) of 120: DeepSeek S1 26, S2a 21, S2b 20, S3b 18; Goedel S1 4, S2a 0,
+  S3a 2. DeepSeek compiles 116–119/120 (S1 at attempt 1: 56). S1 Correct by depth stratum: 15/50,
+  9/50, 2/20. H2 and H5 are not supported with either CriticLean.
 
 ### E2 — Proofs & infrastructure on AutoformBench (comparison #2)
 - **Data:** 30 tasks stratified by source group via `MANIFEST.csv`. Freeze IDs in `data/e2_ids.txt`.
@@ -155,6 +212,11 @@ Advisor looks at 20 random (LaTeX, Lean, judge verdict) triples for ~30 min. Rep
 - **Comparison table must list:** model, scaffold, tools, token budget, stopping policy (the benchmark authors warn that pass rates are only comparable with these stated).
 - **Compare with:** leaderboard row for DeepSeek V4.1 Flash (52.8% on the full 341) and the solve-rate-vs-budget curve. Frame yours as "at a low budget".
 - **First experiment to cut** if time runs short.
+- *Actual:* 30 tasks × $3 was infeasible (on the leaderboard DeepSeek costs a median $13.6/task).
+  Instead: **5 tasks**, $10 total cap, chosen among those DeepSeek solved on the leaderboard for
+  ≤ $0.12. That is a selection bias, so report "solve rate on the cheapest-solved tasks". The agent
+  is E1's S2b loop at `lean_proof` level (40 attempts, 8 searches), graded by the benchmark's
+  Comparator + nanoda instead of `lake test`. Result: **3/5 accepted, $1.86** (token-priced).
 
 ### E3 — Case study on recent theses/papers (core of RQ1)
 - **Corpus:** 3–5 documents: 2–3 arXiv theses (2025–26; algebra / number theory / real analysis) + 1–2 UnB papers (Mathpix LaTeX). Target ~100–150 entities total.
@@ -167,6 +229,17 @@ Advisor looks at 20 random (LaTeX, Lean, judge verdict) triples for ~30 min. Rep
 - **Per-chain metrics (secondary unit):** % chains fully verified; mean `dep_ref_rate`; failure propagation (P(success | ≥1 sorry-stubbed dependency) vs P(success | all deps verified)).
 - **Breakdowns:** by area, by entity type, by depth.
 - **Mathlib-gap tag (LLM-assisted, no expertise needed):** ask the API model "Is this concept/result already in Mathlib, buildable from Mathlib, or does it need theory missing from Mathlib?" + LeanSearch hit. Use it only as a stratification variable.
+- *Actual corpus:* 2 UnB theses via Mathpix: Bruno Zaban Silva (PhD 2025, algebra, 32 entities)
+  and Aryel K. de Araújo Silva (MSc 2025, real analysis / time scales, 80; mostly cited
+  background). Plus 3 arXiv papers from Nov 2026: 2611.14162 (number theory, 30), 2611.13357
+  (algebra, 16), 2611.12688 (real analysis, 4). In total **162 entities, 94 with proofs**. The
+  UnB folder had no recent number-theory thesis.
+- *Actual results:* statements 162/162 compile (132 at attempt 1). Correct (32B ∧ Haiku) **16/162**,
+  chain-correct 6. Proofs (have-skeleton, main run): **1 Full Success, 7 Dependency-Compromised**,
+  85 Partial Structural, 1 Semantic-Type; with a budget-sensitivity finish pass: 3 FS / 8 DC.
+  **Faithful Full Success 0.** Mathlib-gap: 142 missing / 17 buildable / 3 in Mathlib, so it
+  barely stratifies. Logged DeepSeek cost: Stage A $0.60, statements $2.44, proofs $17.36 +
+  finish $2.33.
 
 ### E4 — Ablations on the thesis corpus (~60 entities subset)
 | Ablation | Compare | Hypothesis |
@@ -176,12 +249,24 @@ Advisor looks at 20 random (LaTeX, Lean, judge verdict) triples for ~30 min. Rep
 | Dependency bundle (statements) | on vs off | H2 on real data |
 | Retry budget | success at N = 1, 2, 4, 8 | H1; **no new runs**, read from E3 logs |
 
+*Actual:* subset = the **79** E3 entities with depth ≥ 1 and an informal proof (`data/e4_ids.txt`).
+The context-file ablation covers statements only (the proof version would cost ≈ $11). Whole-proof
+ran on all 94 proof entities so chains resolve. Results, Correct (32B ∧ Haiku) of 79: full 5,
+no_context 7, no_bundle 7, so H2 and H4 are not separable on Correct; without the context file,
+Haiku ok halves (38 → 19). Retry budget: compiles@N 132 / 155 / 162 / 162 while correct@N stays
+16 at N = 1 / 2 / 4 / 8 (all 162), which supports H1. Proved (FS + DC) on 94: whole-proof 22 vs
+have-skeleton 8, at a similar logged cost ($22.66 vs $17.36).
+
 ### E5 — Benchmark → real-document drop (RQ2; falls out of E1–E3)
 - Same configuration across MathAtlas, AutoformBench, theses (+ optionally 50 ProofNet items as an easy reference).
 - **Deliverables:** Table "dataset × {compile, correct, proof success}" and one grouped bar plot.
+- *Actual:* not assembled yet; the inputs exist. E3's statements use E1's S3b setup plus the
+  context file: DeepSeek S3b Correct is 18/120 (15%) on MathAtlas and 16/162 (10%) on the
+  documents; E2 proofs 3/5 vs E3 1/94 Full Success. ProofNet was not run.
 
 ### E6 — Fine-tuning (optional, only if Dec 1 has slack)
 - LoRA on Herald/FormL4 for the 8B formalizer, 1 epoch, compare on E1 S0. Otherwise → Future Work.
+- *Actual:* not started (→ Future Work).
 
 ---
 
@@ -192,6 +277,9 @@ Advisor looks at 20 random (LaTeX, Lean, judge verdict) triples for ~30 min. Rep
 | **Should** | E5, E1 S2/S3, judge agreement |
 | **Could** | E2, E4, ProofNet reference |
 | **Won't (now)** | RL / expert iteration, E6 fine-tuning |
+
+*Actual (2026-11-30):* Must: all done. Should: E1 S2/S3 and judge agreement done; E5 not yet
+assembled. Could: E2 done (5 tasks), E4 done; ProofNet not run.
 
 ---
 
@@ -211,6 +299,12 @@ Advisor looks at 20 random (LaTeX, Lean, judge verdict) triples for ~30 min. Rep
 | **Thu 3 – Fri 4** | Revise Ch. 1, 4, 5 (see §9); mapping-study chapter final | Advisor comments addressed |
 | **Dec 5–10** | Final formatting, slides, rehearsal ×2 | Slides done |
 | **Fri Dec 11** | Defense | — |
+
+*Actual:* Nov 24–26: E0, all DeepSeek E1 generation, E2. Nov 27–28: E3 Stage A, statements and
+proofs; E4 generation; the Vast rental failed. Nov 28–29: Goedel bf16 and both CriticLean judges
+on the 2× A10 (instead of rentals #1/#2). Nov 30: repository cleanup (`exp/fix`) and merge of the
+three machines' runs into `autoformalizer/runs/`. Results not frozen yet (no `results-v1` tag);
+analysis tables are next.
 
 ---
 
@@ -234,6 +328,14 @@ thesis-autoformalization/
 ├── results/               # final CSVs, figures (frozen at results-v1)
 └── README.md              # how to reproduce
 ```
+
+*Actual layout* (`codes/autoformalizer/`): `src/autoformalizer/` (agent graph, Lean client,
+search, flags, skeleton), `experiments/` (`e0_smoke.py`, `e1.py` … `e4.py`, one command per
+phase), `scripts/` (vLLM serve/stop, INT8 quantizer, fidelity test, grader build, results
+export), `data/` (`e1_ids.txt`, `e2_ids.txt`, `e3_ids.txt`, `e4_ids.txt`, `e3/entities.jsonl`,
+`corpus/`, `benchmarks/`), `runs/` (raw JSONL per experiment), `results/` (CSVs and reports
+per experiment + `runs_final.tar.gz`), `REPRODUCE.md`. Run rows nest every attempt in an
+`attempts` list instead of one row per attempt (§8.3).
 
 ### 8.2 Entity JSON (Stage A output)
 ```json
@@ -312,6 +414,10 @@ thesis-autoformalization/
 11. **Table R8:** faithfulness issue taxonomy (from back-translation `issue` field) + mechanical flags counts.
 12. **Table R9:** total cost and GPU hours (supports the "accessible/open" claim).
 
+*Actual (2026-11-30):* none of R1–R9 / Fig. R1–R4 is drawn yet. The data for all of them except
+the spot check (R7) and E5 (R6) is in `autoformalizer/results/` (`summary_32b.json`,
+`judges_critic_32b.txt`, `flags.txt`, `E4/report.txt`, the CSVs).
+
 ---
 
 ## 11. Paper 1 — mapping study (in parallel, low effort per day)
@@ -344,6 +450,12 @@ thesis-autoformalization/
 | Very low success numbers | Fine. The paper is a measurement study; low numbers on research documents match MathAtlas and support RQ2 |
 | Judges disagree a lot | Report both + agreement; use the conservative "both agree" as headline |
 | Time slip | Follow §6 priorities strictly; results freeze Dec 1 |
+
+*Actual:* "Rental unavailable" happened and was handled with the 2× A10. API cost overran the
+plan: the DeepSeek balance was topped up several times and E2 was cut to 5 tasks. Logged
+(token-priced, upper bound) spend: E3 ≈ $23 (Stage A, statements, proofs, finish pass, gap tag),
+E4 $24.94. The real bill is lower thanks to the prefix cache (E4: real ≈ 0.4× logged). "Judges disagree a lot" happened:
+κ 32B vs Haiku is 0.13 on E3, and the conservative "both agree" is the headline as planned.
 
 ---
 

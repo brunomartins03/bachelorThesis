@@ -1,1 +1,0 @@
-{"query": "not_countable Set ℕ", "n": 16, "response": {"error": "Application type mismatch: The argument\n  Set\nhas type\n  Type ?u.2 → Type ?u.2\nof sort `Type (?u.2 + 1)` but is expected to have type\n  Countable ?m.1\nof sort `Prop` in the application\n  not_countable Set", "heartbeats": 43}}

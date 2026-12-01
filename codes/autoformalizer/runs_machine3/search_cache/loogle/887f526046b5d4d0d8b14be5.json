@@ -1,1 +1,0 @@
-{"query": "AlgebraicGeometry.Scheme stalk maximalIdeal", "n": 16, "response": {"error": "Function expected at\n  AlgebraicGeometry.Scheme\nbut this term has type\n  Type (?u.1 + 1)\n\nNote: Expected a function because this term is being applied to the argument\n  stalk", "heartbeats": 6}}

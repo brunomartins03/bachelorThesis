@@ -1,1 +1,0 @@
-{"query": "Real.sSup_empty", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Real.sSup_empty.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.Archimedean.Real.Basic", "name": "Real.sSup_empty", "type": " : sSup ∅ = 0"}]}}

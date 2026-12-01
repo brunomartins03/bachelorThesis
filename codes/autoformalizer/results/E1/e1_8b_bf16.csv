@@ -12184,7 +12184,7 @@ def IsBijective {A B : Type*} (f : A → B) : Prop := IsInjective f ∧ IsSurjec
 open BigOperators Real Nat Topology Rat
 
 def m_vector (m : ℕ) : Type := Fin m → ℂ"
-9954c1cb-4e17-4fe7-af91-348377981f96,goedel,S1,definition,0,0,False,partial,repetition,False,True,,,False,,2,0,0,341,1269,48.2,"set_option maxHeartbeats 0
+9954c1cb-4e17-4fe7-af91-348377981f96,goedel,S1,definition,0,0,False,partial,repetition,False,False,,,False,,2,0,0,341,1269,48.2,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -12235,7 +12235,7 @@ theorem e1_3556b6b9 (n : ℕ) (U : Set (Fin n → ℝ)) (hU : IsOpen U)
   (f : (Fin n → ℝ) → ℝ) (hf : ContDiff ℝ 1 f) :
   ∃ (∇f : (Fin n → ℝ) → (Fin n → ℝ)), 
     ∀ x ∈ U, ∀ i : Fin n, ∇f x i = (fderiv ℝ f x) (Pi.single i 1) := by sorry"
-b72fc46e-1bf9-4210-875e-71f9d4cee9c7,goedel,S1,definition,0,0,False,partial,repetition,False,True,,,False,,3,0,0,1473,2579,107.2,"set_option maxHeartbeats 0
+b72fc46e-1bf9-4210-875e-71f9d4cee9c7,goedel,S1,definition,0,0,False,partial,repetition,False,False,,,False,,3,0,0,1473,2579,107.2,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -12337,7 +12337,7 @@ theorem e1_c0aa461f (p : ℕ) [Fact (Nat.Prime p)] (X : Type*) [TopologicalSpace
   -- The composition L^∞ → ΓX → L^∞ is the identity
   (∃ s : Gamma_X → L_infty, Function.Surjective s ∧ 
    ∀ x : Gamma_X, pi x = s x) := by sorry"
-2426f384-7515-435b-ad31-2216eee26e3a,goedel,S1,definition,0,0,False,partial,repetition,False,True,,,False,,4,0,0,891,2811,131.5,"set_option maxHeartbeats 0
+2426f384-7515-435b-ad31-2216eee26e3a,goedel,S1,definition,0,0,False,partial,repetition,False,False,,,False,,4,0,0,891,2811,131.5,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -12428,7 +12428,7 @@ theorem e1_9f26b07e
   (Con : Type*) 
   (curvature : Con → M → ℝ) : 
   ∀ c : Con, (∀ p : M, curvature c p = 0) ↔ IsFlat c := by sorry"
-d532ef41-7dea-4e86-8189-fb2356069538,goedel,S1,definition,1,1-2,False,partial,repetition,False,True,,,False,,2,0,0,379,1385,72.1,"set_option maxHeartbeats 0
+d532ef41-7dea-4e86-8189-fb2356069538,goedel,S1,definition,1,1-2,False,partial,repetition,False,False,,,False,,2,0,0,379,1385,72.1,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -12495,7 +12495,7 @@ def is_spline (n : ℕ) (a b : ℝ) (σ : ℝ → ℝ) : Prop :=
 
 theorem e1_3568afa7 (n : ℕ) (a b : ℝ) (hab : a < b) :
   ∃ σ : ℝ → ℝ, is_spline n a b σ := by sorry"
-e36b8473-14c6-4f3e-973e-3550340a059b,goedel,S1,definition,2,1-2,False,partial,repetition,False,True,,,False,,3,0,0,936,2496,134.0,"set_option maxHeartbeats 0
+e36b8473-14c6-4f3e-973e-3550340a059b,goedel,S1,definition,2,1-2,False,partial,repetition,False,False,,,False,,3,0,0,936,2496,134.0,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -12600,7 +12600,7 @@ def QuasiIsometric {X₁ X₂ : Type*} [MetricSpace X₁] [MetricSpace X₂]
 
 theorem e1_48f781c2 {X₁ X₂ X₃ : Type*} [MetricSpace X₁] [MetricSpace X₂] [MetricSpace X₃] :
   QuasiIsometric X₁ X₂ → QuasiIsometric X₂ X₃ → QuasiIsometric X₁ X₃ := by sorry"
-f3ef2e2e-250c-4946-a9d4-ddfe9fb10d23,goedel,S1,definition,1,1-2,False,partial,repetition,False,True,,,False,,2,0,0,839,1213,72.2,"set_option maxHeartbeats 0
+f3ef2e2e-250c-4946-a9d4-ddfe9fb10d23,goedel,S1,definition,1,1-2,False,partial,repetition,False,False,,,False,,2,0,0,839,1213,72.2,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -13924,7 +13924,7 @@ open BigOperators Real Nat Topology Rat
 
 -- Define an m-vector as a function from Fin m to ℂ
 def e1_0f9842bc (m : ℕ) : Type := Fin m → ℂ"
-9954c1cb-4e17-4fe7-af91-348377981f96,goedel,S2a,definition,0,0,False,partial,repetition,False,True,,,False,,2,0,0,2195,1221,51.0,"set_option maxHeartbeats 0
+9954c1cb-4e17-4fe7-af91-348377981f96,goedel,S2a,definition,0,0,False,partial,repetition,False,False,,,False,,2,0,0,2195,1221,51.0,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -13975,7 +13975,7 @@ theorem e1_7150502f (K : Type*) [Field K] [PartialOrder K] (E : Type*) [AddCommG
   (s : Set E) : 
   (∀ x y : E, x ∈ s → y ∈ s → ∀ t : K, 0 ≤ t → t ≤ 1 → (1 - t) • x + t • y ∈ s) ↔ 
   Convex K s := by sorry"
-3556b6b9-f4ba-4b13-94e6-4db6584359a3,goedel,S2a,definition,0,0,False,partial,repetition,False,True,,,False,,2,0,0,3011,2214,100.0,"set_option maxHeartbeats 0
+3556b6b9-f4ba-4b13-94e6-4db6584359a3,goedel,S2a,definition,0,0,False,partial,repetition,False,False,,,False,,2,0,0,3011,2214,100.0,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -13984,13 +13984,13 @@ theorem e1_3556b6b9 (n : ℕ) (U : Set (Fin n → ℝ)) (hU : IsOpen U)
   ∀ x ∈ U, ∃ (g : Fin n → ℝ), 
     (∀ i, g i = fderiv ℝ f x (Pi.single i 1)) ∧
     (∀ i, g i = deriv (fun t => f (Function.update x i t)) (x i)) := by sorry"
-2426f384-7515-435b-ad31-2216eee26e3a,goedel,S2a,definition,0,0,False,partial,repetition,False,True,,,False,,2,0,0,2258,1225,57.0,"set_option maxHeartbeats 0
+2426f384-7515-435b-ad31-2216eee26e3a,goedel,S2a,definition,0,0,False,partial,repetition,False,False,,,False,,2,0,0,2258,1225,57.0,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
 theorem e1_2426f384 (R : Type*) [Ring R] (M : Type*) [AddCommGroup M] [Module R M] :
   Module.Finite R M ↔ ∃ (n : ℕ) (f : (Fin n → R) →ₗ[R] M), Function.Surjective f := by sorry"
-68a5bb6d-0d65-4b01-bea9-7bdfe05eccf7,goedel,S2a,definition,0,0,False,partial,repetition,False,True,,,False,,3,0,0,5886,2532,118.2,"set_option maxHeartbeats 0
+68a5bb6d-0d65-4b01-bea9-7bdfe05eccf7,goedel,S2a,definition,0,0,False,partial,repetition,False,False,,,False,,3,0,0,5886,2532,118.2,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -14012,7 +14012,7 @@ theorem e1_dd26bdfa :
         (∀ᶠ (n : α) in l, x + d n ∈ s) ∧ 
         Filter.Tendsto (fun n => c n • d n) l (nhds y)}
   := by sorry"
-c79c9af2-edf1-479d-9445-6f8bc46b210b,goedel,S2a,definition,0,0,False,partial,repetition,False,True,,,False,,2,0,0,2209,1138,54.1,"set_option maxHeartbeats 0
+c79c9af2-edf1-479d-9445-6f8bc46b210b,goedel,S2a,definition,0,0,False,partial,repetition,False,False,,,False,,2,0,0,2209,1138,54.1,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -14053,7 +14053,7 @@ open BigOperators Real Nat Topology Rat
 theorem e1_ccbcb07c (X : Type*) [LocalNoetherian X] (f : X →+* (localRing X)) (p : X) 
   (hp : IsRegular p) :
   ∃ m : ℕ, m = sSup {k : ℕ | f p ∈ (maximalIdeal (localRing X)) ^ k} := by sorry"
-608fa85d-43c0-4880-99c2-2a05252c00ac,goedel,S2a,definition,0,0,False,partial,repetition,False,True,,,False,,6,0,0,9729,5086,235.1,"set_option maxHeartbeats 0
+608fa85d-43c0-4880-99c2-2a05252c00ac,goedel,S2a,definition,0,0,False,partial,repetition,False,False,,,False,,6,0,0,9729,5086,235.1,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -14076,7 +14076,7 @@ theorem e1_3568afa7 (a b : ℝ) (n m : ℕ) (x : Fin (m + 1) → ℝ) :
     (∀ i : Fin m, ∃ p : Polynomial ℝ, p.degree ≤ n ∧ 
       ∀ t ∈ Set.Icc (x i) (x (i + 1)), σ t = p.eval t) ∧
     ContDiffOn ℝ (n - 1) σ (Set.Icc a b) := by sorry"
-e0910722-813c-448a-9bf0-4afe2a54ed1d,goedel,S2a,definition,0,0,False,partial,repetition,False,True,,,False,,3,0,0,4466,2429,119.3,"set_option maxHeartbeats 0
+e0910722-813c-448a-9bf0-4afe2a54ed1d,goedel,S2a,definition,0,0,False,partial,repetition,False,False,,,False,,3,0,0,4466,2429,119.3,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -14099,7 +14099,7 @@ theorem e1_db3fe01b {X Y Z : AlgebraicGeometry.Scheme} (β : X → Y) (Z_sub : Z
     (∀ x ∈ U, β' x = β x) ∧
     Set.range β' = U
   := by sorry"
-b72fc46e-1bf9-4210-875e-71f9d4cee9c7,goedel,S2a,definition,0,0,False,partial,repetition,False,True,,,False,,6,0,0,9505,5900,276.9,"set_option maxHeartbeats 0
+b72fc46e-1bf9-4210-875e-71f9d4cee9c7,goedel,S2a,definition,0,0,False,partial,repetition,False,False,,,False,,6,0,0,9505,5900,276.9,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat Classical Polynomial
 
@@ -14114,7 +14114,7 @@ theorem e1_b72fc46e (F : Subfield ℝ) :
   F_plane ⊆ Set.univ ∧
   (∀ (S : Set (ℝ × ℝ)), is_F_line S → S ⊆ Set.univ) ∧
   (∀ (S : Set (ℝ × ℝ)), is_F_circle S → S ⊆ Set.univ) := by sorry"
-a5ec39cd-d208-4145-8b0e-5d407e07da19,goedel,S2a,definition,1,1-2,False,partial,repetition,False,True,,,False,,2,0,0,1986,1267,65.6,"set_option maxHeartbeats 0
+a5ec39cd-d208-4145-8b0e-5d407e07da19,goedel,S2a,definition,1,1-2,False,partial,repetition,False,False,,,False,,2,0,0,1986,1267,65.6,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat Classical Polynomial
 
@@ -14148,7 +14148,7 @@ theorem e1_78f59e83 (X : Type*) [LocalRingedSpace X]
   ∀ (σ : X → D), 
     (∃ (f : X → Kˣ), ∀ (x : X), σ x = f x) ↔ 
     (∃ (f : X → Kˣ), ∀ (x : X), σ x = f x) := by sorry"
-5d100af1-8825-40e3-b61b-f1571e297ad6,goedel,S2a,definition,0,0,False,partial,repetition,False,True,,,False,,5,0,0,8728,5261,271.6,"set_option maxHeartbeats 0
+5d100af1-8825-40e3-b61b-f1571e297ad6,goedel,S2a,definition,0,0,False,partial,repetition,False,False,,,False,,5,0,0,8728,5261,271.6,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -14164,7 +14164,7 @@ theorem e1_5d100af1 (k K : Type*) [Field k] [Field K] [Algebra k K] (q : ℕ) :
     -- The vanishing ideal I_k̄(S) consists of all polynomials in k̄[X_1,...,X_q] that vanish on S  
     (∀ J : Ideal (MvPolynomial (Fin q) K), 
       (∀ p ∈ J, ∀ s ∈ S, MvPolynomial.aeval s p = 0) ↔ J ≤ vanishingIdeal_k_bar S) := by sorry"
-d532ef41-7dea-4e86-8189-fb2356069538,goedel,S2a,definition,1,1-2,False,partial,repetition,False,True,,,False,,2,0,0,3053,1526,86.8,"set_option maxHeartbeats 0
+d532ef41-7dea-4e86-8189-fb2356069538,goedel,S2a,definition,1,1-2,False,partial,repetition,False,False,,,False,,2,0,0,3053,1526,86.8,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -14259,7 +14259,7 @@ def IsQuasiIsometric {X₁ X₂ : Type*} [MetricSpace X₁] [MetricSpace X₂] :
 theorem IsQuasiIsometric_equiv : 
   ∀ X₁ X₂ X₃ : Type*, [MetricSpace X₁] → [MetricSpace X₂] → [MetricSpace X₃] →
   (IsQuasiIsometric X₁ X₂ ∧ IsQuasiIsometric X₂ X₃) → IsQuasiIsometric X₁ X₃ := by sorry"
-377a0fa8-0fa8-4acd-a8aa-795cd9341b93,goedel,S2a,definition,0,0,False,partial,repetition,False,True,,,False,,8,0,0,9927,6008,330.0,"set_option maxHeartbeats 0
+377a0fa8-0fa8-4acd-a8aa-795cd9341b93,goedel,S2a,definition,0,0,False,partial,repetition,False,False,,,False,,8,0,0,9927,6008,330.0,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat Classical Polynomial
 
@@ -14359,7 +14359,7 @@ theorem e1_239be046 {C D : Type*} [AddCommGroup C] [Module ℝ C] [AddCommGroup 
     (∀ i j, i ≤ j → L i = L j) ∧
     -- The sequence captures the derivative-like behavior
     (∀ i, ∃ (derived : C →ₗ[ℝ] D), L i = derived) := by sorry"
-f3ef2e2e-250c-4946-a9d4-ddfe9fb10d23,goedel,S2a,definition,1,1-2,False,partial,repetition,False,True,,,False,,2,0,0,2542,1187,68.9,"set_option maxHeartbeats 0
+f3ef2e2e-250c-4946-a9d4-ddfe9fb10d23,goedel,S2a,definition,1,1-2,False,partial,repetition,False,False,,,False,,2,0,0,2542,1187,68.9,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat Classical Polynomial
 
@@ -14535,7 +14535,7 @@ theorem e1_f1e2a0d9 {R : Type*} [Semiring R] [PartialOrder R] [IsOrderedRing R]
                                 (∑ i, (z i) • (Pi.basis i : E)) ∈ V_a) ∧
                                 x = ∑ i, (y i) • (Pi.basis i : E)}
   ∃ (C_cone : ConvexCone R E), C_cone.toSet = C ∧ C_cone.isPointed := by sorry"
-063029b9-499e-419e-97c9-e84a58b6c472,goedel,S2a,definition,2,1-2,False,partial,repetition,False,True,,,False,,8,0,0,15157,8962,526.8,"set_option maxHeartbeats 0
+063029b9-499e-419e-97c9-e84a58b6c472,goedel,S2a,definition,2,1-2,False,partial,repetition,False,False,,,False,,8,0,0,15157,8962,526.8,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -15437,7 +15437,7 @@ theorem e1_eed5d8a6
 open BigOperators Real Nat Topology Rat
 
 def e1_0f9842bc (m : ℕ) : Type* := Fin m → ℂ"
-bdb3a770-277c-4e17-9b8c-93ea23a17338,goedel,S3a,definition,0,0,False,partial,repetition,False,True,,,False,,2,0,0,1954,1337,55.7,"set_option maxHeartbeats 0
+bdb3a770-277c-4e17-9b8c-93ea23a17338,goedel,S3a,definition,0,0,False,partial,repetition,False,False,,,False,,2,0,0,1954,1337,55.7,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -15445,13 +15445,13 @@ theorem e1_bdb3a770 :
   (∀ {α β : Type*} (f : α → β), Function.Injective f ↔ ∀ a₁ a₂ : α, f a₁ = f a₂ → a₁ = a₂) ∧
   (∀ {α β : Type*} (f : α → β), Function.Surjective f ↔ ∀ b : β, ∃ a : α, f a = b) ∧
   (∀ {α β : Type*} (f : α → β), Function.Bijective f ↔ Function.Injective f ∧ Function.Surjective f) := by sorry"
-9954c1cb-4e17-4fe7-af91-348377981f96,goedel,S3a,definition,0,0,False,partial,repetition,False,True,,,False,,2,0,0,2193,1485,63.0,"set_option maxHeartbeats 0
+9954c1cb-4e17-4fe7-af91-348377981f96,goedel,S3a,definition,0,0,False,partial,repetition,False,False,,,False,,2,0,0,2193,1485,63.0,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
 theorem e1_9954c1cb {m n : Type*} [Fintype m] [Fintype n] {α : Type*} [Zero α] :
   ∀ (M : Matrix m n α), (∀ i j, M i j = 0) ↔ M = 0 := by sorry"
-7150502f-10a2-436a-aa3b-b60160eaad4b,goedel,S3a,definition,0,0,False,partial,repetition,False,True,,,False,,2,0,0,3948,1695,72.6,"set_option maxHeartbeats 0
+7150502f-10a2-436a-aa3b-b60160eaad4b,goedel,S3a,definition,0,0,False,partial,repetition,False,False,,,False,,2,0,0,3948,1695,72.6,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -15519,7 +15519,7 @@ theorem e1_78f59e83 {R : Type*} [CommRing R] [IsDomain R]
   (∃ f : K, ∃ (X_α : Type*) (f_α : X_α → R), 
     (∀ α, f_α α = f) ∧ σ = Ideal.span {f}) ↔
   ∃ x : R, σ = Ideal.span {x} := by sorry"
-9f26b07e-8b98-422d-99ed-b3004b34978b,goedel,S3a,definition,0,0,False,partial,repetition,False,True,,,False,,4,0,0,3719,3403,152.6,"set_option maxHeartbeats 0
+9f26b07e-8b98-422d-99ed-b3004b34978b,goedel,S3a,definition,0,0,False,partial,repetition,False,False,,,False,,4,0,0,3719,3403,152.6,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -15546,13 +15546,13 @@ theorem e1_e68a8103 (H : Type*) [Group H] [IsLieGroup H]
   (∀ h : H, ∃ c : ℝ, c > 0 ∧ MeasureTheory.Measure.map (action h) μ = c • μ) ∧
   -- Definition 4: f is essentially H-invariant
   (∀ h : H, ∀ᵐ x : X, f (action h x) = f x) := by sorry"
-c79c9af2-edf1-479d-9445-6f8bc46b210b,goedel,S3a,definition,0,0,False,partial,repetition,False,True,,,False,,3,0,0,3392,1900,91.4,"set_option maxHeartbeats 0
+c79c9af2-edf1-479d-9445-6f8bc46b210b,goedel,S3a,definition,0,0,False,partial,repetition,False,False,,,False,,3,0,0,3392,1900,91.4,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
 theorem e1_c79c9af2 (X : Type*) [MeasurableSpace X] (f : X → ℝ) : 
   Measurable f ↔ ∀ B : Set ℝ, MeasurableSet B → MeasurableSet (f ⁻¹' B) := by sorry"
-377a0fa8-0fa8-4acd-a8aa-795cd9341b93,goedel,S3a,definition,0,0,False,partial,repetition,False,True,,,False,,2,0,0,2315,1520,73.6,"set_option maxHeartbeats 0
+377a0fa8-0fa8-4acd-a8aa-795cd9341b93,goedel,S3a,definition,0,0,False,partial,repetition,False,False,,,False,,2,0,0,2315,1520,73.6,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -15709,7 +15709,7 @@ theorem e1_c0aa461f
   (pi : Gamma_X → L_infty)
   : Continuous pi ∧ 
     (∀ U : Set L_infty, IsOpen U → IsOpen (pi ⁻¹' U)) := by sorry"
-c72e60e9-286f-4794-9a1c-9df567e013bf,goedel,S3a,definition,1,1-2,False,partial,repetition,False,True,,,False,,4,0,0,12022,2559,138.1,"set_option maxHeartbeats 0
+c72e60e9-286f-4794-9a1c-9df567e013bf,goedel,S3a,definition,1,1-2,False,partial,repetition,False,False,,,False,,4,0,0,12022,2559,138.1,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat Classical Polynomial
 
@@ -15719,7 +15719,7 @@ theorem e1_c72e60e9 (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (∀ x ∈ K, P x = x) ∧ 
     (∀ x ∈ K.orthogonal, P x = 0) ∧
     (P ∘ₗ P = P) := by sorry"
-a5ec39cd-d208-4145-8b0e-5d407e07da19,goedel,S3a,definition,1,1-2,False,partial,repetition,False,True,,,False,,5,0,0,6041,2769,150.3,"set_option maxHeartbeats 0
+a5ec39cd-d208-4145-8b0e-5d407e07da19,goedel,S3a,definition,1,1-2,False,partial,repetition,False,False,,,False,,5,0,0,6041,2769,150.3,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat Classical Polynomial
 
@@ -15775,7 +15775,7 @@ theorem e1_a64a7718 (C : Type*) [AddCommGroup C] [Module C ℤ]
       h.comp f = k.comp g → 
       ∃! (phi : W' → W), h = f_tilde.comp phi ∧ k = g_tilde.comp phi) := by sorry"
 3556b6b9-f4ba-4b13-94e6-4db6584359a3,goedel,S3a,definition,0,0,False,error,,False,False,,,False,,0,0,0,0,0,0,
-d532ef41-7dea-4e86-8189-fb2356069538,goedel,S3a,definition,1,1-2,False,partial,repetition,False,True,,,False,,3,0,0,4906,2671,155.9,"set_option maxHeartbeats 0
+d532ef41-7dea-4e86-8189-fb2356069538,goedel,S3a,definition,1,1-2,False,partial,repetition,False,False,,,False,,3,0,0,4906,2671,155.9,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -15843,7 +15843,7 @@ theorem e1_1f6890e6 {K : Type*} [NormedField K] [InnerProductSpace K H] [Complet
     (∀ x ∈ M.orthogonal, E x = 0) ∧
     E^2 = E := by sorry"
 1674afb4-0906-4bf4-aa77-b6ed7d674fc6,goedel,S3a,definition,1,1-2,True,error,,False,False,,,False,,0,0,0,0,0,0,
-f3ef2e2e-250c-4946-a9d4-ddfe9fb10d23,goedel,S3a,definition,1,1-2,False,partial,repetition,False,True,,,False,,2,0,0,3222,1362,83.8,"set_option maxHeartbeats 0
+f3ef2e2e-250c-4946-a9d4-ddfe9fb10d23,goedel,S3a,definition,1,1-2,False,partial,repetition,False,False,,,False,,2,0,0,3222,1362,83.8,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat Classical Polynomial
 
@@ -15954,7 +15954,7 @@ theorem e1_95a5c436 (V : Type*) [Fintype V] :
   ∀ (Γ : GammaCycle V),
     ∃ (γ : Fin (Fintype.card V) → ℤ),
       γ = representativeVector V Γ.cycle := by sorry"
-063029b9-499e-419e-97c9-e84a58b6c472,goedel,S3a,definition,2,1-2,False,partial,repetition,False,True,,,False,,4,0,0,7795,4435,264.5,"set_option maxHeartbeats 0
+063029b9-499e-419e-97c9-e84a58b6c472,goedel,S3a,definition,2,1-2,False,partial,repetition,False,False,,,False,,4,0,0,7795,4435,264.5,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat
 
@@ -15986,7 +15986,7 @@ open BigOperators Real Nat Topology Rat
 theorem e1_96a30800 {C : Type*} [Category C] {V : Type*} [Monoid V] [V-Category C] 
   (j f : C → C) :
   ∃ (d : C → C), d ∘ j = f := by sorry"
-df44aa15-2023-4067-8857-b9fb8a5622f7,goedel,S3a,definition,1,1-2,False,partial,repetition,False,True,,,False,,5,0,0,7691,4009,240.1,"set_option maxHeartbeats 0
+df44aa15-2023-4067-8857-b9fb8a5622f7,goedel,S3a,definition,1,1-2,False,partial,repetition,False,False,,,False,,5,0,0,7691,4009,240.1,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat Classical Polynomial
 
@@ -16133,7 +16133,7 @@ open BigOperators Real Nat Topology Rat
 theorem e1_83375a0a {C : Type*} [MonoidalCategory C] (X : C) :
   (MonoidalCategory.leftUnitor (1 ⊗ X) = (1 : C → C) ⊗ MonoidalCategory.leftUnitor X) ∧
   (MonoidalCategory.rightUnitor (X ⊗ 1) = MonoidalCategory.rightUnitor X ⊗ (1 : C → C)) := by sorry"
-fca2659b-564a-4547-a93a-027a09154f98,goedel,S3a,definition,3,3+,False,partial,budget,False,True,,,False,,8,0,0,13400,6625,384.5,"set_option maxHeartbeats 0
+fca2659b-564a-4547-a93a-027a09154f98,goedel,S3a,definition,3,3+,False,partial,budget,False,False,,,False,,8,0,0,13400,6625,384.5,"set_option maxHeartbeats 0
 
 open BigOperators Real Nat Topology Rat Classical Polynomial
 

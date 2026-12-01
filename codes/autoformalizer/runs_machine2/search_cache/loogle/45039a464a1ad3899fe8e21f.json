@@ -1,1 +1,0 @@
-{"query": "IsSelfAdjoint, norm_mul_self", "n": 16, "response": {"error": "unknown identifier 'norm_mul_self'", "heartbeats": 0, "suggestions": ["IsSelfAdjoint, \"norm_mul_self\"", "IsSelfAdjoint, IsSelfAdjoint.norm_mul_self", "IsSelfAdjoint, CFC.norm_mul_self"]}}

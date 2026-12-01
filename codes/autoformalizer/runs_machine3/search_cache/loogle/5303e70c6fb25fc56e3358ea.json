@@ -1,1 +1,0 @@
-{"query": "Int.eq_zero_of_dvd_of_nonneg_of_lt", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Int.eq_zero_of_dvd_of_nonneg_of_lt.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.Int.Basic", "name": "Int.eq_zero_of_dvd_of_nonneg_of_lt", "type": " {m n : ℤ} (hm : 0 ≤ m) (hmn : m < n) (hnm : n ∣ m) : m = 0"}]}}

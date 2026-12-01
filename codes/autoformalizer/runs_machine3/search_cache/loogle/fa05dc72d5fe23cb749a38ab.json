@@ -1,1 +1,0 @@
-{"query": "sInf_mem closure", "n": 16, "response": {"error": "Unknown identifier `sInf_mem`", "heartbeats": 2, "suggestions": ["Nat.sInf_mem closure", "InfClosed.sInf_mem closure", "BooleanSubalgebra.sInf_mem closure", "IsClosed.sInf_mem closure", "IsCompact.sInf_mem closure", "CountableInfClosed.sInf_mem closure", "Sublocale.sInf_mem closure"]}}

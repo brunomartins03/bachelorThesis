@@ -1,1 +1,0 @@
-{"query": "forall_pos, _ ≤ _ * _", "n": 16, "response": {"error": "unknown identifier 'forall_pos'", "heartbeats": 1, "suggestions": ["\"forall_pos\", _ ≤ _ * _"]}}

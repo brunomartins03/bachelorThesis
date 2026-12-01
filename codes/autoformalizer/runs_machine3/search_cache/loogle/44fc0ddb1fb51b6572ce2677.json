@@ -1,1 +1,0 @@
-{"query": "Nat.le_of_dvd", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.le_of_dvd.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Dvd", "name": "Nat.le_of_dvd", "type": " {m n : ℕ} (h : 0 < n) : m ∣ n → m ≤ n"}]}}

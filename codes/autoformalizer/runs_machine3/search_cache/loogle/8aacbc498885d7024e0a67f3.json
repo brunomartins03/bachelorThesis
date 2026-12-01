@@ -1,1 +1,0 @@
-{"query": "pow_mul", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning pow_mul.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Group.Monoid", "name": "pow_mul", "type": " {M : Type u_2} [Monoid M] (a : M) (m n : ℕ) : a ^ (m * n) = (a ^ m) ^ n"}]}}

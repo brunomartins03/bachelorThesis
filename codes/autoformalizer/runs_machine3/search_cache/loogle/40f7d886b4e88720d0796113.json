@@ -1,1 +1,0 @@
-{"query": "IsClosed, Convex, Nonempty, ∃! _ ∈ _, ∀ _ ∈ _, ‖_‖ ≤ ‖_‖", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning Norm.norm, Real.instLE, Real, Membership.mem, LE.le, IsClosed, And, ExistsUnique, Convex, and Nonempty.\nOf these, 0 match your pattern(s).\n", "heartbeats": 252, "hits": []}}

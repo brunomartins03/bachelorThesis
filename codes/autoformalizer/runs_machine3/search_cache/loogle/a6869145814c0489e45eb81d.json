@@ -1,1 +1,0 @@
-{"query": "Nat.ModEq, Nat.gcd, exists", "n": 16, "response": {"error": "<input>:1:26: unexpected end of input; expected '(', '_' or identifier", "heartbeats": 0}}

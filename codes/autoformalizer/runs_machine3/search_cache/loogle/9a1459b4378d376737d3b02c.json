@@ -1,1 +1,0 @@
-{"query": "sum_pow finite field", "n": 16, "response": {"error": "Unknown identifier `sum_pow`", "heartbeats": 1, "suggestions": ["Fintype.sum_pow finite field", "Finset.sum_pow finite field"]}}

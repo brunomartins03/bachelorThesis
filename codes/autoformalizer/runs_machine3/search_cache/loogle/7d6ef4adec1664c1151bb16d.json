@@ -1,1 +1,0 @@
-{"query": "Finite.of_injective", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Finite.of_injective.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.Fintype.EquivFin", "name": "Finite.of_injective", "type": " {α : Sort u_3} {β : Sort u_4} [Finite β] (f : α → β) (H : Function.Injective f) : Finite α"}]}}

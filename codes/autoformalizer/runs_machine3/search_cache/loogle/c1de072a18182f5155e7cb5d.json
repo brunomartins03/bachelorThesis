@@ -1,1 +1,0 @@
-{"query": "Nat.coprime_iff_gcd_eq_one", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.coprime_iff_gcd_eq_one.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Coprime", "name": "Nat.coprime_iff_gcd_eq_one", "type": " {m n : ℕ} : m.Coprime n ↔ m.gcd n = 1"}]}}

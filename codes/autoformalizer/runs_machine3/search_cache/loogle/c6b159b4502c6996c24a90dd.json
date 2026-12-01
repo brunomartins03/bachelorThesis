@@ -1,1 +1,0 @@
-{"query": "Ideal.map _ _ _", "n": 16, "response": {"error": "Function expected at\n  Ideal.map ?m.7 ?m.8\nbut this term has type\n  Ideal ?m.2\n\nNote: Expected a function because this term is being applied to the argument\n  _", "heartbeats": 13}}

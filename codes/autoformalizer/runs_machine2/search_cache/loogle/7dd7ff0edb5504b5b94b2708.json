@@ -1,1 +1,0 @@
-{"query": "Subcategory (ModuleCat _)", "n": 16, "response": {"error": "Unknown identifier `Subcategory`", "heartbeats": 3, "suggestions": ["Lean.Firefox.FrameTable.subcategory (ModuleCat _)", "Lean.Firefox.StackTable.subcategory (ModuleCat _)", "Lean.Firefox.FrameTable.Entry.subcategory (ModuleCat _)"]}}

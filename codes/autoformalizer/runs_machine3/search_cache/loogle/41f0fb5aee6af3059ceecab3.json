@@ -1,1 +1,0 @@
-{"query": "Odd.pow", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Odd.pow.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Ring.Parity", "name": "Odd.pow", "type": " {α : Type u_2} [Semiring α] {a : α} {n : ℕ} (ha : Odd a) : Odd (a ^ n)"}]}}

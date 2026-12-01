@@ -1,1 +1,0 @@
-{"query": "\"cast_ne_zero\" CharP", "n": 16, "response": {"error": "Function expected at\n  \"cast_ne_zero\"\nbut this term has type\n  String\n\nNote: Expected a function because this term is being applied to the argument\n  CharP", "heartbeats": 6}}

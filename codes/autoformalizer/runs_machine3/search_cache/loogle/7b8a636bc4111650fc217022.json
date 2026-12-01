@@ -1,1 +1,0 @@
-{"query": "mul_div_assoc", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning mul_div_assoc.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Group.DivInvMonoid", "name": "mul_div_assoc", "type": " {G : Type u_1} [DivInvMonoid G] (a b c : G) : a * b / c = a * (b / c)"}]}}

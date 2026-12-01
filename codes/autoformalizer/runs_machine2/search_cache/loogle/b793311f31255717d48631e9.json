@@ -1,1 +1,0 @@
-{"query": "‖_ * _‖ = ‖_‖ ^ 2, ContinuousLinearMap", "n": 16, "response": {"count": 0, "header": "Found 21 declarations mentioning Norm.norm, Real, HMul.hMul, ContinuousLinearMap, HPow.hPow, OfNat.ofNat, and Eq.\nOf these, 0 match your pattern(s).\n", "heartbeats": 695, "hits": [], "suggestions": ["Norm.norm, Real, HMul.hMul, ContinuousLinearMap, HPow.hPow, OfNat.ofNat, Eq"]}}

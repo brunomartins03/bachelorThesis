@@ -1,1 +1,0 @@
-{"query": "orderOf_dvd_iff_pow_eq_one", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning orderOf_dvd_iff_pow_eq_one.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.GroupTheory.OrderOfElement", "name": "orderOf_dvd_iff_pow_eq_one", "type": " {G : Type u_1} [Monoid G] {x : G} {n : ℕ} : orderOf x ∣ n ↔ x ^ n = 1"}]}}

@@ -1,1 +1,0 @@
-{"query": "GaloisField Algebra", "n": 16, "response": {"error": "Application type mismatch: The argument\n  Algebra\nhas type\n  (R : Type ?u.2) → (A : Type ?u.1) → [CommSemiring R] → [Semiring A] → Type (max ?u.2 ?u.1)\nof sort\n  Type (max (?u.1 + 1) (?u.2 + 1))\nbut is expected to have type\n  ℕ\nof sort `Type` in the application\n  @GaloisField Algebra", "heartbeats": 73}}

@@ -1,1 +1,0 @@
-{"query": "Set.Infinite ?s -> Nonempty (?s × ?s ≃ ?s)", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning Set.Elem, Equiv, Nonempty, Prod, and Set.Infinite.\nOf these, 0 match your pattern(s).\n", "heartbeats": 138, "hits": []}}

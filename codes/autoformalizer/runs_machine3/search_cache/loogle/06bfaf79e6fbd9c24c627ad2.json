@@ -1,1 +1,0 @@
-{"query": "spectrum, Matrix, mulVec, sub, smul", "n": 16, "response": {"error": "unknown identifier 'mulVec'", "heartbeats": 1, "suggestions": ["spectrum, Matrix, \"mulVec\", sub, smul", "spectrum, Matrix, Matrix.mulVec, sub, smul"]}}

@@ -1,1 +1,0 @@
-{"query": "fixedField", "n": 16, "response": {"error": "unknown identifier 'fixedField'", "heartbeats": 0, "suggestions": ["\"fixedField\"", "IntermediateField.fixedField"]}}

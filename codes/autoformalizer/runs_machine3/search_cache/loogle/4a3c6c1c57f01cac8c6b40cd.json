@@ -1,1 +1,0 @@
-{"query": "mem_nhds_iff", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning mem_nhds_iff.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Topology.Neighborhoods", "name": "mem_nhds_iff", "type": " {X : Type u} [TopologicalSpace X] {x : X} {s : Set X} : s ∈ nhds x ↔ ∃ t ⊆ s, IsOpen t ∧ x ∈ t"}]}}

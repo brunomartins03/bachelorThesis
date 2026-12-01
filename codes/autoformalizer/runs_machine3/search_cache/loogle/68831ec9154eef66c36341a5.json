@@ -1,1 +1,0 @@
-{"query": "List.map_inj", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning List.map_inj.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.List.Lemmas", "name": "List.map_inj", "type": " {α✝ : Type u_1} {α✝¹ : Type u_2} {f g : α✝ → α✝¹} : List.map f = List.map g ↔ f = g"}]}}

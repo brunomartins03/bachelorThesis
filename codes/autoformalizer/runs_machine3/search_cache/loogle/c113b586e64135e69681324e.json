@@ -1,1 +1,0 @@
-{"query": "Nat.gcd_mul_right", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.gcd_mul_right.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Gcd", "name": "Nat.gcd_mul_right", "type": " (m n k : ℕ) : (m * n).gcd (k * n) = m.gcd k * n"}]}}

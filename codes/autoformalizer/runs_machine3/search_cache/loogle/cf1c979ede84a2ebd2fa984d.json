@@ -1,1 +1,0 @@
-{"query": "Nat.exists_coprime", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.exists_coprime.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Coprime", "name": "Nat.exists_coprime", "type": " (m n : ℕ) : ∃ m' n', m'.Coprime n' ∧ m = m' * m.gcd n ∧ n = n' * m.gcd n"}]}}

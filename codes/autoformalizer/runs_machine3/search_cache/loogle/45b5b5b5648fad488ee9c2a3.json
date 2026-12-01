@@ -1,1 +1,0 @@
-{"query": "|_ + _| ≤ |_| + |_|, Int", "n": 16, "response": {"count": 0, "header": "Found 8 declarations mentioning abs, Int, LE.le, and HAdd.hAdd.\nOf these, 0 match your pattern(s).\n", "heartbeats": 196, "hits": [], "suggestions": ["abs, Int, LE.le, HAdd.hAdd"]}}

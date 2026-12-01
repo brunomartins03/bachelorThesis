@@ -1,1 +1,0 @@
-{"query": "List.rotate, List.sum, cyclicPermutations", "n": 16, "response": {"error": "unknown identifier 'cyclicPermutations'", "heartbeats": 1, "suggestions": ["List.rotate, List.sum, \"cyclicPermutations\"", "List.rotate, List.sum, List.cyclicPermutations", "List.rotate, List.sum, List.IsRotated.cyclicPermutations", "List.rotate, List.sum, List.Nodup.cyclicPermutations"]}}

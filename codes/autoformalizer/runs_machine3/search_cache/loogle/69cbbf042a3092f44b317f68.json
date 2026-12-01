@@ -1,1 +1,0 @@
-{"query": "IsStarNormal, ‖_ ^ 2‖ = ‖_‖ ^ 2", "n": 16, "response": {"count": 0, "header": "Found one declaration mentioning Norm.norm, Real, IsStarNormal, HPow.hPow, OfNat.ofNat, and Eq.\nOf these, 0 match your pattern(s).\n", "heartbeats": 507, "hits": [], "suggestions": ["Norm.norm, Real, IsStarNormal, HPow.hPow, OfNat.ofNat, Eq"]}}

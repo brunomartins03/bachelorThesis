@@ -1,1 +1,0 @@
-{"query": "IsProper Scheme", "n": 16, "response": {"error": "Unknown identifier `IsProper`", "heartbeats": 2, "suggestions": ["IsCoatom.isProper Scheme", "Order.Ideal.IsProper Scheme", "AlgebraicGeometry.IsProper Scheme", "SSet.Subcomplex.Pairing.IsProper Scheme", "SSet.Subcomplex.PairingCore.IsProper Scheme", "ProbabilityTheory.Kernel.IsProper Scheme"]}}

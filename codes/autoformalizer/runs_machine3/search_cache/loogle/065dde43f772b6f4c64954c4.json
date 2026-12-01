@@ -1,1 +1,0 @@
-{"query": "Subgroup.index_eq_one", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Subgroup.index_eq_one.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.GroupTheory.Index", "name": "Subgroup.index_eq_one", "type": " {G : Type u_1} [Group G] {H : Subgroup G} : H.index = 1 ↔ H = ⊤"}]}}

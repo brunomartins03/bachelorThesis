@@ -1,1 +1,0 @@
-{"query": "Nat.Prime, pow_eq_prime", "n": 16, "response": {"error": "unknown identifier 'pow_eq_prime'", "heartbeats": 0, "suggestions": ["Nat.Prime, \"pow_eq_prime\""]}}

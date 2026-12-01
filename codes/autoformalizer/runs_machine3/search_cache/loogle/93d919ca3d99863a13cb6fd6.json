@@ -1,1 +1,0 @@
-{"query": "Nat.coprime_two_left", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.coprime_two_left.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.Nat.Prime.Basic", "name": "Nat.coprime_two_left", "type": " {n : ℕ} : Nat.Coprime 2 n ↔ Odd n"}]}}

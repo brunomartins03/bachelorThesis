@@ -1,1 +1,0 @@
-{"query": "sq_eq_one_iff", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning sq_eq_one_iff.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Ring.Commute", "name": "sq_eq_one_iff", "type": " {R : Type u} [Ring R] {a : R} [NoZeroDivisors R] : a ^ 2 = 1 ↔ a = 1 ∨ a = -1"}]}}

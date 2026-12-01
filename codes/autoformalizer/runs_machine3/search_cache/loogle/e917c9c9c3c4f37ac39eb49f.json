@@ -1,1 +1,0 @@
-{"query": "spectrum ℂ (Matrix.map Complex.ofReal) eigenvector", "n": 16, "response": {"error": "Function expected at\n  spectrum ℂ (Matrix.map ?m.9)\nbut this term has type\n  Set ℂ\n\nNote: Expected a function because this term is being applied to the argument\n  eigenvector", "heartbeats": 79}}

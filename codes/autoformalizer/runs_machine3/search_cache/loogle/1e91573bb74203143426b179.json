@@ -1,1 +1,0 @@
-{"query": "Classical.choose_eq", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Classical.choose_eq.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Basic.Logic.Basic", "name": "Classical.choose_eq", "type": " {α : Sort u_1} (a : α) : ⋯.choose = a"}]}}

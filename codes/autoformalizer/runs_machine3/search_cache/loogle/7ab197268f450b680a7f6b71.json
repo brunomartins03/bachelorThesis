@@ -1,1 +1,0 @@
-{"query": "Int.emod_eq_of_lt", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Int.emod_eq_of_lt.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Int.DivMod.Lemmas", "name": "Int.emod_eq_of_lt", "type": " {a b : ℤ} (H1 : 0 ≤ a) (H2 : a < b) : a % b = a"}]}}

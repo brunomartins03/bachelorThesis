@@ -1,1 +1,0 @@
-{"query": "Complex.norm_ofNat", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Complex.norm_ofNat.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Analysis.Complex.Norm", "name": "Complex.norm_ofNat", "type": " (n : ℕ) [n.AtLeastTwo] : ‖OfNat.ofNat n‖ = OfNat.ofNat n"}]}}

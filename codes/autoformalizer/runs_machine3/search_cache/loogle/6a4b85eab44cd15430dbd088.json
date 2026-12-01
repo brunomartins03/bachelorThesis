@@ -1,1 +1,0 @@
-{"query": "pow_two_sub_pow_two", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning pow_two_sub_pow_two.\n", "heartbeats": 0, "hits": [{"doc": "**Alias** of `sq_sub_sq`.", "module": "Mathlib.Algebra.Ring.Commute", "name": "pow_two_sub_pow_two", "type": " {R : Type u} [CommRing R] (a b : R) : a ^ 2 - b ^ 2 = (a + b) * (a - b)"}]}}

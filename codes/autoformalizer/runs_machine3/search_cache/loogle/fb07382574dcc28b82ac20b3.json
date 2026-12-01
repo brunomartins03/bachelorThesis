@@ -1,1 +1,0 @@
-{"query": "RelIso.coe_mul", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning RelIso.coe_mul.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.Group.End", "name": "RelIso.coe_mul", "type": " {α : Type u_1} {r : α → α → Prop} (e₁ e₂ : r ≃r r) : ⇑(e₁ * e₂) = ⇑e₁ ∘ ⇑e₂"}]}}

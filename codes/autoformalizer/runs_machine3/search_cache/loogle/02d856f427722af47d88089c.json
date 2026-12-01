@@ -1,1 +1,0 @@
-{"query": "cast_pow", "n": 16, "response": {"error": "unknown identifier 'cast_pow'", "heartbeats": 0, "suggestions": ["\"cast_pow\"", "Int.cast_pow", "Nat.cast_pow", "NNRat.cast_pow", "Rat.cast_pow", "ZMod.cast_pow"]}}

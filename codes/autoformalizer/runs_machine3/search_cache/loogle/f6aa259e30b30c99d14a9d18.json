@@ -1,1 +1,0 @@
-{"query": "Fact (Nat.Prime 5)", "n": 16, "response": {"count": 0, "header": "Found 412 declarations mentioning Nat.Prime, Fact, instOfNatNat, Nat, and OfNat.ofNat.\nOf these, 0 match your pattern(s).\n", "heartbeats": 854, "hits": [], "suggestions": ["Nat.Prime, Fact, instOfNatNat, Nat, OfNat.ofNat"]}}

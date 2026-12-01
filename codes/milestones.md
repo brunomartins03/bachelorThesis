@@ -4,15 +4,17 @@ Progress against `experiment_plan.md` (the Nov 24 → Dec 11 execution plan). Up
 every work session. Code lives in `autoformalizer/`. Branches: `exp/eN` per experiment (`exp/e4` has E0–E4
 merged in); `exp/fix` (off `exp/e4`) is the repository cleanup.
 
-Last updated: 2026-11-30 (repository cleanup on `exp/fix`: one runs archive, human-readable `results/`, `REPRODUCE.md`; before: E1 + E3 judged by the 32B and the bf16 8B, flags, E4 judged).
+Last updated: 2026-11-30 (the runs of the three machines merged into one `autoformalizer/runs/`,
+and every number in this file re-checked against it, see "Merged runs" at the end; before:
+repository cleanup on `exp/fix`, with one runs archive, human-readable `results/` and `REPRODUCE.md`).
 
 | Exp. | Status |
 |---|---|
-| E0 — setup & smoke test | **in progress**: smoke test done (20 judged rows); only the E2 decision is open |
-| E1 — MathAtlas statements | **in progress**: DeepSeek S1/S2a/S2b/S3b + Goedel bf16 S1/S2a/S3a done + Haiku-judged; judged by CriticLean-32B (INT8, 2026-11-29); next: analysis tables |
+| E0 — setup & smoke test | **done**: smoke test, 20 judged rows. AutoformBench `lake test` was never run; it is superseded by E2, which grades with the benchmark's own Comparator + nanoda |
+| E1 — MathAtlas statements | **runs done**: DeepSeek S1/S2a/S2b/S3b + Goedel bf16 S1/S2a/S3a, judged by Haiku, CriticLean-32B (INT8, headline) and CriticLean-8B (bf16, side result); flags done. Next: analysis tables |
 | E2 — AutoformBench proofs | **done** (5-task low-budget run): 3/5 accepted, $1.86 (branch `exp/e2`) |
-| E3 — UnB theses + arXiv case study | **in progress**: Stage A + B done; judged by Haiku, CriticLean-8B and CriticLean-32B (INT8, 2026-11-29: Correct 16/162); flags done; next: analysis tables |
-| E4 — ablations on E3 corpus | **in progress**: all generation done (statement ablations Haiku-judged, whole-proof 94/94); CriticLean-32B judged on the 2× A10 (2026-11-29: Correct full 5 / no_context 7 / no_bundle 7 of 79); next: analysis tables (branch `exp/e4`) |
+| E3 — UnB theses + arXiv case study | **runs done**: Stage A + B; judged by Haiku, CriticLean-32B (INT8: Correct 16/162) and CriticLean-8B (bf16: 41/162); flags and Mathlib-gap tag done. Next: analysis tables |
+| E4 — ablations on E3 corpus | **runs done**: statement ablations (Haiku + CriticLean-32B: Correct full 5 / no_context 7 / no_bundle 7 of 79), whole-proof 94/94. Next: analysis tables (branch `exp/e4`) |
 | E5–E6 | not started |
 
 ---
@@ -63,7 +65,14 @@ Last updated: 2026-11-30 (repository cleanup on `exp/fix`: one runs archive, hum
   Haiku judge $0.027 for 20 items. S2b sends ~10× more input tokens (136k vs 14k) but ~30% fewer
   output tokens. Full E1 on DeepSeek (120 × 5 conditions) ≈ $2.1.
 - Haiku vs the E0 DeepSeek back-translation verdicts: 10/12 agree; vs CriticLean 8/12; $0.014.
-- CriticLean not yet run on the pilot (needs the local vLLM swap).
+- CriticLean on the pilot: only the old FP8 8B was run (`E1_pilot/critic_8b.jsonl`, superseded,
+  see the A10 section). CriticLean ok S1 4/10, S2b 7/10; Correct 1/10, 4/10 (`e1_8b.jsonl`,
+  `summary_8b.json`).
+- `E1_pilot/gen_goedel_S1.jsonl` is a 5-entity Goedel S1 test with no success (3 partial,
+  2 failed). It was not judged and is not used.
+- Costs here and in the full-run table below are **billed** amounts (DeepSeek balance drops:
+  $4.87 → $4.80 → $0.70). E2–E4 report token-priced upper bounds instead. Priced that way, the
+  pilot would be $0.26 and the four full conditions $2.03 / $2.30 / $2.44 / $2.58 ($9.35).
 
 - **S3 (2026-11-26):** run only the S3 variant built on the better S2, chosen by compile rate +
   Haiku back-translation (not CriticLean, so all DeepSeek generation finishes before the rental).
@@ -72,12 +81,13 @@ Last updated: 2026-11-30 (repository cleanup on `exp/fix`: one runs archive, hum
 
 - **Rentals (2026-11-26):** rental #1 = Goedel bf16 (S1, S2a, S3a) + CriticLean-32B on all E1
   outputs, after all DeepSeek generation is done; runbook `autoformalizer/infra/rental.md`. E3
-  gets a second rental. The local 8B judge keeps running (`critic_8b.jsonl`; 32B results go to
+  gets a second rental. (Superseded: no rental ran, and all of it ran on the 2× A10, see below;
+  `infra/rental*` were removed on `exp/fix`.) The local 8B judge keeps running (`critic_8b.jsonl`; 32B results go to
   `critic_32b.jsonl`) — 8B-vs-32B agreement is a side result.
 
-**Full run, S1/S2a/S2b (DeepSeek, 120 each; Haiku only — CriticLean pending)**
+**Full run, S1/S2a/S2b/S3b (DeepSeek, 120 each; Haiku only, CriticLean in the next table)**
 
-| Cond. | Compiles | Compiles@1 | Compiles ∧ Haiku-ok | DeepSeek cost |
+| Cond. | Compiles | Compiles@1 | Compiles ∧ Haiku-ok | DeepSeek cost (billed) |
 |---|---|---|---|---|
 | S1 | 117 | 56 | 48 | ~$1.1 |
 | S2a | 116 | 70 | 45 | ~$1.1 |
@@ -86,7 +96,8 @@ Last updated: 2026-11-30 (repository cleanup on `exp/fix`: one runs archive, hum
 
 Depth ≥ 1 only (70 entities), compiles ∧ Haiku-ok: S1 26, S2a 24, S2b 24, S3b 22 — on Haiku
 alone the dependency bundle does not help (H2 not supported so far; CriticLean pending).
-All DeepSeek E1 generation done 2026-11-26. DeepSeek balance $0.70; Haiku total $0.67.
+All DeepSeek E1 generation done 2026-11-26. DeepSeek balance $0.70; Haiku total $0.67 (DeepSeek
+outputs; with the later Goedel outputs E1's Haiku total is $0.70, `summary_32b.json`).
 
 S2a vs S2b on Haiku: tie (45/45; paired 13 vs 13 wins) → tie-break compile rate → **S3b**
 (done 2026-11-26).
@@ -113,6 +124,15 @@ S2a vs S2b on Haiku: tie (45/45; paired 13 vs 13 wins) → tie-break compile rat
 - κ over the 503: 32B vs Haiku **0.37**. On the 406 also judged by the 8B: 32B vs 8B 271
   agree, κ 0.33; 8B vs Haiku 0.29 (8B caveat in the A10 section).
 - Wall time 7.5 h (00:30–07:58), ~66 outputs/h at 8 workers.
+- **Fixed, Goedel `compiles_at_1`** (2026-11-30): `e1.py report` used to take `compiles_at_1`
+  from Lean's raw flag on the first attempt, which also passes a `sorry` where the unit forbids
+  one (e.g. a definition entity answered with a `theorem ... := by sorry`; status `partial`).
+  Goedel's compiles@1 then read 14 / 22 / 21 (S1 / S2a / S3a), above its final `compiles`
+  (12 / 10 / 11). It now means "accepted on the first attempt" (status `success` with one
+  attempt), like `compiles`: Goedel **8 / 8 / 8**; DeepSeek unchanged (56 / 70 / 77 / 75).
+  `results/E1/summary_*.json`, `e1_*.csv` and `runs/E1/e1_*.jsonl`, `summary_*.json` were
+  regenerated; the copies inside `runs_final.tar.gz` still hold the old value, and
+  `export_results.sh` overwrites them.
 
 **Mechanical flags, E1** (plan §4.3; `e1.py flags` → `runs/E1/flags.jsonl`, 2026-11-29; module
 `autoformalizer/flags.py`). Checked: the 256 compiling outputs of theorem entities (definitions
@@ -140,9 +160,11 @@ under Lean's default `maxHeartbeats` instead of the plan's 20 s wall clock.
   Nov 2026), Mathlib-friendly topics: 2611.14162 (NT, permutation binomials over finite fields,
   30 entities), 2611.13357 (algebra, commutators in free skew fields, 16), 2611.12688 (real
   analysis, second-order q-difference equations, 4; close to Aryel's time scales). Scraper output
-  moved from `arxiv_scraper/data/` to `autoformalizer/data/corpus/arxiv/<area>/` (not in git).
+  moved from `arxiv_scraper/data/` to `autoformalizer/data/corpus/arxiv/<area>/` (sources and
+  paper lists in git since 2026-11-30, commit `281d40c`; PDFs git-ignored).
   The old `data/corpus/arx2611.*` folders (byte-identical duplicates of PDFs there) were deleted.
-- Mathpix LaTeX in `data/corpus/<doc_id>/latex.tex` (not in git; PDFs git-ignored).
+- Mathpix LaTeX in `data/corpus/<doc_id>/latex.tex` (in git since 2026-11-30, commit `281d40c`;
+  PDFs git-ignored).
 - **Stage A** (`experiments/e3.py stageA`): `latex.parse_mathpix` splits on printed headers
   ("Theorem 1.2.4 (...)."), `Proof.` ... square; intro restatements ("Theorem A:", 0.0.x) skipped,
   lettered body theorems (Bruno's A–F) kept. Dependency bundle = thesis §5.2.2.2 full-context
@@ -168,7 +190,11 @@ under Lean's default `maxHeartbeats` instead of the plan's 20 s wall clock.
 **Stage B — statements** (`e3.py statements`, E1's S3b setup + context file of earlier accepted
 units): 162/162 compile (132 at attempt 1), $2.44 (uncached upper bound).
 
-| Document | n | CriticLean-8B ok | Haiku back-transl. ok | Both (Correct) |
+Judged here by the **old FP8 8B** (`critic_8b_statements.jsonl`, superseded, see the A10
+section). The headline is CriticLean-32B: 24 ok, Correct 16/162 (table further down). The bf16
+8B gives 63 ok and Correct 41/162.
+
+| Document | n | CriticLean-8B (FP8) ok | Haiku back-transl. ok | Both (Correct) |
 |---|---|---|---|---|
 | Aryel | 80 | 34 | 37 | 25 |
 | Bruno | 32 | 10 | 20 | 9 |
@@ -195,9 +221,11 @@ with `#print axioms` (`autoformalizer/skeleton.py`); `e3.py reassemble` redoes a
   `runs/E3/proofs_finish.jsonl`): 22 goals tried, $2.33. With it: **3 Full Success** (+ Aryel
   thm_1_2_4, thm_1_3_3), **8 Dependency-Compromised** (+ Aryel thm_2_2_8), 82 PS, 1 ST. Report the
   main run as the headline and the finish pass as a budget-sensitivity result.
-- Skeletons compile 89/90. Goals: 359 total; 190 attempted, 102 proved (54%); **153 never attempted
+- Skeletons compile 93/94. Goals: 375 total; 195 attempted, 102 proved (52%); **164 never attempted
   because of the $0.12 per-entity cap** (the main limiter); 16 not extractable (`extract_goal` hit
   the heartbeat limit); 2 entities have every goal proved but the glue fails under `let`s.
+  (Corrected 2026-11-30. The earlier 89/90, 359 / 190 / 153 left out the last 4 entities: 4
+  skeletons compiled, 5 goals attempted, 11 skipped by the cap.)
 - Bugs found and fixed mid-run (rows kept in `runs/E3/bug_*.jsonl`): statements ending in
   `end <namespace>` were unparsed; goal answers re-opening/closing namespaces and a dangling
   docstring broke assembly (fixed by namespace stripping + `Goal_k` isolation, reassembled).
@@ -211,7 +239,8 @@ with `#print axioms` (`autoformalizer/skeleton.py`); `e3.py reassemble` redoes a
   skew is a finding — research documents mostly need theory Mathlib lacks — but the tag barely
   stratifies. 3 LeanSearch request errors (answered without hits).
 - **CriticLean-32B (user, 2026-11-28): run by the user on another machine**, for E1, E3 and E4 (E4: `e4.py judge critic critic_32b`, inputs in `runs_2026-11-29_e4.tar.gz`, copy back `runs/E4/critic_32b_statements.jsonl`)
-  (no rental from here). On that machine: restore `runs/` from the committed snapshots, serve
+  (no rental from here). **Done 2026-11-29** on the 2× A10. The outputs are in `runs/`; the
+  snapshots and `infra/rental.md` named below were removed on `exp/fix` and remain in git history. On that machine: restore `runs/` from the committed snapshots, serve
   `m-a-p/CriticLeanGPT-Qwen3-32B-RL` with vLLM as `criticlean` on `localhost:8000` (as in
   `infra/rental.md`), then `cd autoformalizer/experiments && uv run python e3.py judge critic
   critic_32b` (E3, writes `runs/E3/critic_32b_statements.jsonl`; the E3 inputs are in the snapshot
@@ -315,8 +344,9 @@ side result; the 32B stays the headline judge.
 | arx2611.12688 | 4 | 1 | 0 | 0 | 0 | 0/4 | 0 |
 | **Total** | 162 | **24** | 18 | 75 | **16 (10%)** | 16/144 | **6** |
 
-- With the 8B judge the same table gives 60 ok / 42 Correct (26%) / 17 chain-correct: the 32B
-  is far stricter. κ: 32B vs Haiku 0.13 (8B vs Haiku 0.36); 32B vs 8B 108/162, κ 0.18.
+- With the old FP8 8B judge the same table gives 60 ok / 42 Correct (26%) / 17 chain-correct
+  (bf16 8B: 63 / 41 / 17): the 32B is far stricter. κ: 32B vs Haiku 0.13 (FP8 8B vs Haiku 0.36,
+  bf16 8B 0.30); 32B vs FP8 8B 108/162, κ 0.18 (vs bf16 8B 111/162, κ 0.25).
 - **Faithful Full Success = 0** (main run: 1 Full Success; with the finish pass: 3). None of the
   proved theorems has a statement both judges accept.
 - By-name judging (option a) is not the main cause: the 32B accepts 15/114 statements with
@@ -377,7 +407,7 @@ tactic is recorded, so the plan-only count stays available).
 
 - H4 supported on Haiku: without the context file the model re-defines the earlier notions inline
   (e.g. its own `Word`, `IsTreeAut` for Bruno thm_A); back-translation ok halves. H2 again not
-  supported (no_bundle ≥ full). CriticLean-32B pending.
+  supported (no_bundle ≥ full). CriticLean-32B: see the table below.
 - **Whole-proof** (94/94). Logged $22.66, ≈ $0.24/entity (my $0.02–0.05 estimate was wrong:
   one `lean_proof` unit reasons far longer than a skeleton). The first pass stopped at 86 on a
   DeepSeek 402 (Insufficient Balance; that row kept in `runs/E4/budget_stop_wholeproof.jsonl`);
@@ -392,7 +422,8 @@ tactic is recorded, so the plan-only count stays available).
   Proved@N: 11 / 17 / 20 / 22 at N = 1 / 2 / 4 / 8. Finding: at this budget, the have-skeleton
   is not better than one whole-proof unit, except on Aryel (cited time-scale background).
 - E4 runs snapshot: `autoformalizer/results/runs_2026-11-29_e4.tar.gz` (complete; replaces the
-  2026-11-28 one; extract after the others; needed for the 32B judge).
+  2026-11-28 one; extract after the others; needed for the 32B judge). Superseded on `exp/fix` by
+  `results/runs_final.tar.gz`; the files are now in `runs/E4/`.
 
 **E4 statements with CriticLean-32B** (INT8 on the 2× A10, 2026-11-29 13:29–15:42, 158/158
 judged, `runs/E4/critic_32b_statements.jsonl`; `e4.py report critic_32b`). Full = E3's rows on
@@ -444,14 +475,15 @@ uncached ($0.30 / $1.20 per 1M in / out, exact fit to the leaderboard CSV), so a
   check too lenient on a missing `universe u v`): `autoImplicit = false`, and ChallengeDeps'
   `universe` lines leaking into the attempt. Buggy rows kept in `runs/E2/bug_*.jsonl`. Task 1 was
   rerun after the second fix; task 5 was not (a more lenient check cannot cause a failure).
-- DeepSeek spend for E2: ~$1.9 (+ ~$0.03 on the buggy rows). ≥ $18 left; $10 stays reserved for E3.
+- DeepSeek spend for E2: ~$1.9 (+ ~$0.03 on the buggy rows; $0.014 of that is logged, and the
+  autoImplicit bug row has no cost). ≥ $18 left; $10 stays reserved for E3.
 
 ## E0 — what exists
 
 | Item | State |
 |---|---|
 | Lean + Mathlib, REPL compiles `import Mathlib` | done |
-| AutoformBench clone (`data/benchmarks/autoformbench` @ `af1aa38`) | cloned; `lake test` **not run** (see open 2) |
+| AutoformBench clone (`data/benchmarks/autoformbench` @ `af1aa38`) | cloned; `lake test` **not run**, superseded by E2's grader (Comparator + nanoda, `scripts/build_grader.sh`). The smoke workspace is `runs/E0/autoformbench_smoke/`; its `.lake/packages` symlink pointed into one machine and was dropped in the merge |
 | MathAtlas (`data/benchmarks/mathatlas`, HF rev `52bfda12`) | downloaded: test 35,566 + hard 698 entities |
 | Goedel-Formalizer-V2-8B FP8 on vLLM 0.11 | serves (`~/models/goedel-formalizer-v2-8b-fp8`) |
 | CriticLeanGPT-Qwen3-8B-RL FP8 on vLLM | serves (`~/models/criticlean-qwen3-8b-fp8`, from HF rev `2f9e8aa0`, quantized with `experiments/quantize_fp8.py`) |
@@ -504,25 +536,62 @@ User-approved plan; small commits on `exp/fix`.
 - Left out of `runs_final.tar.gz`: the 11-19 E0 files (`step1/2.jsonl`, `summary.json`),
   `runs/baseline-haiku` (= `benchmarks/results/claude-code-haiku`), `runs/cli-thesis`,
   `runs/E3/flags_v1.jsonl`, a dangling `.lake` symlink.
-- Still missing from the repository (user adds them by hand): the E3 source documents
-  (`data/corpus/`) and AutoformBench (`data/benchmarks/autoformbench`); `results/E2/report.txt`
-  appears once AutoformBench is there.
+- The E3 source documents were added on 2026-11-30 (commit `281d40c`: UnB `latex.tex` + images,
+  arXiv sources and paper lists; PDFs stay git-ignored). Still missing from the repository:
+  AutoformBench (`data/benchmarks/autoformbench`); `results/E2/report.txt` appears once it is there.
+
+## Merged runs from three machines (2026-11-30)
+
+The user committed each machine's `runs/` as `autoformalizer/runs_machine{1,2,3}/` (commits
+`95a774a`, `281d40c`, `cdb2882`). They were merged into one `autoformalizer/runs/` (3,379 files)
+after a per-file MD5 comparison:
+
+| Folder | What it holds |
+|---|---|
+| `runs_machine1` | early state: E0, E1 pilot, the four DeepSeek E1 conditions with the FP8 8B judge and Haiku on 470 outputs; vLLM logs; 1,517 search-cache files. No Goedel, 32B, E2–E4 |
+| `runs_machine2` | state after the 32B judge (2026-11-29), before the `exp/fix` renames (`E1/e1.jsonl`, `summary.json`, `E1_pilot/e1.jsonl`, `summary.json`) and without the flags; 3,267 cache files |
+| `runs_machine3` | final state = `runs_final.tar.gz` without the logs (git ignores `*.log`), plus the files the archive left out on purpose |
+
+- **No conflicting results.** Every file that exists on more than one machine is byte-identical
+  under its final name. The one exception is machine 1's `E1/backtrans.jsonl` (470 rows), an
+  exact prefix of the 503-row file (the Goedel rows were appended later); the 503-row file is
+  kept. Machine 1's search cache is a strict subset of machines 2/3's (identical).
+- `runs/` = `results/runs_final.tar.gz` (it contains machine 3 byte for byte, plus 27 logs from the
+  runs that exist on no machine folder, e.g. `E3/proofs.log`, `E1/logs/goedel_gen_*.log`) + the
+  extras the archive left out: `E0/step1.jsonl`, `step2.jsonl`, `summary.json` (11-19, old plan,
+  Lean v4.24), `baseline-haiku/`, `cli-thesis/`, `E3/flags_v1.jsonl` (superseded). The dangling
+  `.lake/packages` symlink is not copied.
+- Checks: all 54 JSONL files parse, with no duplicate (entity, model, condition) rows.
+  `scripts/export_results.sh` on the merged `runs/` rebuilds `results/` byte-identically
+  (`git status results/` clean). Every count, rate, κ and logged cost in this file that can be
+  derived from `runs/` was recomputed from it; the corrections are marked "2026-11-30" above.
+  Not re-checkable from `runs/` (kept as recorded): wall times and throughput (the logs carry no
+  timestamps), DeepSeek balances, the fidelity test, the E0-era Haiku-vs-DeepSeek agreement.
+- The three machine folders were then deleted and `runs/` committed (2026-11-30); they stay in
+  git history at `cdb2882`. `*.log` is still git-ignored, so the 27 archive-only logs and the
+  other run logs are in git only inside `runs_final.tar.gz`.
 
 ## Next steps
 
 1. ~~Rental #1~~ — done on the 2× A10 (2026-11-29): Goedel S1/S2a/S3a, CriticLean-32B on E1 + E3.
-   Next: E1 analysis tables; refresh the runs snapshot tarball.
+   Next: E1 analysis tables. (~~Refresh the runs snapshot tarball~~: `runs_final.tar.gz`, 2026-11-30.)
 2. ~~E3/E1 mechanical flags + dep_ref_rate~~ — done 2026-11-29. Next: results tables R1, R3,
    R4, R7, R8 from the run files (no API needed). DeepSeek ≈ $8.7 left after the gap tag,
    kept for E4.
 3. ~~Local 8B CriticLean~~ — superseded 2026-11-29: E1 + E3 re-judged by the bf16 8B (`critic_8b_bf16`).
-4. Still open: E2 decision (user); commit E0 + open PR to `develop`.
+4. Still open: PR(s) to `develop` (E2 scope was decided 2026-11-26).
+5. ~~Delete `runs_machine1/2/3`, commit `runs/`~~ — done 2026-11-30 (see "Merged runs").
+6. Not done from the plan: E5 (benchmark → document drop table), ProofNet reference, advisor
+   spot check (plan §4.4), the analysis tables and figures R1–R9, the `results-v1` tag.
 
 ## Moving machines / restoring results
 
-`runs/` is git-ignored. Since 2026-11-30 one archive holds all of it:
-`cd autoformalizer && tar -xzf results/runs_final.tar.gz` (recreates `runs/`); then
-`bash scripts/export_results.sh` rebuilds `results/E0..E4/` byte-identically (`REPRODUCE.md`).
+`runs/` was git-ignored until 2026-11-30 (commit `95a774a` comments the rule out); it is now
+committed. The
+repository's root `.gitignore` still ignores `*.log`, so the run logs exist in git only inside
+`results/runs_final.tar.gz`. That archive holds all of `runs/` except the extras listed in
+"Merged runs": `cd autoformalizer && tar -xzf results/runs_final.tar.gz` (recreates `runs/`);
+then `bash scripts/export_results.sh` rebuilds `results/E0..E4/` byte-identically (`REPRODUCE.md`).
 The seven older, overlapping `runs_2026-11-2*.tar.gz` snapshots were removed on `exp/fix` (they
 remain in git history). After changing `runs/`, refresh `runs_final.tar.gz` and re-run the export.
 Keys (`deepseek_key`, `anthropic_key`) and `vast/` are not in git — copy them by hand.

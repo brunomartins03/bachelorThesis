@@ -1,1 +1,0 @@
-{"query": "GaloisField, Function.Bijective, (_ ^ _ * (_ ^ _ + _))", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning HMul.hMul, GaloisField, HPow.hPow, HAdd.hAdd, and Function.Bijective.\nOf these, 0 match your pattern(s).\n", "heartbeats": 106, "hits": []}}

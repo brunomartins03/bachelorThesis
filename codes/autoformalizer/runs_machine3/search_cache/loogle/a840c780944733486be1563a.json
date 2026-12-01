@@ -1,1 +1,0 @@
-{"query": "GaloisField orderOf", "n": 16, "response": {"error": "Application type mismatch: The argument\n  orderOf\nhas type\n  ?m.1 → ℕ\nbut is expected to have type\n  ℕ\nin the application\n  @GaloisField orderOf", "heartbeats": 68}}

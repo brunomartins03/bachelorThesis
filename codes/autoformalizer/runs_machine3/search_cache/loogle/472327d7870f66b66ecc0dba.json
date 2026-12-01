@@ -1,1 +1,0 @@
-{"query": "abs_sub_le_iff", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning abs_sub_le_iff.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.Group.Abs", "name": "abs_sub_le_iff", "type": " {G : Type u_1} [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G] {a b c : G} : |a - b| ≤ c ↔ a - b ≤ c ∧ b - a ≤ c"}]}}

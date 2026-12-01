@@ -1,1 +1,0 @@
-{"query": "Nat.add_sub_cancel", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.add_sub_cancel.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Basic", "name": "Nat.add_sub_cancel", "type": " (n m : ℕ) : n + m - m = n"}]}}

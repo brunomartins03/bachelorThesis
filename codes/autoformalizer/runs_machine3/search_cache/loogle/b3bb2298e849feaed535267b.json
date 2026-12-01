@@ -1,1 +1,0 @@
-{"query": "PNat.pos", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning PNat.pos.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.PNat.Defs", "name": "PNat.pos", "type": " (n : ℕ+) : 0 < ↑n"}]}}

@@ -1,1 +1,0 @@
-{"query": "BinomialRing Field", "n": 16, "response": {"error": "Application type mismatch: The argument\n  Field\nhas type\n  Type ?u.1 → Type ?u.1\nbut is expected to have type\n  Type ?u.1\nin the application\n  @BinomialRing Field", "heartbeats": 59}}

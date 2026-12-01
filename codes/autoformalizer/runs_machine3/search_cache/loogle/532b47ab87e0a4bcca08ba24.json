@@ -1,1 +1,0 @@
-{"query": "⁅(⊤ : Subgroup _), (⊤ : Subgroup _)⁆ ⊓ MonoidHom.range", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning Bracket.bracket, Subgroup, Subgroup.instMin, Subgroup.instTop, Top.top, and Min.min.\nOf these, 0 match your pattern(s).\n", "heartbeats": 101, "hits": []}}

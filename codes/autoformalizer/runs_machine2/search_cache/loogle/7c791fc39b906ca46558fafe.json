@@ -1,1 +1,0 @@
-{"query": "TendstoLocallyUniformlyOn _ _ _ _ -> InnerProductSpace.HarmonicOnNhd", "n": 16, "response": {"error": "type expected, got\n  (InnerProductSpace.HarmonicOnNhd : (?m.10 → ?m.14) → Set ?m.10 → Prop)", "heartbeats": 35}}
