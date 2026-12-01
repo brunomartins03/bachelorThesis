@@ -8,24 +8,33 @@ Two levels:
    ```bash
    cd codes/autoformalizer
    uv sync --extra anthropic
-   tar -xzf results/runs_final.tar.gz          # recreates runs/ (skip if runs/ is already there)
-   bash scripts/export_results.sh              # rewrites results/E0..E4/
-   git status results/                         # no changes = reproduced
+   bash scripts/export_results.sh              # rewrites experiments/E0..E4/results/
+   git status experiments/                     # no changes = reproduced
    ```
 
-   `runs/` merges the runs of the three machines used (2026-11-30, `../milestones.md`,
-   "Merged runs"). It holds everything in the archive plus a few files the archive leaves out
-   (old E0 files, `baseline-haiku/`, `cli-thesis/`, `E3/flags_v1.jsonl`). The export gives the
-   same output from either.
+   Each experiment is self-contained in `experiments/E<n>/`: its script, `runs/` (the raw run
+   files, with every attempt, raw judge answer and token count; in git except `*.log`) and
+   `results/` (reports, CSVs and per-entity Markdown pages, all generated). The runs merge the
+   three machines used (2026-11-30, `../milestones.md`, "Merged runs"). Shared across
+   experiments: `runs/search_cache/` (LeanSearch / Loogle answers) and `runs/vllm/`.
+
+   `results/runs_final.tar.gz` is the archive of the merged runs, logs included, in the layout
+   before 2026-11-30: `runs/E<n>/` is now `experiments/E<n>/runs/` and `runs/E1_pilot/` is
+   `experiments/E1/runs_pilot/`. It is a backup and need not be extracted. Mapped that way, its
+   files equal the ones in git except four E1 report outputs (`e1_*.jsonl`, `summary_*.json`)
+   that predate the Goedel compiles@1 fix and that the export recomputes; git also holds a few
+   files the archive leaves out (old E0 files, `baseline-haiku/`, `cli-thesis/`,
+   `E3/flags_v1.jsonl`).
 
 2. **Re-run the pipeline** with the commands below. Expect close but not identical numbers:
    DeepSeek and Claude Haiku are not deterministic at T = 0.6, vLLM with `--seed 0` still
    varies with batching, and LeanSearch / Loogle are live services. Their answers are cached in
-   `runs/search_cache/`, so a re-run from the restored `runs/` reuses the same search hits.
+   `runs/search_cache/`, so a re-run reuses the same search hits.
    Every phase skips rows already in its output file, so **delete (or move) the output file
    first** to re-run a phase from scratch.
 
-Where the numbers are explained: `results/README.md`; the full log of decisions and findings:
+Where the numbers are explained: `results/README.md` and each experiment's
+`results/` pages; the full log of decisions and findings:
 `../milestones.md`; the plan: `../experiment_plan.md`.
 
 ## Environment
@@ -87,10 +96,13 @@ max_model_len = 16384.
 
 ## Commands per experiment
 
-Run from `codes/autoformalizer/experiments/` with `uv run python ...`. `--workers N` only
-changes speed. Costs are the logged ones (all input priced uncached, an upper bound).
+Run each experiment from its folder, `codes/autoformalizer/experiments/E<n>/`, with
+`uv run python ...`. `--workers N` only changes speed. Costs are the logged ones (all input priced uncached, an upper bound).
 
 ### E0 — smoke test (2026-11-26)
+
+E0 is self-contained in `experiments/E0/` (`e0_smoke.py`, `runs/`, `results/`); run these from
+there. E1–E4 import `e0_smoke.py`'s helpers (`append`, `read_jsonl`, `spec`) as `E0.e0_smoke`.
 
 ```bash
 python e0_smoke.py sample                 # data/e0/smoke_ids.txt (in git)

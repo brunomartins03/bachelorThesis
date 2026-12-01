@@ -50,9 +50,9 @@ from typing import Any
 
 import pyarrow.parquet as pq
 
-# e0_smoke lives one level up, in experiments/
+# E0/ (shared helpers in e0_smoke) lives one level up, in experiments/
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from e0_smoke import append, read_jsonl, spec  # noqa: E402
+from E0.e0_smoke import append, read_jsonl, spec  # noqa: E402
 
 from autoformalizer.flags import VACUOUS_TACTICS, trivial_tactic, vacuous_tactic
 from autoformalizer.graph import build_unit_graph, run_unit

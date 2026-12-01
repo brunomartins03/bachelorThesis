@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
-# export_results.sh -- rebuild the human-readable results/E*/ from runs/ (no API, no GPU, no Lean).
+# export_results.sh -- rebuild every experiments/E*/results/ from experiments/E*/runs/ (no API,
+# no GPU, no Lean).
 # Report outputs are the experiment scripts' own report phases; tables are scripts/export_csv.py.
-# Run from codes/autoformalizer after restoring runs/ (see REPRODUCE.md). Deterministic: running it
-# twice on the same runs/ gives identical files.
+# Run from anywhere (it changes to codes/autoformalizer). Deterministic: running it twice on the
+# same runs gives identical files.
 #
 # E2's report needs the AutoformBench subset in data/benchmarks/autoformbench (in git); without it
 # E2 gets the CSV and pages without the task files.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-R=$PWD/results
 UV=${UV:-uv}
-csv() { "$UV" run python scripts/export_csv.py "runs/$1" "$R/$2"; }
-mkdir -p "$R"/E0
 
-# E0 smoke test (report phase queries the DeepSeek balance, so its outputs are copied instead)
-cp runs/E0/smoke_summary.json "$R/E0/"
-csv E0/smoke.jsonl E0/smoke.csv
+# E0 smoke test (self-contained in experiments/E0/: runs/ in, results/ out). Its report phase
+# queries the DeepSeek balance, so its outputs are copied instead of recomputed.
+E0=experiments/E0
+mkdir -p "$E0/results"
+cp "$E0/runs/smoke_summary.json" "$E0/results/"
+"$UV" run python scripts/export_csv.py "$E0/runs/smoke.jsonl" "$E0/results/smoke.csv"
 
 # E1 MathAtlas statements (self-contained in experiments/E1/: runs/ in, results/ out)
 E1=experiments/E1
@@ -70,4 +71,4 @@ e4csv backtrans_statements.jsonl backtrans_statements.csv
 e4csv critic_32b_statements.jsonl critic_32b_statements.csv
 e4csv proofs_wholeproof_deepseek.jsonl proofs_wholeproof.csv
 "$UV" run python "$E4/to_markdown.py" >/dev/null  # per-entity pages (results/entities/)
-echo "results/ rebuilt"
+echo "experiments/E0..E4/results/ rebuilt"

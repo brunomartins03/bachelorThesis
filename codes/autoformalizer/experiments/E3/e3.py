@@ -80,9 +80,9 @@ from typing import Any, NamedTuple
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-# e0_smoke and E1/ live one level up, in experiments/
+# E0/ and E1/ live one level up, in experiments/
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from e0_smoke import append, read_jsonl, spec  # noqa: E402
+from E0.e0_smoke import append, read_jsonl, spec  # noqa: E402
 from E1.e1 import CACHE, MAX_DEP_CHARS, N_ATTEMPTS, TOP_K, LockedServer, haiku  # noqa: E402
 
 from autoformalizer.flags import (

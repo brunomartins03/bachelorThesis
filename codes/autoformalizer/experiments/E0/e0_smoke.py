@@ -3,14 +3,18 @@
 The GPU holds one model at a time, so the test runs in phases:
 
   sample                          -> data/e0/smoke_ids.txt (5 definitions + 5 theorems, seed 0)
-  generate goedel|deepseek        -> runs/E0/gen_<model>.jsonl   (S1: compile-repair loop, N = 8)
+  generate goedel|deepseek        -> runs/gen_<model>.jsonl   (S1: compile-repair loop, N = 8)
                                      Goedel gets its model-card prompt (style "goedel")
-  critic                          -> runs/E0/critic.jsonl        (CriticLeanGPT on local vLLM)
-  backtrans                       -> runs/E0/backtrans.jsonl     (DeepSeek, two calls per item)
-  report                          -> runs/E0/smoke.jsonl + smoke_summary.json
+  critic                          -> runs/critic.jsonl        (CriticLeanGPT on local vLLM)
+  backtrans                       -> runs/backtrans.jsonl     (DeepSeek, two calls per item)
+  report                          -> runs/smoke.jsonl + smoke_summary.json
 
 Only outputs that compile are judged (Correct = Compiles AND Faithful, plan §4.1). Every phase
 skips rows it has already written, so it can be re-run after an interruption.
+
+Run from experiments/E0/. Paths: ``runs/`` is experiments/E0/runs; ``data/`` is
+codes/autoformalizer/data. E1-E4 import this module's helpers (``append``, ``read_jsonl``,
+``spec``) as ``E0.e0_smoke``.
 """
 
 from __future__ import annotations
@@ -32,10 +36,11 @@ from autoformalizer.lean import CheckResult, LeanServer
 from autoformalizer.llm import LLMSpec, make_llm
 from autoformalizer.prompts import Task
 
-ROOT = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent  # experiments/E0
+ROOT = HERE.parents[1]  # codes/autoformalizer
 MATHATLAS = ROOT / "data/benchmarks/mathatlas/data/test-00000-of-00001.parquet"
 IDS = ROOT / "data/e0/smoke_ids.txt"
-OUT = ROOT / "runs/E0"
+OUT = HERE / "runs"
 KEY = ROOT.parent / "deepseek_key"
 
 N_ATTEMPTS = 8  # plan §2.3

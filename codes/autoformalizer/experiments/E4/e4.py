@@ -32,9 +32,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-# e0_smoke, E1/ and E3/ live one level up, in experiments/
+# E0/, E1/ and E3/ live one level up, in experiments/
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from e0_smoke import append, read_jsonl, spec  # noqa: E402
+from E0.e0_smoke import append, read_jsonl, spec  # noqa: E402
 from E1.e1 import CACHE, N_ATTEMPTS, TOP_K, LockedServer, haiku  # noqa: E402
 from E3.e3 import (  # noqa: E402
     ENTITIES,
