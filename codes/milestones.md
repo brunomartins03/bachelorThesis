@@ -52,9 +52,9 @@ repository cleanup on `exp/fix`, with one runs archive, human-readable `results/
   (`LeanChecker.existing`). `graph.py`: tool loop when `search=` is given (8 searches/unit,
   earlier results carried into repair prompts). `prompts.py`: premise + dependency blocks.
 - `experiments/e1.py`: `sample | generate MODEL COND [--n N] | critic | backtrans | report`;
-  `--n` = N evenly spaced ids into `runs/E1_pilot/`.
+  `--n` = N evenly spaced ids into `runs/E1_pilot/` (since 2026-11-30: `experiments/E1/runs_pilot/`).
 
-**Pilot (10 entities, DeepSeek, 2026-11-26, `runs/E1_pilot/`)**
+**Pilot (10 entities, DeepSeek, 2026-11-26, `experiments/E1/runs_pilot/`)**
 
 | Cond. | Compiles@1 | Compiles | Back-transl. ok (Haiku) | Searched | Mean searches | Hits dropped (version skew) |
 |---|---|---|---|---|---|---|
@@ -65,10 +65,10 @@ repository cleanup on `exp/fix`, with one runs archive, human-readable `results/
   Haiku judge $0.027 for 20 items. S2b sends ~10× more input tokens (136k vs 14k) but ~30% fewer
   output tokens. Full E1 on DeepSeek (120 × 5 conditions) ≈ $2.1.
 - Haiku vs the E0 DeepSeek back-translation verdicts: 10/12 agree; vs CriticLean 8/12; $0.014.
-- CriticLean on the pilot: only the old FP8 8B was run (`E1_pilot/critic_8b.jsonl`, superseded,
+- CriticLean on the pilot: only the old FP8 8B was run (`runs_pilot/critic_8b.jsonl`, superseded,
   see the A10 section). CriticLean ok S1 4/10, S2b 7/10; Correct 1/10, 4/10 (`e1_8b.jsonl`,
   `summary_8b.json`).
-- `E1_pilot/gen_goedel_S1.jsonl` is a 5-entity Goedel S1 test with no success (3 partial,
+- `runs_pilot/gen_goedel_S1.jsonl` is a 5-entity Goedel S1 test with no success (3 partial,
   2 failed). It was not judged and is not used.
 - Costs here and in the full-run table below are **billed** amounts (DeepSeek balance drops:
   $4.87 → $4.80 → $0.70). E2–E4 report token-priced upper bounds instead. Priced that way, the

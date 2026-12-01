@@ -12,20 +12,23 @@ R=$PWD/results
 UV=${UV:-uv}
 csv() { "$UV" run python scripts/export_csv.py "runs/$1" "$R/$2"; }
 report() { out=$1; shift; (cd experiments && "$UV" run python "$@") > "$R/$out"; }
-mkdir -p "$R"/E0 "$R"/E1 "$R"/E2 "$R"/E3 "$R"/E4
+mkdir -p "$R"/E0 "$R"/E2 "$R"/E3 "$R"/E4
 
 # E0 smoke test (report phase queries the DeepSeek balance, so its outputs are copied instead)
 cp runs/E0/smoke_summary.json "$R/E0/"
 csv E0/smoke.jsonl E0/smoke.csv
 
-# E1 MathAtlas statements
+# E1 MathAtlas statements (self-contained in experiments/E1/: runs/ in, results/ out)
+E1=experiments/E1
+mkdir -p "$E1/results"
 for j in 32b 8b_bf16; do
-  (cd experiments && "$UV" run python e1.py report --judge "$j" >/dev/null)
-  cp "runs/E1/summary_$j.json" "$R/E1/"
-  csv "E1/e1_$j.jsonl" "E1/e1_$j.csv"
+  (cd "$E1" && "$UV" run python e1.py report --judge "$j" >/dev/null)
+  cp "$E1/runs/summary_$j.json" "$E1/results/"
+  "$UV" run python scripts/export_csv.py "$E1/runs/e1_$j.jsonl" "$E1/results/e1_$j.csv"
+  "$UV" run python "$E1/to_markdown.py" "$E1/results/e1_$j.csv" >/dev/null  # per-entity pages
 done
-report E1/flags.txt e1.py flags --judge 32b
-csv E1/flags.jsonl E1/flags.csv
+(cd "$E1" && "$UV" run python e1.py flags --judge 32b) > "$E1/results/flags.txt"
+"$UV" run python scripts/export_csv.py "$E1/runs/flags.jsonl" "$E1/results/flags.csv"
 
 # E2 AutoformBench proofs
 if [ -d data/benchmarks/autoformbench ]; then report E2/report.txt e2.py report; fi

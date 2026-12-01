@@ -77,7 +77,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from e0_smoke import append, read_jsonl, spec
-from e1 import CACHE, MAX_DEP_CHARS, N_ATTEMPTS, TOP_K, LockedServer, haiku
+from E1.e1 import CACHE, MAX_DEP_CHARS, N_ATTEMPTS, TOP_K, LockedServer, haiku
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from autoformalizer.flags import (

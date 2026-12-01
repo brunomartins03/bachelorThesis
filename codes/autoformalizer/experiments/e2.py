@@ -29,7 +29,7 @@ import threading
 from pathlib import Path
 
 from e0_smoke import append, read_jsonl, spec
-from e1 import CACHE, LockedServer
+from E1.e1 import CACHE, LockedServer
 
 from autoformalizer.graph import build_unit_graph, run_unit
 from autoformalizer.lean import DEFAULT_WORKSPACE

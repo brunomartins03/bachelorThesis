@@ -28,7 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from e0_smoke import append, read_jsonl, spec
-from e1 import CACHE, N_ATTEMPTS, TOP_K, LockedServer, haiku
+from E1.e1 import CACHE, N_ATTEMPTS, TOP_K, LockedServer, haiku
 from e3 import (
     ENTITIES,
     ROOT,

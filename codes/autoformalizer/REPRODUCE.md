@@ -107,6 +107,8 @@ vLLM 0.11 (the FP8 quantizer is in git history, `experiments/quantize_fp8.py`, r
 
 ### E1 — MathAtlas statements (2026-11-26 – 11-29)
 
+E1 is self-contained in `experiments/E1/` (`e1.py`, `runs/`, `results/`); run these from there.
+
 ```bash
 python e1.py sample                                     # data/e1_ids.txt (in git, frozen)
 for c in S1 S2a S2b S3b; do python e1.py generate deepseek $c; done      # ~$4.1
@@ -120,10 +122,13 @@ python e1.py flags --judge 32b                          # needs Lean
 # serve CriticLean-8B bf16 as `criticlean` (side result, ~30 min)
 python e1.py critic --judge 8b_bf16
 python e1.py report --judge 8b_bf16
+# human-readable pages per entity (results/e1_<judge>/), from the CSVs of scripts/export_results.sh
+python to_markdown.py results/e1_32b.csv
+python to_markdown.py results/e1_8b_bf16.csv
 ```
 
 S3 runs only on the better S2 (S3b for DeepSeek: Haiku tie, compile rate tie-break); Goedel cannot
-call tools, so it gets S2a/S3a. `--n N` runs a pilot of N ids into `runs/E1_pilot/`.
+call tools, so it gets S2a/S3a. `--n N` runs a pilot of N ids into `experiments/E1/runs_pilot/`.
 
 ### E2 — AutoformBench proofs, 5 tasks (2026-11-26)
 
@@ -174,6 +179,6 @@ E3 must have been run first (E4 reuses its context file, bundle and statements).
 
 ## Not reproducible from this repository
 
-- The old FP8 CriticLean-8B verdicts (`runs/E1/critic_8b.jsonl`, `runs/E3/critic_8b_statements.jsonl`,
+- The old FP8 CriticLean-8B verdicts (`experiments/E1/runs/critic_8b.jsonl`, `runs/E3/critic_8b_statements.jsonl`,
   E1 pilot): FP8 on vLLM 0.11 had a q/k/v scale bug; superseded by `critic_8b_bf16`.
 - E0, as above.

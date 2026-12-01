@@ -3,17 +3,20 @@
 Phases:
 
   sample                       -> data/e1_ids.txt (120 entities, frozen; seed 0)
-  generate MODEL COND [--n N]  -> runs/E1/gen_<model>_<cond>.jsonl
-  critic [--judge J]           -> runs/E1/critic_<J>.jsonl (CriticLeanGPT served as `criticlean`;
+  generate MODEL COND [--n N]  -> runs/gen_<model>_<cond>.jsonl
+  critic [--judge J]           -> runs/critic_<J>.jsonl (CriticLeanGPT served as `criticlean`;
                                   J = 32b (default; INT8, the headline judge) or 8b_bf16;
                                   critic_8b.jsonl is the superseded FP8 8B run)
-  backtrans                    -> runs/E1/backtrans.jsonl  (Claude Haiku 5.5, two calls per item)
-  report [--judge J]           -> runs/E1/e1_<J>.jsonl + summary_<J>.json, using critic_<J>.jsonl
-  flags [--judge J]            -> runs/E1/flags.jsonl (plan §4.3 trivial / vacuous tactic per
+  backtrans                    -> runs/backtrans.jsonl  (Claude Haiku 5.5, two calls per item)
+  report [--judge J]           -> runs/e1_<J>.jsonl + summary_<J>.json, using critic_<J>.jsonl
+  flags [--judge J]            -> runs/flags.jsonl (plan §4.3 trivial / vacuous tactic per
                                   compiling theorem), counts per model/condition from e1_<J>.jsonl
 
 Any phase takes --workers N (parallel model requests; default 4 for generate, 8 for judging).
-With --n N (any phase), only N evenly spaced ids are used and outputs go to runs/E1_pilot/.
+With --n N (any phase), only N evenly spaced ids are used and outputs go to
+runs_pilot/.
+
+Paths in this docstring are relative to experiments/E1/, except data/ (codes/autoformalizer/data).
 
 MODEL is goedel (local vLLM) or deepseek. Conditions (S0 = attempt 1 of S1):
 
@@ -46,7 +49,10 @@ from pathlib import Path
 from typing import Any
 
 import pyarrow.parquet as pq
-from e0_smoke import append, read_jsonl, spec
+
+# e0_smoke lives one level up, in experiments/
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from e0_smoke import append, read_jsonl, spec  # noqa: E402
 
 from autoformalizer.flags import VACUOUS_TACTICS, trivial_tactic, vacuous_tactic
 from autoformalizer.graph import build_unit_graph, run_unit
@@ -57,10 +63,11 @@ from autoformalizer.prompts import Task
 from autoformalizer.search import MathlibSearch
 from autoformalizer.skeleton import split_target
 
-ROOT = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent  # experiments/E1
+ROOT = HERE.parents[1]  # codes/autoformalizer
 BENCH = ROOT / "data/benchmarks/mathatlas/data"
 IDS = ROOT / "data/e1_ids.txt"
-OUT = ROOT / "runs/E1"
+OUT = HERE / "runs"
 CACHE = ROOT / "runs/search_cache"
 ANTHROPIC_KEY = ROOT.parent / "anthropic_key"
 
@@ -366,7 +373,7 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     phase = args[0] if args else ""
     if "--n" in args:
-        OUT = ROOT / "runs/E1_pilot"
+        OUT = HERE / "runs_pilot"
     if "--judge" in args:
         JUDGE = args[args.index("--judge") + 1]
     if "--workers" in args:
