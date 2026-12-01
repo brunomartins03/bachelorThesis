@@ -69,4 +69,5 @@ e4csv statements_no_bundle_deepseek.jsonl statements_no_bundle.csv
 e4csv backtrans_statements.jsonl backtrans_statements.csv
 e4csv critic_32b_statements.jsonl critic_32b_statements.csv
 e4csv proofs_wholeproof_deepseek.jsonl proofs_wholeproof.csv
+"$UV" run python "$E4/to_markdown.py" >/dev/null  # per-entity pages (results/entities/)
 echo "results/ rebuilt"

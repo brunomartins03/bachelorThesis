@@ -259,12 +259,47 @@ def _first_ok(r: dict[str, Any]) -> int | None:
     return len(r["attempts"]) if r.get("status") == "success" else None
 
 
-def report(critic_name: str) -> None:
-    sub = set(subset())
-    verdicts: dict[tuple[str, str], dict[str, Any]] = {}
+Verdicts = dict[tuple[str, str], dict[str, Any]]
+
+
+def statement_verdicts(critic_name: str) -> Verdicts:
+    """(entity, condition) -> merged CriticLean ``critic_name`` + Haiku verdict rows, for E3's
+    ``full`` statements and the E4 ablations."""
+    verdicts: Verdicts = {}
     for d, name in [(E3, critic_name), (E3, "backtrans"), (OUT, critic_name), (OUT, "backtrans")]:
         for v in read_jsonl(d / f"{name}_statements.jsonl"):
             verdicts.setdefault((v["entity_id"], v["condition"]), {}).update(v)
+    return verdicts
+
+
+def verdict(verdicts: Verdicts, r: dict[str, Any], k: str) -> bool | None:
+    """Judge field ``k`` of statement run ``r``; False if it did not compile, None if no verdict."""
+    return (
+        verdicts.get((r["entity_id"], r["condition"]), {}).get(k)
+        if r["status"] == "success"
+        else False
+    )
+
+
+def proof_outcomes() -> tuple[dict[str, str], dict[str, str]]:
+    """Resolved outcomes (:func:`resolve`) of the E3 have-skeleton main run and of the whole-proof
+    ablation; a whole-proof row logged without an outcome counts as ``sorry_left``."""
+
+    def outcomes(res: list[dict[str, Any]]) -> dict[str, str]:
+        ax = {r["entity_id"]: (r.get("final") or {}).get("axioms") or [] for r in res}
+        return resolve(
+            {r["entity_id"]: r["outcome"] or "sorry_left" for r in res},
+            {k for k, v in ax.items() if "sorryAx" in v},
+        )
+
+    main = {r["entity_id"]: r for r in read_jsonl(E3 / "proofs_assembled_main.jsonl")}
+    skel = [{**r, **main.get(r["entity_id"], {})} for r in read_jsonl(E3 / "proofs_deepseek.jsonl")]
+    return outcomes(skel), outcomes(read_jsonl(OUT / "proofs_wholeproof_deepseek.jsonl"))
+
+
+def report(critic_name: str) -> None:
+    sub = set(subset())
+    verdicts = statement_verdicts(critic_name)
     runs = {
         "full": [r for r in read_jsonl(E3 / "statements_deepseek.jsonl") if r["entity_id"] in sub]
     }
@@ -276,11 +311,7 @@ def report(critic_name: str) -> None:
     for c, rs in runs.items():
 
         def get(r: dict[str, Any], k: str) -> bool | None:
-            return (
-                verdicts.get((r["entity_id"], r["condition"]), {}).get(k)
-                if r["status"] == "success"
-                else False
-            )
+            return verdict(verdicts, r, k)
 
         comp = sum(r["status"] == "success" for r in rs)
         first = sum(_first_ok(r) == 1 for r in rs)
@@ -318,18 +349,8 @@ def report(critic_name: str) -> None:
             cells.append(f"N={n}: {len(ok)}/{corr}")
         print(f"  {label} ({len(rs)}): " + "  ".join(cells))
 
-    def outcomes(res: list[dict[str, Any]]) -> dict[str, str]:
-        ax = {r["entity_id"]: (r.get("final") or {}).get("axioms") or [] for r in res}
-        return resolve(
-            {r["entity_id"]: r["outcome"] or "sorry_left" for r in res},
-            {k for k, v in ax.items() if "sorryAx" in v},
-        )
-
-    main = {r["entity_id"]: r for r in read_jsonl(E3 / "proofs_assembled_main.jsonl")}
-    skel = [{**r, **main.get(r["entity_id"], {})} for r in read_jsonl(E3 / "proofs_deepseek.jsonl")]
-    e3 = outcomes(skel)
+    e3, wp = proof_outcomes()
     whole = read_jsonl(OUT / "proofs_wholeproof_deepseek.jsonl")
-    wp = outcomes(whole)
     skel_cost = {r["entity_id"]: r["cost_usd"] for r in read_jsonl(E3 / "proofs_deepseek.jsonl")}
     print("\nproofs: skeleton (E3 main run) vs whole-proof")
     for label, keep in [("subset", sub), ("all E3 proofs", set(e3))]:

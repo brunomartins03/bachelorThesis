@@ -183,6 +183,8 @@ python e4.py judge backtrans backtrans     # Haiku
 # serve CriticLean-32B INT8 as `criticlean`
 python e4.py judge critic critic_32b
 python e4.py report critic_32b
+# human-readable pages per entity (results/entities/), after scripts/export_results.sh
+python to_markdown.py
 ```
 
 E3 must have been run first (E4 reuses its context file, bundle and statements).
