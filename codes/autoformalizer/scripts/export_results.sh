@@ -37,6 +37,7 @@ if [ -d data/benchmarks/autoformbench ]; then
   (cd "$E2" && "$UV" run python e2.py report) > "$E2/results/report.txt"
 fi
 "$UV" run python scripts/export_csv.py "$E2/runs/runs_deepseek.jsonl" "$E2/results/runs_deepseek.csv"
+"$UV" run python "$E2/to_markdown.py" "$E2/results/runs_deepseek.csv" >/dev/null  # per-task pages
 
 # E3 case study
 report E3/stageA.txt e3.py report

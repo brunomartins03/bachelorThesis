@@ -138,6 +138,8 @@ E2 is self-contained in `experiments/E2/` (`e2.py`, `runs/`, `results/`); run th
 bash ../../scripts/build_grader.sh         # Comparator + nanoda into ~/tools/autoformbench/bin
 python e2.py run                           # the 5 ids in data/e2_ids.txt, $10 cap; ~$1.9
 python e2.py report
+# human-readable pages per task (results/runs_deepseek/); task files only with the checkout
+python to_markdown.py results/runs_deepseek.csv
 ```
 
 ### E3 — UnB theses + arXiv case study (2026-11-27 – 11-29)
