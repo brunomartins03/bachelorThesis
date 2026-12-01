@@ -172,6 +172,8 @@ so a re-run with a different spend profile reaches a different set of goals.
 
 ### E4 — ablations on the E3 corpus (2026-11-28 – 11-29)
 
+E4 is self-contained in `experiments/E4/` (`e4.py`, `runs/`, `results/`); run these from there.
+
 ```bash
 python e4.py ids                           # data/e4_ids.txt (79 entities, in git)
 python e4.py statements no_context         # $1.34

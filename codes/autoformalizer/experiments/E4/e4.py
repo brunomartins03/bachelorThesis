@@ -12,12 +12,16 @@ pipeline and keeps the rest:
                           8 searches) instead of have-skeleton + goals; same context file. Run on
                           every E3 proof entity (94), so dependency chains resolve; reported on
                           the 79 and on all 94
-  judge critic|backtrans NAME   judges the ablation statements (-> runs/E4/<NAME>_statements.jsonl)
+  judge critic|backtrans NAME   judges the ablation statements (-> runs/<NAME>_statements.jsonl)
   report                  ablations vs E3 full on the same entities, and E3 statement success
                           at retry budget N = 1, 2, 4, 8 (from the E3 logs, no new runs)
 
-Context-file ablation for proofs: not run (budget; user, 2026-11-28). Outputs in ``runs/E4/``;
+Context-file ablation for proofs: not run (budget; user, 2026-11-28). Outputs in ``runs/``;
 every phase resumes from what it already wrote.
+
+Usage (from experiments/E4/): ``python e4.py ids | statements COND | wholeproof | judge ... |
+report NAME``. Paths: ``runs/`` is experiments/E4/runs, E3's outputs are read from
+experiments/E3/runs; ``data/`` is codes/autoformalizer/data.
 """
 
 from __future__ import annotations
@@ -25,11 +29,14 @@ from __future__ import annotations
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Any
 
-from e0_smoke import append, read_jsonl, spec
-from E1.e1 import CACHE, N_ATTEMPTS, TOP_K, LockedServer, haiku
-from E3.e3 import (
+# e0_smoke, E1/ and E3/ live one level up, in experiments/
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from e0_smoke import append, read_jsonl, spec  # noqa: E402
+from E1.e1 import CACHE, N_ATTEMPTS, TOP_K, LockedServer, haiku  # noqa: E402
+from E3.e3 import (  # noqa: E402
     ENTITIES,
     ROOT,
     STANDARD_AXIOMS,
@@ -39,7 +46,7 @@ from E3.e3 import (
     statement_task,
     usage_cost,
 )
-from E3.e3 import OUT as E3
+from E3.e3 import OUT as E3  # noqa: E402
 
 from autoformalizer.graph import build_unit_graph, run_unit
 from autoformalizer.judge import back_translate, critic
@@ -48,7 +55,7 @@ from autoformalizer.prompts import Task
 from autoformalizer.search import MathlibSearch
 from autoformalizer.skeleton import FixedTargetChecker, axioms, split_target
 
-OUT = ROOT / "runs/E4"
+OUT = Path(__file__).resolve().parent / "runs"  # experiments/E4/runs
 IDS = ROOT / "data/e4_ids.txt"
 CONDITIONS = ("no_context", "no_bundle")
 BUDGET_USD = 27.5  # logged (uncached) $; $8 -> $21 -> $27.5 (user: last 8 entities, balance $3.98)

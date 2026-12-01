@@ -11,8 +11,7 @@ cd "$(dirname "$0")/.."
 R=$PWD/results
 UV=${UV:-uv}
 csv() { "$UV" run python scripts/export_csv.py "runs/$1" "$R/$2"; }
-report() { out=$1; shift; (cd experiments && "$UV" run python "$@") > "$R/$out"; }
-mkdir -p "$R"/E0 "$R"/E4
+mkdir -p "$R"/E0
 
 # E0 smoke test (report phase queries the DeepSeek balance, so its outputs are copied instead)
 cp runs/E0/smoke_summary.json "$R/E0/"
@@ -60,11 +59,14 @@ e3csv flags.jsonl flags.csv
 e3csv mathlib_gap.jsonl mathlib_gap.csv
 "$UV" run python "$E3/to_markdown.py" >/dev/null  # per-entity pages (results/entities/)
 
-# E4 ablations
-report E4/report.txt e4.py report critic_32b
-csv E4/statements_no_context_deepseek.jsonl E4/statements_no_context.csv
-csv E4/statements_no_bundle_deepseek.jsonl E4/statements_no_bundle.csv
-csv E4/backtrans_statements.jsonl E4/backtrans_statements.csv
-csv E4/critic_32b_statements.jsonl E4/critic_32b_statements.csv
-csv E4/proofs_wholeproof_deepseek.jsonl E4/proofs_wholeproof.csv
+# E4 ablations (self-contained in experiments/E4/: runs/ in, results/ out)
+E4=experiments/E4
+mkdir -p "$E4/results"
+(cd "$E4" && "$UV" run python e4.py report critic_32b) > "$E4/results/report.txt"
+e4csv() { "$UV" run python scripts/export_csv.py "$E4/runs/$1" "$E4/results/$2"; }
+e4csv statements_no_context_deepseek.jsonl statements_no_context.csv
+e4csv statements_no_bundle_deepseek.jsonl statements_no_bundle.csv
+e4csv backtrans_statements.jsonl backtrans_statements.csv
+e4csv critic_32b_statements.jsonl critic_32b_statements.csv
+e4csv proofs_wholeproof_deepseek.jsonl proofs_wholeproof.csv
 echo "results/ rebuilt"
