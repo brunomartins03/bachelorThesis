@@ -11,7 +11,7 @@ This chapter describes the proposed pipeline and the design of the experiments t
 \subsection{High-Level Architecture}
 \label{subsec:high_level_architecture}
 
-The proposed pipeline is a two-stage neuro-symbolic system designed to translate informal mathematical content --- definitions, lemmas, theorems, and their associated proofs as they appear in recent research documents (theses, dissertations, and papers) --- into machine-verified formal code in Lean 4. The two stages are executed in sequence, with iterative compiler-feedback loops operating within Stage B, and their outputs pass through a common evaluation layer:
+The proposed pipeline is a two-stage neuro-symbolic system designed to translate informal mathematical content --- definitions, lemmas, theorems, and their associated proofs as they appear in recent research documents (theses, dissertations, and papers) --- into machine-verified formal code in Lean 4. The two stages are executed in sequence, with iterative compiler-feedback loops operating within Stage B, and their outputs pass through a common evaluation layer, as shown in Figure~\ref{fig:pipeline_overview}:
 
 \begin{itemize}
     \item \textbf{Stage A --- extraction.} Converts each source document, either a PDF converted to \LaTeX\ by OCR or a \LaTeX\ source, into a structured, dependency-resolved collection of mathematical entities (Section~\ref{sec:corpus_definition_data_preparation});
@@ -20,6 +20,33 @@ The proposed pipeline is a two-stage neuro-symbolic system designed to translate
 \end{itemize}
 
 The two stages are not independent modules: the output fidelity of Stage A is a precondition for the meaningfulness of Stage B, since an entity extracted with wrong boundaries or missing dependencies cannot be formalized faithfully however capable the agent is. No stage involves training or fine-tuning: all models are used as released, and every data source is evaluation data (Subsection~\ref{subsec:data_roles}). The same pipeline, with the same toolchain and settings, is run on two public benchmarks and on the case-study corpus (Section~\ref{sec:corpus_definition_data_preparation}), so that its results can be placed next to published ones.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{pipeline_overview}
+    ---
+    config:
+      flowchart:
+        wrappingWidth: 360
+    ---
+    flowchart TB
+        I@{ shape: f-circ, label: "" } --> D0{" "}
+        D0 -->|"[research document]"| A1("Stage A: extract the entities and their dependency bundles")
+        A1 --> M1{" "}
+        D0 -->|"[MathAtlas entity]"| M1
+        M1 --> B1("Stage B: formalize the statements, in reading order")
+        B1 --> D1{" "}
+        D1 -->|"[result with an informal proof]"| M2{" "}
+        D0 -->|"[AutoformBench task]"| M2
+        M2 --> B2("Stage B: prove the results")
+        D1 -->|"[else]"| M3{" "}
+        B2 --> M3
+        M3 --> E1("Evaluate: faithfulness judges, mechanical checks, metrics")
+        E1 --> X@{ shape: fr-circ, label: "" }
+    \end{mermaid}
+    \caption{UML activity diagram of the proposed pipeline: the kind of input selects the path through Stage A (extraction) and Stage B (autoformalization), and every output is then evaluated. Source: Author.}
+    \label{fig:pipeline_overview}
+\end{figure}
 
 % 5.1.2
 \subsection{Design Principles}
@@ -93,7 +120,40 @@ The 70 UnB theses and dissertations available to this work were screened against
 \subsection{Mathematical Content Extraction}
 \label{subsec:mathematical_content_extraction}
 
-Translating a document into a machine-processable collection of formalization targets requires solving two sub-problems: (i) recover \LaTeX-formatted mathematical content from the document; and (ii) identify, segment, and link the individual mathematical environments within that content into self-contained formalization units. The arXiv papers provide their \LaTeX\ source, so the first sub-problem arises only for the UnB documents, which are available as PDF only.
+Translating a document into a machine-processable collection of formalization targets requires solving two sub-problems: (i) recover \LaTeX-formatted mathematical content from the document; and (ii) identify, segment, and link the individual mathematical environments within that content into self-contained formalization units. The arXiv papers provide their \LaTeX\ source, so the first sub-problem arises only for the UnB documents, which are available as PDF only. Figure~\ref{fig:stage_a} summarizes the extraction steps described in the rest of this subsection.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{stage_a}
+    ---
+    config:
+      flowchart:
+        wrappingWidth: 360
+    ---
+    flowchart TB
+        I@{ shape: f-circ, label: "" } --> D0{" "}
+        D0 -->|"[PDF]"| A1("Convert to LaTeX with Mathpix")
+        A1 --> A2("Segment by printed headers")
+        D0 -->|"[LaTeX source]"| A3("Segment by environments")
+        A2 --> M0{" "}
+        A3 --> M0
+        M0 --> F1@{ shape: fork, label: "" }
+        F1 --> A5("Ask the API model for dependencies and notation")
+        F1 --> A6("Extract explicit references")
+        A5 --> J1@{ shape: fork, label: "" }
+        A6 --> J1
+        J1 --> O1[":EntityRecord [1..*]"]
+        O1 --> A8("Spot-check 20 random entities")
+        A8 --> D1{" "}
+        D1 -->|"[errors] / fix the code"| M0
+        D1 -->|"[no errors]"| A10("Freeze the entity list")
+        A10 --> X@{ shape: fr-circ, label: "" }
+        class F1,J1 bar
+        classDef bar fill:#000,stroke:#000
+    \end{mermaid}
+    \caption{UML activity diagram of Stage A: extraction of entities and dependency bundles from the case-study documents. Source: Author.}
+    \label{fig:stage_a}
+\end{figure}
 
 % 5.2.3.1
 \subsubsection{Source Conversion and Segmentation}
@@ -226,7 +286,33 @@ Every attempt is logged with its prompt, generated code, compiler messages, toke
 \section{The Agentic Autoformalization Pipeline}
 \label{sec:the_agentic_autoformalization_pipeline}
 
-Stage B receives the entities produced by Stage A, or the benchmark items, and produces for each one a Lean declaration whose acceptance by the Lean compiler is the first, necessary criterion of correctness. Stage B is implemented as a graph whose basic element is the \textit{unit}: one formalization task (a statement, a definition, a proof skeleton, a subgoal, or a whole proof) processed by a generate--check loop, in which the model proposes Lean code, the compiler checks it, and the compiler's messages are returned to the model until the unit is accepted or a stopping condition is met (Subsubsection~\ref{subsubsec:retry_budget_stopping_conditions}).
+Stage B receives the entities produced by Stage A, or the benchmark items, and produces for each one a Lean declaration whose acceptance by the Lean compiler is the first, necessary criterion of correctness. Stage B is implemented as a graph whose basic element is the \textit{unit}: one formalization task (a statement, a definition, a proof skeleton, a subgoal, or a whole proof) processed by a generate--check loop, in which the model proposes Lean code, the compiler checks it, and the compiler's messages are returned to the model until the unit is accepted or a stopping condition is met (Figure~\ref{fig:unit_loop} and Subsubsection~\ref{subsubsec:retry_budget_stopping_conditions}).
+
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{unit_loop}
+    stateDiagram-v2
+        direction TB
+        state verdict <<choice>>
+        [*] --> Prompting
+        Prompting --> Generating
+        state Generating {
+            [*] --> Writing
+            Writing --> Searching : tool call [agentic, < 8 searches]
+            Searching --> Writing : checked hits
+            Writing --> [*] : code block
+        }
+        Generating --> Checking
+        Checking --> verdict
+        verdict --> Accepted : [accepted]
+        verdict --> Stopped : [repeated or N reached]
+        verdict --> Prompting : [else] / add the errors
+        Accepted --> [*]
+        Stopped --> [*]
+    \end{mermaid}
+    \caption{UML state machine of a Stage B unit: the generate--check loop and its stopping conditions. Source: Author.}
+    \label{fig:unit_loop}
+\end{figure}
 
 % 5.4.1
 \subsection{Formalization Order and Dependency Management}
@@ -238,7 +324,7 @@ The first design question is the order in which the entities of a document are p
 \subsection{Source-Native Proof Decomposition}
 \label{subsec:source_native_proof_decomposition}
 
-The second major design decision concerns the strategy the agent employs to prove a result. Given the Lean statement $S$ of a result, fixed by the statement pass, and its \LaTeX\ proof text $P$, the agent performs two sequential tasks:
+The second major design decision concerns the strategy the agent employs to prove a result. Given the Lean statement $S$ of a result, fixed by the statement pass, and its \LaTeX\ proof text $P$, the agent performs two sequential tasks, shown in Figure~\ref{fig:proof_decomposition}:
 
 \begin{enumerate}
     \item \textbf{Skeleton.} The agent reads $P$, identifies the principal steps of the argument, and writes a proof skeleton: a sequence of \textit{have} declarations, one per intermediate claim, each stated as a proposition and closed by \textit{sorry}, followed by short tactics that derive the goal from these claims. The skeleton is a unit of its own, accepted when it compiles with \textit{sorry} only inside the \textit{have} steps and with $S$ unchanged.
@@ -246,6 +332,34 @@ The second major design decision concerns the strategy the agent employs to prov
 \end{enumerate}
 
 A subgoal that exhausts its retry budget remains a \textit{sorry} in the assembled proof and is recorded as a subgoal-level failure, so that a partially proved skeleton still reports which steps of the informal argument were verified. To keep the cost of one entity bounded, no new subgoal is started once the entity has cost \$0.12 in API calls. The alternative strategy, \textbf{whole-proof generation}, in which the agent writes the complete proof as a single unit, is used for the AutoformBench tasks and as an ablation of the decomposition (Subsection~\ref{subsec:experiments_conditions}).
+
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{proof_decomposition}
+    sequenceDiagram
+        participant P as Pipeline
+        participant M as API model
+        participant L as Lean 4<br/>and Mathlib
+        P->>M: skeleton(S, P)
+        M-->>P: have-skeleton
+        P->>L: check(skeleton)
+        L-->>P: messages
+        Note over P,L: repair loop: N = 8, S unchanged
+        P->>L: extract_goal(each sorry)
+        L-->>P: k lemmas
+        loop each lemma, while cost < $0.12
+            P->>M: prove(lemma)
+            M-->>P: proof
+            P->>L: check(proof)
+            L-->>P: messages
+            Note over P,L: repair loop: N = 4
+        end
+        P->>L: assemble, check axioms
+        L-->>P: proof outcome
+    \end{mermaid}
+    \caption{UML sequence diagram of the source-native proof decomposition: the pipeline obtains a skeleton from the model, has Lean extract its open steps as lemmas, proves each lemma separately, and has Lean assemble the proof. Source: Author.}
+    \label{fig:proof_decomposition}
+\end{figure}
 
 % 5.4.3
 \subsection{Retrieval, Tool Set, and External Knowledge Sources}
@@ -276,7 +390,48 @@ The open-weight formalizer is the one exception to this structure: it is used wi
 \subsection{Context Window Management}
 \label{subsec:context_window}
 
-The accumulation of content across retry turns creates context growth pressure in document-level autoformalization, where the context file alone grows with every accepted unit. The context management protocol therefore partitions the prompt into two zones with different retention policies: a \textbf{pinned core}, whose contents are never removed, and a \textbf{rolling window}, whose contents are replaced at each retry turn.
+The accumulation of content across retry turns creates context growth pressure in document-level autoformalization, where the context file alone grows with every accepted unit. The context management protocol therefore partitions the prompt into two zones with different retention policies (Figure~\ref{fig:prompt_structure}): a \textbf{pinned core}, whose contents are never removed, and a \textbf{rolling window}, whose contents are replaced at each retry turn.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{prompt_structure}
+    classDiagram
+        direction LR
+        class Prompt
+        class SystemInstructionBlock {
+            <<pinned core>>
+            outputFormat
+            leanConventions
+            faithfulnessRules
+        }
+        class TheoremContextBlock {
+            <<pinned core>>
+            unitInstruction
+            contextFile : last 30,000 chars
+            macros : 4,000 chars
+            dependencyBundle
+            latexStatement
+            leanTarget [0..1]
+            informalProof [0..1]
+        }
+        class PremisesBlock {
+            <<pinned core>>
+            retrievedDeclarations
+            earlierSearchResults
+        }
+        class HistoryBlock {
+            <<rolling window, M = 1>>
+            lastAttempt
+            compilerMessages : 4,000 chars
+        }
+        Prompt "1" *-- "0..1" PremisesBlock
+        Prompt "1" *-- "0..1" HistoryBlock
+        Prompt "1" *-- "1" SystemInstructionBlock
+        Prompt "1" *-- "1" TheoremContextBlock
+    \end{mermaid}
+    \caption{UML class diagram of the prompt: its blocks, their contents and truncation limits, and the context zone each belongs to. Source: Author.}
+    \label{fig:prompt_structure}
+\end{figure}
 
 The \textbf{pinned core} contains the system instruction block, the theorem context block, and the mathlib4 premises block. These components are necessary conditions for any useful formalization attempt: without the theorem statement, the agent has no target; without the proof text, the source-native decomposition strategy loses its primary input; without the mathlib4 premises, the primary retrieval grounding is lost. 
 
@@ -303,7 +458,7 @@ Retry budgets are defined per unit: $N = 8$ attempts for statements, definitions
 \subsubsection{Failure Taxonomy}
 \label{subsubsec:failure_taxonomy}
 
-The outcome of each proof is classified into one of six categories, forming a hierarchical taxonomy. The taxonomy attributes each outcome to a pipeline stage and failure mechanism, providing a diagnostic profile that is more informative than a single aggregate success rate. Failed statement units are classified instead by the class of the Lean message: \textit{syntactic} (parse errors), \textit{semantic-type} (type mismatches, unknown identifiers or constants, failed instance synthesis, and tactic failures), \textit{unsolved goals}, \textit{timeout} (heartbeat limit), and \textit{context overflow}.
+The outcome of each proof is classified into one of six categories, forming a hierarchical taxonomy (Figure~\ref{fig:proof_taxonomy}). The taxonomy attributes each outcome to a pipeline stage and failure mechanism, providing a diagnostic profile that is more informative than a single aggregate success rate. Failed statement units are classified instead by the class of the Lean message: \textit{syntactic} (parse errors), \textit{semantic-type} (type mismatches, unknown identifiers or constants, failed instance synthesis, and tactic failures), \textit{unsolved goals}, \textit{timeout} (heartbeat limit), and \textit{context overflow}.
 
 \begin{itemize}
     \item \textbf{Full Success.} A proof compiles without errors and without any \textit{sorry}, \texttt{\#print axioms} lists only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, and every entity on which it depends, directly or transitively, is a definition or itself a Full Success.
@@ -313,6 +468,31 @@ The outcome of each proof is classified into one of six categories, forming a hi
     \item \textbf{Syntactic Failure.} No generated output achieved a syntactically well-formed parse.
     \item \textbf{Context Overflow Failure.} A formalization attempt that was not sent to the model because its prompt did not fit in the model's context window after the truncations of Subsection~\ref{subsec:context_window}.
 \end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{proof_taxonomy}
+    ---
+    config:
+      flowchart:
+        wrappingWidth: 360
+    ---
+    flowchart TB
+        I@{ shape: f-circ, label: "" } --> D0{" "}
+        D0 -->|"[prompt too long]"| O0[":Context overflow"]
+        D0 -->|"[fits]"| D1{" "}
+        D1 -->|"[no output parses]"| O1[":Syntactic failure"]
+        D1 -->|"[parses]"| D2{" "}
+        D2 -->|"[does not compile]"| O2[":Semantic-type failure"]
+        D2 -->|"[compiles]"| D3{" "}
+        D3 -->|"[own sorry left]"| O3[":Partial structural"]
+        D3 -->|"[no own sorry]"| D4{" "}
+        D4 -->|"[uses an unproved dependency]"| O4[":Dependency-compromised"]
+        D4 -->|"[all dependencies proved]"| O5[":Full Success"]
+    \end{mermaid}
+    \caption{UML activity diagram of the decision procedure that assigns each proof to one of the six outcome categories. Source: Author.}
+    \label{fig:proof_taxonomy}
+\end{figure}
 
 % 5.5
 \section{Evaluation Design}
@@ -384,7 +564,7 @@ At the secondary unit of analysis, an entity is \textbf{chain-correct} when it i
 \subsection{Automated Faithfulness Evaluation}
 \label{subsec:faithfulness_evaluation}
 
-Whether a formalization captures the mathematical intent of its source cannot be decided by the compiler, and an audit of every output by mathematicians is beyond the resources of this work. Faithfulness is therefore judged automatically on every compiled statement, by two judges of different kinds, and the conservative conjunction of their verdicts is the headline measure:
+Whether a formalization captures the mathematical intent of its source cannot be decided by the compiler, and an audit of every output by mathematicians is beyond the resources of this work. Faithfulness is therefore judged automatically on every compiled statement, by two judges of different kinds, and the conservative conjunction of their verdicts is the headline measure (Figure~\ref{fig:faithfulness_judges}):
 
 \begin{itemize}
     \item \textbf{Critic judge.} CriticLeanGPT \cite{criticlean_2025}, a model trained to judge whether a Lean statement faithfully formalizes a natural-language one, receives the \LaTeX\ source and the Lean code and returns a verdict. It is the judge used by the MathAtlas authors, which makes the benchmark results comparable with theirs.
@@ -392,6 +572,32 @@ Whether a formalization captures the mathematical intent of its source cannot be
 \end{itemize}
 
 An answer from which no verdict can be parsed counts as a rejection. Each statement is judged with its own code, while the declarations it uses from the context file appear by name. The agreement between the judges is reported as the percentage of agreement and Cohen's $\kappa$. Proofs are not judged separately: the proof pass keeps each statement unchanged, so a proof is faithful exactly when its statement is.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{faithfulness_judges}
+    sequenceDiagram
+        participant E as Evaluator
+        participant C as Critic judge<br/>(CriticLeanGPT)
+        participant B as Back-translation<br/>judge
+        par critic
+            E->>C: judge(LaTeX, Lean)
+            C-->>E: verdict
+        and back-translation
+            E->>B: informalize(Lean)
+            B-->>E: English statement
+            E->>B: compare(LaTeX, English)
+            B-->>E: verdict, issue
+        end
+        alt both verdicts accept
+            Note over E,B: faithful, hence Correct
+        else a rejection, or no parseable verdict
+            Note over E,B: not faithful, issue recorded
+        end
+    \end{mermaid}
+    \caption{UML sequence diagram of the automated faithfulness evaluation: both judges must accept a compiled statement for it to count as faithful. Source: Author.}
+    \label{fig:faithfulness_judges}
+\end{figure}
 
 % 5.5.4
 \subsection{Mechanical Checks}
@@ -412,7 +618,7 @@ A tactic counts as closing a goal only if the resulting proof contains no \textt
 \subsection{Experiments and Conditions}
 \label{subsec:experiments_conditions}
 
-Five experiments, run after the PoCs of Section~\ref{sec:proof_of_concept}, compose the experimental design. Each one fixes the data, the conditions compared, and the hypotheses it tests (Subsection~\ref{subsec:research_hypotheses}):
+Five experiments, run after the PoCs of Section~\ref{sec:proof_of_concept}, compose the experimental design. Each one fixes the data, the conditions compared, and the hypotheses it tests (Subsection~\ref{subsec:research_hypotheses}); Figure~\ref{fig:experiments_map} shows how they relate to each other and to the research questions:
 
 \begin{itemize}
     \item \textbf{E1 --- Statement formalization on MathAtlas.} The 120 MathAtlas entities of Subsection~\ref{subsec:public_benchmarks} are formalized by both models under the conditions of Table~\ref{tab:e1_conditions}, each of which adds one component to the previous one. S0 reproduces the single-pass setting of the MathAtlas baselines and is not a separate run: it is the first attempt of S1. Since the open-weight model cannot call tools, S2b is run with the API model only, and S3 is built on the better of the two search modes, chosen by compilation rate and back-translation verdicts before the critic judging, so that the remaining budget could be committed to the case study. E1 tests H1 (S0 against S1), H5 (S1 against S2a and S2b), H2 (S2 against S3), and the depth trend of H3, and its results are compared with the published MathAtlas baselines.
@@ -423,6 +629,64 @@ Five experiments, run after the PoCs of Section~\ref{sec:proof_of_concept}, comp
 
     \item \textbf{E5 --- From benchmarks to documents.} The compilation, correctness, and proof success rates of the same configuration are compared across MathAtlas (E1), AutoformBench (E2), and the case-study documents (E3). E5 requires no new runs. It answers RQ2 and tests the benchmark-to-document part of H3, read with the contamination asymmetry of Subsection~\ref{subsec:data_roles} in mind.
 \end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{experiments_map}
+    classDiagram
+        direction LR
+        class MathAtlas {
+            <<dataset>>
+        }
+        class AutoformBench {
+            <<dataset>>
+        }
+        class Corpus["Case-study corpus"] {
+            <<dataset>>
+        }
+        class E1 {
+            <<experiment>>
+            statements
+            tests H1, H2, H3, H5
+        }
+        class E2 {
+            <<experiment>>
+            proofs
+        }
+        class E3 {
+            <<experiment>>
+            case study
+            tests H3
+        }
+        class E4 {
+            <<experiment>>
+            ablations
+            tests H1, H2, H4
+        }
+        class E5 {
+            <<experiment>>
+            comparison
+            tests H3
+        }
+        class RQ1 {
+            <<research question>>
+        }
+        class RQ2 {
+            <<research question>>
+        }
+        E1 ..> MathAtlas : «uses»
+        E2 ..> AutoformBench : «uses»
+        E3 ..> Corpus : «uses»
+        E4 ..> E3 : «ablates»
+        E5 ..> E1 : «compares»
+        E5 ..> E2 : «compares»
+        E5 ..> E3 : «compares»
+        E3 ..> RQ1 : «answers»
+        E5 ..> RQ2 : «answers»
+    \end{mermaid}
+    \caption{UML class diagram of the experimental design: the data each experiment uses, the hypotheses it tests, and the research questions it answers. Source: Author.}
+    \label{fig:experiments_map}
+\end{figure}
 
 Table~\ref{tab:experiments_summary} summarizes the experiments, and Table~\ref{tab:e1_conditions} details the conditions of E1.
 
