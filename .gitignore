@@ -29,3 +29,6 @@ codes/vast/
 
 # Mermaid outputs, rendered from the sources inline in the chapters
 thesis/latex/figuras/mermaid/
+
+# Python bytecode
+__pycache__/

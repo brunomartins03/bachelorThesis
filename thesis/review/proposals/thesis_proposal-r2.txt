@@ -1,0 +1,357 @@
+source: thesis/latex/editaveis/thesis_proposal.tex
+sha: 575f6e40f1f6
+
+# Round 2: diagrams for Chapter 5 (8 figures, Mermaid inline in the .tex), in UML notation:
+#   activity diagrams (P202, P204, P212), state machine (P206), sequence diagrams (P208, P214),
+#   class diagrams (P210, P216). Mermaid has no native activity diagram: those use its
+#   flowchart with the UML activity shapes (initial/final nodes, decision/merge, fork/join bars).
+# Each figure comes with a small edit to the paragraph that introduces it (a reference sentence).
+# The review UI draws each diagram below its card with mermaid.js; the PDF build
+# (docker compose up --build) renders the same source with mermaid-cli in Latin Modern.
+# Font check: every diagram prints with labels of 8 to 11 pt.
+# Monochrome, as UML notation; the captions name the diagram type.
+
+=== P201 | B005 | modify
+>>> why
+Points the reader to the new overview figure (P202). Only the end of the sentence changes.
+>>> text
+The proposed pipeline is a two-stage neuro-symbolic system designed to translate informal mathematical content --- definitions, lemmas, theorems, and their associated proofs as they appear in recent research documents (theses, dissertations, and papers) --- into machine-verified formal code in Lean 4. The two stages are executed in sequence, with iterative compiler-feedback loops operating within Stage B, and their outputs pass through a common evaluation layer, as shown in Figure~\ref{fig:pipeline_overview}:
+
+=== P202 | after B009 | add
+>>> why
+UML activity diagram (initial node, decision and merge nodes with guards, actions, final node). The kind of input selects the path: research documents go through Stage A, MathAtlas entities enter at the statement pass, AutoformBench tasks at the proof pass; only results with an informal proof are proved.
+>>> text
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{pipeline_overview}
+    ---
+    config:
+      flowchart:
+        wrappingWidth: 360
+    ---
+    flowchart TB
+        I@{ shape: f-circ, label: "" } --> D0{" "}
+        D0 -->|"[research document]"| A1("Stage A: extract the entities and their dependency bundles")
+        A1 --> M1{" "}
+        D0 -->|"[MathAtlas entity]"| M1
+        M1 --> B1("Stage B: formalize the statements, in reading order")
+        B1 --> D1{" "}
+        D1 -->|"[result with an informal proof]"| M2{" "}
+        D0 -->|"[AutoformBench task]"| M2
+        M2 --> B2("Stage B: prove the results")
+        D1 -->|"[else]"| M3{" "}
+        B2 --> M3
+        M3 --> E1("Evaluate: faithfulness judges, mechanical checks, metrics")
+        E1 --> X@{ shape: fr-circ, label: "" }
+    \end{mermaid}
+    \caption{UML activity diagram of the proposed pipeline: the kind of input selects the path through Stage A (extraction) and Stage B (autoformalization), and every output is then evaluated. Source: Author.}
+    \label{fig:pipeline_overview}
+\end{figure}
+
+=== P203 | B034 | modify
+>>> why
+Adds one sentence pointing to the Stage A figure (P204), which summarizes the three subsubsections that follow.
+>>> text
+Translating a document into a machine-processable collection of formalization targets requires solving two sub-problems: (i) recover \LaTeX-formatted mathematical content from the document; and (ii) identify, segment, and link the individual mathematical environments within that content into self-contained formalization units. The arXiv papers provide their \LaTeX\ source, so the first sub-problem arises only for the UnB documents, which are available as PDF only. Figure~\ref{fig:stage_a} summarizes the extraction steps described in the rest of this subsection.
+
+=== P204 | after B034 | add
+>>> why
+UML activity diagram of Stage A: decision on the source format, fork/join for the two independent dependency sources (API model and explicit references), the object node for the entity records, and the spot check with its rework loop.
+>>> text
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{stage_a}
+    ---
+    config:
+      flowchart:
+        wrappingWidth: 360
+    ---
+    flowchart TB
+        I@{ shape: f-circ, label: "" } --> D0{" "}
+        D0 -->|"[PDF]"| A1("Convert to LaTeX with Mathpix")
+        A1 --> A2("Segment by printed headers")
+        D0 -->|"[LaTeX source]"| A3("Segment by environments")
+        A2 --> M0{" "}
+        A3 --> M0
+        M0 --> F1@{ shape: fork, label: "" }
+        F1 --> A5("Ask the API model for dependencies and notation")
+        F1 --> A6("Extract explicit references")
+        A5 --> J1@{ shape: fork, label: "" }
+        A6 --> J1
+        J1 --> O1[":EntityRecord [1..*]"]
+        O1 --> A8("Spot-check 20 random entities")
+        A8 --> D1{" "}
+        D1 -->|"[errors] / fix the code"| M0
+        D1 -->|"[no errors]"| A10("Freeze the entity list")
+        A10 --> X@{ shape: fr-circ, label: "" }
+        class F1,J1 bar
+        classDef bar fill:#000,stroke:#000
+    \end{mermaid}
+    \caption{UML activity diagram of Stage A: extraction of entities and dependency bundles from the case-study documents. Source: Author.}
+    \label{fig:stage_a}
+\end{figure}
+
+=== P205 | B067 | modify
+>>> why
+Points to the unit-loop figure (P206) at the place where the unit is defined.
+>>> text
+Stage B receives the entities produced by Stage A, or the benchmark items, and produces for each one a Lean declaration whose acceptance by the Lean compiler is the first, necessary criterion of correctness. Stage B is implemented as a graph whose basic element is the \textit{unit}: one formalization task (a statement, a definition, a proof skeleton, a subgoal, or a whole proof) processed by a generate--check loop, in which the model proposes Lean code, the compiler checks it, and the compiler's messages are returned to the model until the unit is accepted or a stopping condition is met (Figure~\ref{fig:unit_loop} and Subsubsection~\ref{subsubsec:retry_budget_stopping_conditions}).
+
+=== P206 | after B067 | add
+>>> why
+UML state machine of a unit, which mirrors the LangGraph implementation (generate and check nodes): a composite Generating state with the optional search sub-loop, a choice pseudostate with the three guards of 5.4.6.1, and the effect "/ add the errors" on the repair transition.
+>>> text
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{unit_loop}
+    stateDiagram-v2
+        direction TB
+        state verdict <<choice>>
+        [*] --> Prompting
+        Prompting --> Generating
+        state Generating {
+            [*] --> Writing
+            Writing --> Searching : tool call [agentic, < 8 searches]
+            Searching --> Writing : checked hits
+            Writing --> [*] : code block
+        }
+        Generating --> Checking
+        Checking --> verdict
+        verdict --> Accepted : [accepted]
+        verdict --> Stopped : [repeated or N reached]
+        verdict --> Prompting : [else] / add the errors
+        Accepted --> [*]
+        Stopped --> [*]
+    \end{mermaid}
+    \caption{UML state machine of a Stage B unit: the generate--check loop and its stopping conditions. Source: Author.}
+    \label{fig:unit_loop}
+\end{figure}
+
+=== P207 | B071 | modify
+>>> why
+Points to the decomposition figure (P208).
+>>> text
+The second major design decision concerns the strategy the agent employs to prove a result. Given the Lean statement $S$ of a result, fixed by the statement pass, and its \LaTeX\ proof text $P$, the agent performs two sequential tasks, shown in Figure~\ref{fig:proof_decomposition}:
+
+=== P208 | after B074 | add
+>>> why
+UML sequence diagram with three lifelines (pipeline, API model, Lean), showing who does what in the decomposition: the model writes the skeleton and the subgoal proofs, Lean checks them, extracts the open steps (extract_goal), and assembles the proof. The loop fragment carries the per-entity cost guard.
+>>> text
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{proof_decomposition}
+    sequenceDiagram
+        participant P as Pipeline
+        participant M as API model
+        participant L as Lean 4<br/>and Mathlib
+        P->>M: skeleton(S, P)
+        M-->>P: have-skeleton
+        P->>L: check(skeleton)
+        L-->>P: messages
+        Note over P,L: repair loop: N = 8, S unchanged
+        P->>L: extract_goal(each sorry)
+        L-->>P: k lemmas
+        loop each lemma, while cost < $0.12
+            P->>M: prove(lemma)
+            M-->>P: proof
+            P->>L: check(proof)
+            L-->>P: messages
+            Note over P,L: repair loop: N = 4
+        end
+        P->>L: assemble, check axioms
+        L-->>P: proof outcome
+    \end{mermaid}
+    \caption{UML sequence diagram of the source-native proof decomposition: the pipeline obtains a skeleton from the model, has Lean extract its open steps as lemmas, proves each lemma separately, and has Lean assemble the proof. Source: Author.}
+    \label{fig:proof_decomposition}
+\end{figure}
+
+=== P209 | B087 | modify
+>>> why
+Points to the prompt-structure figure (P210).
+>>> text
+The accumulation of content across retry turns creates context growth pressure in document-level autoformalization, where the context file alone grows with every accepted unit. The context management protocol therefore partitions the prompt into two zones with different retention policies (Figure~\ref{fig:prompt_structure}): a \textbf{pinned core}, whose contents are never removed, and a \textbf{rolling window}, whose contents are replaced at each retry turn.
+
+=== P210 | after B087 | add
+>>> why
+UML class diagram: the prompt is a composition of its four blocks, with multiplicities (premises only with search, history only after the first attempt), each block's contents and truncation limits as attributes, and the context zone as a stereotype («pinned core», «rolling window, M = 1»).
+>>> text
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{prompt_structure}
+    classDiagram
+        direction LR
+        class Prompt
+        class SystemInstructionBlock {
+            <<pinned core>>
+            outputFormat
+            leanConventions
+            faithfulnessRules
+        }
+        class TheoremContextBlock {
+            <<pinned core>>
+            unitInstruction
+            contextFile : last 30,000 chars
+            macros : 4,000 chars
+            dependencyBundle
+            latexStatement
+            leanTarget [0..1]
+            informalProof [0..1]
+        }
+        class PremisesBlock {
+            <<pinned core>>
+            retrievedDeclarations
+            earlierSearchResults
+        }
+        class HistoryBlock {
+            <<rolling window, M = 1>>
+            lastAttempt
+            compilerMessages : 4,000 chars
+        }
+        Prompt "1" *-- "0..1" PremisesBlock
+        Prompt "1" *-- "0..1" HistoryBlock
+        Prompt "1" *-- "1" SystemInstructionBlock
+        Prompt "1" *-- "1" TheoremContextBlock
+    \end{mermaid}
+    \caption{UML class diagram of the prompt: its blocks, their contents and truncation limits, and the context zone each belongs to. Source: Author.}
+    \label{fig:prompt_structure}
+\end{figure}
+
+=== P211 | B098 | modify
+>>> why
+Points to the taxonomy decision figure (P212).
+>>> text
+The outcome of each proof is classified into one of six categories, forming a hierarchical taxonomy (Figure~\ref{fig:proof_taxonomy}). The taxonomy attributes each outcome to a pipeline stage and failure mechanism, providing a diagnostic profile that is more informative than a single aggregate success rate. Failed statement units are classified instead by the class of the Lean message: \textit{syntactic} (parse errors), \textit{semantic-type} (type mismatches, unknown identifiers or constants, failed instance synthesis, and tactic failures), \textit{unsolved goals}, \textit{timeout} (heartbeat limit), and \textit{context overflow}.
+
+=== P212 | after B104 | add
+>>> why
+UML activity diagram of the classification: decision nodes with guards, in the order the checks are made, which is what makes the six categories disjoint; the outcomes are the object nodes the activity produces.
+>>> text
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{proof_taxonomy}
+    ---
+    config:
+      flowchart:
+        wrappingWidth: 360
+    ---
+    flowchart TB
+        I@{ shape: f-circ, label: "" } --> D0{" "}
+        D0 -->|"[prompt too long]"| O0[":Context overflow"]
+        D0 -->|"[fits]"| D1{" "}
+        D1 -->|"[no output parses]"| O1[":Syntactic failure"]
+        D1 -->|"[parses]"| D2{" "}
+        D2 -->|"[does not compile]"| O2[":Semantic-type failure"]
+        D2 -->|"[compiles]"| D3{" "}
+        D3 -->|"[own sorry left]"| O3[":Partial structural"]
+        D3 -->|"[no own sorry]"| D4{" "}
+        D4 -->|"[uses an unproved dependency]"| O4[":Dependency-compromised"]
+        D4 -->|"[all dependencies proved]"| O5[":Full Success"]
+    \end{mermaid}
+    \caption{UML activity diagram of the decision procedure that assigns each proof to one of the six outcome categories. Source: Author.}
+    \label{fig:proof_taxonomy}
+\end{figure}
+
+=== P213 | B124 | modify
+>>> why
+Points to the faithfulness figure (P214).
+>>> text
+Whether a formalization captures the mathematical intent of its source cannot be decided by the compiler, and an audit of every output by mathematicians is beyond the resources of this work. Faithfulness is therefore judged automatically on every compiled statement, by two judges of different kinds, and the conservative conjunction of their verdicts is the headline measure (Figure~\ref{fig:faithfulness_judges}):
+
+=== P214 | after B127 | add
+>>> why
+UML sequence diagram: a par fragment for the two independent judges (one call to the critic, two to the back-translation judge) and an alt fragment for the conjunction of their verdicts.
+>>> text
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{faithfulness_judges}
+    sequenceDiagram
+        participant E as Evaluator
+        participant C as Critic judge<br/>(CriticLeanGPT)
+        participant B as Back-translation<br/>judge
+        par critic
+            E->>C: judge(LaTeX, Lean)
+            C-->>E: verdict
+        and back-translation
+            E->>B: informalize(Lean)
+            B-->>E: English statement
+            E->>B: compare(LaTeX, English)
+            B-->>E: verdict, issue
+        end
+        alt both verdicts accept
+            Note over E,B: faithful, hence Correct
+        else a rejection, or no parseable verdict
+            Note over E,B: not faithful, issue recorded
+        end
+    \end{mermaid}
+    \caption{UML sequence diagram of the automated faithfulness evaluation: both judges must accept a compiled statement for it to count as faithful. Source: Author.}
+    \label{fig:faithfulness_judges}
+\end{figure}
+
+=== P215 | B136 | modify
+>>> why
+Points to the experiments map (P216).
+>>> text
+Five experiments, run after the PoCs of Section~\ref{sec:proof_of_concept}, compose the experimental design. Each one fixes the data, the conditions compared, and the hypotheses it tests (Subsection~\ref{subsec:research_hypotheses}); Figure~\ref{fig:experiments_map} shows how they relate to each other and to the research questions:
+
+=== P216 | after B141 | add
+>>> why
+UML class diagram with stereotypes («dataset», «experiment», «research question») and stereotyped dependencies («uses», «ablates», «compares», «answers»); the hypotheses each experiment tests are its attributes. Complements Table tab:experiments_summary.
+>>> text
+\begin{figure}[htbp]
+    \centering
+    \begin{mermaid}{experiments_map}
+    classDiagram
+        direction LR
+        class MathAtlas {
+            <<dataset>>
+        }
+        class AutoformBench {
+            <<dataset>>
+        }
+        class Corpus["Case-study corpus"] {
+            <<dataset>>
+        }
+        class E1 {
+            <<experiment>>
+            statements
+            tests H1, H2, H3, H5
+        }
+        class E2 {
+            <<experiment>>
+            proofs
+        }
+        class E3 {
+            <<experiment>>
+            case study
+            tests H3
+        }
+        class E4 {
+            <<experiment>>
+            ablations
+            tests H1, H2, H4
+        }
+        class E5 {
+            <<experiment>>
+            comparison
+            tests H3
+        }
+        class RQ1 {
+            <<research question>>
+        }
+        class RQ2 {
+            <<research question>>
+        }
+        E1 ..> MathAtlas : «uses»
+        E2 ..> AutoformBench : «uses»
+        E3 ..> Corpus : «uses»
+        E4 ..> E3 : «ablates»
+        E5 ..> E1 : «compares»
+        E5 ..> E2 : «compares»
+        E5 ..> E3 : «compares»
+        E3 ..> RQ1 : «answers»
+        E5 ..> RQ2 : «answers»
+    \end{mermaid}
+    \caption{UML class diagram of the experimental design: the data each experiment uses, the hypotheses it tests, and the research questions it answers. Source: Author.}
+    \label{fig:experiments_map}
+\end{figure}
+

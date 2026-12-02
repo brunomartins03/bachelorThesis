@@ -1,0 +1,967 @@
+source: thesis/latex/editaveis/thesis_proposal.tex
+sha: 3df1fed9cca5
+
+# Round 1. Sources: codes/experiment_plan.md (incl. its "Actual" notes), codes/milestones.md,
+# the code in codes/autoformalizer/ (prompts.py, graph.py, e1.py, e3.py), methodology.tex.
+# Scope: planning/design only. No result numbers (rates, kappa, costs spent, outcome counts).
+# Design facts that were fixed before the runs (sample sizes, budgets, caps, versions) are kept.
+#
+# Decisions for you to look at first (flagged in their "why"):
+#   P74  history window: the plan says M = 3, the code keeps only the last attempt (M = 1).
+#   P55  formalization order: the plan says four layers, E3 ran in reading order.
+#   P75  truncation: the proof-text truncation of the old text was never implemented.
+#   P21  targeted mode of the dependency bundle kept as an unused fallback.
+#   P14  "71 UnB documents screened": check the number and wording.
+#   P15  case-study documents: consider bib entries for the 5 documents.
+#   B018 (Language: English) left unchanged: check that both UnB documents are in English.
+#   P29-P36 and P86-P105: Training datasets (5.2.3) and RL (5.5) removed, without mentioning them
+#            (your note on methodology P218).
+# Not in this file (other chapters, for later): RQ1 in introduction.tex still says "algebra and
+# number theory" (no real analysis, "fine-tuned" in RQ2); tech_support.tex still presents Nougat,
+# Pantograph, Axolotl/TRL/PEFT, and cites LangGraph as \cite{tech_pantograph}.
+# No new bib keys: models and search engines get URL footnotes.
+
+=== P01 | after B001 | add
+>>> why
+The chapter had no overview paragraph (Methodology has one). It also says up front that results are in the next chapter, since this chapter is planning only.
+>>> text
+This chapter describes the proposed pipeline and the design of the experiments that evaluate it; their results are presented in the next chapter. It begins with the \hyperref[sec:system_overview_design_rationale]{System Overview and Design Rationale}, followed by the \hyperref[sec:corpus_definition_data_preparation]{Corpus Definition and Data Preparation}, the \hyperref[sec:model_selection_configuration]{Model Selection and Experimental Configuration}, the \hyperref[sec:the_agentic_autoformalization_pipeline]{Agentic Autoformalization Pipeline}, and the \hyperref[sec:evaluation_design]{Evaluation Design}.
+
+=== P02 | B004 | modify
+>>> why
+Three stages become two: Stage C (RL / Expert Iteration) is out of scope (plan §0, §6 "Won't"). The source documents are now theses, dissertations, and papers, not only UnB theses.
+>>> text
+The proposed pipeline is a two-stage neuro-symbolic system designed to translate informal mathematical content --- definitions, lemmas, theorems, and their associated proofs as they appear in recent research documents (theses, dissertations, and papers) --- into machine-verified formal code in Lean 4. The two stages are executed in sequence, with iterative compiler-feedback loops operating within Stage B, and their outputs pass through a common evaluation layer:
+
+=== P03 | B005 | modify
+>>> why
+Stage A now takes either Mathpix LaTeX (UnB PDFs) or the LaTeX source (arXiv).
+>>> text
+\begin{itemize}
+    \item \textbf{Stage A --- extraction.} Converts each source document, either a PDF converted to \LaTeX\ by OCR or a \LaTeX\ source, into a structured, dependency-resolved collection of mathematical entities (Section~\ref{sec:corpus_definition_data_preparation});
+
+=== P04 | B006 | modify
+>>> why
+Stage B as built: compiler loop plus Mathlib search tools, statements first, then proofs.
+>>> text
+    \item \textbf{Stage B --- autoformalization.} Deploys an LLM agent in a multi-turn loop with the Lean compiler and Mathlib search tools, which formalizes the statement of each entity and then attempts its proof (Section~\ref{sec:the_agentic_autoformalization_pipeline});
+
+=== P05 | B007 | modify
+>>> why
+Stage C item removed. In its place, the evaluation layer (two judges + mechanical checks, plan §4), which is now a central part of the design.
+>>> text
+    \item \textbf{Evaluation.} Not a transformation stage but a fixed layer applied to every output: compilation checks, two automated faithfulness judges, and mechanical checks on the formal code (Section~\ref{sec:evaluation_design}).
+\end{itemize}
+
+=== P06 | B008 | modify
+>>> why
+No training data anymore (fine-tuning out), and the pipeline is run on the benchmarks as well as on the case study (plan §0.2). Old reference to subsec:depmat_corpus/sup_corpus removed.
+>>> text
+The two stages are not independent modules: the output fidelity of Stage A is a precondition for the meaningfulness of Stage B, since an entity extracted with wrong boundaries or missing dependencies cannot be formalized faithfully however capable the agent is. No stage involves training or fine-tuning: all models are used as released, and every data source is evaluation data (Subsection~\ref{subsec:data_roles}). The same pipeline, with the same toolchain and settings, is run on two public benchmarks and on the case-study corpus (Section~\ref{sec:corpus_definition_data_preparation}), so that its results can be placed next to published ones.
+
+=== P07 | after B008 | add
+>>> why
+Plan §1.1 and §2: the contribution is an open, low-budget pipeline evaluated on current benchmarks, not a "first ever". These four principles justify the later choices (models from published tables, one toolchain, automated judges). The 2026 positioning paragraph itself belongs in §1.1.4 of the Introduction.
+>>> text
+% 5.1.2
+\subsection{Design Principles}
+\label{subsec:design_principles}
+
+During 2026, autoformalization research moved from single-statement benchmarks to textbooks and whole documents, and benchmarks for this setting, such as MathAtlas \cite{mathatlas_2026} and AutoformBench \cite{autoformbench_2026}, were published. The contribution of this work is therefore not the first document-level evaluation, but an open, low-budget pipeline evaluated on those benchmarks and on recent research documents. Four principles follow from this positioning and guide the design decisions of this chapter:
+
+\begin{enumerate}
+    \item \textbf{Low budget and openness.} The pipeline runs with an open-weight formalizer on modest GPUs and an inexpensive API model, and its code, frozen entity lists, and run logs are released.
+    \item \textbf{Comparability.} The models are chosen among those that appear in the published results of the benchmarks, so that differences can be attributed to the scaffold rather than to the model, and the benchmark runs follow the benchmarks' own evaluation settings.
+    \item \textbf{One configuration.} A single toolchain and a single set of sampling settings are fixed before the experiments and used for every dataset, which removes the toolchain as a confounder between benchmarks and documents.
+    \item \textbf{Automated evaluation.} Faithfulness is judged by automated judges and mechanical checks rather than by a manual mathematical audit, which keeps the evaluation reproducible and within the time available, at a cost discussed among the threats to validity (Section~\ref{sec:limitations}).
+\end{enumerate}
+
+=== P08 | B010 | modify
+>>> why
+New order of concerns: benchmarks, case-study corpus, extraction, data roles. The training datasets concern is gone.
+>>> text
+This section specifies the data on which the pipeline is evaluated. It addresses four concerns in sequence: (i) the public benchmarks that place the results next to published ones; (ii) the definition and sourcing of the case-study corpus of recent research documents; (iii) the extraction architecture employed to recover machine-readable mathematical content from those documents; and (iv) the role of each data source and the protocol to prevent contamination.
+
+=== P09 | before B011 | add
+>>> why
+New subsection for MathAtlas (E1) and AutoformBench (E2), with how each subset is sampled (plan §5 E1/E2 + Actual). Sampling is a design fact, so the sizes and strata are here; no results. The ≤ $0.12 selection rule is stated with its bias, as in Limitations.
+>>> text
+% 5.2.1
+\subsection{Public Benchmarks}
+\label{subsec:public_benchmarks}
+
+Two recent public benchmarks place the pipeline's results next to published ones, each covering one half of the pipeline:
+
+\begin{itemize}
+    \item \textbf{MathAtlas} \cite{mathatlas_2026} collects definitions and theorems from mathematical sources together with the dependency graph between them, and evaluates statement formalization. A stratified sample of 120 entities is drawn from its open split: 60 definitions and 60 theorems, stratified by dependency depth into the strata 0, 1--2, and 3 or more, with 25, 25, and 10 entities per type (the depth of 6 or more, a separate stratum in the original plan, contains only three theorems). Twenty of the 120 entities come from the harder MA-Hard subset, and the statement text is limited to 50--2{,}000 characters.
+    \item \textbf{AutoformBench} \cite{autoformbench_2026} asks for Lean proofs of results from advanced textbooks, together with the missing infrastructure they require, and grades submissions with its own checker. Its public leaderboard reports, per task, the cost at which each model solved it. Five single-target tasks, from five different books in algebra, number theory, and analysis, are selected among those that the API model of this work solved on the leaderboard for at most \$0.12. This selection makes the run affordable, at the price of a bias toward success that the results must state (Section~\ref{sec:limitations}).
+\end{itemize}
+
+Both samples are drawn with a fixed seed, and their identifiers are frozen before any run.
+
+=== P10 | B011 | modify
+>>> why
+The corpus is no longer DEPMAT/UnB only: 2 UnB documents + 3 arXiv papers. Label renamed (only used inside this chapter). Comment number 5.2.1 → 5.2.2.
+>>> text
+% 5.2.2
+\subsection{Case-Study Corpus: Recent Theses and Papers}
+\label{subsec:case_study_corpus}
+
+=== P11 | B012 | modify
+>>> why
+Corpus = 2 MAT/UnB documents + 3 arXiv papers (plan §5 E3 Actual). "MAT/UnB" as in Methodology. Old reference to the autoformalization pipeline section dropped (it is the input of the whole pipeline, said in 5.1).
+>>> text
+The case-study corpus consists of five recent research documents: two from the Department of Mathematics of the University of Brasília (MAT/UnB), publicly available through the university's institutional repository\footnote{Repositório Institucional da UnB (RIUnB). Available at: \url{https://repositorio.unb.br}.}, and three papers from arXiv. The corpus serves exclusively as evaluation data for the Case Study (Subsection~\ref{subsec:research_procedures}): it measures how the pipeline behaves on heterogeneous, dependency-chained documents which, unlike benchmark items, were not curated for formalization.
+
+=== P12 | B015 | modify
+>>> why
+Recency now 2025 onward for UnB (both theses are from 2025; the old window was Jan 2024 – Jun 2026) and November 2026 for arXiv, which is the contamination argument of plan §1.1.
+>>> text
+    \item \textbf{Recency.} The UnB documents must have been defended from 2025 onward, and the arXiv papers posted in November 2026, shortly before the experiments, so that they are unlikely to appear in the training data of the models. Recency minimizes the overlap between the corpus and the content seen by the models during pretraining.
+
+=== P13 | B017 | modify
+>>> why
+Availability now covers both kinds of source.
+>>> text
+    \item \textbf{Availability.} The full text must be retrievable without access restrictions: the PDF for the UnB documents, and the \LaTeX\ source for the arXiv papers.
+
+=== P14 | B019 | modify
+>>> why
+"Ten to twenty theses / manual audit" replaced with the actual selection procedure (screening of the 71 UnB PDFs in unb_screening.csv; no recent NT thesis; one arXiv paper per area, Mathlib-friendly topics). Entity counts left out on purpose: they are Stage A output, for Chapter 6. Please check the "71" and the "available to this work" wording.
+>>> text
+The 71 UnB theses and dissertations available to this work were screened against these criteria. The department had no recent thesis in number theory, so that area is covered by arXiv alone. For arXiv, one paper per area was chosen among those posted in November 2026, preferring topics close to areas already present in Mathlib. Table~\ref{tab:case_study_corpus} lists the resulting corpus. Its size is set deliberately: large enough to surface a domain-diverse failure profile at the entity and chain levels, and small enough to be processed in full at the budget of this work.
+
+=== P15 | after B019 | add
+>>> why
+Table of the five documents (plan §5 E3 Actual, milestones E3). Consider adding bib entries for these documents and citing them in the first column; I did not invent keys.
+>>> text
+\begin{table}[htbp]
+   \centering
+   \small
+   \caption{Documents of the case-study corpus.}
+   \label{tab:case_study_corpus}
+   \begin{tabularx}{\textwidth}{X l l l X}
+        \toprule
+        \textbf{Document} & \textbf{Year} & \textbf{Area} & \textbf{Source} & \textbf{Topic} \\
+        \midrule
+        Doctoral thesis, B. Z. Silva (MAT/UnB) & 2025 & Algebra & PDF (Mathpix) & Self-similar abelian groups \\
+        Master's dissertation, A. K. de A. Silva (MAT/UnB) & 2025 & Real analysis & PDF (Mathpix) & Floquet theory on isolated time scales \\
+        arXiv:2611.14162 & 2026 & Number theory & \LaTeX\ source & Permutation binomials over finite fields \\
+        arXiv:2611.13357 & 2026 & Algebra & \LaTeX\ source & Commutators in free skew fields \\
+        arXiv:2611.12688 & 2026 & Real analysis & \LaTeX\ source & Second-order $q$-difference equations \\
+        \bottomrule
+   \end{tabularx}
+\end{table}
+
+=== P16 | B020 | modify
+>>> why
+Comment number only: Mathematical Content Extraction is now 5.2.3.
+>>> text
+% 5.2.3
+\subsection{Mathematical Content Extraction}
+\label{subsec:mathematical_content_extraction}
+
+=== P17 | B021 | modify
+>>> why
+OCR only applies to the UnB PDFs; arXiv provides LaTeX. "Stage A Proof of Concept" replaced by the spot check (Methodology §4.3 PoC list).
+>>> text
+Translating a document into a machine-processable collection of formalization targets requires solving two sub-problems: (i) recover \LaTeX-formatted mathematical content from the document; and (ii) identify, segment, and link the individual mathematical environments within that content into self-contained formalization units. The arXiv papers provide their \LaTeX\ source, so the first sub-problem arises only for the UnB documents, which are available as PDF only.
+
+=== P18 | B022 | modify
+>>> why
+Heading broadened: the subsubsection now also covers segmentation (how entities are cut), which was not described anywhere.
+>>> text
+% 5.2.3.1
+\subsubsection{Source Conversion and Segmentation}
+
+=== P19 | B023 | modify
+>>> why
+Nougat was never used: Mathpix only, and its output is assumed correct (plan §0.4, Limitations item 6). Segmentation rules from e3.py (printed headers in Mathpix, real environments in arXiv; intro restatements skipped). Mathpix now cited (tech_mathpix) instead of the footnote.
+>>> text
+The UnB documents are converted to \LaTeX\ by Mathpix \cite{tech_mathpix}, a commercial OCR tool designed for academic documents, which preserves mathematical expressions as \LaTeX. Its output is assumed correct (Section~\ref{sec:limitations}). Each document is then segmented into entities: definitions, lemmas, propositions, theorems, and corollaries, each with its proof when one follows. Since the OCR output does not preserve the environment structure, an entity is delimited there by its printed header (e.g., ``Theorem 1.2.4'') and its proof by the opening ``Proof'' and the closing square; restatements of results in the introduction are skipped. In the arXiv sources, the environments themselves delimit the entities. Every entity receives an identifier and a provenance record: its document, page, and printed number or label.
+
+=== P20 | B024 | modify
+>>> why
+Comment number only (5.2.3.2).
+>>> text
+% 5.2.3.2
+\subsubsection{Dependency Bundle Construction}
+\label{subsubsec:dependency_bundle_construction}
+
+=== P21 | B026 | modify
+>>> why
+What Stage A actually does (e3.py docstring): full-context mode, one API call per entity in reading order over the tagged preceding text, returning statement deps, proof deps, prose notation, and the statement's end; explicit refs merged; external citations excluded. FLAG: the targeted mode was never needed/run; I kept it as a reserved fallback. Reject the last sentence if you prefer to drop it.
+>>> text
+Dependency bundles are constructed with the \textbf{full-context mode} of the procedure described by \citeonline[p.~3-4]{lemma_bench_2026}. For each entity, in reading order, the API model receives the text of the document preceding the entity, in which every earlier entity is tagged with its identifier, and returns: the identifiers of the entities that the statement uses and of those that the proof uses; the notation introduced in untagged prose on which the statement relies; and the end of the statement, since a printed statement often runs into the commentary that follows it. Explicit references in the text, such as ``by Theorem 1.2.4'' or \verb|\ref{...}|, are also extracted and merged in, whereas citations of external works are excluded, since their content is not in the document. The \textbf{targeted mode} of the same procedure, in which the model first enumerates the non-standard objects of the statement and then retrieves the defining passage of each one, is reserved for documents whose preceding text exceeds the model's context window.
+
+=== P22 | B027 | modify
+>>> why
+Entity record as built (plan §8.2): ids, type, area, text, statement/proof deps, depth, notation/macros, provenance; frozen id list. Notes that MathAtlas bundles come from the benchmark's own graph (E1 S3).
+>>> text
+The output of this procedure is one JSON record per entity, containing: (i) its identifier, document, environment type, and area; (ii) its statement and proof text; (iii) the identifiers of its statement and proof dependencies, and its dependency depth, the length of its longest dependency chain; (iv) the notation and author-defined macros on which it relies; and (v) its provenance record. The list of entity identifiers is frozen before Stage B. This structured representation is the direct input to Stage B. For MathAtlas entities, the dependency bundle is built in the same format from the benchmark's own dependency graph.
+
+=== P23 | B028 | modify
+>>> why
+The full manual audit (symbol fidelity, boundaries, dependencies, error-rate table) became the 20-entity spot check listed among the PoCs in Methodology §4.3. Label renamed (not referenced elsewhere).
+>>> text
+% 5.2.3.3
+\subsubsection{Extraction Spot Check}
+\label{subsubsec:extraction_spot_check}
+
+=== P24 | B029 | modify
+>>> why
+Spot check: 20 random entities, fixed seed (milestones E3: seed 0).
+>>> text
+Before Stage B, twenty entities sampled at random with a fixed seed are compared against their source with respect to two criteria:
+
+=== P25 | B030 | modify
+>>> why
+Symbol-level fidelity dropped (OCR assumed correct); boundary correctness now includes the statement cut (commentary absorbed from the following text).
+>>> text
+\begin{enumerate}
+    \item \textbf{Boundary correctness.} The extracted statement and proof begin and end where they do in the source, without commentary absorbed from the surrounding text;
+
+=== P26 | B031 | remove
+>>> why
+Boundary correctness moved into the first item (P25).
+
+=== P27 | B032 | modify
+>>> why
+Same criterion, adding "no unrelated ones".
+>>> text
+    \item \textbf{Dependency completeness.} The bundle contains the definitions and results that the target statement requires, and no unrelated ones.
+\end{enumerate}
+
+=== P28 | B033 | modify
+>>> why
+Error-rate table removed (a 20-entity check does not support one). Rule from plan §13: fix the parser, not the data.
+>>> text
+Errors found are corrected in the extraction code, never by editing the extracted data, and the extraction is then run again on the whole corpus. The symbol-level fidelity of the OCR is not checked, since its output is assumed correct.
+
+=== P29 | B034 | remove
+>>> why
+5.2.3 Training and Supplementary Datasets removed: no fine-tuning in this work (plan §6 "Won't"; E6 not done). Your note on methodology P218: no mention of the old fine-tuning stage.
+
+=== P30 | B035 | remove
+>>> why
+Part of the removed 5.2.3.
+
+=== P31 | B036 | remove
+>>> why
+Part of the removed 5.2.3.
+
+=== P32 | B037 | remove
+>>> why
+Part of the removed 5.2.3.
+
+=== P33 | B038 | remove
+>>> why
+Part of the removed 5.2.3 (Table tab:lean_datasets). If you want to keep the dataset landscape as background, reject P29–P36 and say where it should go (Theoretical Framework would fit better).
+
+=== P34 | B039 | remove
+>>> why
+Part of the removed 5.2.3.
+
+=== P35 | B040 | remove
+>>> why
+Part of the removed 5.2.3.
+
+=== P36 | B041 | remove
+>>> why
+Part of the removed 5.2.3.
+
+=== P37 | B042 | modify
+>>> why
+Same subsection; adds a label so 5.1 and the evaluation section can point to it.
+>>> text
+% 5.2.4
+\subsection{Data Roles and Contamination Prevention}
+\label{subsec:data_roles}
+
+=== P38 | B043 | modify
+>>> why
+No training split anymore, so contamination means pretraining overlap. Three rules: frozen ids, no grading-only info (MathAtlas mathlib_links, milestones E1 decisions), one configuration. Asymmetry argument as in Limitations item 5.
+>>> text
+No model is trained or fine-tuned in this work, so every data source is evaluation data, and contamination concerns the pretraining data of the models rather than a training split. Three rules apply: (i) the sampled identifiers of every dataset are frozen before any run, and no entity is replaced after its result is seen; (ii) no information that a benchmark provides only for grading reaches the model, in particular the links from MathAtlas entities to Mathlib declarations; and (iii) the same configuration is used for every dataset. Pretraining contamination cannot be excluded for the public benchmarks and the 2025 theses, but is unlikely for the arXiv papers posted in November 2026, so comparisons between datasets are read with this asymmetry in mind. Table~\ref{tab:datasets_use} gives the role of each data source.
+
+=== P39 | B044 | modify
+>>> why
+Role table rewritten for the new data sources and experiments (E1–E5 are defined in 5.5.5).
+>>> text
+\begin{table}[htbp]
+   \centering
+   \small
+   \caption{Role of each data source across the experiments.}
+   \label{tab:datasets_use}
+   \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{Data Source} & \textbf{Experiments} & \textbf{Role} \\
+        \midrule
+        MathAtlas (120 entities) & E1, E5 & Statement formalization benchmark \\
+        AutoformBench (5 tasks) & E2, E5 & Proof benchmark \\
+        MAT/UnB documents (2) & E3, E4, E5 & Case study; may overlap with pretraining data \\
+        arXiv papers (3) & E3, E4, E5 & Case study; posted after the models' release \\
+        \bottomrule
+   \end{tabularx}
+\end{table}
+
+=== P40 | B045 | modify
+>>> why
+"Baseline definition" moves to the experiments (5.5.5); this section now also holds the fixed configuration (plan §2). Label renamed (not referenced elsewhere).
+>>> text
+% 5.3
+\section{Model Selection and Experimental Configuration}
+\label{sec:model_selection_configuration}
+
+=== P41 | B046 | modify
+>>> why
+Heading for the new role-based selection.
+>>> text
+% 5.3.1
+\subsection{Model Roles and Selection Criteria}
+
+=== P42 | B047 | modify
+>>> why
+Plan §9 (§5.3 item): separate the formalizer from the agent driver; Goedel-Prover-V2 is a prover, not a LaTeX→Lean translator. Judges are a third role.
+>>> text
+The pipeline separates three model roles: the \textbf{statement formalizer}, which translates \LaTeX\ statements into Lean; the \textbf{agent driver}, which runs the tool-using loop and writes proofs; and the \textbf{faithfulness judges}, which evaluate the outputs. The models were selected against four requirements:
+
+=== P43 | B048 | modify
+>>> why
+Old criteria (14–32B, LoRA-compatible, licence for derivative works) were for fine-tuning. New criterion 1 from plan §2.2 "Why these".
+>>> text
+\begin{enumerate}
+    \item \textbf{Comparability.} The formalizers and the CriticLean judge appear in the published results of MathAtlas or AutoformBench, so that differences from the published numbers can be attributed to the scaffold rather than to the model;
+
+=== P44 | B049 | modify
+>>> why
+Openness criterion, matched to the hardware actually available (2× A10).
+>>> text
+    \item \textbf{Openness and accessibility.} At least one formalizer has open weights and can be served unquantized on the GPUs available to this work;
+
+=== P45 | B050 | modify
+>>> why
+API driver criterion (tool calls, cost).
+>>> text
+    \item \textbf{Low cost and tool use.} The agent driver supports tool calls, and its price allows all experiments within a small research budget;
+
+=== P46 | B051 | modify
+>>> why
+Judge criterion: cross-family judge (milestones E1: Haiku so DeepSeek never grades its own output) + the benchmark's judge.
+>>> text
+    \item \textbf{Judge independence.} No model judges its own outputs, and one of the judges is the one used by the benchmark authors.
+\end{enumerate}
+
+=== P47 | B052 | modify
+>>> why
+Table intro for the new model table.
+>>> text
+Table~\ref{tab:models} lists the selected models, their roles, and how each is served.
+
+=== P48 | B053 | modify
+>>> why
+The prover table (MiniF2F, LoRA) is replaced by the roles table (plan §2.2 + Actual). Hardware and quantization are configuration, not results. The 8B judge is listed as a sensitivity check; drop that row if you prefer not to mention it.
+>>> text
+\begin{table}[htbp]
+   \centering
+   \small
+   \caption{Selected models, their roles, and how they are served.}
+   \label{tab:models}
+   \begin{tabularx}{\textwidth}{X X X l}
+        \toprule
+        \textbf{Role} & \textbf{Model} & \textbf{Serving} & \textbf{Experiments} \\
+        \midrule
+        Statement formalizer (open weights) & Goedel-Formalizer-V2-8B & vLLM, bf16, 2$\times$ A10 & E1 \\
+        Statement formalizer and agent driver (API) & DeepSeek-V4.1-Flash & Provider API & E1--E4, Stage A \\
+        Faithfulness judge (critic) & CriticLeanGPT-Qwen3-32B-RL & vLLM, INT8 weights, 2$\times$ A10 & E1, E3, E4 \\
+        Faithfulness judge (back-translation) & Claude Haiku 5.5 & Provider API & E1, E3, E4 \\
+        Sensitivity check of the critic & CriticLeanGPT-Qwen3-8B-RL & vLLM, bf16 & E1, E3 \\
+        \bottomrule
+   \end{tabularx}
+\end{table}
+
+=== P49 | B054 | modify
+>>> why
+"Selected Backbone Model" → several models.
+>>> text
+% 5.3.2
+\subsection{Selected Models}
+
+=== P50 | B055 | modify
+>>> why
+Formalizer paragraph: Goedel-Formalizer-V2-8B in bf16, why 8B (unquantized on the A10s, plan §3 "so quantization doesn't confound"), why not a prover. Model-card prompt and no tool calls (milestones E0, E1). Cites goedel_prover_2025 for the Goedel-V2 family; the formalizer itself gets an HF footnote.
+>>> text
+\textbf{Goedel-Formalizer-V2-8B}\footnote{Available at: \url{https://huggingface.co/Goedel-LM/Goedel-Formalizer-V2-8B}.} is the open-weight statement formalizer. It belongs to the Goedel-V2 family \cite{goedel_prover_2025} but has a different task from a prover: it is trained to translate natural-language statements into Lean 4 theorem statements, whereas provers such as Goedel-Prover-V2 receive a formal statement and search for its proof, and therefore do not address the \LaTeX-to-Lean translation studied here. The 8B variant is chosen because it can be served unquantized (bf16) on the available GPUs, matching the precision of published evaluations, so that quantization does not confound the comparison. The model is used with the prompt published on its model card, and, since it cannot call tools, only in the conditions without agentic search.
+
+=== P51 | B056 | modify
+>>> why
+DeepSeek replaces the DeepSeek-Prover-V1.5 discussion. Anchor = AutoformBench leaderboard row (plan §2.2); reasoning_effort "low" (milestones decisions). Also does Stage A's LLM steps and the Mathlib-gap tag.
+>>> text
+\textbf{DeepSeek-V4.1-Flash}\footnote{Available at: \url{https://api-docs.deepseek.com}.} is the API model. It drives the agent for proofs, formalizes statements as the second model of E1 and in the case study, and performs the LLM steps of Stage A. It appears on the AutoformBench leaderboard, which provides a published anchor for the proof experiments, and its price per token allows the whole set of experiments within the budget of this work. It supports tool calls, which the agentic search conditions require, and it is used with a low reasoning effort to contain cost.
+
+=== P52 | B057 | modify
+>>> why
+The Goedel-Prover-V2-32B backbone paragraph is replaced by the judges (plan §2.2 Actual): CriticLean-32B as INT8 W8A16 group 128 after a fidelity test (FP8 discarded), Haiku as cross-family back-translation judge, 8B as sensitivity check. No numbers from the fidelity test.
+>>> text
+Faithfulness is judged by two models from families other than the formalizers'. \textbf{CriticLeanGPT-Qwen3-32B-RL} \cite{criticlean_2025} is the judge used by the MathAtlas authors, so that the benchmark results can be compared with theirs. Since the 32B model does not fit unquantized on the available GPUs, it is served with 8-bit integer weights (W8A16, group size 128), adopted after a fidelity test that compared its token log-probabilities with those of the unquantized model; 8-bit floating-point weights were tested at that stage and discarded. \textbf{Claude Haiku 5.5}\footnote{Available at: \url{https://www.anthropic.com/claude/haiku}.} is the back-translation judge (Subsection~\ref{subsec:faithfulness_evaluation}); since it belongs to a different family from both formalizers, no model grades its own output. The smaller CriticLeanGPT-Qwen3-8B-RL, served unquantized, is run as a sensitivity check on the choice of the critic judge.
+
+=== P53 | after B057 | add
+>>> why
+Plan §2 "Fixed configuration (decide once, never change mid-experiment)" had no place in the chapter: toolchain pins, sampling, pass@1, compute, logging (plan §2.1, §2.4, §3, §8.3 with the Actual values). Lean checks go through `lean --server` (lean.py), not the REPL/Pantograph; LangGraph cited with tech_langgraph.
+>>> text
+% 5.3.3
+\subsection{Fixed Configuration}
+\label{subsec:fixed_configuration}
+
+The configuration in Table~\ref{tab:fixed_configuration} is fixed before the experiments and kept constant across all experiments and datasets. The Lean and Mathlib versions are those pinned by AutoformBench, so that its grader and the pipeline's own checks agree.
+
+\begin{table}[htbp]
+   \centering
+   \small
+   \caption{Configuration fixed across all experiments.}
+   \label{tab:fixed_configuration}
+   \begin{tabularx}{\textwidth}{l X}
+        \toprule
+        \textbf{Item} & \textbf{Value} \\
+        \midrule
+        Lean & v4.32.2 \\
+        Mathlib & commit \texttt{905b958} (the version pinned by AutoformBench) \\
+        Type checking & Lean language server, with Mathlib imported once per worker \\
+        Agent framework & LangGraph \cite{tech_langgraph} \\
+        Inference & vLLM \cite{tech_vllm} for open-weight models; provider APIs otherwise \\
+        Sampling & temperature 0.6, top-$p$ 0.95, at most 8{,}192 new tokens, seed 0 \\
+        Context length & 16{,}384 tokens for open-weight models \\
+        API reasoning effort & low \\
+        Samples & one per entity and condition (pass@1) \\
+        Compute & one NVIDIA A2 (16 GB) for development; two NVIDIA A10 (24 GB each) for the final open-weight generation and the critic judges; API calls from the local machine \\
+        \bottomrule
+   \end{tabularx}
+\end{table}
+
+Every attempt is logged with its prompt, generated code, compiler messages, token counts, cost, and time, so that metrics at reduced budgets can be computed from the logs without new runs, and every reported number can be rebuilt from them.
+
+=== P54 | B059 | modify
+>>> why
+Stage B input now includes benchmark items; introduces the "unit" (generate–check loop), which the rest of 5.4 uses. Implementation = LangGraph (graph.py).
+>>> text
+Stage B receives the entities produced by Stage A, or the benchmark items, and produces for each one a Lean declaration whose acceptance by the Lean compiler is the first, necessary criterion of correctness. Stage B is implemented as a graph whose basic element is the \textit{unit}: one formalization task (a statement, a definition, a proof skeleton, a subgoal, or a whole proof) processed by a generate--check loop, in which the model proposes Lean code, the compiler checks it, and the compiler's messages are returned to the model until the unit is accepted or a stopping condition is met (Subsubsection~\ref{subsubsec:retry_budget_stopping_conditions}).
+
+=== P55 | B061 | modify
+>>> why
+FLAG. The plan (§2.3) says "definitions → auxiliary lemmas → main theorems → corollaries". E3 actually ran each document in reading order (e3.py: "Documents run in reading order (dependencies always come earlier)"), statement pass first, proof pass second. I describe what ran; if you want the layered order kept as the stated design, reject this and P56–P59.
+>>> text
+The first design question is the order in which the entities of a document are presented to the agent. Each document is processed in two passes. In the \textbf{statement pass}, every entity is formalized in reading order: definitions as Lean definitions, and results (lemmas, propositions, theorems, and corollaries) as theorems whose proof is \textit{sorry}. Since a mathematical document defines and proves before it uses, reading order is a topological order of its dependency graph: each entity is formalized after the entities it depends on, and every accepted declaration is appended to the document's context file (Subsection~\ref{subsec:retrieval_tools}). In the \textbf{proof pass}, every result that has an informal proof and whose statement compiled is proved, with its statement fixed as produced by the statement pass, following the strategy of Subsection~\ref{subsec:source_native_proof_decomposition}. Different documents are processed in parallel, and the entities of each document sequentially.
+
+=== P56 | B062 | remove
+>>> why
+The four-layer list goes with P55.
+
+=== P57 | B063 | remove
+>>> why
+The four-layer list goes with P55.
+
+=== P58 | B064 | remove
+>>> why
+The four-layer list goes with P55.
+
+=== P59 | B065 | remove
+>>> why
+The four-layer list goes with P55.
+
+=== P60 | B067 | modify
+>>> why
+The statement S is now a Lean statement fixed by the statement pass, and skeleton and subgoals are separate generations (not "a single structured generation").
+>>> text
+The second major design decision concerns the strategy the agent employs to prove a result. Given the Lean statement $S$ of a result, fixed by the statement pass, and its \LaTeX\ proof text $P$, the agent performs two sequential tasks:
+
+=== P61 | B068 | modify
+>>> why
+Skeleton as built (skeleton.py, prompts "proof_skeleton"): `have` steps closed by sorry, glue tactics, statement unchanged; it is a unit of its own.
+>>> text
+\begin{enumerate}
+    \item \textbf{Skeleton.} The agent reads $P$, identifies the principal steps of the argument, and writes a proof skeleton: a sequence of \textit{have} declarations, one per intermediate claim, each stated as a proposition and closed by \textit{sorry}, followed by short tactics that derive the goal from these claims. The skeleton is a unit of its own, accepted when it compiles with \textit{sorry} only inside the \textit{have} steps and with $S$ unchanged.
+
+=== P62 | B069 | modify
+>>> why
+Subgoals as built: each sorry → standalone lemma via `extract_goal`, proved alone, then assembly and `#print axioms` (e3.py docstring).
+>>> text
+    \item \textbf{Subgoals.} Each \textit{sorry} of the accepted skeleton is turned into a standalone lemma, whose hypotheses are the local context at that point (Lean's \texttt{extract\_goal}), and the agent proves each lemma independently, as a unit of its own. The proved subgoals are then assembled into the skeleton, and the assembled proof is checked again, including its axioms (\texttt{\#print axioms}).
+\end{enumerate}
+
+=== P63 | B070 | modify
+>>> why
+Adds the per-entity cost cap ($0.12, a pre-run budget decision) and the whole-proof alternative used in E2 and the E4 ablation. The "error injection module" sentence moved to the History Block (P73).
+>>> text
+A subgoal that exhausts its retry budget remains a \textit{sorry} in the assembled proof and is recorded as a subgoal-level failure, so that a partially proved skeleton still reports which steps of the informal argument were verified. To keep the cost of one entity bounded, no new subgoal is started once the entity has cost \$0.12 in API calls. The alternative strategy, \textbf{whole-proof generation}, in which the agent writes the complete proof as a single unit, is used for the AutoformBench tasks and as an ablation of the decomposition (Subsection~\ref{subsec:experiments_conditions}).
+
+=== P64 | B071 | modify
+>>> why
+Adds a label so P55 can refer to the context file.
+>>> text
+% 5.4.3
+\subsection{Retrieval, Tool Set, and External Knowledge Sources}
+\label{subsec:retrieval_tools}
+
+=== P65 | B072 | modify
+>>> why
+"mathlib4 premise retrieval system" → Mathlib search (LeanSearch + Loogle); tense to present.
+>>> text
+The agent has three sources of external knowledge that supplement the knowledge of Lean and Mathlib it acquired in pretraining: Mathlib search, the thesis context file, and the terminal tactics of Mathlib. Each one is described below.
+
+=== P66 | B073 | modify
+>>> why
+LeanDojo dense premise retrieval was never used. Actual: LeanSearch + Loogle, passive top-8 (S2a) or agentic tool calls ≤ 8 per unit (S2b), #check filter on the pinned Mathlib, disk cache (plan §2.3 Actual, milestones E1).
+>>> text
+\begin{itemize}
+    \item \textbf{Mathlib Search.} Two public search engines over Mathlib are used: LeanSearch\footnote{Available at: \url{https://leansearch.net}.}, which retrieves declarations from a natural-language query, and Loogle\footnote{Available at: \url{https://loogle.lean-lang.org}.}, which searches by name and type pattern. Search is provided in two modes, which the experiments compare: \textbf{passive}, in which the top eight LeanSearch hits for the entity's text are placed in the prompt before the first attempt; and \textbf{agentic}, in which the agent calls both engines as tools, at most eight times per unit, and the results of its earlier searches are carried into later attempts. Since the public indexes follow a newer Mathlib than the pinned one, every hit is filtered by \texttt{\#check} against the pinned version before it reaches the model, and all queries are cached so that runs are repeatable.
+
+=== P67 | B074 | modify
+>>> why
+Context file as built: Lean code of earlier accepted units, tagged with entity ids, in scope and shown; in the proof pass earlier results are sorry stubs usable as lemmas (link to Dependency-Compromised).
+>>> text
+    \item \textbf{Thesis Context File.} The context file holds the Lean code of every unit accepted so far in the current document, each declaration tagged with its entity identifier. It is in scope when the current unit is compiled, and it is also shown to the agent, which is instructed to reuse its declarations rather than redefine them. In the proof pass, earlier results appear in it as statements with \textit{sorry} proofs, which the agent may use as lemmas; the outcome taxonomy records whether a proof relies on such stubs (Subsubsection~\ref{subsubsec:failure_taxonomy}).
+
+=== P68 | B077 | modify
+>>> why
+The text said "five components" but listed four. System block now lists the actual rules of prompts.SYSTEM (version info lives in the fixed configuration; no sorry policy here since it depends on the unit).
+>>> text
+The prompt used at each agent turn has a fixed structure across all formalization targets, consisting of the four components described below:
+\begin{itemize}
+    \item \textbf{System Instruction Block.} The system prompt establishes the agent's task, constraints, and output format: a single Lean code block, to which \texttt{import Mathlib} is added by the pipeline; Lean 4 syntax and current Mathlib names; faithfulness to the source, keeping every hypothesis and the exact conclusion; preference for existing Mathlib notions over new definitions; and no use of \texttt{axiom}.
+
+=== P69 | B078 | modify
+>>> why
+Theorem block as built (prompts.task_prompt): unit-level instruction, context file, macros, dependency bundle (statements of deps + prose notation), LaTeX statement, and for proof units the Lean statement and informal proof.
+>>> text
+    \item \textbf{Theorem Context Block.} This block contains the instruction for the kind of unit (statement, definition, skeleton, subgoal, or whole proof) and the source material: the context file; the document's \LaTeX\ macros; the dependency bundle, that is, the statements of the entities on which the target depends and the notation introduced in the surrounding prose; the \LaTeX\ statement; and, for proof units, the Lean statement to be proved and the informal proof.
+
+=== P70 | B079 | modify
+>>> why
+Premises block in the two search modes.
+>>> text
+    \item \textbf{Premises Block.} In the passive search mode, this block lists the Mathlib declarations retrieved for the current target. In the agentic mode, it holds the results of the agent's searches in earlier attempts.
+
+=== P71 | B080 | modify
+>>> why
+FLAG (see P74): the code (prompts.repair_prompt) sends only the last attempt and its Lean messages, capped at 4,000 characters, not the three most recent. No separate "error formatting module": messages go as Lean reports them, plus the "compiles but uses sorry" replacement (graph.check).
+>>> text
+    \item \textbf{History Block.} This block contains the agent's most recent attempt for the current unit and the messages that the Lean compiler returned for it. The messages are passed as Lean reports them, with positions and goal states, shortened to a fixed length; when the code compiles but contains a \textit{sorry} where the unit forbids one, a message stating this replaces them.
+\end{itemize}
+
+=== P72 | after B080 | add
+>>> why
+Goedel uses its model-card prompt (milestones E0: with the generic prompt it wrote unnamed theorems), so the structure above has one exception.
+>>> text
+The open-weight formalizer is the one exception to this structure: it is used with the prompt published on its model card, without a system block, with the dependency and premises blocks placed between the statement and the final instruction, and with the declaration name that the model card requires.
+
+=== P73 | B082 | modify
+>>> why
+Same idea, but the context file is named as the main source of growth in document-level runs.
+>>> text
+The accumulation of content across retry turns creates context growth pressure in document-level autoformalization, where the context file alone grows with every accepted unit. The context management protocol therefore partitions the prompt into two zones with different retention policies: a \textbf{pinned core}, whose contents are never removed, and a \textbf{rolling window}, whose contents are replaced at each retry turn.
+
+=== P74 | B084 | modify
+>>> why
+FLAG. Plan §2.3 "frozen" says M = 3, but every run used M = 1 (repair_prompt uses attempts[-1] only); search results of all earlier attempts are kept (graph._earlier_searches). The thesis must describe what ran, so I wrote M = 1 with a short rationale. If you would rather present M = 3 as the design and M = 1 as a deviation, mark Discuss.
+>>> text
+The \textbf{rolling window} contains the history block, with a retention of $M = 1$: only the most recent attempt and its compiler messages are kept. Since each attempt is a complete revision of the previous one, the latest attempt and its errors carry the diagnostic information the next attempt needs, whereas older attempts would grow the prompt at every turn. In the agentic search mode, the results of all earlier searches are kept, since later attempts do not supersede them.
+
+=== P75 | B085 | modify
+>>> why
+FLAG. The old protocol (premises k → k/2, proof text cut to first/last 150 tokens) was never implemented. Actual limits (prompts.py, lean.py): context file tail 30,000 chars, macros 4,000, compiler feedback 4,000; a prompt that does not fit max_model_len with max_tokens is a context overflow (the Goedel case, 16k window).
+>>> text
+Three components are bounded so that the pinned core stays within the model's context: the context file is truncated to its last 30{,}000 characters, keeping the declarations closest to the current entity; the list of macros to 4{,}000 characters; and the compiler messages to 4{,}000 characters. The \LaTeX\ statement and the system instruction block are never truncated. If a prompt still does not fit in the model's context window together with the maximum number of new tokens, the attempt is not sent and the unit is recorded as a context overflow failure. This limit concerns mainly the open-weight model, whose context window is set to 16{,}384 tokens.
+
+=== P76 | B088 | modify
+>>> why
+Budgets per unit kind (plan §2.3 Actual, E2): N = 8 statements/skeletons/whole proofs, N = 4 subgoals, N = 40 AutoformBench; searches 8 / 4; cost caps.
+>>> text
+Retry budgets are defined per unit: $N = 8$ attempts for statements, definitions, proof skeletons, and whole proofs; $N = 4$ for each subgoal of a skeleton; and $N = 40$ for an AutoformBench task, a larger unit that may require several declarations. Search budgets follow the same pattern, with eight searches per unit and four per subgoal. Cost caps bound the runs on top of these budgets: the per-entity cap on new subgoals (Subsection~\ref{subsec:source_native_proof_decomposition}) and a total cap per experiment. Three stopping conditions terminate the retry sequence of a unit:
+
+=== P77 | B089 | modify
+>>> why
+Statement units are accepted with `sorry` (theorem … := by sorry), the others not (Task.sorry_allowed).
+>>> text
+\begin{enumerate}
+    \item \textbf{Acceptance.} The compiler accepts the submitted code with no errors and, unless the unit allows it, with no \textit{sorry}. Statement units allow \textit{sorry}, since they are checked as \texttt{theorem ... := by sorry}; definitions, subgoals, and proofs do not. This constitutes a successful formalization of the unit.
+
+=== P78 | B093 | modify
+>>> why
+The six categories apply to proofs; statement failures are classified by Lean message class (plan §8.5). Referenced from Methodology (Error categorization), so the label is kept.
+>>> text
+The outcome of each proof is classified into one of six categories, forming a hierarchical taxonomy. The taxonomy attributes each outcome to a pipeline stage and failure mechanism, providing a diagnostic profile that is more informative than a single aggregate success rate. Failed statement units are classified instead by the class of the Lean message: \textit{syntactic} (parse errors), \textit{semantic-type} (type mismatches, unknown identifiers or constants, failed instance synthesis, and tactic failures), \textit{unsolved goals}, \textit{timeout} (heartbeat limit), and \textit{context overflow}.
+
+=== P79 | B094 | modify
+>>> why
+Full Success per plan §4.1: also `#print axioms` with only the three standard axioms, and every transitive dependency a definition or itself proved. "Primary criterion for the CSR" removed (CSR is now compilation of any unit).
+>>> text
+\begin{itemize}
+    \item \textbf{Full Success.} A proof compiles without errors and without any \textit{sorry}, \texttt{\#print axioms} lists only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, and every entity on which it depends, directly or transitively, is a definition or itself a Full Success.
+
+=== P80 | B096 | modify
+>>> why
+Partial Structural as computed: the skeleton compiles but some subgoal stays open (also when none was closed). Adds the whole-proof analogue for E4.
+>>> text
+    \item \textbf{Partial Structural.} The source-native decomposition succeeded, that is, the skeleton compiles, but at least one subgoal remains open after budget exhaustion. The proof strategy has been identified and partially executed, and the open subgoals are specific, bounded verification tasks rather than a global proof failure. In whole-proof generation, the analogous outcome is a proof that compiles while keeping a \textit{sorry}.
+
+=== P81 | B099 | modify
+>>> why
+Consistent with the new truncation rule (P75).
+>>> text
+    \item \textbf{Context Overflow Failure.} A formalization attempt that was not sent to the model because its prompt did not fit in the model's context window after the truncations of Subsection~\ref{subsec:context_window}.
+\end{itemize}
+
+=== P82 | B081 | modify
+>>> why
+Adds a label so P81 can refer to it.
+>>> text
+% 5.4.5
+\subsection{Context Window Management}
+\label{subsec:context_window}
+
+=== P86 | B100 | remove
+>>> why
+Section 5.5 (RL and Expert Iteration) removed: out of scope (plan §0.1, §6 "Won't"). Your note on methodology P218: no mention of the old stages.
+
+=== P87 | B101 | remove
+>>> why
+Part of the removed 5.5.
+
+=== P88 | B102 | remove
+>>> why
+Part of the removed 5.5.
+
+=== P89 | B103 | remove
+>>> why
+Part of the removed 5.5.
+
+=== P90 | B104 | remove
+>>> why
+Part of the removed 5.5.
+
+=== P91 | B105 | remove
+>>> why
+Part of the removed 5.5.
+
+=== P92 | B106 | remove
+>>> why
+Part of the removed 5.5.
+
+=== P93 | B107 | remove
+>>> why
+Part of the removed 5.5.
+
+=== P94 | B108 | remove
+>>> why
+Part of the removed 5.5.
+
+=== P95 | B109 | remove
+>>> why
+Part of the removed 5.5 (commented-out text).
+
+=== P96 | B110 | remove
+>>> why
+Part of the removed 5.5 (commented-out text).
+
+=== P97 | B111 | remove
+>>> why
+Part of the removed 5.5 (commented-out text).
+
+=== P98 | B112 | remove
+>>> why
+Part of the removed 5.5 (commented-out text).
+
+=== P99 | B113 | remove
+>>> why
+Part of the removed 5.5 (commented-out text).
+
+=== P100 | B114 | remove
+>>> why
+Part of the removed 5.5 (commented-out text).
+
+=== P101 | B115 | remove
+>>> why
+Part of the removed 5.5 (commented-out text).
+
+=== P102 | B116 | remove
+>>> why
+Part of the removed 5.5 (LoRA configuration).
+
+=== P103 | B117 | remove
+>>> why
+Part of the removed 5.5 (LoRA configuration).
+
+=== P104 | B118 | remove
+>>> why
+Part of the removed 5.5 (iteration schedule).
+
+=== P105 | B119 | remove
+>>> why
+Part of the removed 5.5 (iteration schedule).
+
+=== P110 | B120 | modify
+>>> why
+Comment number only: Evaluation Design becomes 5.5.
+>>> text
+% 5.5
+\section{Evaluation Design}
+\label{sec:evaluation_design}
+
+=== P111 | B121 | modify
+>>> why
+Adds the hypotheses (Methodology 4.1.5) as the second thing the evaluation must serve.
+>>> text
+The evaluation design of this study serves a dual purpose: to measure the performance of the proposed pipeline under controlled conditions, and to provide the evidence needed to answer the research questions (Section~\ref{sec:research_question}) and to test the hypotheses (Subsection~\ref{subsec:research_hypotheses}).
+
+=== P112 | B122 | modify
+>>> why
+Comment number only.
+>>> text
+% 5.5.1
+\subsection{Units of Analysis}
+\label{subsec:units_of_analysis}
+
+=== P113 | B123 | modify
+>>> why
+No longer specific to the DEPMAT/UnB corpus.
+>>> text
+Two units of analysis are employed in this study, reflecting the two levels at which formalization can succeed or fail:
+
+=== P114 | B124 | modify
+>>> why
+Primary unit = entity (benchmark or document); AutoformBench task as its own unit.
+>>> text
+\begin{itemize}
+    \item \textbf{Entity --- primary unit.} A single definition or result, from a benchmark or a case-study document, together with its proof where applicable. This is the standard unit of analysis in autoformalization and allows direct comparison with published results. For AutoformBench, the unit is a task, which may require several declarations.
+
+=== P115 | B125 | modify
+>>> why
+Secondary unit = transitive dependency chain within a document (what E3 chain metrics use), instead of a "contiguous cluster".
+>>> text
+    \item \textbf{Dependency chain --- secondary unit.} An entity of a case-study document together with all the entities on which it depends, directly or transitively, within the same document. A chain succeeds only if every one of its entities succeeds.
+\end{itemize}
+
+=== P116 | B126 | modify
+>>> why
+Comment number only.
+>>> text
+% 5.5.2
+\subsection{Primary Evaluation Metrics}
+\label{subsec:primary_evaluation_metrics}
+
+=== P117 | B127 | modify
+>>> why
+Breakdowns from plan §5 E1/E3 (depth, type, area, Mathlib gap).
+>>> text
+The following metrics are defined before any data collection and remain fixed across all experimental conditions. Each is reported per model, condition, and dataset, and broken down by dependency depth, entity type, and mathematical area, and, for the case study, by Mathlib gap (Subsection~\ref{subsec:mechanical_checks}):
+
+=== P118 | B129 | modify
+>>> why
+T is no longer a held-out test set. Compiles per plan §4.1 (statements with sorry, definitions as-is, proofs sorry-free). Adds CSR@N (from the logs; S0 = CSR@1, and the retry-budget ablation).
+>>> text
+CSR is defined by Equation~\ref{tp:csr}:
+\begin{equation}
+\label{tp:csr}
+\text{CSR} = \frac{\left|\{p \in \mathcal{T} : \text{compiles}(p) = \text{true}\}\right|}{|\mathcal{T}|}
+\end{equation}
+where $\mathcal{T}$ denotes the set of evaluated units of a given kind and $\text{compiles}(p)$ denotes acceptance by the compiler with zero errors: statements are checked as \texttt{theorem ... := by sorry}, definitions as written, and proofs without any \textit{sorry}. Since every attempt is logged, CSR is also reported at reduced budgets: $\text{CSR}@N$ is the rate of units accepted within their first $N$ attempts, for $N = 1, 2, 4, 8$, and $\text{CSR}@1$ is the single-pass rate.
+
+=== P119 | after B129 | add
+>>> why
+Correct = Compiles ∧ both judges (plan §4.1), the headline; Full Success and Faithful Full Success (added for E3); AutoformBench metric = accepted tasks and cost per solved task (plan §5 E2).
+>>> text
+\subsubsection{Correctness Rate}
+\label{subsubsec:correctness_rate}
+
+Compilation shows that a formal statement is well formed, not that it says what the source says. A unit is \textbf{faithful} when both faithfulness judges accept it (Subsection~\ref{subsec:faithfulness_evaluation}), and \textbf{correct} when it compiles and is faithful. The correctness rate is the main measure of statement quality (Equation~\ref{tp:correct}):
+\begin{equation}
+\label{tp:correct}
+\text{Correct} = \frac{\left|\{p \in \mathcal{T} : \text{compiles}(p) \wedge \text{faithful}(p)\}\right|}{|\mathcal{T}|}
+\end{equation}
+The rate accepted by each judge is also reported on its own. For proofs, the \textbf{Full Success} rate counts the proofs classified as Full Success (Subsubsection~\ref{subsubsec:failure_taxonomy}), and the \textbf{Faithful Full Success} rate counts those whose statement is also correct, since a proof of an unfaithful statement verifies a theorem different from the one in the source. For AutoformBench, whose tasks have no informal text, the metric is the rate of tasks accepted by the benchmark's grader, together with the cost per solved task.
+
+=== P120 | B130 | remove
+>>> why
+Commented-out partition into S/D/F for the old CSR; superseded by P118/P119.
+
+=== P121 | B131 | remove
+>>> why
+Commented-out Pass@k: one sample per condition (pass@1, fixed configuration), so pass@k is not reported. Its text also refers to the removed B1–B3/EC conditions.
+
+=== P122 | B132 | remove
+>>> why
+Commented-out Pass@k (see P121).
+
+=== P123 | B133 | remove
+>>> why
+Commented-out Pass@k (see P121).
+
+=== P124 | B134 | remove
+>>> why
+Commented-out Pass@k (see P121).
+
+=== P125 | B136 | modify
+>>> why
+"Attempts" instead of "agent-compiler cycles" over accepted units; adds cost and wall-clock (plan §5 E2/E3 metrics) and how cost is priced (token-priced upper bound, as in the runs).
+>>> text
+MATS measures the computational efficiency of the pipeline. It is defined as the mean number of attempts over the units that are accepted (Equation~\ref{tp:mats}):
+\begin{equation}
+\label{tp:mats}
+\text{MATS} = \frac{1}{|\mathcal{S}|} \sum_{p \in \mathcal{S}} \text{turns}(p)
+\end{equation}
+where $\mathcal{S} \subseteq \mathcal{T}$ is the subset of units for which $\text{compiles}(p) = \text{true}$. MATS is a secondary efficiency metric and is not used to compare conditions: it characterizes the operational cost of successful formalization under each condition, together with the cost per entity and the wall-clock time. Cost is computed from the logged token counts, with all input priced as uncached, which gives an upper bound on the amount billed.
+
+=== P126 | B139 | modify
+>>> why
+The commented ChainSR/ChainRR becomes the real chain metrics (plan §5 E3 per-chain metrics + chain-correct added for E3).
+>>> text
+\subsubsection{Chain Metrics}
+\label{subsubsec:chain_metrics}
+
+At the secondary unit of analysis, an entity is \textbf{chain-correct} when it is correct and every entity in the dependency chain of its statement is also correct, and a chain is \textbf{fully verified} when its terminal result and every result in it are Full Success. Failure propagation is measured by comparing the proof success rate of entities whose dependencies are all verified with that of entities with at least one \textit{sorry}-stubbed dependency.
+
+=== P127 | B140 | modify
+>>> why
+Faithfulness is no longer a post-hoc manual metric on a sample: it is automated, on every output (plan §4). New label referenced from 5.3 and the Correctness Rate.
+>>> text
+% 5.5.3
+\subsection{Automated Faithfulness Evaluation}
+\label{subsec:faithfulness_evaluation}
+
+=== P128 | B141 | modify
+>>> why
+Replaces "faithfulness cannot be assessed automatically, so a curated sample is checked post hoc" with the two-judge design.
+>>> text
+Whether a formalization captures the mathematical intent of its source cannot be decided by the compiler, and an audit of every output by mathematicians is beyond the resources of this work. Faithfulness is therefore judged automatically on every compiled statement, by two judges of different kinds, and the conservative conjunction of their verdicts is the headline measure:
+
+=== P129 | after B141 | add
+>>> why
+The two judges (plan §4.1, §4.2): CriticLean and the two-call back-translation with the issue taxonomy; no verdict = not ok; own code judged, earlier declarations by name; κ; optional advisor spot check (plan §4.4, still optional, so worded as such). Proofs are not judged again since the statement is fixed (milestones E3 judge plan).
+>>> text
+\begin{itemize}
+    \item \textbf{Critic judge.} CriticLeanGPT \cite{criticlean_2025}, a model trained to judge whether a Lean statement faithfully formalizes a natural-language one, receives the \LaTeX\ source and the Lean code and returns a verdict. It is the judge used by the MathAtlas authors, which makes the benchmark results comparable with theirs.
+    \item \textbf{Back-translation judge.} An API model from a different family than the formalizers performs two calls. First, it translates the Lean declaration into precise mathematical English, without adding or removing hypotheses. Second, it compares the original \LaTeX\ statement with that translation and answers whether they are mathematically equivalent, with the same objects, hypotheses, conclusion, and quantifiers; when they are not, it names the issue: a missing hypothesis, an extra hypothesis, a weaker conclusion, a wrong object, or another issue. This issue field yields a taxonomy of faithfulness errors at no extra cost.
+\end{itemize}
+
+An answer from which no verdict can be parsed counts as a rejection. Each statement is judged with its own code, while the declarations it uses from the context file appear by name. The agreement between the judges is reported as the percentage of agreement and Cohen's $\kappa$. As an optional sanity check, the advisor reviews twenty randomly sampled triples of \LaTeX\ source, Lean code, and verdict, and the number of triples on which the advisor agrees with the automated verdict is reported. Proofs are not judged separately: the proof pass keeps each statement unchanged, so a proof is faithful exactly when its statement is.
+
+=== P130 | after B141 | add
+>>> why
+Mechanical flags (plan §4.3 + Actual: heartbeats instead of 20 s, sorryAx rule, vacuity also omega/linarith, two dep_ref rates) and the Mathlib-gap tag (plan §5 E3), which had no place in the chapter.
+>>> text
+% 5.5.4
+\subsection{Mechanical Checks}
+\label{subsec:mechanical_checks}
+
+Mechanical checks complement the judges with properties that Lean can decide without any judgment of meaning:
+
+\begin{itemize}
+    \item \textbf{Axiom flag.} The output of \texttt{\#print axioms} for a proof contains \texttt{sorryAx} or a non-standard axiom, so the proof is not complete.
+    \item \textbf{Trivial flag.} The statement is closed by one of \texttt{simp}, \texttt{aesop}, \texttt{decide}, \texttt{norm\_num}, \texttt{omega}, or \texttt{exact?}, under Lean's default heartbeat limit, so it may have been weakened, or may simply be easy given Mathlib.
+    \item \textbf{Vacuous flag.} With the same hypotheses and the goal \texttt{False}, one of \texttt{simp\_all}, \texttt{aesop}, \texttt{omega}, or \texttt{linarith} closes the goal, so the hypotheses are contradictory and the statement holds vacuously.
+    \item \textbf{Dependency reference rate.} The fraction of an entity's declared dependencies whose Lean names occur in its code, computed for the statement alone and for statement and proof together. It measures whether the formalization actually uses its dependency chain.
+\end{itemize}
+
+A tactic counts as closing a goal only if the resulting proof contains no \texttt{sorryAx}. Finally, every case-study entity receives a \textbf{Mathlib-gap tag}: given the entity and the top LeanSearch hits for it, the API model classifies the concept or result as already in Mathlib, buildable from Mathlib, or requiring theory missing from Mathlib. The tag is used only as a stratification variable.
+
+=== P131 | B142 | modify
+>>> why
+"Baseline Definition" (B1–B3 + EC with fine-tuning and Expert Iteration) → the experiments E1–E5 of the plan. New label (old one was not referenced elsewhere).
+>>> text
+% 5.5.5
+\subsection{Experiments and Conditions}
+\label{subsec:experiments_conditions}
+
+=== P132 | B143 | modify
+>>> why
+E0 is the smoke-test PoC already described in Methodology §4.3, so it is referenced, not repeated. E6 (fine-tuning) omitted.
+>>> text
+Five experiments, run after the PoCs of Section~\ref{sec:proof_of_concept}, compose the experimental design. Each one fixes the data, the conditions compared, and the hypotheses it tests (Subsection~\ref{subsec:research_hypotheses}):
+
+=== P133 | B144 | modify
+>>> why
+E1 (plan §5 E1 + Actual): S0 = attempt 1 of S1; S2 split into S2a/S2b (H5); S2b API only; S3 on the better S2, chosen by compile rate + back-translation before CriticLean judging (milestones E1 decision); mathlib_links hidden. Which S2 was chosen is left for Chapter 6.
+>>> text
+\begin{itemize}
+    \item \textbf{E1 --- Statement formalization on MathAtlas.} The 120 MathAtlas entities of Subsection~\ref{subsec:public_benchmarks} are formalized by both models under the conditions of Table~\ref{tab:e1_conditions}, each of which adds one component to the previous one. S0 reproduces the single-pass setting of the MathAtlas baselines and is not a separate run: it is the first attempt of S1. Since the open-weight model cannot call tools, S2b is run with the API model only, and S3 is built on the better of the two search modes, chosen by compilation rate and back-translation verdicts before the critic judging, so that the remaining budget could be committed to the case study. E1 tests H1 (S0 against S1), H5 (S1 against S2a and S2b), H2 (S2 against S3), and the depth trend of H3, and its results are compared with the published MathAtlas baselines.
+
+=== P134 | B145 | modify
+>>> why
+E2 (plan §5 E2 Actual): 5 tasks, $10 total, E1's S2b loop at whole-proof level (40 attempts, 8 searches), graded by the benchmark's Comparator + nanoda; no faithfulness judge (milestones E2/E3 judge plan); comparison table columns required by the benchmark authors.
+>>> text
+    \item \textbf{E2 --- Proofs on AutoformBench.} The agent attempts the five AutoformBench tasks of Subsection~\ref{subsec:public_benchmarks} with whole-proof generation and agentic search (40 attempts and eight searches per task), under a total API budget of \$10. A task counts as solved when the benchmark's own grader accepts the submission: its comparator, which checks that the submission proves the given statements, with the proofs re-checked by an independent kernel (nanoda). Since the tasks have no informal text and the grader already checks the statements, no faithfulness judge is applied. The result is compared with the leaderboard row of the same model, stating the model, scaffold, tools, budget, and stopping policy of each, which the benchmark authors require for pass rates to be comparable.
+
+=== P135 | B146 | modify
+>>> why
+E3 = the case study (plan §5 E3): S3 configuration of E1 + context file for statements, have-skeleton for proofs; judged, flagged, chain metrics. Replaces B3 and the commented EC-Isolated.
+>>> text
+    \item \textbf{E3 --- Case study.} Stage A and Stage B are run on the five documents of the case-study corpus. Statements are formalized by the API model in the S3 configuration of E1, together with the context file, and proofs with the source-native decomposition. Every statement is judged and checked mechanically, every proof is classified by the outcome taxonomy, and the chain metrics are computed. E3 answers RQ1 at the entity and chain levels.
+
+=== P136 | after B146 | add
+>>> why
+E4 (plan §5 E4 + Actual): subset = depth ≥ 1 with informal proof; context-file and bundle ablations on statements only (proof version too costly); whole-proof on all proof entities so chains resolve; retry budget read from E3 logs.
+>>> text
+    \item \textbf{E4 --- Ablations on the case-study corpus.} On the case-study entities with dependency depth of at least one and an informal proof, one component of the E3 pipeline is removed at a time. The context file (H4) and the dependency bundle (H2 on real documents) are removed for statements only, since a proof pass without the context file would exceed the budget. The decomposition is replaced by whole-proof generation with the same retry and search budget, run on every entity with a proof so that the chains resolve. The effect of the retry budget (H1) is read from the E3 logs, as $\text{CSR}@N$ and $\text{Correct}@N$ for $N = 1, 2, 4, 8$, without new runs.
+
+=== P137 | after B146 | add
+>>> why
+E5 (plan §5 E5): no new runs; dataset × {compile, correct, proof success}; RQ2 and H3. ProofNet was optional in the plan and not run, so it is not mentioned.
+>>> text
+    \item \textbf{E5 --- From benchmarks to documents.} The compilation, correctness, and proof success rates of the same configuration are compared across MathAtlas (E1), AutoformBench (E2), and the case-study documents (E3). E5 requires no new runs. It answers RQ2 and tests the benchmark-to-document part of H3, read with the contamination asymmetry of Subsection~\ref{subsec:data_roles} in mind.
+\end{itemize}
+
+=== P138 | B147 | modify
+>>> why
+Text said "five experimental conditions" for a 4-row table (plan §9 note). Now two tables.
+>>> text
+Table~\ref{tab:experiments_summary} summarizes the experiments, and Table~\ref{tab:e1_conditions} details the conditions of E1.
+
+=== P139 | B148 | modify
+>>> why
+Summary table of E1–E5 replaces the B1/B2/B3/EC table.
+>>> text
+\begin{table}[htbp]
+   \centering
+   \small
+   \caption{Summary of the experiments.}
+   \label{tab:experiments_summary}
+   \begin{tabularx}{\textwidth}{l X X X l}
+        \toprule
+        \textbf{Exp.} & \textbf{Data} & \textbf{Conditions} & \textbf{Models} & \textbf{Tests} \\
+        \midrule
+        E1 & 120 MathAtlas entities & S0, S1, S2a, S2b, S3 & Goedel-Formalizer-V2-8B, DeepSeek-V4.1-Flash & H1, H2, H3, H5 \\
+        E2 & 5 AutoformBench tasks & Whole proof, agentic search & DeepSeek-V4.1-Flash & RQ2 \\
+        E3 & 5 research documents & Full pipeline & DeepSeek-V4.1-Flash & RQ1, H3 \\
+        E4 & E3 entities with depth $\geq 1$ and a proof & No context file, no bundle, whole proof, retry budget & DeepSeek-V4.1-Flash & H1, H2, H4 \\
+        E5 & Outputs of E1--E3 & --- & --- & RQ2, H3 \\
+        \bottomrule
+   \end{tabularx}
+\end{table}
+
+=== P140 | after B148 | add
+>>> why
+E1 condition table (plan §5 E1 + S2a/S2b split).
+>>> text
+\begin{table}[htbp]
+   \centering
+   \small
+   \caption{Conditions of experiment E1.}
+   \label{tab:e1_conditions}
+   \begin{tabularx}{\textwidth}{l X l}
+        \toprule
+        \textbf{Condition} & \textbf{Description} & \textbf{Models} \\
+        \midrule
+        S0 & Single pass, statement only & Both \\
+        S1 & S0 + compile-repair loop ($N = 8$) & Both \\
+        S2a & S1 + passive search: top-8 LeanSearch hits in the prompt & Both \\
+        S2b & S1 + agentic search: Loogle and LeanSearch tool calls (at most 8) & API model \\
+        S3 & Better S2 variant + dependency bundle from MathAtlas's dependency graph & Both (open-weight model: on S2a) \\
+        \bottomrule
+   \end{tabularx}
+\end{table}
+
+=== P141 | after B148 | add
+>>> why
+How conditions are compared (paired counts, per stratum because depth ≥ 1 is oversampled, Correct with both judges as the headline: plan §13 "conservative both agree as headline", milestones E1 sample note). No test statistics were planned, so none are promised.
+>>> text
+Conditions are compared on the same entities, so each comparison is reported both as a difference in rates and as paired counts: the entities that one condition gets right and the other gets wrong, and vice versa. Since the E1 sample oversamples entities with dependencies, its rates are reported per depth stratum as well as overall. The correctness rate, with both judges, is the headline measure for every hypothesis; a difference that appears with one judge only is reported as such.

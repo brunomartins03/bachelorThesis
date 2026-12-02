@@ -1,0 +1,404 @@
+source: thesis/latex/editaveis/methodology.tex
+sha: d075b212c93f
+
+# Round 2. Round 1 (accepted + edited) is already written to the .tex; archived as
+# methodology-r1.txt / methodology-r1.decisions.json.
+# Driving notes: peer-reviewed studies only, no arXiv (P11, P23, P25, P45); keep both
+# inclusion items (P26); P34 reminder; high-level development method (P40); short judging
+# step (P42); sprints rewritten with what was actually done (P50, P81).
+# Placeholders \textbf{[TO FILL]} mark facts I could not find in the repository.
+
+=== P201 | B041 | modify
+>>> why
+MQ3 asked about "peer-reviewed or preprint" venues; with peer-reviewed studies only, venue types are journals, conferences, and workshops.
+>>> text
+    \item[MQ3:] Where and when are these studies published, and in which venue types (journals, conferences, or workshops)?
+
+=== P202 | B046 | modify
+>>> why
+Your notes on P11/P25: arXiv is not a source. Removed from the primary databases, and Google Scholar no longer "catches preprints". Rest unchanged.
+>>> text
+The primary databases are IEEE Xplore, ACM Digital Library, Scopus, and Web of Science. arXiv is not used as a source, because only peer-reviewed studies are included (see Subsection~\ref{subsec:selection_criteria}). Google Scholar is not used as a primary systematic source either: it serves only to build the validation test set and for snowballing. Following \citeonline{petersen_mapping_2015}, the search string is built from the population and the intervention only, as the conjunction of two sets of terms, adapted to the quotation and wildcard syntax of each database. Proof-assistant names (Lean, Isabelle, Coq, and others) are deliberately left out of the string so that system-agnostic papers are not missed; the target formal system is a classification facet instead (see Subsection~\ref{subsec:data_extraction}).
+
+=== P203 | B048 | modify
+>>> why
+The arXiv search (129 records, June 6) was executed but its records are not used. I moved the row to its own group rather than deleting it, since reporting what was run is good practice (PRISMA-ScR item 8). If you'd rather drop the row, reject this and use Edit on the table.
+>>> text
+\begin{table}[htbp]
+    \centering
+    \caption{Search Strings and Identified Records}
+    \label{tb:search_strings}
+    \begin{tabularx}{\textwidth}{X X X X}
+        \toprule
+        \textbf{Search Strings} & \textbf{Database} & \textbf{Date} & \textbf{Records Identified} \\
+        \midrule
+        \multicolumn{4}{l}{\textit{Primary databases (first identification round):}} \\
+        \midrule
+        autoformalization AND math\* & Scopus & June 6, 2026 & 26 \\ \hline
+        autoformalization AND math\* & Web of Science & June 6, 2026 & 10 \\ \hline
+        autoformalization & IEEE Xplore & June 6, 2026 & 7 \\ \hline
+        autoformalization AND (math OR mathematics OR mathematical) & ACM & June 6, 2026 & 18 \\
+        \midrule
+        \multicolumn{4}{l}{\textit{Validation and snowballing only (not a primary source):}} \\
+        \midrule
+        autoformalization AND math* AND llm AND agent* & Google Scholar & June 6, 2026 & 379 \\
+        \midrule
+        \multicolumn{4}{l}{\textit{Executed but not used (preprint server; only peer-reviewed studies are included):}} \\
+        \midrule
+        autoformalization AND (math OR mathematics OR mathematical) & arXiv & June 6, 2026 & 129 \\
+        \midrule
+        \multicolumn{4}{l}{\textit{Contextual/historical strings (targeted search, outside the protocol):}} \\
+        \midrule
+        ``history of mathematical proof'' & Google Scholar & April 22, 2026 & 3{,}470{,}000 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+\FloatBarrier
+
+=== P204 | B049 | modify
+>>> why
+Comment number only: Selection Criteria is now 4.2.3 (Mapping Questions took 4.2.1).
+>>> text
+% 4.2.3
+\subsection{Selection Criteria}
+\label{subsec:selection_criteria}
+
+=== P205 | B050 | modify
+>>> why
+Your note on P23: preprints were read only when the peer-reviewed version was inaccessible (paywall). This replaces the round-1 rule "keep the peer-reviewed version, record the preprint date". The rest of the paragraph is unchanged.
+>>> text
+Study selection is conducted in two stages, an initial screening of titles, abstracts, and keywords followed by a full-text eligibility review, both against the inclusion and exclusion criteria below. All search results are evaluated, and every screened record, including those excluded, is logged with its decision and exclusion code. Duplicate or overlapping publications are resolved by keeping the most complete peer-reviewed version. When that version cannot be accessed, for example because of a paywall, the preprint of the same study is read in its place, and the study is still recorded with the venue and date of its peer-reviewed version. Selection is performed by the author as a single reviewer. To limit single-reviewer bias, the thesis advisor reviews a sample of approximately 20\% of the inclusion and exclusion decisions, and the agreement between both reviewers is reported; uncertain cases are resolved by consensus between author and advisor.
+
+=== P206 | B051 | modify
+>>> why
+Comment number only (4.2.3.1).
+>>> text
+% 4.2.3.1
+\subsubsection{Inclusion Criteria}
+
+=== P207 | B052 | modify
+>>> why
+Your notes on P11 and P23. The old paragraph argued that preprints are admitted, which is now the opposite of what was done. It now states the peer-reviewed-only choice and its reason, the paywall exception, and points to the new threat (P218).
+>>> text
+LLM-based mathematical autoformalization is an emergent research area in which many contributions first appear, and some remain, as arXiv preprints. This study nevertheless includes only peer-reviewed studies, published in journals, conferences, or workshops: without a peer-review process, the results and the validation reported by a preprint cannot be assured. Preprints are therefore not a source of studies; a preprint is read only in place of a peer-reviewed study whose published version is not accessible. The cost of this choice, which leaves the most recent work of the field out of the map, is discussed among the threats to validity (Section~\ref{sec:limitations}).
+
+=== P208 | B055 | modify
+>>> why
+Your notes on P25 and P26: the two original items stay (B054, LLMs with an ITP, is untouched; this block keeps "AI agents, RL, ..."). The new items are added after it: peer-reviewed venue (new, from your notes), the date range without "including as an arXiv preprint", and English. Note that inclusion criteria are usually read as all-must-hold; with "AI agents, RL, fine-tuning, or neuro-symbolic" kept, plain-prompting studies would fail it. Check that this matches how you screened.
+>>> text
+    \item Application of AI agents, reinforcement learning, fine-tuning techniques, or neuro-symbolic systems;
+    \item It was published in a peer-reviewed journal, conference, or workshop;
+    \item Its first version was published between January 2022 and the search date;
+    \item It is written in English;
+
+=== P209 | B058 | modify
+>>> why
+Comment number only (4.2.3.2).
+>>> text
+% 4.2.3.2
+\subsubsection{Exclusion Criteria}
+\label{subsubsec:exclusion_criteria}
+
+=== P210 | B066 | modify
+>>> why
+New exclusion code E8 for preprint-only studies, so these exclusions can be logged like the others. This departs from the protocol (E1–E7), so mapping-protocol.md should get E8 too. Also check FormalAlign (#7 in extraction_results.md, recorded as preprint-only): I believe it appeared at ICLR 2025; if so, its record needs the peer-reviewed venue, otherwise E8 excludes it.
+>>> text
+    \item[E7:] The full text is unavailable;
+    \item[E8:] The study has not been peer-reviewed, i.e., it is available only as a preprint.
+\end{description}
+
+=== P211 | B068 | modify
+>>> why
+"Because the field is preprint-heavy" no longer justifies the checklist. Now two items (see P212).
+>>> text
+Quality assessment is not essential in mapping studies \cite{petersen_mapping_2015}. A light two-item checklist (Table~\ref{tab:quality_checklist}) is nevertheless applied to every included study, to flag lower-confidence studies without excluding them.
+
+=== P212 | B069 | modify
+>>> why
+Item 3 ("is the peer-review status identifiable?") is "Yes" for every included study now, so it is dropped. extraction_results.md has a Q3 column that can then be ignored. Reject this (and P211) if you'd rather keep three items.
+>>> text
+\begin{table}[htbp]
+   \centering
+   \caption{Quality Checklist}
+   \label{tab:quality_checklist}
+   \begin{tabular}{c p{0.62\textwidth} p{0.20\textwidth}}
+       \toprule
+       \textbf{\#} & \textbf{Question} & \textbf{Score} \\
+       \midrule
+       1 & Is the autoformalization method clearly described (reproducible in principle)? & Yes / Partial / No \\
+       2 & Is there empirical evidence (results on a benchmark or dataset)? & Yes / No \\
+       \bottomrule
+   \end{tabular}
+\end{table}
+\FloatBarrier
+
+=== P213 | before B070 | add
+>>> why
+REMINDER (your note on P34): you rejected this to confirm some information first. It is the round-1 P34 text unchanged. Open question from round 1: verification_summary.md checks the extraction files "for hallucinations", which suggests the extraction was LLM-assisted. If so, the methodology must say so; tell me and I'll add it. Note that P202 already references subsec:data_extraction, so if you reject this again, that reference breaks (P202's last clause would need to go).
+>>> text
+% 4.2.5
+\subsection{Data Extraction and Classification}
+\label{subsec:data_extraction}
+
+Data are extracted from each included study with a fixed extraction form whose fields map to the mapping questions. The full text of the study is the only source: no outside knowledge about the paper, its authors, or its later versions is used, and every value is recorded with its supporting excerpt and location. Each field takes values from a controlled vocabulary, one value per cell, with multi-valued fields listing several; a value that fits no category is recorded as \textit{Other} with a short description. The extraction form was revised once, after the first extractions had been verified against the full texts, and all studies were recoded with the revised version.
+
+The classification scheme combines topic-independent and topic-specific facets. The topic-independent facets are the venue type, the research type, following the classification of \citeonline{wieringa_classification_2006}, and the research method. The topic-specific facets are the AI strategy (MQ1); the target formal system, the datasets and benchmarks, the evaluation types, and the degree of human involvement (MQ4); and the paper type, which separates method papers from resource papers. The granularity level (MQ2) is not coded directly. Two independent fields are coded instead: the \textit{formalized object} (expression, definition, statement, or proof) and the \textit{scope} (a single item, a set of independent problems, a section or chapter, or a whole document). The level is then derived by a fixed rule: a whole-document scope gives the level Document, a section scope gives Section, and otherwise the formalized object gives the level, on the ordered scale Expression $<$ Definition $<$ Statement $<$ Proof $<$ Section $<$ Document. The initial categories are refined by keywording the abstracts of the included studies \cite{petersen_mapping_2015}; any new category is added to the form and applied again to all studies.
+
+=== P214 | B071 | modify
+>>> why
+The pie chart of peer-reviewed vs preprint-only studies is replaced by a bar plot of venue types (MQ3).
+>>> text
+The classified studies are summarized with frequency counts and plots: bar plots of publications per year, per venue type (MQ3), per granularity level, and per formal system; and a bubble plot of granularity level against AI strategy, in which a multi-valued study counts once in every cell it occupies (MQ1 and MQ2). A study with two or more AI strategies is counted as hybrid. Sparsely populated regions of the bubble plot, such as document-level work with agentic strategies, point to the research gaps addressed by MQ5.
+
+=== P215 | B083 | modify
+>>> why
+Your note on P40: high level only, sprints, no Kanban. Also fixes "activities follows".
+>>> text
+Development activities follow an iterative and incremental process, organized into the two-week sprints described in Subsection~\ref{subsec:schedule_stage2}, each producing a testable increment of the pipeline.
+
+=== P216 | B088 | modify
+>>> why
+Your note on P42: say only that specialized LLMs judge faithfulness; details go to Chapter 5. (Chapter 5 must then describe both judges, the "both accept" rule, and κ; that's for the Chapter 5 round.)
+>>> text
+   \item \textbf{Faithfulness judging:} Every output that compiles is judged by specialized LLMs, which decide whether the formal statement is faithful to its informal source. The judges and the way their verdicts are combined are described in \hyperref[chapter:thesis_proposal]{Chapter~5}.
+
+=== P217 | B094 | modify
+>>> why
+Replaces round-1 P45 (still pending, so the old single-coder item is in the file). Changes from P45, per your note: no "preprint-heavy" wording; a new threat for the peer-reviewed-only choice. I also dropped the "advisor spot check of verdicts" clause, since it has not happened (experiment plan marks it optional). Add it back with Edit if it will happen before the defense.
+>>> text
+\begin{enumerate}
+    \item \textbf{Single reviewer in the mapping study.} Screening, data extraction, and classification are performed by a single reviewer. This is mitigated by the advisor's review of a sample of the selection decisions, with the agreement reported. The completeness of the search is supported by the test-set validation of the search string, backward snowballing, and the Google Scholar cross-check.
+    \item \textbf{Peer-reviewed studies only.} The mapping study includes only peer-reviewed studies. In a field where many contributions appear first, and some only, as preprints, the map therefore lags the most recent work by about one publication cycle, and studies never submitted for peer review are absent from it.
+    \item \textbf{Automated faithfulness judges.} Faithfulness is judged by two automated judges instead of mathematical experts, so a judge's error can be counted as a pipeline error and vice versa. This is mitigated by requiring both judges to agree and by reporting their agreement. Moreover, the CriticLeanGPT judge is served with 8-bit weight quantization, unlike the unquantized judge used by the MathAtlas authors; a fidelity test against the unquantized model preceded its use.
+
+=== P218 | B116 | modify
+>>> why
+Past tense, and one sentence on why the plan changed (RL and fine-tuning dropped, replanning on Nov 24). The "measurable and verifiable objectives" sentence goes, since the sprints are now described by what was done.
+>>> text
+The activities of the second stage were organized into ten two-week sprints, the last of which is compressed to five days to align with the defense date, beginning July 27, 2026 and concluding with the thesis defense on December 11, 2026. As the work progressed, fine-tuning and reinforcement learning were removed from the scope, and on November 24, 2026 the remaining work was replanned into a single plan of prioritized experiments.
+
+=== P219 | B117 | modify
+>>> why
+The table and the text below now describe what was done.
+>>> text
+Table~\ref{tab:activity_schedule} summarizes the sprint periods and the main activities of each; the activities carried out in each sprint are detailed below.
+
+=== P220 | B118 | modify
+>>> why
+Your note on P50: rows now describe what was really done; caption back to "Activity Schedule by Sprint" (round-1 had made it "Planned"). Rows 1, 2, 5, 7 have no trace in git (no commits Jul 13 – Aug 28, Sep 9 – Oct 12, Oct 14 – Nov 2): please fill them. Use the same wording as the sprint subsections below.
+>>> text
+\begin{table}[htbp]
+   \centering
+   \caption{Activity Schedule by Sprint}
+   \label{tab:activity_schedule}
+   \begin{tabular}{c p{0.22\textwidth} p{0.55\textwidth}}
+       \toprule
+       \textbf{Sprint} & \textbf{Period} & \textbf{Main Activities} \\
+       \midrule
+       1  & Jul 27 -- Aug 09 & \textbf{[TO FILL]} \\
+       2  & Aug 10 -- Aug 23 & \textbf{[TO FILL]} \\
+       3  & Aug 24 -- Sep 06 & Repository organization; collection tool for UnB theses and dissertations \\
+       4  & Sep 07 -- Sep 20 & Page rendering of the collected documents; \textbf{[TO FILL]} \\
+       5  & Sep 21 -- Oct 04 & \textbf{[TO FILL]} \\
+       6  & Oct 05 -- Oct 18 & Collection tool for arXiv papers and their \LaTeX{} sources \\
+       7  & Oct 19 -- Nov 01 & \textbf{[TO FILL]} \\
+       8  & Nov 02 -- Nov 15 & First version of the pipeline and baseline; start of the mapping-study data extraction \\
+       9  & Nov 16 -- Nov 29 & Mapping-study data extraction and verification; experiment plan; experiments and faithfulness judging \\
+       10 & Nov 30 -- Dec 04 & Consolidation of the results; results analysis; writing and revision \\
+       \midrule
+       --- & Dec 11 & \textbf{Thesis Defense} \\
+       \bottomrule
+   \end{tabular}
+\end{table}
+
+=== P221 | B119 | modify
+>>> why
+Sprint 1. No commits between Jul 13 and Aug 28. The plan said: search execution, corpus access, Lean setup. The search ran on June 6 (before TCC2), and Lean/Mathlib was set up only on Nov 3. Was this the TCC1 presentation and its feedback? The UnB scraper started as a Colab notebook before Sep 2: was it written here? Fill the title (or keep the original "Foundations and Setup" if it fits).
+>>> text
+\subsubsection{Sprint 1 (July 27 -- August 9): \textbf{[TO FILL]}}
+
+=== P222 | B120 | modify
+>>> why
+Sprint 1 description (see P221).
+>>> text
+\textbf{[TO FILL: activities carried out in this sprint, in the past tense.]}
+
+=== P223 | B121 | modify
+>>> why
+"Verifiable objectives" becomes "Outcomes": what the sprint actually produced. Same pattern for every sprint.
+>>> text
+\textbf{Outcomes:} \textbf{[TO FILL]}
+
+=== P224 | B122 | modify
+>>> why
+Sprint 2. No commits in this period. The plan said: screening phase, extraction PoC on 10–20 theses. When were the screening and the eligibility phases of the mapping study actually done? Zotero shows the search records were bulk-imported on Sep 4.
+>>> text
+\subsubsection{Sprint 2 (August 10 -- 23): \textbf{[TO FILL]}}
+
+=== P225 | B123 | modify
+>>> why
+Sprint 2 description (see P224).
+>>> text
+\textbf{[TO FILL: activities carried out in this sprint, in the past tense.]}
+
+=== P226 | B124 | modify
+>>> why
+Sprint 2 outcomes.
+>>> text
+\textbf{Outcomes:} \textbf{[TO FILL]}
+
+=== P227 | B125 | modify
+>>> why
+Sprint 3, from git: Aug 28 – Sep 1 repository reorganization; Sep 2–6 UnB repository scraper (DSpace listing, PDFs + metadata, resumable JSONL store, CLI), replacing a Colab notebook. Zotero: the search records were imported on Sep 4; I mention it, so delete the sentence if that import was something else. Add the screening/eligibility work if it happened here.
+>>> text
+\subsubsection{Sprint 3 (August 24 -- September 6): Repository Organization and Thesis Collection}
+
+=== P228 | B126 | modify
+>>> why
+Sprint 3 description (see P227).
+>>> text
+The project repository was reorganized to hold both the text of the thesis and the code. The tool that collects theses and dissertations from the UnB institutional repository was rebuilt from an earlier notebook prototype into a command-line program: it browses any listing of the repository, downloads the PDF file and the metadata of each listed document, and stores the results incrementally, so that an interrupted collection can be resumed. The records retrieved by the database searches of the mapping study were imported into the reference manager.
+
+=== P229 | B127 | modify
+>>> why
+Sprint 3 outcomes. If you know how many documents were collected from the Mathematics graduate program, add the number.
+>>> text
+\textbf{Outcomes:} a resumable collection tool for the UnB institutional repository, applied to the theses and dissertations of the graduate program in Mathematics.
+
+=== P230 | B128 | modify
+>>> why
+Sprint 4. Git shows only Sep 7–8: rendering the first pages of each PDF to images. What were they used for (inspection, choosing the case-study documents, OCR tests)? Anything else (screening, gap analysis, advisor meetings)?
+>>> text
+\subsubsection{Sprint 4 (September 7 -- 20): \textbf{[TO FILL]}}
+
+=== P231 | B129 | modify
+>>> why
+Sprint 4 description (see P230).
+>>> text
+The collection tool was extended to render the first pages of each downloaded PDF file as images, used to inspect the collected documents. \textbf{[TO FILL: other activities of this sprint.]}
+
+=== P232 | B130 | modify
+>>> why
+Sprint 4 outcomes.
+>>> text
+\textbf{Outcomes:} \textbf{[TO FILL]}
+
+=== P233 | B131 | modify
+>>> why
+Sprint 5. No commits between Sep 9 and Oct 12. The plan said: core pipeline and baseline (they were actually done in Sprint 8).
+>>> text
+\subsubsection{Sprint 5 (September 21 -- October 4): \textbf{[TO FILL]}}
+
+=== P234 | B132 | modify
+>>> why
+Sprint 5 description (see P233).
+>>> text
+\textbf{[TO FILL: activities carried out in this sprint, in the past tense.]}
+
+=== P235 | B133 | modify
+>>> why
+Sprint 5 outcomes.
+>>> text
+\textbf{Outcomes:} \textbf{[TO FILL]}
+
+=== P236 | B134 | modify
+>>> why
+Sprint 6 (was LoRA). Git: Oct 13, the arXiv scraper (API search by category/date/query, OAI-PMH metadata, PDF + LaTeX source download, main TeX detection). The reason given (recent papers postdate model training; LaTeX sources avoid OCR) is how the arXiv papers are used in E3; correct it if it was not the motivation then.
+>>> text
+\subsubsection{Sprint 6 (October 5 -- 18): arXiv Collection Tool}
+
+=== P237 | B135 | modify
+>>> why
+Sprint 6 description (see P236).
+>>> text
+A second collection tool was developed for arXiv. It selects papers by category, submission date, and query through the arXiv programming interface, completes their metadata from the arXiv metadata records, and downloads both the PDF file and the \LaTeX{} source of each paper, detecting the main \TeX{} file of the source. Recent arXiv papers complement the UnB documents in the case study: they postdate the training data of the models, and their \LaTeX{} sources need no conversion from PDF. \textbf{[TO FILL: other activities of this sprint, if any.]}
+
+=== P238 | B136 | modify
+>>> why
+Sprint 6 outcomes.
+>>> text
+\textbf{Outcomes:} a resumable collection tool for arXiv papers, including their \LaTeX{} sources.
+
+=== P239 | B137 | modify
+>>> why
+Sprint 7 (was the RL loop). No commits between Oct 14 and Nov 2.
+>>> text
+\subsubsection{Sprint 7 (October 19 -- November 1): \textbf{[TO FILL]}}
+
+=== P240 | B138 | modify
+>>> why
+Sprint 7 description (see P239).
+>>> text
+\textbf{[TO FILL: activities carried out in this sprint, in the past tense.]}
+
+=== P241 | B139 | modify
+>>> why
+Sprint 7 outcomes.
+>>> text
+\textbf{Outcomes:} \textbf{[TO FILL]}
+
+=== P242 | B140 | modify
+>>> why
+Sprint 8 (was "Case Study at Scale"). Git: Nov 3, the first autoformalizer (Lean checker with a persistent server, model-agnostic LLM factory, LaTeX splitting into units, per-level prompts, LangGraph unit and document agents, a baseline benchmark from expressions to a thesis, Claude Haiku baseline results); Nov 12, the first paper summaries of the mapping study.
+>>> text
+\subsubsection{Sprint 8 (November 2 -- 15): First Pipeline Version and Mapping-Study Extraction}
+
+=== P243 | B141 | modify
+>>> why
+Sprint 8 description (see P242).
+>>> text
+The first version of the autoformalization pipeline was implemented: a Lean checker backed by a persistent Lean server with Mathlib; a model-independent interface to language models; the splitting of \LaTeX{} documents into formalizable units; prompts for each granularity level; and agents, built with LangGraph, that formalize a single unit or a whole document while feeding the compiler errors back to the model. A baseline benchmark, ranging from single expressions to a thesis, was assembled and run with Claude Haiku as the formalizer. In the mapping study, data extraction from the included studies started.
+
+=== P244 | B142 | modify
+>>> why
+Sprint 8 outcomes.
+>>> text
+\textbf{Outcomes:} an end-to-end pipeline, from \LaTeX{} input to Lean code checked by the compiler; baseline results from expressions to a full thesis; the first extraction records of the mapping study.
+
+=== P245 | B143 | modify
+>>> why
+Sprint 9 (was "Contingency Buffer"). Git + milestones: Nov 16–19 remaining paper extractions; Nov 20 experiment plan; Nov 24 replanning; Nov 26 protocol v1.1, extractions verified against the PDFs and recoded; Nov 24–26 E0, E1, E2; Nov 27–28 E3; Nov 28–29 E4; Nov 28–29 CriticLean-32B judging on the 2× A10 machine; Nov 29 mechanical flags. Experiment names (E0–E4) are left out because Ch. 5 does not use them yet.
+>>> text
+\subsubsection{Sprint 9 (November 16 -- 29): Mapping-Study Synthesis and Experiments}
+
+=== P246 | B144 | modify
+>>> why
+Sprint 9 description (see P245).
+>>> text
+Data extraction for the mapping study was completed. The protocol was then revised, and every extraction was verified against the full text of its study and recoded with the revised extraction form. In parallel, an experiment plan was written, and on November 24 the remaining work was replanned around it, with fine-tuning and reinforcement learning removed from the scope. The toolchain was fixed to a single version of Lean and Mathlib, the two faithfulness judges were implemented, and the experiments were run: the smoke test, the pilot, the statement experiment on MathAtlas, and the proof experiment on AutoformBench (November 24--26); the case study, from the extraction of the documents to their statements and proofs (November 27--28); and the ablations (November 28--29). All compiled outputs were judged on a two-GPU server, and the mechanical checks were applied to them.
+
+=== P247 | B145 | modify
+>>> why
+Sprint 9 outcomes.
+>>> text
+\textbf{Outcomes:} the verified extraction data of the mapping study; the experiment plan; the raw logs of all experimental runs, with the verdicts of both judges.
+
+=== P248 | B146 | modify
+>>> why
+Sprint 10 (in progress; today is Dec 1). Nov 30: merge of the three machines' runs, results rebuilt from raw logs by script, REPRODUCE.md. Dec 1–4 follows the experiment plan (analysis, results/discussion, revision of Ch. 1, 4, 5, draft to advisor). The description is in the present tense for the part not yet done; switch to past tense before submitting.
+>>> text
+\subsubsection{Sprint 10 (November 30 -- December 4): Consolidation, Analysis, and Writing}
+
+=== P249 | B147 | modify
+>>> why
+Sprint 10 description (see P248).
+>>> text
+The runs of the three machines used in the experiments were merged into a single set of raw logs, from which every results table is rebuilt by script, and a reproduction guide was written. The rest of the sprint is dedicated to the analysis of the results, to writing the results and discussion chapters, and to revising the earlier chapters with the advisor's feedback. The days between the end of the sprint and the defense are reserved for final formatting and for preparing and rehearsing the defense presentation.
+
+=== P250 | B148 | modify
+>>> why
+Sprint 10 outcomes.
+>>> text
+\textbf{Outcomes:} a reproducible results repository; the complete thesis document; the defense presentation.
+
+=== P251 | B152 | modify
+>>> why
+Summary follows P215 (development method is now just "sprints") and P216 (judging by specialized LLMs).
+>>> text
+The development method is iterative and incremental, organized into two-week sprints. The results analysis method is a six-step process comprising metric definition, execution and data collection, faithfulness judging by specialized LLMs, automatic error categorization, interpretation against the success measures or hypotheses, and reporting of all findings, including negative and partial results.
+
+=== P252 | B153 | modify
+>>> why
+Summary follows P217 (peer-reviewed-only threat) and the schedule changes (no separate actual-timeline table).
+>>> text
+The chapter also documented the principal limitations and threats to validity: a single reviewer in the mapping study, the restriction to peer-reviewed studies, automated faithfulness judges, corpus specificity, benchmark contamination, extraction assumed correct, budget-limited runs, and subset sampling of the benchmarks. Finally, the activity schedule was presented in two stages: the eleven activities of the first stage, and the ten two-week sprints of the second stage, each described by the activities carried out in it, culminating in the thesis defense.

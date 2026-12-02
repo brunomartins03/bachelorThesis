@@ -1,0 +1,372 @@
+{
+  "decisions": {
+    "P201": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "98e19733774f",
+      "updated": "2026-12-01 18:01:52"
+    },
+    "P202": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "32078dae7bf7",
+      "updated": "2026-12-01 18:02:28"
+    },
+    "P203": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "54660633661d",
+      "updated": "2026-12-01 18:02:54"
+    },
+    "P204": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "b6fb2128dd33",
+      "updated": "2026-12-01 18:03:01"
+    },
+    "P205": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "56eae7c390d6",
+      "updated": "2026-12-01 18:03:21"
+    },
+    "P206": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "5bc8d6d7ed90",
+      "updated": "2026-12-01 18:03:23"
+    },
+    "P207": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "1d3e69874c8f",
+      "updated": "2026-12-01 18:03:59"
+    },
+    "P208": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "16a8b1ad7cde",
+      "updated": "2026-12-01 18:04:10"
+    },
+    "P209": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "24e080f932eb",
+      "updated": "2026-12-01 18:04:12"
+    },
+    "P210": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "c0a803d38bfd",
+      "updated": "2026-12-01 18:04:17"
+    },
+    "P211": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "d5e6ba2559d1",
+      "updated": "2026-12-01 18:04:40"
+    },
+    "P212": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "59869ebd7959",
+      "updated": "2026-12-01 18:04:51"
+    },
+    "P214": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "9d265f8b7717",
+      "updated": "2026-12-01 18:05:25"
+    },
+    "P215": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "29b8e0156baf",
+      "updated": "2026-12-01 18:05:35"
+    },
+    "P216": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "d32527740aee",
+      "updated": "2026-12-01 18:05:45"
+    },
+    "P217": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "9fab15d715bd",
+      "updated": "2026-12-01 18:07:06"
+    },
+    "P218": {
+      "status": "discuss",
+      "text": "",
+      "note": "You don't have to cite the old fine tuning and reinforcement learning stages.",
+      "phash": "0a57d36bf923",
+      "updated": "2026-12-01 18:08:00"
+    },
+    "P219": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "1e11997cf968",
+      "updated": "2026-12-01 18:08:13"
+    },
+    "P220": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "2d50fdc68007",
+      "updated": "2026-12-01 18:08:47"
+    },
+    "P221": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "2272abdf4818",
+      "updated": "2026-12-01 18:09:07"
+    },
+    "P222": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "b0474d857fff",
+      "updated": "2026-12-01 18:09:18"
+    },
+    "P223": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "6d00ea1b73bc",
+      "updated": "2026-12-01 18:09:29"
+    },
+    "P224": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "14aa3b0a1b39",
+      "updated": "2026-12-01 18:09:31"
+    },
+    "P225": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "abc7f71ec43f",
+      "updated": "2026-12-01 18:09:37"
+    },
+    "P226": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "ea2b2c95c247",
+      "updated": "2026-12-01 18:09:40"
+    },
+    "P227": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "46d0c9e19b35",
+      "updated": "2026-12-01 18:09:42"
+    },
+    "P228": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "95a3357de5ad",
+      "updated": "2026-12-01 18:10:17"
+    },
+    "P229": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "95616ec0c08d",
+      "updated": "2026-12-01 18:10:22"
+    },
+    "P230": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "5f181493216e",
+      "updated": "2026-12-01 18:10:25"
+    },
+    "P231": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "48f9c1782192",
+      "updated": "2026-12-01 18:10:26"
+    },
+    "P232": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "1eddddd594a0",
+      "updated": "2026-12-01 18:10:31"
+    },
+    "P233": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "883150c715fb",
+      "updated": "2026-12-01 18:10:32"
+    },
+    "P234": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "8cff660c61ad",
+      "updated": "2026-12-01 18:10:35"
+    },
+    "P235": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "caa88b8b9f34",
+      "updated": "2026-12-01 18:10:36"
+    },
+    "P236": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "0508c9291dfb",
+      "updated": "2026-12-01 18:10:38"
+    },
+    "P237": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "d9b0e5cf4c61",
+      "updated": "2026-12-01 18:10:40"
+    },
+    "P238": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "6e9586ce1dc8",
+      "updated": "2026-12-01 18:10:41"
+    },
+    "P239": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "584e20c2bc74",
+      "updated": "2026-12-01 18:10:43"
+    },
+    "P240": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "9b6e2eef5cdd",
+      "updated": "2026-12-01 18:10:45"
+    },
+    "P241": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "1a8fdd7be70a",
+      "updated": "2026-12-01 18:10:45"
+    },
+    "P242": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "2b2a0624f4e0",
+      "updated": "2026-12-01 18:10:47"
+    },
+    "P243": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "bf3be074fcff",
+      "updated": "2026-12-01 18:10:49"
+    },
+    "P244": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "331eb5544f99",
+      "updated": "2026-12-01 18:10:50"
+    },
+    "P245": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "201a8e3a002d",
+      "updated": "2026-12-01 18:10:51"
+    },
+    "P246": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "9f4b0952e075",
+      "updated": "2026-12-01 18:10:52"
+    },
+    "P247": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "1d8af035514a",
+      "updated": "2026-12-01 18:10:53"
+    },
+    "P248": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "3b27e0c92b59",
+      "updated": "2026-12-01 18:10:54"
+    },
+    "P249": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "a3459d86ee6d",
+      "updated": "2026-12-01 18:10:55"
+    },
+    "P250": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "7019cf03dd9e",
+      "updated": "2026-12-01 18:10:55"
+    },
+    "P251": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "c0f97a58928c",
+      "updated": "2026-12-01 18:11:04"
+    },
+    "P213": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "7f349f2091f5",
+      "updated": "2026-12-01 18:11:18"
+    },
+    "P252": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "95a08671227c",
+      "updated": "2026-12-01 18:12:05"
+    }
+  },
+  "applied": {
+    "at": "2026-12-01 18:12:41",
+    "sha": "8e209565b55c"
+  }
+}

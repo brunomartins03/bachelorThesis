@@ -1,0 +1,603 @@
+{
+  "decisions": {
+    "P01": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "6f893ff16cfc",
+      "updated": "2026-12-01 14:51:09"
+    },
+    "P02": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "9853c1779366",
+      "updated": "2026-12-01 14:55:19"
+    },
+    "P03": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "c89fa45b5b42",
+      "updated": "2026-12-01 14:55:26"
+    },
+    "P04": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "0aef43cfd3e3",
+      "updated": "2026-12-01 14:56:23"
+    },
+    "P05": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "9c9860be2101",
+      "updated": "2026-12-01 14:57:25"
+    },
+    "P06": {
+      "status": "edited",
+      "text": "    \\item \\textbf{Case Study:} Contextualizes the technological application within a real-world scenario by applying the pipeline to the definitions, lemmas, theorems, and proofs of five recent research documents: a doctoral thesis and a master's dissertation defended in 2025 at the Department of Mathematics of the University of Brasília (MAT/UnB), in algebra and real analysis, and three arXiv papers posted in November 2026, in number theory, algebra, and real analysis. See more in \\hyperref[chapter:thesis_proposal]{Chapter~5}.\n\\end{enumerate}",
+      "note": "",
+      "phash": "14869000b48c",
+      "updated": "2026-12-01 14:59:09"
+    },
+    "P07": {
+      "status": "edited",
+      "text": "% 4.1.5\n\\subsection{Research Hypotheses}\n\\label{subsec:research_hypotheses}\n\nThe experiments test the following hypotheses. Each is stated so that the measurements can support or refute it, and a refuted hypothesis is reported as a finding in the same way as a supported one.\n\n\\begin{description}\n    \\item[H1:] The compile-repair loop, which feeds Lean compiler errors back to the model, raises the compilation rate much more than the rate of faithful formalizations.\n    \\item[H2:] A structured dependency bundle, containing the statements of the definitions and results an entity depends on, improves statement correctness.\n    \\item[H3:] Performance drops from curated benchmarks to heterogeneous research documents, and decreases with an entity's dependency depth.\n    \\item[H4:] A context file holding the earlier, already formalized declarations of the same document improves success on the later items of a dependency chain.\n    \\item[H5:] Mathlib search, either as retrieved premises placed in the prompt or as search tools that the agent calls itself, improves statement correctness.\n\\end{description}",
+      "note": "",
+      "phash": "f85e4cfaaec4",
+      "updated": "2026-12-01 15:02:09"
+    },
+    "P08": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "ca113d59fa83",
+      "updated": "2026-12-01 15:02:38"
+    },
+    "P09": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "8c672313fdab",
+      "updated": "2026-12-01 15:04:13"
+    },
+    "P10": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "51f59c19963f",
+      "updated": "2026-12-01 15:04:28"
+    },
+    "P11": {
+      "status": "edited",
+      "text": "\\begin{enumerate}\n    \\item \\textbf{Identification.} Execute the search string (see Subsection~\\ref{subsec:search_strings}) in the primary databases (IEEE Xplore, ACM Digital Library, Scopus, and Web of Science). All retrieved records are exported, and duplicate records across databases are removed and recorded.",
+      "note": "You can mention here, or in another paragraph, that we searched an chose only peer-reviewed papers from journals and conferences. Nowadays, the majority part of autoformalization works tailored for mathematics are concentrated on arXiv. However, we didn't include them in this work as their results and validation cannot be assured without a peer-reviewing process.",
+      "phash": "e022e9361d8c",
+      "updated": "2026-12-01 15:08:28"
+    },
+    "P12": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "670543e81b7a",
+      "updated": "2026-12-01 15:08:52"
+    },
+    "P13": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "124df2fb24d1",
+      "updated": "2026-12-01 15:09:10"
+    },
+    "P14": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "197f6e90cb11",
+      "updated": "2026-12-01 15:09:39"
+    },
+    "P15": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "b434571e809f",
+      "updated": "2026-12-01 15:11:15"
+    },
+    "P16": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "a4828dc7cba3",
+      "updated": "2026-12-01 15:11:47"
+    },
+    "P17": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "a6c378450dca",
+      "updated": "2026-12-01 15:11:56"
+    },
+    "P18": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "11059d1e672e",
+      "updated": "2026-12-01 15:12:48"
+    },
+    "P19": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "59126b7c59d0",
+      "updated": "2026-12-01 15:14:33"
+    },
+    "P20": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "1fe44af5598c",
+      "updated": "2026-12-01 15:15:54"
+    },
+    "P21": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "475836a863a9",
+      "updated": "2026-12-01 15:16:34"
+    },
+    "P22": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "f621bebeb798",
+      "updated": "2026-12-01 15:18:42"
+    },
+    "P23": {
+      "status": "rejected",
+      "text": "",
+      "note": "During the process, we chose to report only peer-reviewed works. We used pre-prints only when we could access the final because of a paywall or similar causes.",
+      "phash": "326db4bb6586",
+      "updated": "2026-12-01 15:20:57"
+    },
+    "P25": {
+      "status": "discuss",
+      "text": "",
+      "note": "We chose not to use arXiv (check out previous notes)",
+      "phash": "d192873f02db",
+      "updated": "2026-12-01 17:08:55"
+    },
+    "P26": {
+      "status": "rejected",
+      "text": "",
+      "note": "keep both items",
+      "phash": "be3e85897fef",
+      "updated": "2026-12-01 15:23:04"
+    },
+    "P27": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "389147081210",
+      "updated": "2026-12-01 15:23:08"
+    },
+    "P28": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "f97c9f484591",
+      "updated": "2026-12-01 15:23:33"
+    },
+    "P30": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "4a08235beaef",
+      "updated": "2026-12-01 15:24:01"
+    },
+    "P31": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "7bf9003cd43d",
+      "updated": "2026-12-01 15:24:27"
+    },
+    "P32": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "38cd190041b6",
+      "updated": "2026-12-01 15:24:42"
+    },
+    "P33": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "1344247fe46a",
+      "updated": "2026-12-01 15:32:35"
+    },
+    "P34": {
+      "status": "rejected",
+      "text": "",
+      "note": "I will reject it now because I have to confirm some information. Remember me to check this in the next review cycle.",
+      "phash": "4367e2618e74",
+      "updated": "2026-12-01 16:57:54"
+    },
+    "P35": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "e3b9ee749e52",
+      "updated": "2026-12-01 16:58:24"
+    },
+    "P36": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "1bf221f9de97",
+      "updated": "2026-12-01 16:59:11"
+    },
+    "P37": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "b036dddf4864",
+      "updated": "2026-12-01 16:59:12"
+    },
+    "P38": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "93f1b5bb28af",
+      "updated": "2026-12-01 16:59:45"
+    },
+    "P39": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "39cecb7a5b10",
+      "updated": "2026-12-01 17:00:19"
+    },
+    "P40": {
+      "status": "rejected",
+      "text": "",
+      "note": "Keep only high-level details here. It is sufficient to say that this work was conducted in sprints. Kanban can be removed - it wasn't really necessary.",
+      "phash": "bbbb28a83178",
+      "updated": "2026-12-01 17:03:04"
+    },
+    "P42": {
+      "status": "accepted",
+      "text": "",
+      "note": "Ok. It's sufficient to say that we used specialized LLMs to judge results. We will show information in detail in Chapter 5",
+      "phash": "b849d4e5b931",
+      "updated": "2026-12-01 17:07:12"
+    },
+    "P43": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "76b6b1363cc5",
+      "updated": "2026-12-01 17:05:31"
+    },
+    "P44": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "19539d34f91e",
+      "updated": "2026-12-01 17:06:05"
+    },
+    "P45": {
+      "status": "rejected",
+      "text": "",
+      "note": "We haven't used preprints. Look at the previous notes.",
+      "phash": "1156419acd8e",
+      "updated": "2026-12-01 17:22:05"
+    },
+    "P47": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "ea86c0c9f0aa",
+      "updated": "2026-12-01 17:10:52"
+    },
+    "P48": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "4cd472413618",
+      "updated": "2026-12-01 17:14:04"
+    },
+    "P49": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "0e75fd5e2275",
+      "updated": "2026-12-01 17:14:45"
+    },
+    "P50": {
+      "status": "accepted",
+      "text": "",
+      "note": "Replace the sprints descriptions with the activity that were really done.",
+      "phash": "60e38882c077",
+      "updated": "2026-12-01 17:15:50"
+    },
+    "P51": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "16b52f77c0b3",
+      "updated": "2026-12-01 17:16:03"
+    },
+    "P52": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "af90c4fa9285",
+      "updated": "2026-12-01 17:16:36"
+    },
+    "P53": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "2b5f57a50cd8",
+      "updated": "2026-12-01 17:16:37"
+    },
+    "P54": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "cd5da9cc8e38",
+      "updated": "2026-12-01 17:16:38"
+    },
+    "P55": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "408dd44025de",
+      "updated": "2026-12-01 17:16:39"
+    },
+    "P56": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "5a0b280a73f2",
+      "updated": "2026-12-01 17:16:40"
+    },
+    "P57": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "ec9ddc4c5f14",
+      "updated": "2026-12-01 17:16:42"
+    },
+    "P58": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "aff7fe6adfe8",
+      "updated": "2026-12-01 17:16:42"
+    },
+    "P59": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "027afde9827c",
+      "updated": "2026-12-01 17:16:45"
+    },
+    "P60": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "572a62ca3ad0",
+      "updated": "2026-12-01 17:16:47"
+    },
+    "P61": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "745687fb0ff9",
+      "updated": "2026-12-01 17:16:47"
+    },
+    "P62": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "6acb6c079280",
+      "updated": "2026-12-01 17:16:48"
+    },
+    "P63": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "a3c94cdc5995",
+      "updated": "2026-12-01 17:16:50"
+    },
+    "P64": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "0758b27cf732",
+      "updated": "2026-12-01 17:16:50"
+    },
+    "P65": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "4e8e1320d351",
+      "updated": "2026-12-01 17:16:51"
+    },
+    "P66": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "9b6a287b93ed",
+      "updated": "2026-12-01 17:16:52"
+    },
+    "P67": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "9052804cde6d",
+      "updated": "2026-12-01 17:16:53"
+    },
+    "P68": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "7d68f7ed0ebe",
+      "updated": "2026-12-01 17:16:54"
+    },
+    "P69": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "89bbdf639aa1",
+      "updated": "2026-12-01 17:16:55"
+    },
+    "P70": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "d2ba5c3682a3",
+      "updated": "2026-12-01 17:16:56"
+    },
+    "P71": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "6d690f91272e",
+      "updated": "2026-12-01 17:16:57"
+    },
+    "P72": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "adddcf32a1e7",
+      "updated": "2026-12-01 17:16:58"
+    },
+    "P73": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "8e4cef341c4e",
+      "updated": "2026-12-01 17:16:59"
+    },
+    "P74": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "21b5c1c78523",
+      "updated": "2026-12-01 17:17:00"
+    },
+    "P75": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "81c1c8808363",
+      "updated": "2026-12-01 17:17:01"
+    },
+    "P76": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "18c5cda99533",
+      "updated": "2026-12-01 17:17:02"
+    },
+    "P77": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "361e6429d94a",
+      "updated": "2026-12-01 17:17:02"
+    },
+    "P78": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "681072be5311",
+      "updated": "2026-12-01 17:17:03"
+    },
+    "P79": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "4dfdaa26d9e7",
+      "updated": "2026-12-01 17:17:09"
+    },
+    "P80": {
+      "status": "rejected",
+      "text": "",
+      "note": "",
+      "phash": "ec129c37f874",
+      "updated": "2026-12-01 17:17:10"
+    },
+    "P81": {
+      "status": "rejected",
+      "text": "",
+      "note": "Update each sprint activity description with what was really done in the experiments and mapping",
+      "phash": "88bf9abb242c",
+      "updated": "2026-12-01 17:18:09"
+    },
+    "P82": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "1ef20d469701",
+      "updated": "2026-12-01 17:18:37"
+    },
+    "P83": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "246a018d48af",
+      "updated": "2026-12-01 17:18:44"
+    },
+    "P84": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "601bd97c5ef8",
+      "updated": "2026-12-01 17:18:54"
+    },
+    "P85": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "f427928a045c",
+      "updated": "2026-12-01 17:19:11"
+    },
+    "P24": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "2c6f4fd70ba6",
+      "updated": "2026-12-01 17:21:32"
+    },
+    "P29": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "a05e8959b6e7",
+      "updated": "2026-12-01 17:21:50"
+    },
+    "P41": {
+      "status": "accepted",
+      "text": "",
+      "note": "",
+      "phash": "1d12febf784d",
+      "updated": "2026-12-01 17:21:52"
+    },
+    "P46": {
+      "status": "edited",
+      "text": "    \\item \\textbf{Corpus specificity.} The case study covers five documents, two from MAT/UnB and three from arXiv, in algebra, number theory, and real analysis. Most entities of the master's dissertation are cited background results rather than original contributions, and most of the formalized concepts require theory that Mathlib does not yet contain. The reported rates may therefore not transfer to other areas, institutions, or document types. Findings are generalized analytically to documents with analogous structural characteristics rather than statistically.",
+      "note": "",
+      "phash": "719443ba8c58",
+      "updated": "2026-12-01 17:22:28"
+    }
+  },
+  "applied": {
+    "at": "2026-12-01 17:22:59",
+    "sha": "d075b212c93f"
+  }
+}
