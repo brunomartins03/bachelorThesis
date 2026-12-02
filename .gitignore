@@ -26,3 +26,6 @@
 codes/deepseek_key
 codes/anthropic_key
 codes/vast/
+
+# Mermaid outputs, rendered from the sources inline in the chapters
+thesis/latex/figuras/mermaid/

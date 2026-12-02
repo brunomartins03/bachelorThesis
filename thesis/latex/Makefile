@@ -34,12 +34,17 @@ PDF_FILE  = $(addsuffix .pdf, $(basename $(MAIN_FILE)))
 
 SOURCES = $(FIXOS_FILES) $(EDITAVEIS_FILES)
 
+# Mermaid diagrams: ../mermaid/render.sh renders the inline sources to PDF (docker compose
+# service `mermaid`); the latex/dvips chain needs EPS, with the text as outlines.
+MERMAID_PDF = $(wildcard figuras/mermaid/*.pdf)
+MERMAID_EPS = $(MERMAID_PDF:.pdf=.eps)
+
 .PHONY: all clean dist-clean
 
 all: 
 	@make $(TARGET)
      
-$(TARGET): $(MAIN_FILE) $(SOURCES) bibliografia.bib
+$(TARGET): $(MAIN_FILE) $(SOURCES) bibliografia.bib $(MERMAID_EPS)
 	$(LATEX) $(MAIN_FILE) $(SOURCES)
 	$(BIBTEX) $(AUX_FILE)
 	$(LATEX) $(MAIN_FILE) $(SOURCES)
@@ -47,6 +52,9 @@ $(TARGET): $(MAIN_FILE) $(SOURCES) bibliografia.bib
 	$(DVIPS) $(DVI_FILE)
 	$(PS2PDF) $(PS_FILE)
 	@if ! [ $(PDF_FILE) -ef $(TARGET) ]; then cp $(PDF_FILE) $(TARGET); fi
+
+figuras/mermaid/%.eps: figuras/mermaid/%.pdf
+	gs -q -dNOPAUSE -dBATCH -dSAFER -dNoOutputFonts -sDEVICE=eps2write -dEPSCrop -sOutputFile=$@ $<
 
 clean:
 	rm -f *~ *.dvi *.ps *.backup *.aux *.log
@@ -56,5 +64,8 @@ clean:
 dist: clean
 	tar vczf tcc-fga-latex-$(VERSION).tar.gz *
 
-dist-clean: clean
+dist-figuras/mermaid/%.eps: figuras/mermaid/%.pdf
+	gs -q -dNOPAUSE -dBATCH -dSAFER -dNoOutputFonts -sDEVICE=eps2write -dEPSCrop -sOutputFile=$@ $<
+
+clean: clean
 	rm -f $(PDF_FILE) $(TARGET)
