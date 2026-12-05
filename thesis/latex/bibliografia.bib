@@ -136,18 +136,17 @@ address = {USA},
 	file = {PDF:/Users/bruno/Zotero/storage/JMNISJ6Y/Wang et al. - 2020 - Exploration of Neural Machine Translation in Autoformalization of Mathematics in Mizar.pdf:application/pdf},
 }
 
-@misc{wu_autoformalization_2022,
+@inproceedings{wu_autoformalization_2022,
 	title = {Autoformalization with {Large} {Language} {Models}},
 	url = {http://arxiv.org/abs/2205.12615},
 	doi = {10.48550/arXiv.2205.12615},
 	abstract = {Autoformalization is the process of automatically translating from natural language mathematics to formal speciﬁcations and proofs. A successful autoformalization system could advance the ﬁelds of formal veriﬁcation, program synthesis, and artiﬁcial intelligence. While the long-term goal of autoformalization seemed elusive for a long time, we show large language models provide new prospects towards this goal. We make the surprising observation that LLMs can correctly translate a signiﬁcant portion (25.3\%) of mathematical competition problems perfectly to formal speciﬁcations in Isabelle/HOL. We demonstrate the usefulness of this process by improving a previously introduced neural theorem prover via training on these autoformalized theorems. Our methodology results in a new state-of-the-art result on the MiniF2F theorem proving benchmark, improving the proof rate from 29.6\% to 35.2\%.},
 	language = {en},
 	urldate = {2026-03-18},
-	publisher = {arXiv},
+	booktitle = {Advances in {Neural} {Information} {Processing} {Systems} ({NeurIPS})},
+	volume = {35},
 	author = {Wu, Yuhuai and Jiang, Albert Q. and Li, Wenda and Rabe, Markus N. and Staats, Charles and Jamnik, Mateja and Szegedy, Christian},
-	month = may,
 	year = {2022},
-	note = {arXiv:2205.12615 [cs]},
 	keywords = {Computer Science - Artificial Intelligence, Computer Science - Logic in Computer Science, Computer Science - Machine Learning, Computer Science - Software Engineering, Reading},
 	annote = {Comment: 44 pages},
 	file = {PDF:/Users/bruno/Zotero/storage/FFG86PYW/Wu et al. - 2022 - Autoformalization with Large Language Models.pdf:application/pdf},
@@ -227,12 +226,17 @@ address = {USA},
 	file = {PDF:/Users/bruno/Zotero/storage/R3RUXXI8/Lalwani et al. - Autoformalizing Natural Language to First-Order Logic A Case Study in Logical Fallacy Detection.pdf:application/pdf},
 }
 
-@article{murphy_autoformalizing_nodate,
+@inproceedings{murphy_autoformalizing_nodate,
 	title = {Autoformalizing {Euclidean} {Geometry}},
 	abstract = {Autoformalization involves automatically translating informal math into formal theorems and proofs that are machine-verifiable. Euclidean geometry provides an interesting and controllable domain for studying autoformalization. In this paper, we introduce a neuro-symbolic framework for autoformalizing Euclidean geometry, which combines domain knowledge, SMT solvers, and large language models (LLMs). One challenge in Euclidean geometry is that informal proofs rely on diagrams, leaving gaps in texts that are hard to formalize. To address this issue, we use theorem provers to fill in such diagrammatic information automatically, so that the LLM only needs to autoformalize the explicit textual steps, making it easier for the model. We also provide automatic semantic evaluation for autoformalized theorem statements. We construct LeanEuclid, an autoformalization benchmark consisting of problems from Euclid’s Elements and the UniGeo dataset formalized in the Lean proof assistant. Experiments with GPT-4 and GPT-4V show the capability and limitations of state-of-the-art LLMs on autoformalizing geometry problems. The data and code are available at https://github. com/loganrjmurphy/LeanEuclid.},
 	language = {en},
 	author = {Murphy, Logan and Yang, Kaiyu and Sun, Jialiang and Li, Zhaoyu and Anandkumar, Anima and Si, Xujie},
 	file = {PDF:/Users/bruno/Zotero/storage/7VXUYA3L/Murphy et al. - Autoformalizing Euclidean Geometry.pdf:application/pdf},
+	booktitle = {Proceedings of the 41st {International} {Conference} on {Machine} {Learning} ({ICML})},
+	series = {Proceedings of Machine Learning Research},
+	volume = {235},
+	publisher = {PMLR},
+	year = {2024}
 }
 
 @article{lu_process-driven_nodate,
@@ -312,19 +316,24 @@ Source code: https://github.com/dicelab-rhul/LELMA},
 	file = {PDF:/Users/bruno/Zotero/storage/W24WLN78/Zhang et al. - 2024 - Consistent Autoformalization for Constructing Mathematical Libraries.pdf:application/pdf},
 }
 
-@article{lu_formalalign_nodate,
-	title = {{FORMALALIGN}: {AUTOMATED} {ALIGNMENT} {EVALUATION} {FOR} {AUTOFORMALIZATION}},
+@inproceedings{lu_formalalign_nodate,
+	title = {{FormalAlign}: {Automated} {Alignment} {Evaluation} for {Autoformalization}},
 	abstract = {Autoformalization aims to convert informal mathematical proofs into machineverifiable formats, bridging the gap between natural and formal languages. However, ensuring semantic alignment between the informal and formalized statements remains challenging. Existing approaches heavily rely on manual verification, hindering scalability. To address this, we introduce FORMALALIGN, the first automated framework designed for evaluating the alignment between natural and formal languages in autoformalization. FORMALALIGN trains on both the autoformalization sequence generation task and the representational alignment between input and output, employing a dual loss that combines a pair of mutually enhancing autoformalization and alignment tasks. Evaluated across four benchmarks augmented by our proposed misalignment strategies, FORMALALIGN demonstrates superior performance. In our experiments, FORMALALIGN outperforms GPT-4, achieving an Alignment-Selection Score 11.58\% higher on FormL4-Basic (99.21\% vs. 88.91\%) and 3.19\% higher on MiniF2F-Valid (66.39\% vs. 64.34\%). This effective alignment evaluation significantly reduces the need for manual verification. Both the dataset and code can be accessed via https://github.com/rookie-joe/FormalAlign.},
 	language = {en},
 	author = {Lu, Jianqiao and Wan, Yingjia and Huang, Yinya and Xiong, Jing and Liu, Zhengying and Guo, Zhijiang},
 	file = {PDF:/Users/bruno/Zotero/storage/LHNKEID7/Lu et al. - FORMALALIGN AUTOMATED ALIGNMENT EVALUATION FOR AUTOFORMALIZATION.pdf:application/pdf},
+	booktitle = {The 13th {International} {Conference} on {Learning} {Representations} ({ICLR})},
+	year = {2025}
 }
 
-@article{li_autoformalizing_nodate,
+@inproceedings{li_autoformalizing_nodate,
 	title = {Autoformalizing {Mathematical} {Statements} by {Symbolic} {Equivalence} and {Semantic} {Consistency}},
 	language = {en},
 	author = {Li, Zenan and Wu, Yifan and Li, Zhaoyu and Wei, Xinming and Yang, Fan and Zhang, Xian and Ma, Xiaoxing},
 	file = {PDF:/Users/bruno/Zotero/storage/C7LMRXKK/Li et al. - Autoformalizing Mathematical Statements by Symbolic Equivalence and Semantic Consistency.pdf:application/pdf},
+	booktitle = {Advances in {Neural} {Information} {Processing} {Systems} ({NeurIPS})},
+	volume = {37},
+	year = {2024}
 }
 
 @article{yang_formal_nodate,
@@ -2203,4 +2212,484 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 	year = {2026},
 	howpublished = {\url{https://github.com/facebookresearch/autoformbench}},
 	note = {Dataset version 1.0.0-rc1}
+}
+
+@inproceedings{gulati_evaluation_2024,
+	title = {An {Evaluation} {Benchmark} for {Autoformalization} in {Lean4}},
+	booktitle = {The 12th {International} {Conference} on {Learning} {Representations} ({ICLR}), {Tiny} {Papers} {Track}},
+	author = {Gulati, Aryan and Ladsaria, Devanshu and Mishra, Shubhra and Sidhu, Jasdeep and Miranda, Brando},
+	year = {2024},
+	language = {en},
+}
+
+@article{zhu_fgeo-parser_2025,
+	title = {{FGeo}-{Parser}: {Autoformalization} and {Solution} of {Plane} {Geometric} {Problems}},
+	journal = {Symmetry},
+	volume = {17},
+	number = {1},
+	pages = {8},
+	doi = {10.3390/sym17010008},
+	url = {https://www.mdpi.com/2073-8994/17/1/8},
+	author = {Zhu, Na and Zhang, Xiaokai and Huang, Qike and Zhu, Fangzhen and Zeng, Zhenbing and Leng, Tuo},
+	year = {2025},
+	language = {en},
+}
+
+@inproceedings{jiang_multi-language_2024,
+	title = {Multi-language {Diversity} {Benefits} {Autoformalization}},
+	booktitle = {Advances in {Neural} {Information} {Processing} {Systems} ({NeurIPS})},
+	volume = {37},
+	author = {Jiang, Albert Q. and Li, Wenda and Jamnik, Mateja},
+	year = {2024},
+	language = {en},
+}
+
+@inproceedings{liu_rethinking_2025,
+	title = {Rethinking and {Improving} {Autoformalization}: {Towards} a {Faithful} {Metric} and a {Dependency} {Retrieval}-{Based} {Approach}},
+	booktitle = {The 13th {International} {Conference} on {Learning} {Representations} ({ICLR})},
+	author = {Liu, Qi and Zheng, Xinhao and Lu, Xudong and Cao, Qinxiang and Yan, Junchi},
+	year = {2025},
+	language = {en},
+}
+
+@inproceedings{leang_theorem_2025,
+	title = {Theorem {Prover} as a {Judge} for {Synthetic} {Data} {Generation}},
+	booktitle = {Proceedings of the 63rd {Annual} {Meeting} of the {Association} for {Computational} {Linguistics} ({Volume} 1: {Long} {Papers})},
+	address = {Vienna, Austria},
+	publisher = {Association for Computational Linguistics},
+	pages = {29941--29977},
+	author = {Leang, Joshua Ong Jun and Hong, Giwon and Li, Wenda and Cohen, Shay B.},
+	year = {2025},
+	language = {en},
+}
+
+@inproceedings{cunningham_towards_2022,
+	title = {Towards {Autoformalization} of {Mathematics} and {Code} {Correctness}: {Experiments} with {Elementary} {Proofs}},
+	booktitle = {Proceedings of the 1st {Workshop} on {Mathematical} {Natural} {Language} {Processing} ({MathNLP})},
+	address = {Abu Dhabi, United Arab Emirates (Hybrid)},
+	publisher = {Association for Computational Linguistics},
+	pages = {25--32},
+	doi = {10.18653/v1/2022.mathnlp-1.4},
+	url = {https://aclanthology.org/2022.mathnlp-1.4},
+	author = {Cunningham, Garett and Bunescu, Razvan C. and Juedes, David},
+	year = {2022},
+	language = {en},
+}
+
+@article{liu_mathematical_2026,
+	title = {Mathematical {Language} {Models}: {A} {Survey}},
+	journal = {ACM Computing Surveys},
+	volume = {58},
+	number = {6},
+	pages = {1--37},
+	doi = {10.1145/3773985},
+	url = {https://dl.acm.org/doi/10.1145/3773985},
+	author = {Liu, Wentao and Hu, Hanglei and Zhou, Jie and Ding, Yuyang and Li, Junsong and Zeng, Jiayi and He, Mengliang and Chen, Qin and Jiang, Bo and Zhou, Aimin and He, Liang},
+	year = {2026},
+	language = {en},
+}
+
+@inproceedings{sorg_conjecture_2026,
+	title = {Conjecture {Extraction} for {Proof} {Autoformalization}},
+	booktitle = {Information {Management} and {Big} {Data} ({SIMBIG} 2025)},
+	series = {Communications in {Computer} and {Information} {Science}},
+	volume = {2895},
+	pages = {510--521},
+	publisher = {Springer},
+	doi = {10.1007/978-3-032-20322-9_35},
+	author = {Sorg, Simon and Li, Wenda and Banerjee, Soumya},
+	year = {2026},
+	language = {en},
+}
+
+
+@inproceedings{mathlib2020,
+  author = {{The mathlib Community}},
+  title = {The {L}ean {M}athematical {L}ibrary},
+  booktitle = {Proceedings of the 9th {ACM} {SIGPLAN} {I}nternational
+               {C}onference on {C}ertified {P}rograms and {P}roofs},
+  series = { {CPP} '20},
+  year = {2020},
+  month = {{J}anuary},
+  location = {{N}ew {O}rleans, {LA}, {USA}},
+  publisher = { {ACM} },
+  doi = {10.1145/3372885.3373824},
+  url = {https://doi.org/10.1145/3372885.3373824}
+}
+
+@misc{reitz_requests,
+  author       = {Reitz, Kenneth and {Python Software Foundation}},
+  title        = {{Requests: HTTP for Humans}},
+  year         = {2026},
+  version      = {2.34.2},
+  howpublished = {\url{https://requests.readthedocs.io/}},
+  note         = {Python HTTP library, available on PyPI}
+}
+
+@misc{richardson_beautifulsoup,
+  author       = {Richardson, Leonard},
+  title        = {{Beautiful Soup}: A Python library for pulling data out of HTML and XML files},
+  year         = {2026},
+  howpublished = {\url{https://crummy.com}},
+  note         = {Version 4.15.0}
+}
+
+@misc{lxml,
+  author       = {Behnel, Stefan and Faassen, Martijn and Bicking, Ian},
+  title        = {{lxml}: {XML} and {HTML} with {Python}},
+  year         = {2005},
+  howpublished = {\url{https://lxml.de/}},
+  note         = {Python package}
+}
+
+@misc{arxiv_api,
+  author       = {{arXiv.org}},
+  title        = {{arXiv API User's Manual}},
+  howpublished = {\url{https://info.arxiv.org/help/api/user-manual.html}},
+  note         = {Accessed: 2026-12-04}
+}
+
+@misc{microsoft_lsp,
+  author       = {{Microsoft}},
+  title        = {{Language Server Protocol}},
+  howpublished = {\url{https://microsoft.github.io/language-server-protocol/}},
+  year         = {2016},
+  note         = {Accessed: 2026-12-04}
+}
+
+@misc{leanprover_repl,
+  author       = {{The Lean Community}},
+  title        = {{Lean REPL}: A Read-Eval-Print-Loop for {Lean} 4},
+  howpublished = {\url{https://github.com/leanprover-community/repl}},
+  note         = {GitHub repository, accessed 2026}
+}
+
+@software{chase_langchain_2022,
+  author = {Chase, Harrison},
+  month = {10},
+  title = {{LangChain}},
+  url = {https://github.com/langchain-ai/langchain},
+  version = {0.x},
+  year = {2022}
+}
+
+@software{llmcompressor2024,
+  title={{LLM Compressor}},
+  author={Red Hat AI and vLLM Project},
+  year={2024},
+  month={8},
+  url={https://github.com/vllm-project/llm-compressor},
+}
+
+@misc{huggingface,
+  author       = {{Hugging Face}},
+  title        = {Hugging Face -- The AI community building the future},
+  howpublished = {\url{https://huggingface.co}},
+  year         = {2026},
+  note         = {Accessed: 2026-12-04}
+}
+
+@inproceedings{wolf-etal-2020-transformers,
+    title = "Transformers: State-of-the-Art Natural Language Processing",
+    author = "Wolf, Thomas  and
+      Debut, Lysandre  and
+      Sanh, Victor  and
+      Chaumond, Julien  and
+      Delangue, Clement  and
+      Moi, Anthony  and
+      Cistac, Pierric  and
+      Rault, Tim  and
+      Louf, Remi  and
+      Funtowicz, Morgan  and
+      Davison, Joe  and
+      Shleifer, Sam  and
+      von Platen, Patrick  and
+      Ma, Clara  and
+      Jernite, Yacine  and
+      Plu, Julien  and
+      Xu, Canwen  and
+      Le Scao, Teven  and
+      Gugger, Sylvain  and
+      Drame, Mariama  and
+      Lhoest, Quentin  and
+      Rush, Alexander",
+    editor = "Liu, Qun  and
+      Schlangen, David",
+    booktitle = "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations",
+    month = oct,
+    year = "2020",
+    address = "Online",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2020.emnlp-demos.6/",
+    doi = "10.18653/v1/2020.emnlp-demos.6",
+    pages = "38--45",
+    abstract = "Recent progress in natural language processing has been driven by advances in both model architecture and model pretraining. Transformer architectures have facilitated building higher-capacity models and pretraining has made it possible to effectively utilize this capacity for a wide variety of tasks. Transformers is an open-source library with the goal of opening up these advances to the wider machine learning community. The library consists of carefully engineered state-of-the art Transformer architectures under a unified API. Backing this library is a curated collection of pretrained models made by and available for the community. Transformers is designed to be extensible by researchers, simple for practitioners, and fast and robust in industrial deployments. The library is available at \url{https://github.com/huggingface/transformers}."
+}
+
+@article{matplotlib_2007,
+  author={Hunter, John D.},
+  journal={Computing in Science & Engineering}, 
+  title={Matplotlib: A 2D Graphics Environment}, 
+  year={2007},
+  volume={9},
+  number={3},
+  pages={90-95},
+  keywords={Graphics;Interpolation;Equations;Graphical user interfaces;Packaging;Image generation;User interfaces;Operating systems;Computer languages;Programming profession;Python;scripting languages;application development;scientific programming},
+  doi={10.1109/MCSE.2007.55}
+}
+
+@software{astral_uv,
+  author       = {{Astral Software Inc.}},
+  title        = {{uv}: An extremely fast Python package and project manager, written in Rust},
+  url          = {https://github.com/astral-sh/uv},
+  version      = {0.11.0},
+  year         = {2026},
+  note         = {Accessed: 2026-12-04}
+}
+
+@misc{pytest,
+  author       = {Holger Krekel and Bruno Oliveira and Ronny Pfannschmidt and Floris Bruynooghe and Brianna Laugher and Freya Bruhin},
+  title        = {pytest 9.2.0},
+  year         = {2004},
+  howpublished = {\url{https://github.com/pytest-dev/pytest}},
+  note         = {Version 9.2.0. Contributors include Holger Krekel, Bruno Oliveira, Ronny Pfannschmidt, Floris Bruynooghe, Brianna Laugher, Freya Bruhin, and others.}
+}
+
+@misc{astral_ruff,
+  author       = {{Astral Software Inc.} and Marsh, Charlie},
+  title        = {{Ruff}: An extremely fast Python linter and code formatter, written in Rust},
+  year         = {2022},
+  howpublished = {\url{https://github.com/astral-sh/ruff}},
+  note         = {Accessed: 2026-12-04}
+}
+
+@misc{mypy,
+  author       = {Lehtosalo, Jukka and {The mypy contributors}},
+  title        = {{mypy}: Optional Static Typing for {Python}},
+  howpublished = {\url{https://mypy-lang.org/}},
+  year         = {2012--2026},
+  note         = {Accessed: 2026-12-04}
+}
+
+@misc{git,
+  author       = {Torvalds, Linus and Hamano, Junio C.},
+  title        = {{Git}: Distributed Version Control System},
+  howpublished = {\url{https://git-scm.com/}},
+  year         = {2026},
+  note         = {Accessed: 2026-12-04}
+}
+
+@misc{github,
+  author       = {{GitHub, Inc.}},
+  title        = {GitHub},
+  year         = {2026},
+  howpublished = {\url{https://github.com}},
+  note         = {Accessed: 2026-12-04}
+}
+
+@misc{abntex2,
+  author       = {Araujo, Lauro C{\'e}sar},
+  title        = {{abnTeX2}: {LaTeX} class and bibliographic styles compliant with {ABNT} rules},
+  year         = {2018},
+  url          = {https://www.abntex.net.br/},
+  note         = {Version 1.9.7},
+  urldate      = {2026-12-04}
+}
+
+@software{sveidqvist_mermaid,
+  author = {Sveidqvist, Knut and {Contributors to Mermaid}},
+  title = {Mermaid},
+  year = {2014},
+  url = {https://mermaid.js.org/},
+  note = {JavaScript-based diagramming and charting tool}
+}
+
+@software{zotero,
+  author = {{Corporation for Digital Scholarship}},
+  title = {Zotero},
+  url = {https://www.zotero.org/},
+  note = {Personal research assistant and reference management software},
+  year = {2026}
+}
+
+@incollection{howard1980formulae,
+  author    = {Howard, William A.},
+  title     = {The Formulae-as-Types Notion of Construction},
+  booktitle = {To H. B. Curry: Essays on Combinatory Logic, Lambda Calculus, and Formalism},
+  editor    = {Seldin, J. P. and Hindley, J. R.},
+  pages     = {479--490},
+  publisher = {Academic Press},
+  address   = {New York},
+  year      = {1980}
+}
+
+@inproceedings{szegedy_promisingpath,
+	author = {Szegedy, Christian},
+	title = {A Promising Path Towards Autoformalization and General Artificial Intelligence},
+	year = {2020},
+	isbn = {978-3-030-53517-9},
+	publisher = {Springer-Verlag},
+	address = {Berlin, Heidelberg},
+	url = {https://doi.org/10.1007/978-3-030-53518-6_1},
+	doi = {10.1007/978-3-030-53518-6_1},
+	abstract = {An autoformalization system is an AI that learns to read natural language content and to turn it into an abstract, machine verifiable formalization, ideally by bootstrapping from unlabeled training data with minimum human interaction. This is a difficult task in general, one that would require strong automated reasoning and automated natural language processing capabilities. In this paper, it is argued that autoformalization is a promising path for systems to learn sophisticated, general purpose reasoning in all domains of mathematics and computer science. This could have far reaching implications not just for mathematical research, but also for software synthesis. Here I provide the outline for a realistic path towards those goals and give a survey of recent results that support the feasibility of this direction.},
+	booktitle = {Intelligent Computer Mathematics: 13th International Conference, CICM 2020, Bertinoro, Italy, July 26–31, 2020, Proceedings},
+	pages = {3–20},
+	numpages = {18}
+}
+
+@inproceedings{wang_first_experiments,
+	Author = {Wang, Qingxiang and Kaliszyk, Cezary and Urban, Josef},
+	Editor = {Rabe, F and Farmer, WM and Passmore, GO and Youssef, A},
+	Title = {First Experiments with Neural Translation of Informal to Formal
+	Mathematics},
+	Booktitle = {INTELLIGENT COMPUTER MATHEMATICS (CICM 2018)},
+	Series = {Lecture Notes in Artificial Intelligence},
+	Year = {2018},
+	Volume = {11006},
+	Pages = {255-270},
+	Note = {11th International Conference on Intelligent Computer Mathematics
+	(CICM), Res Inst Symbol Computat, Hagenberg, AUSTRIA, AUG 13-17, 2018},
+	Organization = {Johannes Kepler Univ Linz; Johannes Kepler Univ Linz, Doctoral Program
+	Computat Math; Reg Govt Upper Austria; Raiffeisen Landesbank
+	Oberosterreich},
+	DOI = {10.1007/978-3-319-96812-4\_22},
+	ISSN = {2945-9133},
+	EISSN = {2945-9141},
+	ISBN = {978-3-319-96812-4; 978-3-319-96811-7},
+	ResearcherID-Numbers = {Kaliszyk, Cezary/H-8791-2016},
+	ORCID-Numbers = {Kaliszyk, Cezary/0000-0002-8273-6059},
+	Unique-ID = {WOS:000469337500022},
+}
+
+@inproceedings{jiang2023draft,
+	title={Draft, Sketch, and Prove: Guiding Formal Theorem Provers with Informal Proofs},
+	author={Albert Qiaochu Jiang and Sean Welleck and Jin Peng Zhou and Timothee Lacroix and Jiacheng Liu and Wenda Li and Mateja Jamnik and Guillaume Lample and Yuhuai Wu},
+	booktitle={The Eleventh International Conference on Learning Representations },
+	year={2023},
+	url={https://openreview.net/forum?id=SMa9EAovKMC}
+}
+
+@book{cormen_algorithms,
+  author       = {Thomas H. Cormen and
+                  Charles E. Leiserson and
+                  Ronald L. Rivest and
+                  Clifford Stein},
+  title        = {Introduction to Algorithms, 3rd Edition},
+  publisher    = {{MIT} Press},
+  year         = {2009},
+  url          = {http://mitpress.mit.edu/books/introduction-algorithms},
+  isbn         = {978-0-262-03384-8},
+  timestamp    = {Mon, 17 Aug 2020 11:36:12 +0200},
+  biburl       = {https://dblp.org/rec/books/daglib/0023376.bib},
+  bibsource    = {dblp computer science bibliography, https://dblp.org}
+}
+
+@inproceedings{fewshotlearners_2020,
+	author = {Brown, Tom B. and Mann, Benjamin and Ryder, Nick and Subbiah, Melanie and Kaplan, Jared and Dhariwal, Prafulla and Neelakantan, Arvind and Shyam, Pranav and Sastry, Girish and Askell, Amanda and Agarwal, Sandhini and Herbert-Voss, Ariel and Krueger, Gretchen and Henighan, Tom and Child, Rewon and Ramesh, Aditya and Ziegler, Daniel M. and Wu, Jeffrey and Winter, Clemens and Hesse, Christopher and Chen, Mark and Sigler, Eric and Litwin, Mateusz and Gray, Scott and Chess, Benjamin and Clark, Jack and Berner, Christopher and McCandlish, Sam and Radford, Alec and Sutskever, Ilya and Amodei, Dario},
+	title = {Language models are few-shot learners},
+	year = {2020},
+	isbn = {9781713829546},
+	publisher = {Curran Associates Inc.},
+	address = {Red Hook, NY, USA},
+	abstract = {We demonstrate that scaling up language models greatly improves task-agnostic, few-shot performance, sometimes even becoming competitive with prior state-of-the-art fine-tuning approaches. Specifically, we train GPT-3, an autoregressive language model with 175 billion parameters, 10x more than any previous non-sparse language model, and test its performance in the few-shot setting. For all tasks, GPT-3 is applied without any gradient updates or fine-tuning, with tasks and few-shot demonstrations specified purely via text interaction with the model. GPT-3 achieves strong performance on many NLP datasets, including translation, question-answering, and cloze tasks. We also identify some datasets where GPT-3's few-shot learning still struggles, as well as some datasets where GPT-3 faces methodological issues related to training on large web corpora.},
+	booktitle = {Proceedings of the 34th International Conference on Neural Information Processing Systems},
+	articleno = {159},
+	numpages = {25},
+	location = {Vancouver, BC, Canada},
+	series = {NIPS '20}
+}
+
+@article{radford2019language,
+  added-at = {2024-11-15T12:44:17.000+0100},
+  author = {Radford, Alec and Wu, Jeffrey and Child, Rewon and Luan, David and Amodei, Dario and Sutskever, Ilya},
+  biburl = {https://www.bibsonomy.org/bibtex/233e4b003b64b1060334660fbf6db1f3f/albinzehe},
+  interhash = {b926ece39c03cdf5499f6540cf63babd},
+  intrahash = {33e4b003b64b1060334660fbf6db1f3f},
+  journal = {OpenAI},
+  keywords = {gpt gpt2 languagemodelling transferlearning transformer},
+  note = {Accessed: 2024-11-15},
+  timestamp = {2024-11-15T12:44:17.000+0100},
+  title = {Language Models are Unsupervised Multitask Learners},
+  url = {https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf},
+  year = 2019
+}
+
+@inproceedings{training_mls_following_instructions_2022,
+ author = {Ouyang, Long and Wu, Jeffrey and Jiang, Xu and Almeida, Diogo and Wainwright, Carroll and Mishkin, Pamela and Zhang, Chong and Agarwal, Sandhini and Slama, Katarina and Ray, Alex and Schulman, John and Hilton, Jacob and Kelton, Fraser and Miller, Luke and Simens, Maddie and Askell, Amanda and Welinder, Peter and Christiano, Paul F and Leike, Jan and Lowe, Ryan},
+ booktitle = {Advances in Neural Information Processing Systems},
+ doi = {10.52202/068431-2011},
+ editor = {S. Koyejo and S. Mohamed and A. Agarwal and D. Belgrave and K. Cho and A. Oh},
+ pages = {27730--27744},
+ publisher = {Curran Associates, Inc.},
+ title = {Training language models to follow instructions with human feedback},
+ url = {https://proceedings.neurips.cc/paper_files/paper/2022/file/b1efde53be364a73914f58805a001731-Paper-Conference.pdf},
+ volume = {35},
+ year = {2022}
+}
+
+@article{survey_hallucination_nlg_2023,
+	author = {Ji, Ziwei and Lee, Nayeon and Frieske, Rita and Yu, Tiezheng and Su, Dan and Xu, Yan and Ishii, Etsuko and Bang, Ye Jin and Madotto, Andrea and Fung, Pascale},
+	title = {Survey of Hallucination in Natural Language Generation},
+	year = {2023},
+	issue_date = {December 2023},
+	publisher = {Association for Computing Machinery},
+	address = {New York, NY, USA},
+	volume = {55},
+	number = {12},
+	issn = {0360-0300},
+	url = {https://doi.org/10.1145/3571730},
+	doi = {10.1145/3571730},
+	abstract = {Natural Language Generation (NLG) has improved exponentially in recent years thanks to the development of sequence-to-sequence deep learning technologies such as Transformer-based language models. This advancement has led to more fluent and coherent NLG, leading to improved development in downstream tasks such as abstractive summarization, dialogue generation, and data-to-text generation. However, it is also apparent that deep learning based generation is prone to hallucinate unintended text, which degrades the system performance and fails to meet user expectations in many real-world scenarios. To address this issue, many studies have been presented in measuring and mitigating hallucinated texts, but these have never been reviewed in a comprehensive manner before.In this survey, we thus provide a broad overview of the research progress and challenges in the hallucination problem in NLG. The survey is organized into two parts: (1) a general overview of metrics, mitigation methods, and future directions, and (2) an overview of task-specific research progress on hallucinations in the following downstream tasks, namely abstractive summarization, dialogue generation, generative question answering, data-to-text generation, and machine translation. This survey serves to facilitate collaborative efforts among researchers in tackling the challenge of hallucinated texts in NLG.},
+	journal = {ACM Comput. Surv.},
+	month = mar,
+	articleno = {248},
+	numpages = {38},
+	keywords = {Hallucination, intrinsic hallucination, extrinsic hallucination, faithfulness in NLG, factuality in NLG, consistency in NLG}
+}
+
+@inproceedings{holtzman_degeneration_2020,
+	title={The Curious Case of Neural Text Degeneration},
+	author={Ari Holtzman and Jan Buys and Li Du and Maxwell Forbes and Yejin Choi},
+	booktitle={International Conference on Learning Representations},
+	year={2020},
+	url={https://openreview.net/forum?id=rygGQyrFvH}
+}
+
+@inproceedings{toolformer_2023,
+	author = {Schick, Timo and Dwivedi-Yu, Jane and Dess{\'i}, Roberto and Raileanu, Roberta and Lomeli, Maria and Hambro, Eric and Zettlemoyer, Luke and Cancedda, Nicola and Scialom, Thomas},
+	title = {Toolformer: language models can teach themselves to use tools},
+	year = {2023},
+	publisher = {Curran Associates Inc.},
+	address = {Red Hook, NY, USA},
+	abstract = {Language models (LMs) exhibit remarkable abilities to solve new tasks from just a few examples or textual instructions, especially at scale. They also, paradoxically, struggle with basic functionality, such as arithmetic or factual lookup, where much simpler and smaller specialized models excel. In this paper, we show that LMs can teach themselves to use external tools via simple APIs and achieve the best of both worlds. We introduce Toolformer, a model trained to decide which APIs to call, when to call them, what arguments to pass, and how to best incorporate the results into future token prediction. This is done in a self-supervised way, requiring nothing more than a handful of demonstrations for each API. We incorporate a range of tools, including a calculator, a Q&A system, a search engine, a translation system, and a calendar. Toolformer achieves substantially improved zero-shot performance across a variety of downstream tasks, often competitive with much larger models, without sacrificing its core language modeling abilities.},
+	booktitle = {Proceedings of the 37th International Conference on Neural Information Processing Systems},
+	articleno = {2997},
+	numpages = {13},
+	location = {New Orleans, LA, USA},
+	series = {NIPS '23}
+}
+
+@book{kahneman2011thinking,
+  author    = {Kahneman, Daniel},
+  title     = {Thinking, Fast and Slow},
+  year      = {2011},
+  publisher = {Farrar, Straus and Giroux},
+  address   = {New York},
+  isbn      = {978-0-374-27563-1}
+}
+
+@inproceedings{rag_2020,
+	author = {Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and Petroni, Fabio and Karpukhin, Vladimir and Goyal, Naman and K{\"u}ttler, Heinrich and Lewis, Mike and Yih, Wen-tau and Rockt{\"a}schel, Tim and Riedel, Sebastian and Kiela, Douwe},
+	title = {Retrieval-augmented generation for knowledge-intensive NLP tasks},
+	year = {2020},
+	isbn = {9781713829546},
+	publisher = {Curran Associates Inc.},
+	address = {Red Hook, NY, USA},
+	abstract = {Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. However, their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge-intensive tasks, their performance lags behind task-specific architectures. Additionally, providing provenance for their decisions and updating their world knowledge remain open research problems. Pre-trained models with a differentiable access mechanism to explicit non-parametric memory can overcome this issue, but have so far been only investigated for extractive downstream tasks. We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) — models which combine pre-trained parametric and non-parametric memory for language generation. We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever. We compare two RAG formulations, one which conditions on the same retrieved passages across the whole generated sequence, and another which can use different passages per token. We fine-tune and evaluate our models on a wide range of knowledge-intensive NLP tasks and set the state of the art on three open domain QA tasks, outperforming parametric seq2seq models and task-specific retrieve-and-extract architectures. For language generation tasks, we find that RAG models generate more specific, diverse and factual language than a state-of-the-art parametric-only seq2seq baseline.},
+	booktitle = {Proceedings of the 34th International Conference on Neural Information Processing Systems},
+	articleno = {793},
+	numpages = {16},
+	location = {Vancouver, BC, Canada},
+	series = {NIPS '20}
 }
