@@ -85,9 +85,9 @@ Every candidate produced by the pipeline is type-checked by the Lean compiler it
 
 \subsection{Hugging Face Hub and Transformers}
 
-The \textbf{Hugging Face Hub} \cite{huggingface} hosts the open-weight models and the MathAtlas benchmark used in this work. The models were downloaded at fixed revisions with its command-line client, so that the exact weights can be retrieved again. \textbf{Transformers} \cite{wolf-etal-2020-transformers} is the Hugging Face library for loading and running pretrained models; in this work it is used only in the fidelity test of the quantized judge, and never for training.
+The \textbf{Hugging Face Hub} \cite{huggingface} hosts the open-weight models and the MathAtlas benchmark used in this work. The models were downloaded at fixed revisions with its command-line client, so that the exact weights can be retrieved again. \textbf{Transformers} \cite{wolf-etal-2020-transformers} is the Hugging Face library for loading and running pretrained models; in this work it is used only to load the 32B judge for quantization and in the fidelity test of the quantized judge, and never for training.
 
-\textbf{Version:} Transformers \textit{5.25.1}, huggingface_hub \textit{2.5.0}
+\textbf{Version:} Transformers \textit{5.25.1}, huggingface\_hub \textit{2.5.0}
 
 \section{Evaluation and Analysis Tools}
 \label{sec:eval_tools}
@@ -133,7 +133,7 @@ The proofs of experiment E2 are graded by the tools that AutoformBench \cite{aut
 
 \subsection{\LaTeX{}, abnTeX2, and Mermaid}
 
-This document is written in \LaTeX{} with the abnTeX2 class \cite{abntex2} which implements the ABNT formatting standards. Its diagrams are written in \textbf{Mermaid} \cite{sveidqvist_mermaid}, a text-based diagramming language.
+This document is written in \LaTeX{} with the abnTeX2 class \cite{abntex2}, which implements the ABNT formatting standards. Its diagrams are written in \textbf{Mermaid} \cite{sveidqvist_mermaid}, a text-based diagramming language.
 
 \textbf{Version:} \textit{TeX Live 2022; Mermaid CLI 12.0.0}
 

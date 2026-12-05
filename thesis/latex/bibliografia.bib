@@ -139,12 +139,13 @@ address = {USA},
 @inproceedings{wu_autoformalization_2022,
 	title = {Autoformalization with {Large} {Language} {Models}},
 	url = {http://arxiv.org/abs/2205.12615},
-	doi = {10.48550/arXiv.2205.12615},
+	doi = {10.52202/068431-2344},
 	abstract = {Autoformalization is the process of automatically translating from natural language mathematics to formal speciﬁcations and proofs. A successful autoformalization system could advance the ﬁelds of formal veriﬁcation, program synthesis, and artiﬁcial intelligence. While the long-term goal of autoformalization seemed elusive for a long time, we show large language models provide new prospects towards this goal. We make the surprising observation that LLMs can correctly translate a signiﬁcant portion (25.3\%) of mathematical competition problems perfectly to formal speciﬁcations in Isabelle/HOL. We demonstrate the usefulness of this process by improving a previously introduced neural theorem prover via training on these autoformalized theorems. Our methodology results in a new state-of-the-art result on the MiniF2F theorem proving benchmark, improving the proof rate from 29.6\% to 35.2\%.},
 	language = {en},
 	urldate = {2026-03-18},
 	booktitle = {Advances in {Neural} {Information} {Processing} {Systems} ({NeurIPS})},
 	volume = {35},
+	pages = {32353--32368},
 	author = {Wu, Yuhuai and Jiang, Albert Q. and Li, Wenda and Rabe, Markus N. and Staats, Charles and Jamnik, Mateja and Szegedy, Christian},
 	year = {2022},
 	keywords = {Computer Science - Artificial Intelligence, Computer Science - Logic in Computer Science, Computer Science - Machine Learning, Computer Science - Software Engineering, Reading},
@@ -203,18 +204,17 @@ address = {USA},
 	file = {PDF:/Users/bruno/Zotero/storage/Y5FRW6MU/Zhou et al. - 2024 - Don't Trust Verify -- Grounding LLM Quantitative Reasoning with Autoformalization.pdf:application/pdf},
 }
 
-@misc{li_survey_2024,
+@inproceedings{li_survey_2024,
 	title = {A {Survey} on {Deep} {Learning} for {Theorem} {Proving}},
+	booktitle = {Proceedings of the First Conference on Language Modeling ({COLM} 2024)},
 	url = {http://arxiv.org/abs/2404.09939},
 	doi = {10.48550/arXiv.2404.09939},
 	abstract = {Theorem proving is a fundamental aspect of mathematics, spanning from informal reasoning in natural language to rigorous derivations in formal systems. In recent years, the advancement of deep learning, especially the emergence of large language models, has sparked a notable surge of research exploring these techniques to enhance the process of theorem proving. This paper presents a comprehensive survey of deep learning for theorem proving by offering (i) a thorough review of existing approaches across various tasks such as autoformalization, premise selection, proofstep generation, and proof search; (ii) an extensive summary of curated datasets and strategies for synthetic data generation; (iii) a detailed analysis of evaluation metrics and the performance of state-of-the-art methods; and (iv) a critical discussion on the persistent challenges and the promising avenues for future exploration. Our survey aims to serve as a foundational reference for deep learning approaches in theorem proving, inspiring and catalyzing further research endeavors in this rapidly growing field. A curated list of papers is available at https://github.com/zhaoyu-li/DL4TP.},
 	language = {en},
 	urldate = {2026-03-18},
-	publisher = {arXiv},
 	author = {Li, Zhaoyu and Sun, Jialiang and Murphy, Logan and Su, Qidong and Li, Zenan and Zhang, Xian and Yang, Kaiyu and Si, Xujie},
 	month = aug,
 	year = {2024},
-	note = {arXiv:2404.09939 [cs]},
 	keywords = {Computer Science - Artificial Intelligence, Done},
 	file = {PDF:/Users/bruno/Zotero/storage/L6MM92W8/Li et al. - 2024 - A Survey on Deep Learning for Theorem Proving.pdf:application/pdf},
 }
@@ -265,18 +265,21 @@ address = {USA},
 	file = {PDF:/Users/bruno/Zotero/storage/MCMQZX6N/Klein et al. - 2018 - Formally verified software in the real world.pdf:application/pdf},
 }
 
-@misc{poiroux_reliable_2024,
+@inproceedings{poiroux_reliable_2024,
 	title = {Reliable {Evaluation} and {Benchmarks} for {Statement} {Autoformalization}},
-	copyright = {Creative Commons Attribution 4.0 International},
-	url = {https://arxiv.org/abs/2406.07222},
-	doi = {10.48550/ARXIV.2406.07222},
+	booktitle = {Proceedings of the 2025 {Conference} on {Empirical} {Methods} in {Natural} {Language} {Processing}},
+	editor = {Christodoulopoulos, Christos and Chakraborty, Tanmoy and Rose, Carolyn and Peng, Violet},
+	address = {Suzhou, China},
+	publisher = {Association for Computational Linguistics},
+	pages = {17947--17969},
+	url = {https://aclanthology.org/2025.emnlp-main.907/},
+	doi = {10.18653/v1/2025.emnlp-main.907},
 	abstract = {Evaluating statement autoformalization, translating natural language mathematics into formal languages like Lean 4, remains a significant challenge, with few metrics, datasets, and standards to robustly measure progress. In this work, we present a comprehensive approach combining improved metrics, robust benchmarks, and systematic evaluation, to fill this gap. First, we introduce BEq+, an automated metric that correlates strongly with human judgment, along with ProofNetVerif, a new dataset for assessing the quality of evaluation metrics, containing 3,752 annotated examples. Second, we develop two new autoformalization benchmarks: ProofNet\#, a corrected version of ProofNet, and RLM25, with 619 new pairs of research-level mathematics from six formalization projects. Through systematic experimentation across these benchmarks, we find that current techniques can achieve up to 45.1\% accuracy on undergraduate mathematics but struggle with research-level content without proper context. Our work establishes a reliable foundation for evaluating and advancing autoformalization systems.},
 	language = {en},
 	urldate = {2026-03-18},
-	publisher = {arXiv},
-	author = {Poiroux, Auguste and Weiss, Gail and Kunčak, Viktor and Bosselut, Antoine},
-	year = {2024},
-	note = {Version Number: 3},
+	author = {Poiroux, Auguste and Weiss, Gail and Kun{\v{c}}ak, Viktor and Bosselut, Antoine},
+	year = {2025},
+	month = nov,
 	keywords = {Artificial Intelligence (cs.AI), Computation and Language (cs.CL), FOS: Computer and information sciences, Machine Learning (cs.LG)},
 	annote = {Other
 Accepted to EMNLP 2025. New benchmarks released, see https://github.com/augustepoiroux/RLMEval , https://huggingface.co/datasets/PAug/ProofNetSharp , and https://huggingface.co/datasets/PAug/ProofNetVerif . For code, see https://github.com/augustepoiroux/LeanInteract},
@@ -606,7 +609,11 @@ AAAI 2026 Oral. Extended version with full appendix, 25 pages, 17 figures},
 @article{google_alphaproof,
 	title = {Olympiad-Level Formal Mathematical Reasoning with Reinforcement Learning},
 	author = {Thomas Hubert and Rishi Mehta and Laurent Sartran and Miklós Z. Horváth and Goran Žužić and Eric Wieser and Aja Huang and Julian Schrittwieser and Yannick Schroecker and Hussain Masoom and Ottavia Bertolli and Tom Zahavy and Amol Mandhane and Jessica Yung and Iuliya Beloshapka and Borja Ibarz and Vivek Veeriah and Lei Yu and Oliver Nash and Paul Lezeau and Salvatore Mercuri and Calle Sönne and Bhavik Mehta and Alex Davies and Daniel Zheng and Fabian Pedregosa and Yin Li and Ingrid von Glehn and Mark Rowland and Samuel Albanie and Ameya Velingker and Simon Schmitt and Edward Lockhart and Henryk Michalewski and Nicolas Sonnerat and Demis Hassabis and Pushmeet Kohli and David Silver},
-	year = {2025},
+	year = {2026},
+	volume = {651},
+	number = {8106},
+	pages = {607--613},
+	doi = {10.1038/s41586-025-09833-y},
 	URL	= {https://www.nature.com/articles/s41586-025-09833-y},
 	journal	= {Nature}
 }
@@ -617,13 +624,13 @@ AAAI 2026 Oral. Extended version with full appendix, 25 pages, 17 figures},
 	title = {Solving olympiad geometry without human demonstrations},
 	year = {2024},
 	month = {January},
-	pages = {476-482},
+	pages = {476--482},
 	volume = {625},
 	number = {7995},
 	abstract = {Proving mathematical theorems at the olympiad level represents a notable milestone in human-level automated reasoning1â€“4, owing to their reputed difficulty among the worldâ€™s best talents in pre-university mathematics. Current machine-learning approaches, however, are not applicable to most mathematical domains owing to the high cost of translating human proofs into machine-verifiable format. The problem is even worse for geometry because of its unique translation challenges1,5, resulting in severe scarcity of training data. We propose AlphaGeometry, a theorem prover for Euclidean plane geometry that sidesteps the need for human demonstrations by synthesizing millions of theorems and proofs across different levels of complexity. AlphaGeometry is a neuro-symbolic system that uses a neural language model, trained from scratch on our large-scale synthetic data, to guide a symbolic deduction engine through infinite branching points in challenging problems. On a test set of 30 latest olympiad-level problems, AlphaGeometry solves 25, outperforming the previous best method that only solves ten problems and approaching the performance of an average International Mathematical Olympiad (IMO) gold medallist. Notably, AlphaGeometry produces human-readable proofs, solves all geometry problems in the IMO 2000 and 2015 under human expert evaluation and discovers a generalized version of a translated IMO theorem in 2004.},
 	keywords = {},
 	doi = {10.1038/s41586-023-06747-5},
-	url = {https://ideas.repec.org/a/nat/nature/v625y2024i7995d10.1038_s41586-023-06747-5.html},
+	url = {https://doi.org/10.1038/s41586-023-06747-5},
 }
 
 @misc{epoch2024thebenchmark,
@@ -873,19 +880,21 @@ Camera Ready version for ICLR 2026. Code: https://github.com/Chen-GX/ReForm},
 	file = {PDF:/Users/bruno/Zotero/storage/XTQQPDZF/Bayless et al. - 2025 - A Neurosymbolic Approach to Natural Language Formalization and Verification.pdf:application/pdf},
 }
 
-@misc{li_sita_2025,
+@inproceedings{li_sita_2025,
 	title = {{SITA}: {A} {Framework} for {Structure}-to-{Instance} {Theorem} {Autoformalization}},
-	copyright = {Creative Commons Attribution 4.0 International},
 	shorttitle = {{SITA}},
+	booktitle = {Proceedings of the {AAAI} Conference on Artificial Intelligence ({AAAI}-26)},
+	volume = {40},
+	number = {23},
+	pages = {19224--19232},
+	publisher = {AAAI Press},
 	url = {https://arxiv.org/abs/2511.10356},
-	doi = {10.48550/ARXIV.2511.10356},
+	doi = {10.1609/aaai.v40i23.38997},
 	abstract = {While large language models (LLMs) have shown progress in mathematical reasoning, they still face challenges in formalizing theorems that arise from instantiating abstract structures in concrete settings. With the goal of auto-formalizing mathematical results at the research level, we develop a framework for structure-to-instance theorem autoformalization (SITA), which systematically bridges the gap between abstract mathematical theories and their concrete applications in Lean proof assistant. Formalized abstract structures are treated as modular templates that contain definitions, assumptions, operations, and theorems. These templates serve as reusable guides for the formalization of concrete instances. Given a specific instantiation, we generate corresponding Lean definitions and instance declarations, integrate them using Lean’s typeclass mechanism, and construct verified theorems by checking structural assumptions. We incorporate LLM-based generation with feedback-guided refinement to ensure both automation and formal correctness. Experiments on a dataset of optimization problems demonstrate that SITA effectively formalizes diverse instances grounded in abstract structures.},
 	language = {en},
 	urldate = {2026-03-18},
-	publisher = {arXiv},
 	author = {Li, Chenyi and Ma, Wanli and Wang, Zichen and Wen, Zaiwen},
-	year = {2025},
-	note = {Version Number: 1},
+	year = {2026},
 	keywords = {Artificial Intelligence (cs.AI), FOS: Computer and information sciences},
 	file = {PDF:/Users/bruno/Zotero/storage/IFCYX9UW/Li et al. - 2025 - SITA A Framework for Structure-to-Instance Theorem Autoformalization.pdf:application/pdf},
 }
@@ -1389,14 +1398,19 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 	file = {PDF:/Users/bruno/Zotero/storage/BBPPZ2FH/Platzer and Sutcliffe - 2021 - Automated Deduction – CADE 28 28th International Conference on Automated Deduction, Virtual Event,.pdf:application/pdf},
 }
 
-@book{hanna_proof_2012,
-  title={Proof and Proving in Mathematics Education: The 19th ICMI Study},
-  author={Hanna, G. and de Villiers, M.},
-  isbn={9789400721296},
+@incollection{hanna_proof_2012,
+  author={Durand-Guerrier, Viviane and Boero, Paolo and Douek, Nadia and Epp, Susanna S. and Tanguay, Denis},
+  title={Argumentation and Proof in the Mathematics Classroom},
+  booktitle={Proof and Proving in Mathematics Education: The 19th {ICMI} Study},
+  editor={Hanna, Gila and de Villiers, Michael},
   series={New ICMI Study Series},
+  pages={349--367},
+  isbn={9789400721296},
+  doi={10.1007/978-94-007-2129-6_15},
   url={https://books.google.com.br/books?id=qA_lLat89BMC},
   year={2012},
-  publisher={Springer Netherlands}
+  publisher={Springer Netherlands},
+  address={Dordrecht}
 }
 
 @misc{avigad_proof_2017,
@@ -1420,17 +1434,16 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 	volume = {10},
 	issn = {2504-2289},
 	shorttitle = {Thinking {Machines}},
-	url = {http://arxiv.org/abs/2508.00459},
+	url = {https://doi.org/10.3390/bdcc10010038},
 	doi = {10.3390/bdcc10010038},
 	abstract = {Large Language Models (LLMs) have demonstrated impressive capabilities in structured reasoning and symbolic tasks, with coding emerging as a particularly successful application. This progress has naturally motivated efforts to extend these models to mathematics, both in its traditional form, expressed through natural-style mathematical language, and in its formalized counterpart, expressed in a symbolic syntax suitable for automatic verification. Yet, despite apparent parallels between programming and proof construction, advances in formalized mathematics have proven significantly more challenging. This gap raises fundamental questions about the nature of reasoning in current LLM architectures, the role of supervision and feedback, and the extent to which such models maintain an internal notion of computational or deductive state. In this article, we review the current state-ofthe-art in mathematical reasoning with LLMs, focusing on recent models and benchmarks. We explore three central issues at the intersection of machine learning and mathematical cognition: (i) the trade-offs between traditional and formalized mathematics as training and evaluation domains; (ii) the structural and methodological reasons why proof synthesis remains more brittle than code generation; and (iii) whether LLMs genuinely represent or merely emulate a notion of evolving logical state. Our goal is not to draw rigid distinctions but to clarify the present boundaries of these systems and outline promising directions for their extension.},
 	language = {en},
 	number = {1},
 	urldate = {2026-04-22},
 	journal = {Big Data and Cognitive Computing},
-	author = {Asperti, Andrea and Naibo, Alberto and Coen, Claudio Sacerdoti},
+	author = {Asperti, Andrea and Naibo, Alberto and Sacerdoti Coen, Claudio},
 	month = jan,
 	year = {2026},
-	note = {arXiv:2508.00459 [cs]},
 	keywords = {Computer Science - Artificial Intelligence},
 	pages = {38},
 	file = {PDF:/Users/bruno/Zotero/storage/P8IRCVK3/Asperti et al. - 2026 - Thinking Machines Mathematical Reasoning in the Age of LLMs.pdf:application/pdf},
@@ -1453,25 +1466,31 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 	file = {PDF:/Users/bruno/Zotero/storage/67AKR5E3/Chen et al. - 2025 - A Review on Mechanical Proving and Formalization of Mathematical Theorems.pdf:application/pdf},
 }
 
-@book{chemla_history_update,
-	title = {The {History} of {Mathematical} {Proof} in {Ancient} {Traditions}},
- 	author={Chemla, K.},
-  	isbn={9781139510585},
-  	url={https://books.google.com.br/books?id=1ML3CwAAQBAJ},
-  	year={2012},
-  	publisher={Cambridge University Press}
+@incollection{chemla_history_update,
+	author = {Chemla, Karine},
+	title = {Prologue: Historiography and History of Mathematical Proof: A Research Programme},
+	booktitle = {The {History} of {Mathematical} {Proof} in {Ancient} {Traditions}},
+	editor = {Chemla, Karine},
+	pages = {1--68},
+	isbn = {9781139510585},
+	url = {https://books.google.com.br/books?id=1ML3CwAAQBAJ},
+	year = {2012},
+	publisher = {Cambridge University Press},
+	address = {Cambridge}
 }
 
 @article{hilbert_conference,
-	author = {David Hilbert and Mary Winston Newsom and Felix E. Browder and Donald A. Martin and G. Kreisel and Martin Davis},
-	doi = {10.2307/2273711},
-	journal = {Journal of Symbolic Logic},
-	number = {1},
-	pages = {116--119},
-	publisher = {Association for Symbolic Logic},
-	title = {Mathematical Problems. Lecture Delivered Before the International Congress of Mathematicians at Paris in 1900},
-	volume = {44},
-	year = {1979}
+	author = {Hilbert, David},
+	title = {Mathematical Problems},
+	journal = {Bulletin of the American Mathematical Society},
+	volume = {37},
+	number = {4},
+	pages = {407--436},
+	year = {2000},
+	publisher = {American Mathematical Society},
+	doi = {10.1090/S0273-0979-00-00881-8},
+	url = {https://doi.org/10.1090/S0273-0979-00-00881-8},
+	note = {Lecture delivered before the International Congress of Mathematicians at Paris in 1900. Translated by Mary Winston Newson. Reprinted from Bull. Amer. Math. Soc. 8 (1902), 437--479}
 }
 
 
@@ -1539,7 +1558,8 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
   journal   = {Notices of the American Mathematical Society},
   volume    = {72},
   number    = {1},
-  pages     = {6--16},
+  pages     = {6--13},
+  doi       = {10.1090/noti3041},
   year      = {2025},
   publisher = {American Mathematical Society},
   url       = {https://www.ams.org/journals/notices/202501/noti3041/noti3041.html}
@@ -1608,7 +1628,7 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 
 @misc{tech_vllm,
   author       = {{vLLM Team}},
-  title        = {{vLLM: Easy, Fast, and Cheap LLM Serving with PagedAttention}},
+  title        = {{vLLM}: A high-throughput and memory-efficient inference and serving engine for {LLMs}},
   year         = {2026},
   howpublished = {\url{https://github.com/vllm-project/vllm}},
   note         = {GitHub repository}
@@ -1732,24 +1752,26 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
  year = {2017}
 }
 
-@article{chain_of_thought,
+@inproceedings{chain_of_thought,
   author       = {Jason Wei and
                   Xuezhi Wang and
                   Dale Schuurmans and
                   Maarten Bosma and
+                  Brian Ichter and
+                  Fei Xia and
                   Ed H. Chi and
-                  Quoc Le and
+                  Quoc V. Le and
                   Denny Zhou},
-  title        = {Chain of Thought Prompting Elicits Reasoning in Large Language Models},
-  journal      = {CoRR},
-  volume       = {abs/2201.11903},
+  title        = {Chain-of-Thought Prompting Elicits Reasoning in Large Language Models},
+  booktitle    = {Advances in Neural Information Processing Systems},
+  volume       = {35},
+  pages        = {24824--24837},
+  publisher    = {Curran Associates, Inc.},
   year         = {2022},
+  doi          = {10.52202/068431-1800},
   url          = {https://arxiv.org/abs/2201.11903},
   eprinttype   = {arXiv},
-  eprint       = {2201.11903},
-  timestamp    = {Fri, 22 Apr 2022 16:06:31 +0200},
-  biburl       = {https://dblp.org/rec/journals/corr/abs-2201-11903.bib},
-  bibsource    = {dblp computer science bibliography, https://dblp.org}
+  eprint       = {2201.11903}
 }
 
 @inproceedings{tree_of_thoughts,
@@ -1760,14 +1782,15 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 	url={https://openreview.net/forum?id=5Xc1ecxO1h}
 }
 
-@misc{react,
-      title={ReAct: Synergizing Reasoning and Acting in Language Models}, 
+@inproceedings{react,
+      title={{ReAct}: Synergizing Reasoning and Acting in Language Models},
       author={Shunyu Yao and Jeffrey Zhao and Dian Yu and Nan Du and Izhak Shafran and Karthik Narasimhan and Yuan Cao},
+      booktitle={The Eleventh International Conference on Learning Representations ({ICLR})},
       year={2023},
       eprint={2210.03629},
       archivePrefix={arXiv},
       primaryClass={cs.CL},
-      url={https://arxiv.org/abs/2210.03629}, 
+      url={https://arxiv.org/abs/2210.03629},
 }
 
 @misc{self_consistency,
@@ -1783,22 +1806,24 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 @book{ai_modern_approach,
   title={Artificial Intelligence: A Modern Approach},
   author={Russell, Stuart J. and Norvig, Peter},
-  isbn={9780134610993},
-  lccn={2019047498},
+  edition={4},
+  isbn={978-1-292-40113-3},
   series={Pearson series in artificial intelligence},
-  url={https://books.google.com.br/books?id=koFptAEACAAJ},
-  year={2020},
-  publisher={Pearson}
+  note={Global Edition},
+  year={2022},
+  publisher={Pearson Education Limited},
+  address={Harlow}
 }
 
 @book{hammack_2009,
   title={Book of Proof},
   author={Hammack, R.H.},
-  isbn={9780982406205},
+  edition={3},
   series={Online access: Center for Open Education Open Textbook Library},
-  url={https://books.google.com.br/books?id=78YFr_rza_YC},
-  year={2009},
-  publisher={Department of Mathematics \& Applied Mathematics, Virginia Commonwealth University}
+  url={https://richardhammack.github.io/BookOfProof/},
+  year={2018},
+  publisher={Richard Hammack},
+  address={Richmond, VA}
 }
 
 @book{rossi_2006,
@@ -1811,28 +1836,35 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 }
 
 @inproceedings{lean4_2021,
-  title = {The Lean 4 Theorem Prover and Programming Language},
+  title = {The {Lean} 4 Theorem Prover and Programming Language (System Description)},
   author = {de Moura, Leonardo and Ullrich, Sebastian},
   year = {2021},
   isbn = {978-3-030-79875-8},
-  publisher = {Springer-Verlag},
-  address = {Berlin, Heidelberg},
+  publisher = {Springer International Publishing},
+  address = {Cham},
   url = {https://doi.org/10.1007/978-3-030-79876-5_37},
   doi = {10.1007/978-3-030-79876-5_37},
   abstract = {Lean 4 is a reimplementation of the Lean interactive theorem prover (ITP) in Lean itself. It addresses many shortcomings of the previous versions and contains many new features. Lean 4 is fully extensible: users can modify and extend the parser, elaborator, tactics, decision procedures, pretty printer, and code generator. The new system has a hygienic macro system custom-built for ITPs. It contains a new typeclass resolution procedure based on tabled resolution, addressing significant performance problems reported by the growing user base. Lean 4 is also an efficient functional programming language based on a novel programming paradigm called functional but in-place. Efficient code generation is crucial for Lean users because many write custom proof automation procedures in Lean itself.},
-  booktitle = {Automated Deduction – CADE 28: 28th International Conference on Automated Deduction, Virtual Event, July 12–15, 2021, Proceedings},
-  pages = {625–635},
+  booktitle = {Automated Deduction -- {CADE} 28: 28th International Conference on Automated Deduction, Virtual Event, July 12--15, 2021, Proceedings},
+  series = {Lecture Notes in Computer Science},
+  volume = {12699},
+  pages = {625--635},
   numpages = {11}
 }
 
 @inproceedings{lean_2015,
-  author = {de Moura, Leonardo and Kong, Soonho and van Doorn, Floris and von Raumer, Jakob},
+  author = {de Moura, Leonardo and Kong, Soonho and Avigad, Jeremy and van Doorn, Floris and von Raumer, Jakob},
   year = {2015},
   month = {08},
-  pages = {378-388},
-  title = {The Lean Theorem Prover (System Description)},
+  pages = {378--388},
+  title = {The {Lean} Theorem Prover (System Description)},
+  booktitle = {Automated Deduction -- {CADE}-25},
+  editor = {Felty, Amy P. and Middeldorp, Aart},
+  series = {Lecture Notes in Computer Science},
   volume = {9195},
   isbn = {978-3-319-21400-9},
+  publisher = {Springer International Publishing},
+  address = {Cham},
   doi = {10.1007/978-3-319-21401-6_26}
 }
 
@@ -1911,22 +1943,23 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 }
 
 
-@misc{wang_towards_2025,
-      title={Towards Data-and Knowledge-Driven Artificial Intelligence: A Survey on Neuro-Symbolic Computing}, 
+@article{wang_towards_2025,
+      title={Towards Data-And Knowledge-Driven {AI}: A Survey on Neuro-Symbolic Computing},
       author={Wenguan Wang and Yi Yang and Fei Wu},
+      journal={IEEE Transactions on Pattern Analysis and Machine Intelligence},
+      volume={47},
+      number={2},
+      pages={878--899},
       year={2025},
-      eprint={2210.15889},
-      archivePrefix={arXiv},
-      primaryClass={cs.AI},
-      url={https://arxiv.org/abs/2210.15889}, 
+      doi={10.1109/TPAMI.2024.3483273},
+      url={https://doi.org/10.1109/TPAMI.2024.3483273},
 }
 
 @article{acharya_comprehensive_2026,
 	author = {Acharya, Kamal and Song, Houbing},
-	year = {2025},
-	month = {12},
-	pages = {35-67},
-	title = {A Comprehensive Review of Neuro-symbolic AI for Robustness, Uncertainty Quantification, and Intervenability},
+	year = {2026},
+	pages = {35--67},
+	title = {A Comprehensive Review of Neuro-symbolic {AI} for Robustness, Uncertainty Quantification, and Intervenability},
 	volume = {51},
 	journal = {Arabian Journal for Science and Engineering},
 	doi = {10.1007/s13369-025-10887-3}
@@ -1969,9 +2002,9 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
    DOI={10.18653/v1/2024.emnlp-main.233},
    booktitle={Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing},
    publisher={Association for Computational Linguistics},
-   author={Zhang, Lan and Quan, Xin and Freitas, Andre},
+   author={Zhang, Lan and Quan, Xin and Freitas, Andr{\'e}},
    year={2024},
-   pages={4020–4033}
+   pages={4020--4033}
 }
 
 @misc{rest_2023,
@@ -2126,14 +2159,15 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
       url={https://arxiv.org/abs/2408.08152}, 
 }
 
-@misc{goedel_prover_2025,
-      title={Goedel-Prover-V2: Scaling Formal Theorem Proving with Scaffolded Data Synthesis and Self-Correction}, 
+@inproceedings{goedel_prover_2025,
+      title={{Goedel-Prover-V2}: Scaling Formal Theorem Proving with Scaffolded Data Synthesis and Self-Correction},
       author={Yong Lin and Shange Tang and Bohan Lyu and Ziran Yang and Jui-Hui Chung and Haoyu Zhao and Lai Jiang and Yihan Geng and Jiawei Ge and Jingruo Sun and Jiayun Wu and Jiri Gesi and Ximing Lu and David Acuna and Kaiyu Yang and Hongzhou Lin and Yejin Choi and Danqi Chen and Sanjeev Arora and Chi Jin},
-      year={2025},
+      booktitle={The Fourteenth International Conference on Learning Representations ({ICLR})},
+      year={2026},
       eprint={2508.03613},
       archivePrefix={arXiv},
       primaryClass={cs.LG},
-      url={https://arxiv.org/abs/2508.03613}, 
+      url={https://arxiv.org/abs/2508.03613},
 }
 
 @misc{learning_to_repair_2026,
@@ -2156,15 +2190,19 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
       url={https://arxiv.org/abs/2604.08388}, 
 }
 
-@misc{leandojo_2023,
-	title={LeanDojo: Theorem Proving with Retrieval-Augmented Language Models}, 
+@inproceedings{leandojo_2023,
+	title={{LeanDojo}: Theorem Proving with Retrieval-Augmented Language Models},
 	author={Kaiyu Yang and Aidan M. Swope and Alex Gu and Rahul Chalamala and Peiyang Song and Shixing Yu and Saad Godil and Ryan Prenger and Anima Anandkumar},
+	booktitle={Advances in Neural Information Processing Systems 36 ({NeurIPS} 2023), Datasets and Benchmarks Track},
+	pages={21573--21612},
+	doi={10.52202/075280-0944},
 	year={2023},
 	eprint={2306.15626},
 	archivePrefix={arXiv},
 	primaryClass={cs.LG},
-	url={https://arxiv.org/abs/2306.15626}, 
+	url={https://arxiv.org/abs/2306.15626},
 }
+
 @article{petersen_mapping_2015,
 	title = {Guidelines for conducting systematic mapping studies in software engineering: An update},
 	author = {Petersen, Kai and Vakkalanka, Sairam and Kuzniarz, Ludwik},
@@ -2310,9 +2348,11 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
                {C}onference on {C}ertified {P}rograms and {P}roofs},
   series = { {CPP} '20},
   year = {2020},
+  pages = {367--381},
   month = {{J}anuary},
   location = {{N}ew {O}rleans, {LA}, {USA}},
   publisher = { {ACM} },
+  address = {New York, NY, USA},
   doi = {10.1145/3372885.3373824},
   url = {https://doi.org/10.1145/3372885.3373824}
 }
@@ -2330,7 +2370,7 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
   author       = {Richardson, Leonard},
   title        = {{Beautiful Soup}: A Python library for pulling data out of HTML and XML files},
   year         = {2026},
-  howpublished = {\url{https://crummy.com}},
+  howpublished = {\url{https://www.crummy.com/software/BeautifulSoup/}},
   note         = {Version 4.15.0}
 }
 
@@ -2346,6 +2386,7 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
   author       = {{arXiv.org}},
   title        = {{arXiv API User's Manual}},
   howpublished = {\url{https://info.arxiv.org/help/api/user-manual.html}},
+  year         = {2026},
   note         = {Accessed: 2026-12-04}
 }
 
@@ -2369,13 +2410,12 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
   month = {10},
   title = {{LangChain}},
   url = {https://github.com/langchain-ai/langchain},
-  version = {0.x},
   year = {2022}
 }
 
 @software{llmcompressor2024,
   title={{LLM Compressor}},
-  author={Red Hat AI and vLLM Project},
+  author={{Red Hat AI} and {vLLM Project}},
   year={2024},
   month={8},
   url={https://github.com/vllm-project/llm-compressor},
@@ -2428,12 +2468,12 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 
 @article{matplotlib_2007,
   author={Hunter, John D.},
-  journal={Computing in Science & Engineering}, 
-  title={Matplotlib: A 2D Graphics Environment}, 
+  journal={Computing in Science \& Engineering},
+  title={{Matplotlib}: A {2D} Graphics Environment},
   year={2007},
   volume={9},
   number={3},
-  pages={90-95},
+  pages={90--95},
   keywords={Graphics;Interpolation;Equations;Graphical user interfaces;Packaging;Image generation;User interfaces;Operating systems;Computer languages;Programming profession;Python;scripting languages;application development;scientific programming},
   doi={10.1109/MCSE.2007.55}
 }
@@ -2442,17 +2482,17 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
   author       = {{Astral Software Inc.}},
   title        = {{uv}: An extremely fast Python package and project manager, written in Rust},
   url          = {https://github.com/astral-sh/uv},
-  version      = {0.11.0},
+  version      = {0.13.10},
   year         = {2026},
   note         = {Accessed: 2026-12-04}
 }
 
 @misc{pytest,
   author       = {Holger Krekel and Bruno Oliveira and Ronny Pfannschmidt and Floris Bruynooghe and Brianna Laugher and Freya Bruhin},
-  title        = {pytest 9.2.0},
+  title        = {pytest 9.2},
   year         = {2004},
   howpublished = {\url{https://github.com/pytest-dev/pytest}},
-  note         = {Version 9.2.0. Contributors include Holger Krekel, Bruno Oliveira, Ronny Pfannschmidt, Floris Bruynooghe, Brianna Laugher, Freya Bruhin, and others.}
+  note         = {Version 9.2.0}
 }
 
 @misc{astral_ruff,
@@ -2467,7 +2507,7 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
   author       = {Lehtosalo, Jukka and {The mypy contributors}},
   title        = {{mypy}: Optional Static Typing for {Python}},
   howpublished = {\url{https://mypy-lang.org/}},
-  year         = {2012--2026},
+  year         = {2026},
   note         = {Accessed: 2026-12-04}
 }
 
@@ -2564,8 +2604,8 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 
 @inproceedings{jiang2023draft,
 	title={Draft, Sketch, and Prove: Guiding Formal Theorem Provers with Informal Proofs},
-	author={Albert Qiaochu Jiang and Sean Welleck and Jin Peng Zhou and Timothee Lacroix and Jiacheng Liu and Wenda Li and Mateja Jamnik and Guillaume Lample and Yuhuai Wu},
-	booktitle={The Eleventh International Conference on Learning Representations },
+	author={Albert Qiaochu Jiang and Sean Welleck and Jin Peng Zhou and Wenda Li and Jiacheng Liu and Mateja Jamnik and Timoth{\'e}e Lacroix and Guillaume Lample and Yuhuai Wu},
+	booktitle={The Eleventh International Conference on Learning Representations},
 	year={2023},
 	url={https://openreview.net/forum?id=SMa9EAovKMC}
 }
@@ -2575,8 +2615,10 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
                   Charles E. Leiserson and
                   Ronald L. Rivest and
                   Clifford Stein},
-  title        = {Introduction to Algorithms, 3rd Edition},
+  title        = {Introduction to Algorithms},
+  edition      = {3},
   publisher    = {{MIT} Press},
+  address      = {Cambridge, MA},
   year         = {2009},
   url          = {http://mitpress.mit.edu/books/introduction-algorithms},
   isbn         = {978-0-262-03384-8},
@@ -2600,13 +2642,13 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 	series = {NIPS '20}
 }
 
-@article{radford2019language,
+@techreport{radford2019language,
   added-at = {2024-11-15T12:44:17.000+0100},
   author = {Radford, Alec and Wu, Jeffrey and Child, Rewon and Luan, David and Amodei, Dario and Sutskever, Ilya},
   biburl = {https://www.bibsonomy.org/bibtex/233e4b003b64b1060334660fbf6db1f3f/albinzehe},
   interhash = {b926ece39c03cdf5499f6540cf63babd},
   intrahash = {33e4b003b64b1060334660fbf6db1f3f},
-  journal = {OpenAI},
+  institution = {OpenAI},
   keywords = {gpt gpt2 languagemodelling transferlearning transformer},
   note = {Accessed: 2024-11-15},
   timestamp = {2024-11-15T12:44:17.000+0100},
@@ -2692,4 +2734,135 @@ Accepted to EMNLP 2025 Findings. RLMEval benchmark released: https://github.com/
 	numpages = {16},
 	location = {Vancouver, BC, Canada},
 	series = {NIPS '20}
+}@incollection{harrison_history_2014,
+  author    = {Harrison, John and Urban, Josef and Wiedijk, Freek},
+  title     = {History of Interactive Theorem Proving},
+  booktitle = {Computational Logic},
+  series    = {Handbook of the History of Logic},
+  volume    = {9},
+  publisher = {Elsevier},
+  year      = {2014},
+  pages     = {135--214},
+  doi       = {10.1016/B978-0-444-51624-4.50004-6}
 }
+
+@article{geuvers_proof_2009,
+  author  = {Geuvers, Herman},
+  title   = {Proof assistants: History, ideas and future},
+  journal = {S\={a}dhan\={a}},
+  volume  = {34},
+  number  = {1},
+  pages   = {3--25},
+  year    = {2009},
+  doi     = {10.1007/s12046-009-0001-5}
+}
+
+@article{barendregt_challenge_2005,
+  author  = {Barendregt, Henk and Wiedijk, Freek},
+  title   = {The challenge of computer mathematics},
+  journal = {Philosophical Transactions of the Royal Society A: Mathematical, Physical and Engineering Sciences},
+  volume  = {363},
+  number  = {1835},
+  pages   = {2351--2375},
+  year    = {2005},
+  doi     = {10.1098/rsta.2005.1650}
+}
+
+@article{coquand_constructions_1988,
+  author  = {Coquand, Thierry and Huet, G{\'e}rard},
+  title   = {The {Calculus of Constructions}},
+  journal = {Information and Computation},
+  volume  = {76},
+  number  = {2--3},
+  pages   = {95--120},
+  year    = {1988},
+  doi     = {10.1016/0890-5401(88)90005-3}
+}
+
+@misc{theorem_proving_lean4,
+  author        = {Avigad, Jeremy and de Moura, Leonardo and Kong, Soonho and Ullrich, Sebastian},
+  title         = {Theorem Proving in {Lean} 4},
+  url           = {https://lean-lang.org/theorem_proving_in_lean4/},
+  note          = {Online book, with contributions from the Lean Community},
+  urldate       = {2026-12-05},
+  urlaccessdate = {5 dez. 2026}
+}
+
+@misc{selsam_tabled_2020,
+  author        = {Selsam, Daniel and Ullrich, Sebastian and de Moura, Leonardo},
+  title         = {Tabled Typeclass Resolution},
+  year          = {2020},
+  eprint        = {2001.04301},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.PL},
+  url           = {https://arxiv.org/abs/2001.04301}
+}
+
+@inproceedings{limperg_aesop_2023,
+  author    = {Limperg, Jannis and From, Asta Halkj{\ae}r},
+  title     = {Aesop: White-Box Best-First Proof Search for {Lean}},
+  booktitle = {Proceedings of the 12th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP '23)},
+  publisher = {ACM},
+  year      = {2023},
+  pages     = {253--266},
+  doi       = {10.1145/3573105.3575671}
+}
+
+@misc{chen_evaluating_2021,
+  author        = {Chen, Mark and Tworek, Jerry and Jun, Heewoo and Yuan, Qiming and Pinto, Henrique Ponde de Oliveira and Kaplan, Jared and others},
+  title         = {Evaluating Large Language Models Trained on Code},
+  year          = {2021},
+  eprint        = {2107.03374},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2107.03374}
+}
+
+@inproceedings{papineni_bleu_2002,
+  author    = {Papineni, Kishore and Roukos, Salim and Ward, Todd and Zhu, Wei-Jing},
+  title     = {{BLEU}: a Method for Automatic Evaluation of Machine Translation},
+  booktitle = {Proceedings of the 40th Annual Meeting of the Association for Computational Linguistics},
+  address   = {Philadelphia, PA, USA},
+  publisher = {Association for Computational Linguistics},
+  year      = {2002},
+  pages     = {311--318},
+  doi       = {10.3115/1073083.1073135}
+}
+
+@inproceedings{zheng_judging_2023,
+  author    = {Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and Zhuang, Siyuan and Wu, Zhanghao and Zhuang, Yonghao and Lin, Zi and Li, Zhuohan and Li, Dacheng and Xing, Eric P. and Zhang, Hao and Gonzalez, Joseph E. and Stoica, Ion},
+  title     = {Judging {LLM}-as-a-Judge with {MT-Bench} and {Chatbot Arena}},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS 2023), Datasets and Benchmarks Track},
+  year      = {2023},
+  url       = {https://arxiv.org/abs/2306.05685}
+}
+
+@inproceedings{sennrich_improving_2016,
+  author    = {Sennrich, Rico and Haddow, Barry and Birch, Alexandra},
+  title     = {Improving Neural Machine Translation Models with Monolingual Data},
+  booktitle = {Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  address   = {Berlin, Germany},
+  publisher = {Association for Computational Linguistics},
+  year      = {2016},
+  pages     = {86--96},
+  doi       = {10.18653/v1/P16-1009}
+}
+
+@inproceedings{gao_semantic_2024,
+  author    = {Gao, Guoxiong and Ju, Haocheng and Jiang, Jiedong and Qin, Zihan and Dong, Bin},
+  title     = {A Semantic Search Engine for {Mathlib4}},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2024},
+  publisher = {Association for Computational Linguistics},
+  year      = {2024},
+  pages     = {8001--8013},
+  doi       = {10.18653/v1/2024.findings-emnlp.470}
+}
+
+@techreport{radford2018improving,
+  author = {Radford, Alec and Narasimhan, Karthik and Salimans, Tim and Sutskever, Ilya},
+  title = {Improving Language Understanding by Generative Pre-Training},
+  institution = {OpenAI},
+  year = {2018},
+  url = {https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf}
+}
+
