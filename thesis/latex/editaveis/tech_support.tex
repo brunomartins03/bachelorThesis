@@ -1,149 +1,190 @@
 \chapter[Technological Support]{Technological Support}
 \label{chapter:technological_support}
 
-The pipeline proposed in Chapter~\ref{chapter:thesis_proposal} covers three stages of distinct fuctionalities: extraction, agentic autoformalization, and RL-based self-improvement, each of which imposes its own technical requirements and, consequently, draws on a different segment of the current ML and formal verification tooling landscape. This chapter surveys the software development tools, libraries, and frameworks selected to implement that pipeline, organized into the categories in which they are consumed: document processing and OCR (Section~\ref{sec:doc_tools}); LM serving, agent orchestration, and Lean compiler interaction (Section~\ref{sec:lean_agentic_tools}); fine-tuning, experiment configuration, and experiment tracking (Section~\ref{sec:ft_tools}); and other general supporting tools (Section~\ref{sec:other_tools}) used throughout this project. Lastly, the \nameref{technological_support:summary} recalls all selected software and their versions.
+The pipeline proposed in Chapter~\ref{chapter:thesis_proposal} has two stages, extraction (Stage A) and agentic autoformalization (Stage B), followed by an evaluation layer that judges every output. Each of them imposes its own technical requirements: Stage A must recover the \LaTeX{} of documents available only as PDF files and segment it into entities; Stage B must query language models, interact with the Lean compiler, and search Mathlib; and the evaluation must serve open-weight judges and grade proofs independently of the pipeline. This chapter describes the software tools, libraries, and services selected to meet these requirements, organized by the role they play: programming languages (Section~\ref{sec:languages}); document collection and processing (Section~\ref{sec:doc_tools}); Lean interaction and Mathlib search (Section~\ref{sec:lean_tools}); model access and agent orchestration (Section~\ref{sec:model_tools}); evaluation and analysis (Section~\ref{sec:eval_tools}); and the development, reproducibility, and writing tools used throughout this work (Section~\ref{sec:other_tools}). The language models themselves, and the criteria by which they were selected, are presented in Section~\ref{sec:model_selection_configuration}. Lastly, the \nameref{technological_support:summary} recalls all selected tools and their versions.
 
-The tool selection was mainly guided by the \textit{open-source availability}, \textit{license compatibility}, and \textit{demonstrated maturity} within the Lean theorem-proving and LLM communities.
+The selection of tools was guided by five criteria: (i) \textit{open-source availability}, with an active community and a license that allows the code and the run logs of this work to be released; (ii) \textit{compatibility} with the public benchmarks, so that the pipeline and the benchmark graders run on the same Lean and Mathlib versions; (iii) \textit{provider independence}, so that API models and locally served models are driven through the same interface; (iv) \textit{modest hardware requirements}, in line with the low-budget principle of Subsection~\ref{subsec:design_principles}; and (v) \textit{reproducibility}, through pinned versions and logged outputs. Commercial services were used only for OCR (Section~\ref{sec:doc_tools}) and for the API models of Section~\ref{sec:model_selection_configuration}. Unless stated otherwise, the versions given for Python libraries are those resolved in the lock files of the project repository, and the versions of the other tools are those used to run the experiments.
 
 \section{Programming Languages}
+\label{sec:languages}
 
 \subsection{Python}
  
-\textbf{Python} \cite{tech_python} is a general-purpose, interpreted programming language widely used in ML and NLP due to its extensive ecosystem of scientific and AI-related libraries. Python serves as the primary implementation language of this project, providing the common runtime through which the extraction, agentic, and fine-tuning stages are implemented and integrated.
+\textbf{Python} \cite{tech_python} is a general-purpose, interpreted programming language widely used in machine learning and natural language processing due to its extensive ecosystem of scientific and AI-related libraries. Python is the implementation language of every program developed in this work: the two document collection tools, the autoformalization pipeline and its experiment scripts, and the scripts that generate the tables and charts of the Systematic Mapping Review and of the results chapter. It was chosen because the libraries that interface with language models, such as LangChain and LangGraph (Section~\ref{sec:model_tools}), and the inference engine used for the open-weight models are distributed primarily as Python packages.
 
-\textbf{Version:} \textit{3.13}
+\textbf{Version:} \textit{3.12 (CPython 3.12.3)}
 
-\section{Document processing software}
+\subsection{Lean 4 and Mathlib}
+
+\textbf{Lean 4} \cite{lean4_2021} is the functional programming language and interactive theorem prover in which the outputs of the pipeline are written and checked (Chapter~\ref{chapter:theoretical_framework}), and \textbf{Mathlib} \cite{mathlib2020} is its community-maintained library of formalized mathematics, against which every candidate is elaborated as if it began with \texttt{import Mathlib}. A single Lean version and a single Mathlib commit are used in all experiments: those pinned by AutoformBench \cite{autoformbench_2026}, so that the benchmark's grader and the pipeline's own checks agree (Subsection~\ref{subsec:fixed_configuration}). The toolchain is installed with elan, the Lean version manager, and Mathlib is fetched with Lake, the Lean build tool, which also downloads precompiled library files instead of building Mathlib locally.
+
+\textbf{Version:} \textit{Lean v4.32.2; Mathlib commit \texttt{905b958}; elan 4.2.4}
+
+\section{Document Collection and Processing}
 \label{sec:doc_tools}
+
+\subsection{Requests, Beautiful Soup, and lxml}
+
+The case-study documents were obtained with two collection tools developed in this work (Subsection~\ref{subsec:schedule_stage2}). \textbf{Requests} \cite{reitz_requests} is the HTTP library of both. The tool for the UnB institutional repository, a DSpace instance, parses its listing and record pages with \textbf{Beautiful Soup} \cite{richardson_beautifulsoup} over the \textbf{lxml} \cite{lxml} parser, and downloads the PDF file and the metadata of each document. The arXiv tool queries the arXiv API \cite{arxiv_api} and the arXiv metadata records, whose XML answers are parsed with the Python standard library, and downloads the PDF file and the \LaTeX{} source of each paper. Both tools store their records incrementally in JSON Lines files, so that an interrupted collection can be resumed.
+
+\textbf{Version:} \textit{Requests 2.34.2; Beautiful Soup 4.15.0; lxml 6.1.3}
 
 \subsection{PyMuPDF}
 
-\textbf{PyMuPDF} \cite{tech_pymupdf} is a Python wrapper for the MuPDF library, providing programmatic access to PDF documents: page rasterization, text and layout extraction, and metadata inspection. In this project, PyMuPDF is used to render thesis pages as images for OCR processing and to perform preliminary layout inspection prior to invoking Nougat, allowing the extraction pipeline to isolate page ranges or flag pages for fallback handling before any model inference is run.
+\textbf{PyMuPDF} \cite{tech_pymupdf} is a Python binding for the MuPDF library, providing programmatic access to PDF documents: page rasterization, text and layout extraction, and metadata inspection. In this project, PyMuPDF is used by the UnB collection tool to render the first pages of each downloaded PDF file as images, which were used to inspect the collected theses and dissertations. It is not part of the extraction stage, since the UnB documents are converted to \LaTeX{} by the OCR service described below.
 
-\textbf{Version:} \textit{1.28.0}
+\textbf{Version:} \textit{1.28.2}
 
-\subsection{Nougat}
+\subsection{Mathpix}
 
-\textbf{Nougat} \cite{nougat_2023} is an open-source transformer-based OCR model trained specifically on scientific documents, which converts rasterized PDF pages into Markdown-formatted text while preserving mathematical expressions as \LaTeX{}. Nougat serves as the default OCR engine of Stage A, converting the DEPMAT/UnB corpus from PDF into machine-readable \LaTeX{}-annotated text, which constitutes the raw input to the subsequent steps.
+\textbf{Mathpix} \cite{tech_mathpix} is a commercial OCR service specialized in academic documents, which converts PDF files into text in which mathematical expressions are preserved as \LaTeX{}. In Stage A, it converts the two UnB documents, which are available only as PDF files, into \LaTeX{}; the arXiv papers need no conversion, since their \LaTeX{} sources are available.
 
-\textbf{Version:} \textit{0.1.17}
+\textbf{Version:} \textit{proprietary web application, used in November 2026}
 
-\subsection{Mathpix API}
+\section{Lean Interaction and Mathlib Search}
+\label{sec:lean_tools}
 
-\textbf{Mathpix} \cite{tech_mathpix} is a commercial OCR service specialized in recognizing mathematical notation and converting it into \LaTeX{}. It is used in this project as a high-accuracy fallback invoked selectively on pages where Nougat's output is detected to have degraded, in order to preserve symbol-level fidelity across the extraction pipeline without requiring the commercial service for the entire corpus.
+\subsection{Lean Language Server}
 
-\textbf{Version:} \textit{latest (private source)}
+Every candidate produced by the pipeline is type-checked by the Lean compiler itself, through its \textbf{language server} (\texttt{lean --server}), which communicates over the Language Server Protocol \cite{microsoft_lsp} and is distributed with the Lean toolchain. The pipeline keeps one server process alive per worker and edits a single virtual file whose header, \texttt{import Mathlib}, never changes, so Mathlib is loaded once (several minutes on the development machine) and each later check only re-elaborates the code that changed, which typically takes well under a second. The diagnostics returned by the server, namely errors, warnings, and the use of \textit{sorry}, are the compiler feedback that the agent receives.
 
-\subsection{pylatexenc}
+\textbf{Version:} \textit{distributed with Lean v4.32.2}
 
-\textbf{pylatexenc} \cite{tech_pylatexenc} is a Python library for parsing and validating \LaTeX{} source text. It is used as a lightweight sanity-checking layer immediately after OCR extraction, verifying that recovered \LaTeX{} strings are well-formed before they are passed to downstream LLM calls, which reduces the propagation of OCR artifacts into the next steps.
+\subsection{LeanSearch and Loogle}
 
-\textbf{Version:} \textit{2.10}
+\textbf{LeanSearch}\footnote{Available at: \url{https://leansearch.net}.} and \textbf{Loogle}\footnote{Available at: \url{https://loogle.lean-lang.org}.} are public search engines over Mathlib: LeanSearch retrieves declarations from a natural-language query, whereas Loogle searches by constant name, name fragment, and type pattern. They provide the Mathlib search of Stage B, both as retrieval placed in the prompt and as tools called by the agent (Section~\ref{sec:the_agentic_autoformalization_pipeline}), which makes it possible to compare how the models perform with only the Lean knowledge acquired in their training against how they perform when given these extra resources.
 
-\subsection{Pydantic}
+\textbf{Version:} \textit{public web services, queried in November 2026; responses cached in the repository}
 
-\textbf{Pydantic} \cite{tech_pydantic} is a Python library for data validation based on type annotations, commonly used together with LLM structured-output or tool-calling interfaces to constrain model responses to a predefined schema. In this project, Pydantic schemas are used to enforce the structured JSON representation of extracted mathematical objects and dependency bundles, as well as other instances throughout the pipeline, thus, ensuring that LLM outputs are machine-parseable at every stage.
+\section{Model Access and Agent Orchestration}
+\label{sec:model_tools}
 
-\textbf{Version:} \textit{2.13.4}
+\subsection{LangChain}
 
-\section{Lean and agentic LM related software}
-\label{sec:lean_agentic_tools}
+\textbf{LangChain} \cite{chase_langchain_2022} is a framework that offers a common interface to chat models from different providers, together with abstractions for messages, tool calls, and output parsing. In this project, it provides the model-independent layer of the pipeline: every model is a LangChain chat model, so the agent never depends on which model it uses. The API model and the models served locally by vLLM are both accessed through OpenAI-compatible endpoints with the \texttt{langchain-openai} integration, the back-translation judge through the \texttt{langchain-anthropic} integration, and a fake model with predefined answers replaces them in the automated tests. This interface is what allows the open-weight and the API models to be run with the same code and prompts.
 
-\subsection{LeanDojo}
-
-\textbf{LeanDojo} \cite{leandojo_2023} is an open-source toolkit that extracts proof states, tactics, and premises from Lean and Mathlib repositories, and exposes a programmatic interface for interacting with the Lean compiler and its associated premise corpus. This project uses LeanDojo's interaction layer to communicate with the Lean 4 compiler during the agentic loop.
-
-\textbf{Version:} \textit{4.20.0}
-
-\subsection{Pantograph}
-
-\textbf{Pantograph} \cite{tech_pantograph} is a Lean 4 interaction library that exposes fine-grained, per-subgoal proof-state information to external programs, allowing an agent to submit tactics and receive structured feedback at the level of individual goals rather than whole-file compilation results. Pantograph will be used to support the subgoal-level retry logic of the source-native proof decomposition strategy.
-
-\textbf{Version:} \textit{0.3.15}
+\textbf{Version:} \textit{langchain 1.4.8; langchain-core 1.7.4; langchain-openai 1.7.3; langchain-anthropic 1.7.9}
 
 \subsection{LangGraph}
 
-\textbf{LangGraph} \cite{tech_pantograph} is a framework for building stateful, cyclic agent workflows on top of LMs, representing an agent's control flow as a graph of nodes and conditional edges rather than a linear chain. This project uses LangGraph to implement the agentic loop.
+\textbf{LangGraph} \cite{tech_langgraph} is a framework for building stateful, cyclic agent workflows on top of LLMs, representing an agent's control flow as a graph of nodes and conditional edges rather than a linear chain. This project uses LangGraph to implement Stage B: the generate--check loop of a single unit, in which a failed check routes back to generation with the compiler's messages until the unit is accepted or its budget is exhausted, and the document-level graph that formalizes the units in reading order and maintains the thesis context file (Section~\ref{sec:the_agentic_autoformalization_pipeline}). It was chosen because its cyclic graphs express this retry loop directly, and its explicit state keeps every attempt available for logging.
 
-\textbf{Version:} \textit{1.2.8}
+\textbf{Version:} \textit{1.2.19}
 
 \subsection{vLLM}
 
-\textbf{vLLM} \cite{tech_vllm} is an open-source inference and serving engine for LLMs, optimized for high-throughput generation and supporting the dynamic loading of multiple LoRA adapters on top of a single served base model. In this project, vLLM is used to serve the backbone model for the autoformalization task.
+\textbf{vLLM} \cite{tech_vllm} is an open-source inference and serving engine for LLMs, optimized for high-throughput generation, which exposes the served model through an OpenAI-compatible API. In this project, vLLM serves the open-weight models of Section~\ref{sec:model_selection_configuration}, one at a time, on a server with two NVIDIA A10 GPUs: the statement formalizer Goedel-Formalizer-V2-8B and the critic judges CriticLeanGPT-Qwen3-32B-RL and CriticLeanGPT-Qwen3-8B-RL. It was chosen because it splits a model across both GPUs with tensor parallelism, serves the 8-bit checkpoint produced by LLM Compressor, and, through its OpenAI-compatible API, lets the pipeline drive local and API models with the same code. vLLM is installed in a separate environment from the pipeline, whose runs with API models do not need its GPU dependencies.
 
-\textbf{Version:} \textit{0.24.0}
+\textbf{Version:} \textit{0.30.0 (PyTorch 2.13.0, CUDA 13.0); the smoke test of Section~\ref{sec:proof_of_concept} ran on version 0.11}
 
-\section{Fine-tuning related software}
-\label{sec:ft_tools}
+\subsection{LLM Compressor}
 
-\subsection{Hugging Face PEFT}
+\textbf{LLM Compressor} \cite{llmcompressor2024} is an open-source library of the vLLM project for quantizing model checkpoints into formats that vLLM can serve. It was used to convert CriticLeanGPT-Qwen3-32B-RL, which does not fit unquantized on the two A10 GPUs, into 8-bit integer weights (W8A16, one scale per 128 weights), with a data-free procedure run on the CPU.
 
-\textbf{PEFT} \cite{tech_peft} is a Hugging Face library implementing parameter-efficient adaptation methods, including LoRA, on top of pretrained transformer models. This project uses PEFT to configure and apply the LoRA fine-tuning procedure.
+\textbf{Version:} \textit{0.15.0}
 
-\textbf{Version:} \textit{0.19.1}
+\subsection{Hugging Face Hub and Transformers}
 
-\subsection{Axolotl}
+The \textbf{Hugging Face Hub} \cite{huggingface} hosts the open-weight models and the MathAtlas benchmark used in this work. The models were downloaded at fixed revisions with its command-line client, so that the exact weights can be retrieved again. \textbf{Transformers} \cite{wolf-etal-2020-transformers} is the Hugging Face library for loading and running pretrained models; in this work it is used only in the fidelity test of the quantized judge, and never for training.
 
-\textbf{Axolotl} \cite{tech_axolotl} is a configuration-driven fine-tuning framework built on top of Hugging Face Transformers and PEFT, allowing training runs, including LoRA fine-tuning, dataset mixing, and hyperparameter schedules, to be specified declaratively rather than through custom training scripts.
+\textbf{Version:} Transformers \textit{5.25.1}, huggingface_hub \textit{2.5.0}
 
-\textbf{Version:} \textit{0.17.0}
+\section{Evaluation and Analysis Tools}
+\label{sec:eval_tools}
 
-\subsection{Hugging Face TRL}
+\subsection{AutoformBench Grader}
 
-\textbf{Transformer Reinforcement Learning (TRL)} \cite{tech_trl} is a Hugging Face library providing training utilities for LMs, including SFT, reward modeling, and policy-gradient methods. This project uses TRL's SFT utilities in the pipeline.
+The proofs of experiment E2 are graded by the tools that AutoformBench \cite{autoformbench_2026} itself uses: \textbf{Comparator}, which checks that a submission proves exactly the statements of the task, using \textbf{lean4export} to export the submission's declarations; \textbf{nanoda}, an independent type checker for Lean written in Rust, which re-checks the exported proofs outside the Lean kernel; and \textbf{landrun}, a sandbox in which the benchmark runs them.
 
-\textbf{Version:} \textit{1.7.1}
+\textbf{Version:} \textit{revisions pinned by AutoformBench: Comparator \texttt{7892797}, lean4export \texttt{4e79152}, nanoda \texttt{68d5ca9}, landrun \texttt{5ed4a3d}}
 
-\section{Other supporting tools}
+\subsection{Matplotlib and PyArrow}
+
+\textbf{Matplotlib} \cite{matplotlib_2007} is a Python plotting library. It generates the charts of the Systematic Mapping Review (Chapter~\ref{chapter:mapping}) and of the results chapter (Chapter~\ref{chapter:results}), from scripts that also write the corresponding \LaTeX{} tables, so that every number in those chapters is computed from the extraction files and the run logs rather than typed by hand.
+
+\textbf{Version:} \textit{Matplotlib 3.11.2; PyArrow 26.0.1}
+
+\section{Development, Reproducibility, and Writing Tools}
 \label{sec:other_tools}
 
 \subsection{Docker}
 
-\textbf{Docker} \cite{tech_docker} is a containerization platform that packages software and its dependencies into portable, reproducible runtime images. This project uses Docker to encapsulate the Lean 4 toolchain, the Mathlib4 dependency, and the Python environment used across all pipeline stages.
+\textbf{Docker} \cite{tech_docker} is a containerization platform that packages software and its dependencies into portable, reproducible images. In this work, it is used to recreate the \LaTeX{} environment in which this document is built, so that the document can be compiled on any machine without a local installation.
 
-\textbf{Version:} \textit{26.6.1}
+\textbf{Version:} \textit{29.8.0; images \texttt{debian:bookworm-slim} and \texttt{minlag/mermaid-cli:12.0.0}}
 
-\subsection{Weights \& Biases}
+\subsection{uv}
 
-\textbf{Weights \& Biases} \cite{tech_wandb} is an experiment tracking platform that logs training metrics, hyperparameters, and artifacts across ML runs. This project uses Weights \& Biases to track the primary evaluation metrics.
+\textbf{uv} \cite{astral_uv} is a Python package and project manager. Each Python project of this work declares its dependencies in a configuration file, and uv records the exact version of every dependency in a lock file, so that the same environment can be recreated on another machine.
 
-\textbf{Version:} \textit{0.28.0}
+\textbf{Version:} \textit{0.13.10}
 
-\subsection{FAISS}
+\subsection{pytest, Ruff, and mypy}
 
-\textbf{Facebook AI Similarity Search (FAISS)} \cite{tech_faiss} is an open-source library for efficient similarity search and dense vector indexing. This project uses FAISS to index the Mathlib4 declaration corpus for the dense premise retrieval system during the agentic loop.
+\textbf{pytest} \cite{pytest} runs the automated tests of the projects, \textbf{Ruff} \cite{astral_ruff} lints and formats their code, and \textbf{mypy} \cite{mypy} checks their type annotations.
 
-\textbf{Version:} \textit{1.14.3}
+\textbf{Version:} \textit{pytest 9.2.0; Ruff 0.17.3; mypy 2.4.1}
+
+\subsection{Git and GitHub}
+
+\textbf{Git} \cite{git} is the version control system of this work, and \textbf{GitHub} \cite{github} hosts its repository, which holds the code, the experiment records, and the text of this document.
+
+\textbf{Version:} \textit{Git 2.43.0}
+
+\subsection{\LaTeX{}, abnTeX2, and Mermaid}
+
+This document is written in \LaTeX{} with the abnTeX2 class \cite{abntex2} which implements the ABNT formatting standards. Its diagrams are written in \textbf{Mermaid} \cite{sveidqvist_mermaid}, a text-based diagramming language.
+
+\textbf{Version:} \textit{TeX Live 2022; Mermaid CLI 12.0.0}
+
+\subsection{Zotero}
+
+\textbf{Zotero} \cite{zotero} is an open-source reference manager, used to manage the references of this work and the studies of the Systematic Mapping Review.
+
+\textbf{Version:} \textit{10.0.8}
 
 \section{Chapter Summary}
 \label{technological_support:summary}
 
-Table~\ref{tb:tool_summary} summarizes all the selected tools, alongside their use throughout this work and their version.
+Table~\ref{tb:tool_summary} summarizes the tools described in this chapter, together with their role in this work and the version used.
 
 \begin{table}[htbp]
    \centering
+   \small
    \caption{Summary of tools}
    \label{tb:tool_summary}
-   \begin{tabular}{p{0.22\textwidth} p{0.55\textwidth} p{0.13\textwidth}}
+   \begin{tabular}{p{0.24\textwidth} p{0.50\textwidth} p{0.16\textwidth}}
        \toprule
-       \textbf{Name} & \textbf{Description} & \textbf{Version} \\
+       \textbf{Name} & \textbf{Role in this work} & \textbf{Version} \\
        \midrule
-       Python      & General-purpose language; primary implementation runtime. & 3.13 \\
-       PyMuPDF     & PDF rendering and text extraction. & 1.28.0 \\
-       Nougat      & Transformer-based OCR for scientific PDFs to \LaTeX{}. & 0.1.17 \\
-       Mathpix API & Commercial math OCR; high-accuracy fallback. & latest \\
-       pylatexenc  & \LaTeX{} parsing and validation for OCR output checking. & 2.10 \\
-       Pydantic    & Schema-based data validation for structured LLM outputs. & 2.13.4 \\
-       LeanDojo    & Lean 4 interaction toolkit and premise extraction layer. & 4.20.0 \\
-       Pantograph  & Fine-grained per-subgoal proof-state interface for Lean 4. & 0.3.15 \\
-       LangGraph   & Framework for stateful, cyclic agentic workflows. & 1.2.8 \\
-       vLLM        & High-throughput LLM inference engine with LoRA support. & 0.24.0 \\
-       PEFT        & Hugging Face library for PEFT (LoRA). & 0.19.1 \\
-       Axolotl     & Configuration-driven fine-tuning framework over PEFT. & 0.17.0 \\
-       TRL         & Hugging Face training utilities for SFT and RL methods. & 1.7.1 \\
-       Docker      & Containerization platform for reproducible environments. & 26.6.1 \\
-       Weights \& Biases & Experiment tracking for metrics, hyperparameters, and artifacts. & 0.28.0 \\
-       FAISS       & Dense vector indexing for Mathlib4 premise retrieval. & 1.14.3 \\
+       Python      & Implementation language of all programs & 3.12.3 \\
+       Lean 4      & Target language; type checking & v4.32.2 \\
+       Mathlib     & Library of formalized mathematics & \texttt{905b958} \\
+       elan, Lake  & Lean toolchain manager and build tool & elan 4.2.4 \\
+       \midrule
+       Requests, Beautiful Soup, lxml & HTTP access and HTML parsing in the collection tools & 2.34.2, 4.15.0, 6.1.3 \\
+       PyMuPDF     & Rendering of PDF pages for inspection & 1.28.2 \\
+       Mathpix     & OCR of the UnB documents into \LaTeX{} & web service \\
+       \midrule
+       Lean language server & Type checking with compiler feedback & with Lean \\
+       LeanSearch, Loogle & Mathlib search in prompts and as agent tools & web services \\
+       \midrule
+       LangChain   & Provider-independent interface to the models & 1.4.8 \\
+       LangGraph   & Agent graphs of Stage B & 1.2.19 \\
+       vLLM        & Serving of the open-weight models & 0.30.0 \\
+       LLM Compressor & 8-bit quantization of the 32B judge & 0.15.0 \\
+       Hugging Face Hub, Transformers & Model download; fidelity test of the quantized judge & pinned revisions \\
+       \midrule
+       Comparator, nanoda & Grading of the AutoformBench proofs & pinned commits \\
+       Matplotlib  & Charts of the mapping review and of the results & 3.11.2 \\
+       PyArrow     & Reading of the MathAtlas data & 26.0.1 \\
+       \midrule
+       Docker      & Containerized build of this document & 29.8.0 \\
+       uv          & Python environments and lock files & 0.13.10 \\
+       pytest, Ruff, mypy & Tests, linting and formatting, type checking & 9.2.0, 0.17.3, 2.4.1 \\
+       Git, GitHub & Version control and repository hosting & 2.43.0 \\
+       \LaTeX{}, abnTeX2, Mermaid & Typesetting and diagrams of this document & TeX Live 2022, 12.0.0 \\
+       Zotero      & Reference management in the mapping review & \\
        \bottomrule
    \end{tabular}
 \end{table}
