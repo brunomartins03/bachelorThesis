@@ -42,10 +42,12 @@ RESULTS_FILES = $(wildcard $(EDITAVEIS_DIR)/results_tables/*.tex) $(wildcard fig
 MERMAID_PDF = $(wildcard figuras/mermaid/*.pdf)
 MERMAID_EPS = $(MERMAID_PDF:.pdf=.eps)
 
-.PHONY: all clean dist-clean
+.PHONY: all clean clean-aux dist
 
-all: 
-	@make $(TARGET)
+# Build the PDF, then remove the intermediate files, so only $(TARGET) remains.
+all:
+	@$(MAKE) $(TARGET)
+	@$(MAKE) clean-aux
      
 $(TARGET): $(MAIN_FILE) $(SOURCES) $(MAPPING_FILES) $(RESULTS_FILES) bibliografia.bib $(MERMAID_EPS)
 	$(LATEX) $(MAIN_FILE) $(SOURCES)
@@ -53,22 +55,18 @@ $(TARGET): $(MAIN_FILE) $(SOURCES) $(MAPPING_FILES) $(RESULTS_FILES) bibliografi
 	$(LATEX) $(MAIN_FILE) $(SOURCES)
 	$(LATEX) $(MAIN_FILE) $(SOURCES)
 	$(DVIPS) $(DVI_FILE)
-	$(PS2PDF) $(PS_FILE)
-	@if ! [ $(PDF_FILE) -ef $(TARGET) ]; then cp $(PDF_FILE) $(TARGET); fi
+	$(PS2PDF) $(PS_FILE) $(TARGET)
 
 figuras/mermaid/%.eps: figuras/mermaid/%.pdf
 	gs -q -dNOPAUSE -dBATCH -dSAFER -dNoOutputFonts -sDEVICE=eps2write -dEPSCrop -sOutputFile=$@ $<
 
-clean:
-	rm -f *~ *.dvi *.ps *.backup *.aux *.log
-	rm -f *.lof *.lot *.bbl *.blg *.brf *.toc *.idx
-	rm -f *.pdf
-	
+# Intermediate files of the latex/bibtex/dvips chain (the PDF is kept).
+clean-aux:
+	rm -f *~ *.dvi *.ps *.backup *.aux *.log *.out
+	rm -f *.lof *.lot *.bbl *.blg *.brf *.toc *.idx *.ilg *.ind
+
+clean: clean-aux
+	rm -f $(PDF_FILE) $(TARGET)
+
 dist: clean
 	tar vczf tcc-fga-latex-$(VERSION).tar.gz *
-
-dist-figuras/mermaid/%.eps: figuras/mermaid/%.pdf
-	gs -q -dNOPAUSE -dBATCH -dSAFER -dNoOutputFonts -sDEVICE=eps2write -dEPSCrop -sOutputFile=$@ $<
-
-clean: clean
-	rm -f $(PDF_FILE) $(TARGET)
