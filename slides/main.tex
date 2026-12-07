@@ -513,32 +513,126 @@ that is why the evaluation needs judges.}
 \section{Methodology}
 % =============================================================================================
 
-\begin{frame}{Research design and hypotheses}
+\begin{frame}{Research classification \src{gerhardt_silveira}}
+\begin{columns}[T]
+  \column{0.32\textwidth}
+  \begin{block}{Approach}
+    \footnotesize
+    \textbf{Quantitative + qualitative}\\
+    compilation, faithfulness, and proof rates; failure taxonomy; literature classification
+  \end{block}
+  \column{0.32\textwidth}
+  \begin{block}{Nature}
+    \footnotesize
+    \textbf{Applied}\\
+    knowledge for a practical problem: formalizing mathematics is hard for humans and
+    LLMs alike
+  \end{block}
+  \column{0.32\textwidth}
+  \begin{block}{Objectives}
+    \footnotesize
+    \textbf{Exploratory + explanatory}\\
+    make the challenges explicit, and find through experiments the factors behind success
+    and failure
+  \end{block}
+\end{columns}
+\vfill
+{\small\textbf{\color{mubeamer@base}Procedures}}\par\smallskip
 \centering
-{\small Quantitative + qualitative \ $\cdot$ \ Applied \ $\cdot$ \ Exploratory \&
- explanatory}\par\medskip
 \begin{tikzpicture}[
     chev/.style={signal, signal to=east, signal from=west, fill=mubeamer@base,
-                 text=white, minimum height=10mm, text width=23.5mm, align=center,
-                 font=\scriptsize\bfseries, inner xsep=3.5mm}]
-  \node[chev, signal from=nowhere] (a) {Bibliographic review\\(incl.\ SMR)};
-  \node[chev, right=0.6mm of a] (b) {Proofs of\\concept};
-  \node[chev, right=0.6mm of b] (c) {Experiments\\E1--E5};
-  \node[chev, right=0.6mm of c] (d) {Case study\\(5 documents)};
+                 text=white, minimum height=12mm, text width=24mm, align=center,
+                 font=\scriptsize, inner xsep=2.5mm}]
+  \node[chev, signal from=nowhere] (a)
+    {\textbf{Bibliographic review}\\conceptual + SMR};
+  \node[chev, right=0.6mm of a] (b) {\textbf{Proofs of concept}\\feasibility};
+  \node[chev, right=0.6mm of b] (c) {\textbf{Experiments E1--E5}\\benchmarks + ablations};
+  \node[chev, right=0.6mm of c] (d) {\textbf{Case study}\\5 research documents};
 \end{tikzpicture}
+\vfill
+\note{Case study: a PhD thesis and a master's dissertation from MAT/UnB (2025), and three
+arXiv papers from November 2026.}
+\end{frame}
+
+\begin{frame}{Research hypotheses}
+\small
+Each hypothesis can be supported or refuted; a refuted one is reported as a finding.
 \medskip
-\raggedright
-\begin{block}{Hypotheses \hfill \normalfont\scriptsize verdicts at the end}
-  \small
-  \begin{tabular}{@{}l@{\quad}l@{}}
-    \textbf{H1} & The compile--repair loop raises compilation much more than faithfulness\\
-    \textbf{H2} & A dependency bundle improves correctness\\
-    \textbf{H3} & Performance drops from benchmarks to documents, and with dependency depth\\
-    \textbf{H4} & A context file of earlier declarations helps the later items of a chain\\
-    \textbf{H5} & Mathlib search (passive or agentic) improves correctness\\
-  \end{tabular}
-\end{block}
+\begin{description}[\textbf{H5}]
+  \item[\textbf{H1}] The \textbf{compile--repair loop} (compiler errors fed back to the model)
+    raises the compilation rate much more than the rate of faithful formalizations
+  \item[\textbf{H2}] A \textbf{dependency bundle} (the statements an entity depends on)
+    improves statement correctness
+  \item[\textbf{H3}] Performance \textbf{drops} from curated benchmarks to research documents,
+    and with an entity's \textbf{dependency depth}
+  \item[\textbf{H4}] A \textbf{context file} of the earlier declarations of the same document
+    improves success on the later items of a chain
+  \item[\textbf{H5}] \textbf{Mathlib search}, as retrieved premises in the prompt or as tools
+    the agent calls, improves statement correctness
+\end{description}
 \note{Keep these five in mind: the last results slide gives a verdict on each one.}
+\end{frame}
+
+\begin{frame}{Investigative method: Systematic Mapping Review}
+\begin{columns}[T]
+  \column{0.44\textwidth}
+  \small
+  \begin{itemize}
+    \item \textbf{Why a mapping review?} A young, fast-moving field: classify it and find
+      its gaps, rather than synthesize evidence on a narrow question
+    \item \textbf{Conduct:} \textcite{petersen_mapping_2015}
+    \item \textbf{Reporting:} PRISMA-ScR \src{tricco_prisma_scr_2018}, the PRISMA
+      extension for reviews that map a field
+    \item \textbf{Databases:} Scopus $\cdot$ Web of Science $\cdot$ ACM DL $\cdot$
+      IEEE Xplore
+  \end{itemize}
+  \column{0.53\textwidth}
+  \centering
+  \begin{tikzpicture}[
+      ph/.style={fill=mubeamer@base, text=white, rounded corners=2pt, minimum width=19mm,
+                 minimum height=9mm, font=\scriptsize\bfseries, align=center},
+      ds/.style={draw=mubeamer@base, fill=mubeamer@base!8, rounded corners=2pt,
+                 text width=37mm, minimum height=9mm, font=\scriptsize, align=left},
+      arr/.style={-{Stealth[length=1.8mm]}, thick, mubeamer@gray7},
+      node distance=2.5mm]
+    \node[ph] (i) {Identification};
+    \node[ph, below=of i] (s) {Screening};
+    \node[ph, below=of s] (e) {Eligibility};
+    \node[ph, below=of e, fill=okgreen] (n) {Included};
+    \node[ds, right=2mm of i] {run the search strings;\\remove duplicates};
+    \node[ds, right=2mm of s] {title, abstract, keywords\\vs.\ the criteria};
+    \node[ds, right=2mm of e] {full texts; backward\\snowballing};
+    \node[ds, right=2mm of n] {extraction form;\\classify and map};
+    \foreach \a/\b in {i/s, s/e, e/n} \draw[arr] (\a) -- (\b);
+  \end{tikzpicture}\\[1mm]
+  {\tiny\muted{PRISMA flow \parencite{prisma_framework}; every exclusion logged with its
+  code}}
+\end{columns}
+\note{The non-systematic conceptual review gives the theoretical framework; the SMR is the
+evidentiary one. It is being prepared as a standalone paper.}
+\end{frame}
+
+\begin{frame}{Mapping questions}
+\small
+\begin{description}[\textbf{MQ5}]
+  \item[\textbf{MQ1}] Which \textbf{AI strategies} are used for autoformalization (prompting,
+    fine-tuning, agents, RAG, RL, neuro-symbolic, hybrid)?
+  \item[\textbf{MQ2}] What \textbf{granularity} is autoformalized (expressions, definitions,
+    statements, proofs, sections, documents)?
+  \item[\textbf{MQ3}] Where and when are the studies \textbf{published}, and in which venue
+    types?
+  \item[\textbf{MQ4}] How is autoformalization \textbf{evaluated} (formal systems, benchmarks,
+    metrics, human involvement)?
+  \item[\textbf{MQ5}] What \textbf{research gaps} exist, especially for
+    \alert{document-level} autoformalization?
+\end{description}
+\vfill
+\begin{block}{Scope (PICO)}
+  \footnotesize
+  \textbf{Population:} mathematical content at any granularity $\cdot$
+  \textbf{Intervention:} AI-based autoformalization $\cdot$
+  Comparison and outcomes are extracted as data, not used as filters
+\end{block}
 \end{frame}
 
 % =============================================================================================
@@ -687,37 +781,6 @@ that is why the evaluation needs judges.}
 \section{Systematic Mapping Review}
 % =============================================================================================
 
-\begin{frame}{Systematic Mapping Review (SMR): protocol}
-\begin{columns}[T]
-  \column{0.56\textwidth}
-  \small
-  \begin{itemize}
-    \item Conduct: \textcite{petersen_mapping_2015}\\
-      Reporting: PRISMA-ScR \src{tricco_prisma_scr_2018}
-    \item Scopus $\cdot$ Web of Science $\cdot$ ACM DL $\cdot$ IEEE Xplore\\
-      \muted{\footnotesize searched on June 6, 2026}
-    \item \texttt{autoformalization AND math*}
-    \item Peer-reviewed $\cdot$ 2022--2026 $\cdot$ English\\
-      \muted{\footnotesize preprints excluded: less recent, but every result peer-reviewed}
-  \end{itemize}
-  \column{0.4\textwidth}
-  \centering
-  \begin{tikzpicture}[
-      mq/.style={draw=mubeamer@base, fill=mubeamer@base!8, rounded corners=3pt,
-                 text width=44mm, minimum height=7.5mm, font=\small},
-      node distance=1.6mm]
-    \node[mq] (q1) {\textbf{MQ1} \ AI strategies};
-    \node[mq, below=of q1] (q2) {\textbf{MQ2} \ Granularity};
-    \node[mq, below=of q2] (q3) {\textbf{MQ3} \ Venues and trend};
-    \node[mq, below=of q3] (q4) {\textbf{MQ4} \ Evaluation};
-    \node[mq, below=of q4, draw=mubeamer@orange2, fill=mubeamer@orange1!12] (q5)
-      {\textbf{MQ5} \ Research gaps};
-  \end{tikzpicture}
-\end{columns}
-\note{Why a mapping review rather than an SLR: the field is young and moves fast; a map
-classifies it and shows its gaps.}
-\end{frame}
-
 \begin{frame}{Selection and publication trend \hfill \normalfont\small MQ3}
 \centering
 \begin{tikzpicture}[
@@ -732,7 +795,7 @@ classifies it and shows its gaps.}
   \node[st, right=9mm of n4, fill=mubeamer@base, text=white] (n5) {\textbf{20}\\included};
   \foreach \a/\b in {n1/n2, n2/n3, n3/n4, n4/n5} \draw[arr] (\a) -- (\b);
   \node[ex, anchor=south west, inner xsep=0pt, text width=45mm, align=left]
-    at ([yshift=0.5mm]n1.north west) {Scopus 32 $\cdot$ WoS 17 $\cdot$ ACM 12 $\cdot$ IEEE 3};
+    at ([yshift=0.5mm]n1.north west) {Scopus 32 $\cdot$ WoS 17 $\cdot$ ACM 12 $\cdot$ IEEE 3 (June 6, 2026)};
   \node[ex, below=1mm of $(n1)!0.5!(n2)$, yshift=-5mm] {$-$24 duplicates};
   \node[ex, below=1mm of $(n2)!0.5!(n3)$, yshift=-5mm] {$-$15 off-topic or\\out of range};
   \node[ex, below=1mm of $(n3)!0.5!(n4)$, yshift=-5mm] {$-$1 not retrieved};
