@@ -21,6 +21,11 @@
 \setlength{\emergencystretch}{3em}
 \setpnumwidth{2em}
 \setrmarg{3em}
+% Let a tall figure share its page with text instead of being sent to a float page of its own.
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.15}
+\renewcommand{\floatpagefraction}{0.75}
 \setlength{\parindent}{1.3cm}
 \setlength{\parskip}{0.2cm}  
 \makeindex

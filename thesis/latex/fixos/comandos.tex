@@ -18,7 +18,9 @@
 %   \end{mermaid}
 % LaTeX skips the source and includes figuras/mermaid/<name>.eps, which the `mermaid`
 % service of docker-compose.yml renders (../mermaid/render.sh) and the Makefile converts.
-% A diagram wider than the line or taller than 0.85\textheight is scaled down to fit.
+% The PDFs are rendered with 16px (12pt) text: pass a scale (e.g. [scale=0.65], about 8pt
+% text) so that a tall diagram does not fill the page. A diagram that is still wider than the line or taller
+% than 0.7\textheight is scaled down to fit.
 % Keep \begin and \end on lines of their own, and no blank line inside the source.
 % ---
 \makeatletter
@@ -32,8 +34,8 @@
 		\ifdim\wd\mermaid@box>\linewidth
 			\sbox\mermaid@box{\resizebox{\linewidth}{!}{\usebox\mermaid@box}}%
 		\fi
-		\ifdim\ht\mermaid@box>0.85\textheight
-			\sbox\mermaid@box{\resizebox{!}{0.85\textheight}{\usebox\mermaid@box}}%
+		\ifdim\ht\mermaid@box>0.7\textheight
+			\sbox\mermaid@box{\resizebox{!}{0.7\textheight}{\usebox\mermaid@box}}%
 		\fi
 		\usebox\mermaid@box}%
 	{\fbox{\texttt{\detokenize\expandafter{\mermaid@file}} not rendered: run docker compose up --build}}}

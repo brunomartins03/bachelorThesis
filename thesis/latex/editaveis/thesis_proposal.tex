@@ -23,7 +23,7 @@ The two stages are not independent modules: the output fidelity of Stage A is a 
 
 \begin{figure}[htbp]
     \centering
-    \begin{mermaid}{pipeline_overview}
+    \begin{mermaid}[scale=0.6]{pipeline_overview}
     ---
     config:
       flowchart:
@@ -125,7 +125,7 @@ Translating a document into a machine-processable collection of formalization ta
 
 \begin{figure}[htbp]
     \centering
-    \begin{mermaid}{stage_a}
+    \begin{mermaid}[scale=0.6]{stage_a}
     ---
     config:
       flowchart:
@@ -291,7 +291,7 @@ Stage B receives the entities produced by Stage A, or the benchmark items, and p
 
 \begin{figure}[htbp]
     \centering
-    \begin{mermaid}{unit_loop}
+    \begin{mermaid}[scale=0.63]{unit_loop}
     stateDiagram-v2
         direction TB
         state verdict <<choice>>
@@ -337,7 +337,7 @@ A subgoal that exhausts its retry budget remains a \textit{sorry} in the assembl
 
 \begin{figure}[htbp]
     \centering
-    \begin{mermaid}{proof_decomposition}
+    \begin{mermaid}[scale=0.65]{proof_decomposition}
     sequenceDiagram
         participant P as Pipeline
         participant M as API model
@@ -400,7 +400,7 @@ The accumulation of content across retry turns creates context growth pressure i
 
 \begin{figure}[htbp]
     \centering
-    \begin{mermaid}{prompt_structure}
+    \begin{mermaid}[scale=0.65]{prompt_structure}
     classDiagram
         direction LR
         class Prompt
@@ -484,7 +484,7 @@ The outcome of each proof is classified into one of six categories, forming a hi
 
 \begin{figure}[htbp]
     \centering
-    \begin{mermaid}{proof_taxonomy}
+    \begin{mermaid}[scale=0.65]{proof_taxonomy}
     ---
     config:
       flowchart:
@@ -589,7 +589,7 @@ An answer from which no verdict can be parsed counts as a rejection. Each statem
 
 \begin{figure}[htbp]
     \centering
-    \begin{mermaid}{faithfulness_judges}
+    \begin{mermaid}[scale=0.65]{faithfulness_judges}
     sequenceDiagram
         participant E as Evaluator
         participant C as Critic judge<br/>(CriticLeanGPT)
@@ -647,7 +647,7 @@ Five experiments, run after the PoCs, compose the experimental design. Each one 
 
 \begin{figure}[htbp]
     \centering
-    \begin{mermaid}{experiments_map}
+    \begin{mermaid}[scale=0.65]{experiments_map}
     classDiagram
         direction LR
         class MathAtlas {
