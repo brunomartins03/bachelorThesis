@@ -1,0 +1,69 @@
+\chapter[Conclusion]{Conclusion}
+\label{chapter:conclusion}
+
+This chapter concludes the work. Section~\ref{sec:conclusion_overview} summarizes what was done, Section~\ref{sec:conclusion_rq} revisits the answers to the research questions and the verdicts on the hypotheses, and Section~\ref{sec:conclusion_contributions} lists the contributions of this work. Section~\ref{sec:conclusion_limitations} discusses its limitations, Section~\ref{sec:conclusion_future_work} outlines directions for future work, and Section~\ref{sec:conclusion_final_remarks} closes with final remarks.
+
+% ---------------------------------------------------------------------------
+\section{Overview of the Work}
+\label{sec:conclusion_overview}
+
+This work set out to examine whether the agentic, compiler-feedback-driven pipelines that autoformalize curated benchmark statements carry over to the mathematics that researchers actually write: recent theses, dissertations, and papers, whose definitions and results form long chains of dependencies and were not prepared for formalization.
+
+The Systematic Mapping Review of Chapter~\ref{chapter:mapping} established the starting point. Of the 64 records identified in four databases, 20 peer-reviewed studies were included. They describe a field driven by the prompting of general-purpose LLMs in fixed pipelines, focused on isolated statements, evaluated mostly on Lean 4 competition and textbook benchmarks, and without a shared measure of faithfulness. No included study formalizes a whole document together with its internal dependencies, and none lets an agent decide when and how to search the formal library. These gaps shaped the pipeline proposed in Chapter~\ref{chapter:thesis_proposal}.
+
+The pipeline has two stages and a common evaluation layer. Stage A converts each document, given either as a PDF file, through OCR, or as a \LaTeX{} source, into mathematical entities linked by their dependency bundles. Stage B formalizes the statements in reading order with an LLM agent that receives the messages of the Lean compiler, searches Mathlib, either passively or through tools that it calls itself, and reuses, through a context file, the declarations already formalized from the same document; it then attempts each proof by decomposing the informal argument into a have-skeleton whose steps are proved separately. Faithfulness, which the compiler cannot decide, is judged by two automated judges of different kinds, a trained critic and a back-translation judge, and a statement is Correct only when it compiles and both judges accept it.
+
+After the proofs of concept had fixed the configuration, five experiments evaluated the pipeline with an inexpensive API model, DeepSeek-V4.1-Flash, and, for statements, with an open-weight formalizer, Goedel-Formalizer-V2-8B: on 120 entities of MathAtlas (E1); on five tasks of AutoformBench (E2); on the 162 entities extracted from the five documents of the case study, a doctoral thesis and a master's dissertation from MAT/UnB and three arXiv papers (E3); in ablations on those documents (E4); and in a comparison between the benchmarks and the documents (E5). All experiments together cost US\$27.38 in API calls (Table~\ref{tab:costs}).
+
+% ---------------------------------------------------------------------------
+\section{Answers to the Research Questions}
+\label{sec:conclusion_rq}
+
+\textbf{RQ1} asked to what extent an agentic, compiler-feedback-driven pipeline can translate the definitions, results, and proofs of recent research documents into Lean 4 code that compiles and is faithful to its source. For statements, well-formedness is no longer the obstacle; faithfulness is. All 162 statements of the documents compiled, 132 of them at the first attempt, but only 16 (9.9\%) were accepted by both judges, and only 6 were chain-correct, that is, Correct together with every statement on which they depend. For proofs, the answer is narrower still. The have-skeleton decomposition proved about half of the subgoals it attempted, but a single unproved step leaves the whole proof open, so almost every entity ended as Partial Structural. One proof was a Full Success, three after the finish pass, and none of them has a statement accepted by both judges. At the scale of a document, a proof is only as complete as the chain below it, and in this corpus the chains are long and 142 of the 162 entities rest on theory that Mathlib lacks.
+
+\textbf{RQ2} asked how much compilation success, faithfulness, and proof success degrade when the same pipeline is moved from curated benchmarks to research documents. Compilation did not degrade: it was nearly complete on MathAtlas and complete on the documents. Correctness fell from 21.7\% (S1) and 15.0\% (S3b) on MathAtlas to 9.9\% on the documents, with the lowest rate, 4.0\%, on the arXiv papers, which are unlikely to be part of the training data of the models; with 50 arXiv entities, however, this last difference is a tendency rather than an established one. Proof success fell most: three of the five AutoformBench tasks were accepted by the benchmark's grader, although these tasks had been chosen among those that the same model solved cheaply, against one Full Success among the 94 proofs of the documents. The degradation is therefore concentrated where the compiler cannot help, in the meaning of the statements and in the completeness of the proofs.
+
+The verdicts on the hypotheses (Table~\ref{tab:hypotheses}) explain part of this picture:
+
+\begin{itemize}
+    \item \textbf{H1 is supported.} The compile-repair loop raised the number of compiled MathAtlas statements from 56 to 117, but the number of Correct ones only from 18 to 26; on the documents, every Correct statement was accepted at the first attempt. The loop optimizes for the compiler, which checks form, not meaning.
+    \item \textbf{H2, H4, and H5 are not supported on Correct.} Neither Mathlib search, passive or agentic, nor the dependency bundle improved correctness, although the agent did use its search tools in almost every unit. Without the context file, Correct did not decrease, but the two judges moved in opposite directions: the model redefined the notions of the document in most statements, which the back-translation judge accepted half as often and the critic, which sees only the statement's own code, accepted more often. Whether context helps thus depends on what the judge can see.
+    \item \textbf{H3 is partially supported.} On MathAtlas, the deepest stratum had the lowest correctness in every DeepSeek condition, but within the documents depth barely mattered; from benchmarks to documents, performance dropped in correctness and in proofs, not in compilation.
+    \item \textbf{The proof decomposition was not confirmed.} Whole-proof generation proved 41 of the 94 entities, against 8 with the have-skeleton, at about 30\% more cost. Most of these proofs, however, are Dependency-Compromised: they rely on earlier results of the document that remain unproved.
+\end{itemize}
+
+% Two further findings qualify every number above. First, the open-weight formalizer reached at most 4 Correct statements of 120 on MathAtlas: it turned definitions into theorems, and its prompts with retrieved premises often exceeded its context window, so it is not a usable formalizer in this setting. Second, the faithfulness judges agreed only fairly on MathAtlas ($\kappa = 0.37$) and barely above chance on the documents ($\kappa = 0.13$), and the critic gave no verdict on one in six benchmark outputs. Since the conditions were compared on the same entities with the same judges, and replacing the critic with its smaller version changed no verdict on a hypothesis, the comparisons between conditions are more reliable than the absolute rates, which describe the pipeline and its judges together.
+
+% ---------------------------------------------------------------------------
+\section{Contributions}
+\label{sec:conclusion_contributions}
+
+The main contributions of this work are the following:
+
+\begin{enumerate}
+    \item \textbf{A Systematic Mapping Review of AI-based autoformalization.} Conducted following \citeonline{petersen_mapping_2015} and reported according to PRISMA-ScR, it classifies 20 peer-reviewed studies by AI strategy, granularity, venue, and evaluation method, and identifies six research gaps, among them the absence of document-level and agentic autoformalization.
+    \item \textbf{An open, low-budget pipeline for document-level autoformalization.} It extracts entities and their dependency bundles from PDF files and \LaTeX{} sources, formalizes them in reading order with an agent that uses compiler feedback, Mathlib search, and the earlier declarations of the same document, attempts their proofs, and classifies each proof outcome with a taxonomy that separates complete proofs from proofs that depend on unproved results.
+    \item \textbf{An evaluation on benchmarks and on research documents with the same configuration.} The comparison quantifies the gap between curated benchmark items and recent research documents, and the ablations show which components of the pipeline did and did not improve faithfulness at this budget. Negative results, such as the absence of an effect of retrieval and context on Correct, are reported as findings.
+    \item \textbf{Evidence on the reliability of automated faithfulness judges.} The low agreement between two judges built for this task, on the same outputs, shows that the measurement of faithfulness itself limits what such experiments can establish, a point that published results based on a single judge do not reveal.
+    \item \textbf{Artifacts for the Department of Mathematics.} The entities extracted from a doctoral thesis and a master's dissertation of MAT/UnB, their dependency bundles, and the generated Lean code, together with the code of the pipeline, the frozen entity lists, and the run logs, are released in the public repository of this work\footnote{Available at \url{https://github.com/brunomartins03/bachelorThesis}}, so that every reported number can be rebuilt and the work can be extended by others with similar resources.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section{Future Work}
+\label{sec:conclusion_future_work}
+
+The results point to the following directions:
+
+\begin{itemize}
+    \item \textbf{Human Validation of Faithfulness.} An audit of a sample of the outputs by mathematicians, for instance from MAT/UnB, would calibrate the two judges and turn the absolute rates of this work into estimates of the true faithfulness of the pipeline.
+    \item \textbf{Richer extraction.} The dependency bundle should carry the objects, standing assumptions, and notation that a document fixes in its prose, and the extraction of the arXiv sources should be checked like that of the UnB documents.
+    \item \textbf{Building the missing theory.} Since most entities of the corpus rest on theory that Mathlib lacks, the definitions and basic results of a research area could first be formalized and reviewed, with human help where needed, and then reused as the knowledge base for its documents, as a starting point for formalization efforts at the department.
+    \item \textbf{Scale and models.} Larger corpora, from more areas and institutions, full benchmarks, and several samples per condition would narrow the uncertainty of the rates. Stronger and other open-weight models could be compared within the same configuration, and the statements and proofs that pass verification and both judges could serve as training data for reinforcement learning from proof assistant feedback.
+    \item \textbf{Publications.} The Systematic Mapping Review is to be developed into a standalone paper, extended with backward snowballing and with the document-level benchmarks that appeared in 2026, and the experimental results into a separate paper.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Final Remarks}
+\label{sec:conclusion_final_remarks}
+ 
+The Introduction recalled that, once a proof is written in a formal language, its correctness can be checked by a machine, and that what remains for human judgment is whether the formal statement says what the informal one means. The results of this work confirm that this remaining question is now the central one. An inexpensive agent connected to the Lean compiler already writes well-formed Lean code for almost every entity of a research document, but whether that code means what its authors meant is something that neither the agent, nor the compiler, nor the automated judges can yet settle. Far from making them dispensable, tools such as the one built in this work give mathematicians a tireless new collaborator, and leave them the most interesting part of the job. Mathematicians, it turns out, are more needed now than ever.
