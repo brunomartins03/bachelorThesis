@@ -19,7 +19,7 @@ EDITAVEIS_SOURCES = informacoes.tex errata.tex dedicatoria.tex \
 					agradecimentos.tex epigrafe.tex resumo.tex abstract.tex \
 					abreviaturas.tex simbolos.tex \
 					introduction.tex theoretical_framework.tex tech_support.tex methodology.tex \
-					thesis_proposal.tex current_status.tex \
+					thesis_proposal.tex mapping.tex results.tex current_status.tex \
 					aspectosgerais.tex consideracoes.tex textoepostexto.tex \
 					elementosdotexto.tex elementosdopostexto.tex \
 					apendices.tex anexos.tex
@@ -34,6 +34,9 @@ PDF_FILE  = $(addsuffix .pdf, $(basename $(MAIN_FILE)))
 
 SOURCES = $(FIXOS_FILES) $(EDITAVEIS_FILES)
 
+MAPPING_FILES = $(wildcard $(EDITAVEIS_DIR)/mapping_tables/*.tex) $(wildcard figuras/mapping/*.eps)
+RESULTS_FILES = $(wildcard $(EDITAVEIS_DIR)/results_tables/*.tex) $(wildcard figuras/results/*.eps)
+
 # Mermaid diagrams: ../mermaid/render.sh renders the inline sources to PDF (docker compose
 # service `mermaid`); the latex/dvips chain needs EPS, with the text as outlines.
 MERMAID_PDF = $(wildcard figuras/mermaid/*.pdf)
@@ -44,7 +47,7 @@ MERMAID_EPS = $(MERMAID_PDF:.pdf=.eps)
 all: 
 	@make $(TARGET)
      
-$(TARGET): $(MAIN_FILE) $(SOURCES) bibliografia.bib $(MERMAID_EPS)
+$(TARGET): $(MAIN_FILE) $(SOURCES) $(MAPPING_FILES) $(RESULTS_FILES) bibliografia.bib $(MERMAID_EPS)
 	$(LATEX) $(MAIN_FILE) $(SOURCES)
 	$(BIBTEX) $(AUX_FILE)
 	$(LATEX) $(MAIN_FILE) $(SOURCES)
