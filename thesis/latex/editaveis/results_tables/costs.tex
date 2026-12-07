@@ -5,30 +5,31 @@
 Item & Cost \\
 \midrule
 E0 smoke test (DeepSeek) & \$0.13 \\
-E1 pilot (DeepSeek) & \$0.26 \\
-E1 DeepSeek S1 & \$2.03 \\
-E1 DeepSeek S2a & \$2.30 \\
-E1 DeepSeek S2b & \$2.44 \\
-E1 DeepSeek S3b & \$2.58 \\
-E2 AutoformBench & \$1.86 \\
-E3 Stage A & \$1.56 \\
-E3 statements & \$2.44 \\
-E3 proofs, main run & \$17.36 \\
-E3 proofs, finish pass & \$2.33 \\
-E3 Mathlib-gap tag & \$0.19 \\
-E4 no context file & \$1.34 \\
-E4 no dependency bundle & \$0.94 \\
-E4 whole proof & \$22.66 \\
-Discarded rows (bugs, E2 and E3) & \$0.81 \\
+E1 pilot (DeepSeek) & \$0.12 \\
+E1 DeepSeek S1 & \$1.01 \\
+E1 DeepSeek S2a & \$1.12 \\
+E1 DeepSeek S2b & \$0.94 \\
+E1 DeepSeek S3b & \$0.99 \\
+E2 AutoformBench & \$0.86 \\
+E3 Stage A & \$0.30 \\
+E3 statements & \$0.73 \\
+E3 proofs, main run & \$6.92 \\
+E3 proofs, finish pass & \$0.98 \\
+E3 Mathlib-gap tag & \$0.10 \\
+E4 no context file & \$0.52 \\
+E4 no dependency bundle & \$0.30 \\
+E4 whole proof & \$9.08 \\
+Discarded rows (bugs, E2 and E3) & \$0.35 \\
+Calls missing from the logs (billed minus logged) & \$1.67 \\
 Haiku judge, pilot & \$0.03 \\
 Haiku judge, E1 & \$0.70 \\
 Haiku judge, E3 & \$0.26 \\
 Haiku judge, E4 & \$0.27 \\
 \midrule
-DeepSeek-V4.1-Flash, total & \$61.23 \\
+DeepSeek-V4.1-Flash, total & \$26.12 \\
 Claude Haiku 5.5, total & \$1.26 \\
-Total & \$62.49 \\
+Total & \$27.38 \\
 \bottomrule
 \end{tabularx}
 \par\smallskip
-{\footnotesize Logged tokens priced with all input uncached (DeepSeek \$0.30 / \$1.20, Haiku \$0.10 / \$0.50 per million input / output tokens), an upper bound on the amount billed. Open-weight models (Goedel, CriticLean) ran on local GPUs and have no API cost.}
+{\footnotesize DeepSeek: logged tokens at the rates billed, per million tokens \$0.15 for uncached input, \$0.003 for cached input and \$0.60 for output (half the list price; the E0 smoke test was billed at the list price). The runs with search tools and the proof runs did not log their cached input; it is estimated from the bill as 66\% of their input for the pilot, E1 and E2, and 84\% for E3 and E4. The DeepSeek total is the amount billed (5,403 requests, 95.4 million tokens). Haiku: \$0.10 / \$0.50 per million input / output tokens. Open-weight models (Goedel, CriticLean) ran on local GPUs and have no API cost.}

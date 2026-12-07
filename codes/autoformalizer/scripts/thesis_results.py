@@ -22,9 +22,13 @@ Conventions (thesis Ch. 5 and the decisions of ``thesis/results_chapter_outline.
 
 * Correct = compiles and CriticLean-32B ok and Haiku back-translation ok; a judge answer with
   no parseable verdict counts as not ok.
-* Cost = logged tokens priced with all input uncached (an upper bound): DeepSeek $0.30 / $1.20
-  per 1M input / output tokens, Claude Haiku 5.5 $0.10 / $0.50 (prompts < 100K tokens).
-  Stage A was logged with the cache discount; it is repriced here the same way as the rest.
+* Cost = logged tokens priced at the rates DeepSeek billed (``DS_BILL``, from the platform's
+  usage export): half the list price for every run but the E0 smoke test, billed at list. The
+  runs with tools did not log their cache reads; their cached share of input is estimated per
+  billing period so that the logged runs and the bill agree (:func:`ds_cost`), and the calls
+  missing from the logs are one item of the cost table. Claude Haiku 5.5 $0.10 / $0.50 per 1M
+  input / output tokens (prompts < 100K tokens). The experiments themselves logged costs at the
+  list price with all input uncached; those are kept as ``*_list_usd`` facts and checked.
 * 95% intervals are Wilson score intervals; paired comparisons use the exact (binomial)
   McNemar test, two-sided.
 * Proof outcomes of the whole-proof run that are not in the six-category taxonomy are mapped
@@ -65,7 +69,62 @@ STATS = False
 STAT_COLUMNS = {"95\\% CI", "$p$"}
 LEADERBOARD = ROOT / "data/benchmarks/autoformbench/leaderboard_data/deepseek-v4.1-flash.csv"
 
-DEEPSEEK_PRICE = (0.30, 1.20)  # $ per 1M input (uncached) / output tokens, as e2.py and e3.py
+DEEPSEEK_PRICE = (0.30, 1.20)  # list $ per 1M input (uncached) / output tokens, as e2.py and e3.py
+# DeepSeek's bill: usage export of the platform for 2026-11-26..29 (all DeepSeek calls of this
+# work: 5,403 requests, 95,376,045 tokens, $26.12). $ per 1M tokens: cache miss, cache hit, output.
+DS_RATES = {
+    "list": {"miss": 0.30, "hit": 0.006, "out": 1.20},
+    "billed": {"miss": 0.15, "hit": 0.003, "out": 0.60},
+}
+# Billed tokens per billing period. "e0": the slice billed at list price (2026-11-26), which is
+# the E0 smoke test of DeepSeek (generation and the back-translation of its outputs) to within 50
+# tokens; "nov26": the rest of 2026-11-26 (E0's back-translation of the Goedel outputs, pilot, E1,
+# E2);
+# "nov27_29": 2026-11-27..29 (E3, E4).
+DS_BILL = {
+    "e0": {"rates": "list", "miss": 11_999, "hit": 2_176, "out": 97_323},
+    "nov26": {"rates": "billed", "miss": 2_758_648, "hit": 4_833_273, "out": 7_699_995},
+    "nov27_29": {"rates": "billed", "miss": 7_369_937, "hit": 39_722_998, "out": 32_879_696},
+}
+DS_BILL_USD = 26.121171519
+DS_BILL_REQUESTS = 5_403
+# The DeepSeek run logs of each billing period: (path under experiments/, judge usage included,
+# only the rows of this generator model). Not listed: E4/runs/bug_wholeproof_axioms.jsonl, a copy
+# of the whole-proof rows (no new calls), and the Haiku back-translations.
+DS_LOGS: dict[str, list[tuple[str, bool] | tuple[str, bool, str]]] = {
+    "e0": [("E0/runs/gen_deepseek.jsonl", False), ("E0/runs/backtrans.jsonl", True, "deepseek")],
+    "nov26": [
+        ("E0/runs/backtrans.jsonl", True, "goedel"),
+        ("E1/runs_pilot/gen_deepseek_S1.jsonl", False),
+        ("E1/runs_pilot/gen_deepseek_S2b.jsonl", False),
+        *[(f"E1/runs/gen_deepseek_{c}.jsonl", False) for c in ("S1", "S2a", "S2b", "S3b")],
+        ("E2/runs/runs_deepseek.jsonl", False),
+        ("E2/runs/bug_autoimplicit_runs_deepseek.jsonl", False),
+        ("E2/runs/bug_universe_runs_deepseek.jsonl", False),
+    ],
+    "nov27_29": [
+        *[
+            (f"E3/runs/{f}.jsonl", False)
+            for f in (
+                "stageA_llm",
+                "statements_deepseek",
+                "mathlib_gap",
+                "proofs_deepseek",
+                "proofs_finish",
+                "bug_proofs_goal_n8",
+                "bug_proofs_pilot",
+            )
+        ],
+        *[
+            (f"E4/runs/{f}.jsonl", False)
+            for f in (
+                "statements_no_context_deepseek",
+                "statements_no_bundle_deepseek",
+                "proofs_wholeproof_deepseek",
+            )
+        ],
+    ],
+}
 HAIKU_PRICE = (0.10, 0.50)  # as e1.py; Claude Haiku 5.5, prompts up to 100K tokens
 Z = 1.959963984540054  # 97.5% normal quantile
 
@@ -198,6 +257,78 @@ def cache_priced(usages: Iterable[dict[str, Any]]) -> float:
     return total / 1e6
 
 
+def usages(obj: Any, judge: bool = False) -> list[dict[str, Any]]:
+    """Every per-call usage dict in a run row (attempts, skeleton, goals, Stage A). Judge usage
+    (``backtrans_*``, ``critic_*``) only with ``judge``; a row's own token totals are skipped."""
+    out: list[dict[str, Any]] = []
+
+    def walk(o: Any) -> None:
+        if isinstance(o, dict):
+            if "input_tokens" in o and "output_tokens" in o and "attempts" not in o:
+                out.append(o)
+                return
+            for k, v in o.items():
+                if judge or not ("backtrans" in k or "critic" in k):
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(obj)
+    return out
+
+
+def cache_read(u: dict[str, Any]) -> int | None:
+    """Cached input tokens of a call, or None if the call did not log them (tool loops)."""
+    if "input_token_details" not in u:
+        return None
+    return (u["input_token_details"] or {}).get("cache_read", 0) or 0
+
+
+def list_cost(us: Iterable[dict[str, Any]]) -> float:
+    """List price, all input uncached: what the experiments logged as ``cost_usd``."""
+    return sum(tokens_cost(u["input_tokens"], u["output_tokens"]) for u in us)
+
+
+DS_LOGGED: dict[str, list[dict[str, Any]]] = {}
+DS_HIT_SHARE: dict[str, float] = {}
+
+
+def ds_logged() -> dict[str, list[dict[str, Any]]]:
+    """Logged DeepSeek calls per billing period, and the cached share of the input whose cache
+    reads were not logged: the billed cache hits not accounted for by logged reads, over the
+    billed input not accounted for by calls that logged their reads (calls missing from the
+    logs get the same share)."""
+    if not DS_LOGGED:
+        for g, files in DS_LOGS.items():
+            DS_LOGGED[g] = [
+                u
+                for rel, judge, *model in files
+                for r in read_jsonl(EXP / rel)
+                if not model or r["model"] == model[0]
+                for u in usages(r, judge)
+            ]
+            b = DS_BILL[g]
+            known = [u for u in DS_LOGGED[g] if cache_read(u) is not None]
+            rest_in = b["miss"] + b["hit"] - sum(u["input_tokens"] for u in known)
+            rest_hit = b["hit"] - sum(cache_read(u) or 0 for u in known)
+            DS_HIT_SHARE[g] = min(1.0, max(0.0, rest_hit / rest_in)) if rest_in > 0 else 0.0
+    return DS_LOGGED
+
+
+def ds_cost(us: Iterable[dict[str, Any]], period: str) -> float:
+    """DeepSeek cost of logged calls at the rates billed in ``period`` (a ``DS_BILL`` key)."""
+    ds_logged()
+    rate, share = DS_RATES[DS_BILL[period]["rates"]], DS_HIT_SHARE[period]
+    total = 0.0
+    for u in us:
+        inp = u["input_tokens"]
+        hit = cache_read(u)
+        hit = share * inp if hit is None else hit
+        total += (inp - hit) * rate["miss"] + hit * rate["hit"] + u["output_tokens"] * rate["out"]
+    return total / 1e6
+
+
 def judge_tokens(rows: Iterable[dict[str, Any]], field: str) -> tuple[int, int]:
     usage = [u for r in rows for u in (r.get(field) or [])]
     return sum(u.get("input_tokens", 0) for u in usage), sum(
@@ -278,13 +409,14 @@ def compute_e0() -> None:
     bt = read_jsonl(
         EXP / "E0/runs/backtrans.jsonl"
     )  # DeepSeek back-translated both models' outputs
-    t_gen = [attempts_tokens(r["attempts"]) for r in gen]
-    t_bt = [judge_tokens(bt, "backtrans_usage")]
-    cost = sum(tokens_cost(*t) for t in t_gen + t_bt)
+    us = [u for r in gen for u in usages(r)]
+    us += [u for r in bt if r["model"] == "deepseek" for u in usages(r, judge=True)]
+    later = [u for r in bt if r["model"] != "deepseek" for u in usages(r, judge=True)]
     fact(
         "e0.cost_usd",
-        round(cost, 4),
-        "DeepSeek generation + DeepSeek back-translation, token-priced",
+        round(ds_cost(us, "e0") + ds_cost(later, "nov26"), 4),
+        "DeepSeek generation + DeepSeek back-translation; at list price except the back-translation "
+        "of the Goedel outputs, billed later at the half rate",
     )
 
 
@@ -315,8 +447,8 @@ def compute_pilot() -> None:
         per_entity = [sum(len(a["searches"]) for a in r["attempts"]) for r in rs]
         fact(f"pilot.{c}.searched", sum(x > 0 for x in per_entity))
         fact(f"pilot.{c}.mean_searches", round(sum(searches) / len(rs), 2))
-        cost += tokens_cost(tin, tout)
-    fact("pilot.cost_usd", round(cost, 4), "DeepSeek, token-priced")
+        cost += ds_cost((u for r in rs for u in usages(r)), "nov26")
+    fact("pilot.cost_usd", round(cost, 4), "DeepSeek, at the billed rates")
     fact(
         "pilot.haiku_cost_usd",
         round(tokens_cost(*judge_tokens(bt.values(), "backtrans_usage"), HAIKU_PRICE), 4),
@@ -470,13 +602,6 @@ def compute_e1(rows: list[dict[str, Any]]) -> None:
         fact(f"{p}.search_hits_dropped", sum(r["dropped"] for r in rs))
         fact(f"{p}.input_tokens", sum(r["tin"] for r in rs))
         fact(f"{p}.output_tokens", sum(r["tout"] for r in rs))
-        if m == "deepseek":
-            fact(
-                f"{p}.cost_usd",
-                round(
-                    tokens_cost(fact_get(f"{p}.input_tokens"), fact_get(f"{p}.output_tokens")), 2
-                ),
-            )
         issues = Counter(normalize_issue(r["issue"]) for r in ok if r["haiku"] is False)
         for i in [*ISSUES, "unparsed"]:
             fact(f"{p}.issue.{i}", issues.get(i, 0))
@@ -551,14 +676,10 @@ def compute_e1(rows: list[dict[str, Any]]) -> None:
     )
     d = EXP / "E1/runs"
     for c in DS_CONDS:
-        usages = [
-            a["usage"] for g in read_jsonl(d / f"gen_deepseek_{c}.jsonl") for a in g["attempts"]
-        ]
-        fact(
-            f"e1.deepseek.{c}.cost_cache_priced_usd",
-            round(cache_priced(usages), 2),
-            "cached input at $0.006 / 1M (closer to the amount billed)",
-        )
+        us = [u for g in read_jsonl(d / f"gen_deepseek_{c}.jsonl") for u in usages(g)]
+        assert sum(u["input_tokens"] for u in us) == FACT[f"e1.deepseek.{c}.input_tokens"], c
+        fact(f"e1.deepseek.{c}.cost_list_usd", round(list_cost(us), 2), "list, all input uncached")
+        fact(f"e1.deepseek.{c}.cost_usd", round(ds_cost(us, "nov26"), 2), "at the billed rates")
 
 
 def fact_get(key: str) -> Any:
@@ -581,6 +702,8 @@ def compute_e2() -> None:
         r, b = runs[pid], lb[pid]
         tin, tout = attempts_tokens(r["attempts"])
         assert abs(tokens_cost(tin, tout) - r["cost_usd"]) < 1e-3, pid
+        i, c, o = int(b["input_tokens"]), int(b["cached_read_tokens"]), int(b["output_tokens"])
+        rate = DS_RATES["billed"]
         tasks.append(
             {
                 "task": pid,
@@ -588,10 +711,12 @@ def compute_e2() -> None:
                 "stop": r["stop_reason"],
                 "attempts": len(r["attempts"]),
                 "searches": sum(len(a["searches"]) for a in r["attempts"]),
-                "cost": r["cost_usd"],
+                "cost_list": r["cost_usd"],
+                "cost": ds_cost(usages(r), "nov26"),
                 "lb_passed": b["passed"] == "true",
                 "lb_cost": float(b["cost_usd"]),
-                "lb_cost_uncached": tokens_cost(int(b["input_tokens"]), int(b["output_tokens"])),
+                "lb_cost_billed": ((i - c) * rate["miss"] + c * rate["hit"] + o * rate["out"])
+                / 1e6,
                 "lb_turns": int(b["turns"]),
                 "lb_end": b["end_reason"],
             }
@@ -599,7 +724,8 @@ def compute_e2() -> None:
     fact("e2.tasks", tasks)
     fact("e2.solved", sum(t["verdict"] == "accepted" for t in tasks))
     fact("e2.n", len(tasks))
-    fact("e2.cost_usd", round(sum(t["cost"] for t in tasks), 2))
+    fact("e2.cost_usd", round(sum(t["cost"] for t in tasks), 2), "at the billed rates")
+    fact("e2.cost_list_usd", round(sum(t["cost_list"] for t in tasks), 2), "as logged")
     fact("e2.lb_solved", sum(t["lb_passed"] for t in tasks))
     fact(
         "e2.lb_cost_usd",
@@ -613,13 +739,14 @@ def compute_e2() -> None:
             "task"
         ]
     fact(
-        "e2.lb_cost_uncached_usd",
-        round(sum(t["lb_cost_uncached"] for t in tasks), 2),
-        "leaderboard tokens priced like ours (all input uncached)",
+        "e2.lb_cost_billed_usd",
+        round(sum(t["lb_cost_billed"] for t in tasks), 2),
+        "leaderboard tokens, with their logged cache reads, at the rates billed to this work",
     )
     bugs = [r for p in sorted((EXP / "E2/runs").glob("bug_*.jsonl")) for r in read_jsonl(p)]
     fact("e2.bug_rows", len(bugs))
-    fact("e2.bug_cost_usd", round(sum(r["cost_usd"] for r in bugs), 4))
+    # priced from tokens: one discarded row logged cost_usd 0 for two calls
+    fact("e2.bug_cost_usd", round(ds_cost((u for r in bugs for u in usages(r)), "nov26"), 4))
 
 
 # ---------------------------------------------------------------------------- E3 -------
@@ -705,7 +832,10 @@ def compute_e3(D: dict[str, Any]) -> None:
             fact(f"{p}.chain_correct", sum(chain[e] for e in ids))
             withv = [e for e in ids if ok32(e) is not None]
             fact(f"{p}.correct_given_verdict", f"{sum(correct[e] for e in withv)}/{len(withv)}")
-            fact(f"{p}.statement_cost_usd", round(sum(st[e]["cost_usd"] for e in ids), 2))
+            fact(
+                f"{p}.statement_cost_usd",
+                round(ds_cost((u for e in ids for u in usages(st[e])), "nov27_29"), 2),
+            )
     all_ids = list(ents)
     for N in (1, 2, 4, 8):
         fact(f"e3.csr_at_{N}", sum((first_ok(st[e]) or 99) <= N for e in all_ids))
@@ -755,7 +885,9 @@ def compute_e3(D: dict[str, Any]) -> None:
     tout = sum(r["usage"].get("output_tokens", 0) for r in sa)
     fact("e3.stage_a.llm_calls", len(sa))
     fact(
-        "e3.stage_a.cost_usd", round(tokens_cost(tin, tout), 2), "repriced with all input uncached"
+        "e3.stage_a.cost_usd",
+        round(ds_cost((r["usage"] for r in sa), "nov27_29"), 2),
+        f"at the billed rates; {tin:,} input / {tout:,} output tokens",
     )
     fact(
         "e3.stage_a.cost_logged_cached_usd",
@@ -784,10 +916,6 @@ def compute_e3(D: dict[str, Any]) -> None:
             sum(x["provenance"].get("statement_cut") is True for x in rs),
             "UnB only: the statement was cut from the page text",
         )
-    fact(
-        "e3.statement_cost_cache_priced_usd",
-        round(cache_priced(a["usage"] for r in st.values() for a in r["attempts"]), 2),
-    )
     for d in DOCS:
         rs = [x for x in ents.values() if x["doc_id"] == d]
         p = f"e3.doc.{d}"
@@ -804,8 +932,17 @@ def compute_e3(D: dict[str, Any]) -> None:
         fact(f"{p}.cited", sum(is_cited(x) for x in rs))
         fact(f"{p}.gap", dict(Counter(D["gap"][x["entity_id"]]["mathlib_gap"] for x in rs)))
         fact(f"{p}.area", rs[0]["area"])
-    fact("e3.gap_cost_usd", round(sum(r["cost_usd"] for r in D["gap"].values()), 2))
-    fact("e3.statement_cost_usd", round(sum(r["cost_usd"] for r in st.values()), 2))
+    for r in D["gap"].values():
+        assert abs(list_cost(usages(r)) - r["cost_usd"]) < 1e-3, r["entity_id"]
+    fact(
+        "e3.gap_cost_usd",
+        round(ds_cost((u for r in D["gap"].values() for u in usages(r)), "nov27_29"), 2),
+    )
+    fact(
+        "e3.statement_cost_usd",
+        round(ds_cost((u for r in st.values() for u in usages(r)), "nov27_29"), 2),
+    )
+    fact("e3.statement_cost_list_usd", round(sum(r["cost_usd"] for r in st.values()), 2))
     bt_tokens = judge_tokens(bt.values(), "backtrans_usage")
     fact("e3.haiku_cost_usd", round(tokens_cost(*bt_tokens, HAIKU_PRICE), 2))
 
@@ -861,13 +998,27 @@ def compute_e3(D: dict[str, Any]) -> None:
                 for e in fs
             },
         )
+    for r in [*proofs.values(), *D["finish"]]:
+        assert abs(list_cost(usages(r)) - r["cost_usd"]) < 1e-3, r["entity_id"]
     for d in DOCS:
+        ids = [e for e in proofs if doc_of(e) == d]
         fact(
             f"e3.proofs.cost.{d}",
-            round(sum(r["cost_usd"] for e, r in proofs.items() if doc_of(e) == d), 2),
+            round(ds_cost((u for e in ids for u in usages(proofs[e])), "nov27_29"), 2),
         )
-    fact("e3.proofs.cost_usd", round(sum(r["cost_usd"] for r in proofs.values()), 2))
-    fact("e3.proofs.finish.cost_usd", round(sum(r["cost_usd"] for r in D["finish"]), 2))
+        fact(
+            f"e3.proofs.cost_list.{d}",
+            round(sum(proofs[e]["cost_usd"] for e in ids), 2),
+            "as logged",
+        )
+    fact(
+        "e3.proofs.cost_usd",
+        round(ds_cost((u for r in proofs.values() for u in usages(r)), "nov27_29"), 2),
+    )
+    fact(
+        "e3.proofs.finish.cost_usd",
+        round(ds_cost((u for r in D["finish"] for u in usages(r)), "nov27_29"), 2),
+    )
     fact("e3.proofs.finish.goals", len(D["finish"]))
     fact("e3.proofs.finish.goals_proved", sum(r["status"] == "success" for r in D["finish"]))
     fact("e3.proofs.finish.entities", len({r["entity_id"] for r in D["finish"]}))
@@ -911,7 +1062,7 @@ def compute_e3(D: dict[str, Any]) -> None:
     fact("e3.goals.all_goals_proved_but_assembly_failed", sorted(glue))
     fact(
         "e3.proofs.skeleton_cost_mean_usd",
-        round(sum(r["skeleton"]["cost_usd"] for r in sk) / len(sk), 4),
+        round(ds_cost((u for r in sk for u in usages(r["skeleton"])), "nov27_29") / len(sk), 4),
     )
 
     # chains and failure propagation
@@ -984,7 +1135,8 @@ def compute_e4(D3: dict[str, Any]) -> None:
         k = fact(f"{p}.correct", sum(corr[c].values()))
         lo, hi = wilson(k, len(rs))
         fact(f"{p}.correct_ci95", [round(100 * lo, 1), round(100 * hi, 1)])
-        fact(f"{p}.cost_usd", round(sum(r["cost_usd"] for r in rs), 2))
+        fact(f"{p}.cost_usd", round(ds_cost((u for r in rs for u in usages(r)), "nov27_29"), 2))
+        fact(f"{p}.cost_list_usd", round(sum(r["cost_usd"] for r in rs), 2), "as logged")
         if c != "full":
             w, lo_, pv = paired(corr[c], corr["full"])
             fact(f"{p}.vs_full", {"wins": w, "losses": lo_, "p": round(pv, 6)})
@@ -1044,12 +1196,14 @@ def compute_e4(D3: dict[str, Any]) -> None:
             for o in OUTCOMES:
                 fact(f"e4.proofs.{label}.{name}.{o}", cnt.get(o, 0))
             fact(f"e4.proofs.{label}.{name}.n", len(ids))
-            cost = (
-                sum(D3["proofs"][e]["cost_usd"] for e in ids)
-                if name == "skeleton"
-                else sum(wp_raw[e]["cost_usd"] for e in ids)
-            )
+            src = D3["proofs"] if name == "skeleton" else wp_raw
+            cost = ds_cost((u for e in ids for u in usages(src[e])), "nov27_29")
             fact(f"e4.proofs.{label}.{name}.cost_usd", round(cost, 2))
+            fact(
+                f"e4.proofs.{label}.{name}.cost_list_usd",
+                round(sum(src[e]["cost_usd"] for e in ids), 2),
+                "as logged",
+            )
         a = {e: skel[e] in ("full_success", "dependency_compromised") for e in keep}
         b = {e: wpm[e] in ("full_success", "dependency_compromised") for e in keep}
         fact(
@@ -1104,9 +1258,16 @@ def compute_e4(D3: dict[str, Any]) -> None:
                 for r in wp_raw.values()
             ),
         )
+    for r in wp_raw.values():
+        assert abs(list_cost(usages(r)) - r["cost_usd"]) < 1e-3, r["entity_id"]
     fact(
         "e4.wholeproof.mean_cost_usd",
+        round(ds_cost((u for r in wp_raw.values() for u in usages(r)), "nov27_29") / len(wp_raw), 3),
+    )
+    fact(
+        "e4.wholeproof.mean_cost_list_usd",
         round(sum(r["cost_usd"] for r in wp_raw.values()) / len(wp_raw), 3),
+        "as logged: the unit of the E3 per-entity cap of $0.12",
     )
     stop = read_jsonl(EXP / "E4/runs/budget_stop_wholeproof.jsonl")
     fact("e4.wholeproof.budget_stop_rows", len(stop))
@@ -1195,9 +1356,45 @@ def compute_judges(e1rows: list[dict[str, Any]], D3: dict[str, Any]) -> None:
 
 
 def compute_costs() -> None:
+    # the bill, from the platform's usage export
+    billed = sum(
+        (b["miss"] * DS_RATES[b["rates"]]["miss"] + b["hit"] * DS_RATES[b["rates"]]["hit"])
+        / 1e6
+        + b["out"] * DS_RATES[b["rates"]]["out"] / 1e6
+        for b in DS_BILL.values()
+    )
+    assert abs(billed - DS_BILL_USD) < 1e-6, billed
+    fact("costs.bill.usd", round(DS_BILL_USD, 2), "DeepSeek usage export, 2026-11-26..29")
+    fact("costs.bill.requests", DS_BILL_REQUESTS)
+    fact("costs.bill.tokens", sum(b["miss"] + b["hit"] + b["out"] for b in DS_BILL.values()))
+    fact(
+        "costs.bill.cache_hit_share",
+        round(
+            sum(b["hit"] for b in DS_BILL.values())
+            / sum(b["miss"] + b["hit"] for b in DS_BILL.values()),
+            3,
+        ),
+        "of billed input tokens",
+    )
+    logged = ds_logged()
+    for g, us in logged.items():
+        b = DS_BILL[g]
+        fact(f"costs.{g}.hit_share_estimated", round(DS_HIT_SHARE[g], 3))
+        fact(
+            f"costs.{g}.unlogged_tokens",
+            {
+                "input": b["miss"] + b["hit"] - sum(u["input_tokens"] for u in us),
+                "output": b["out"] - sum(u["output_tokens"] for u in us),
+            },
+            "billed minus logged",
+        )
+    logged_usd = sum(ds_cost(us, g) for g, us in logged.items())
+    fact("costs.logged_usd", round(logged_usd, 2), "every logged DeepSeek call, at the billed rates")
+
     e3bug = [r for p in sorted((EXP / "E3/runs").glob("bug_*.jsonl")) for r in read_jsonl(p)]
     fact("costs.e3_bug_rows", len(e3bug))
-    fact("costs.e3_bug_cost_usd", round(sum(r.get("cost_usd", 0) for r in e3bug), 2))
+    e3bug_usd = ds_cost((u for r in e3bug for u in usages(r)), "nov27_29")
+    fact("costs.e3_bug_cost_usd", round(e3bug_usd, 2))
     items = [
         ("E0 smoke test (DeepSeek)", "e0.cost_usd"),
         ("E1 pilot (DeepSeek)", "pilot.cost_usd"),
@@ -1215,21 +1412,25 @@ def compute_costs() -> None:
         ("E4 no dependency bundle", "e4.no_bundle.cost_usd"),
         ("E4 whole proof", "e4.proofs.all.wholeproof.cost_usd"),
         ("Discarded rows (bugs, E2 and E3)", None),
+        ("Calls missing from the logs (billed minus logged)", "unlogged"),
         ("Haiku judge, pilot", "pilot.haiku_cost_usd"),
         ("Haiku judge, E1", "judges.haiku_cost_e1_usd"),
         ("Haiku judge, E3", "e3.haiku_cost_usd"),
         ("Haiku judge, E4", "e4.haiku_cost_usd"),
     ]
-    e3bug_raw = sum(r.get("cost_usd", 0) for r in e3bug)
-    e2bug_raw = sum(
-        r["cost_usd"] for p in sorted((EXP / "E2/runs").glob("bug_*.jsonl")) for r in read_jsonl(p)
-    )
-    bug = round(e2bug_raw + e3bug_raw, 2)
+    bug = round(FACT["e2.bug_cost_usd"] + e3bug_usd, 2)
     # every item to the cent, so that the printed items add up to the printed totals
-    rows = [(label, bug if k is None else round(FACT[k], 2)) for label, k in items]
+    rows = [(label, bug if k is None else 0.0 if k == "unlogged" else round(FACT[k], 2)) for label, k in items]
+    logged_items = sum(v for label, v in rows if not label.startswith("Haiku"))
+    # the items cover every logged call: their sum differs from the total only by rounding
+    assert abs(logged_items - logged_usd) < 0.005 * len(rows), (logged_items, logged_usd)
+    unlogged = round(round(DS_BILL_USD, 2) - logged_items, 2)
+    fact("costs.unlogged_usd", unlogged, "billed minus the logged items")
+    rows = [(label, unlogged if k == "unlogged" else v) for (label, k), (_, v) in zip(items, rows)]
     fact("costs.items", rows)
     ds = sum(v for label, v in rows if not label.startswith("Haiku"))
     hk = sum(v for label, v in rows if label.startswith("Haiku"))
+    assert abs(ds - round(DS_BILL_USD, 2)) < 1e-9, ds
     fact("costs.deepseek_total_usd", round(ds, 2))
     fact("costs.haiku_total_usd", round(hk, 2))
     fact("costs.total_usd", round(ds + hk, 2))
@@ -1291,7 +1492,7 @@ def check() -> None:
     assert m
     eq(
         "E2 solved",
-        (FACT["e2.solved"], FACT["e2.n"], FACT["e2.cost_usd"]),
+        (FACT["e2.solved"], FACT["e2.n"], FACT["e2.cost_list_usd"]),
         (int(m.group(1)), int(m.group(2)), float(m.group(3))),
     )
 
@@ -1345,7 +1546,7 @@ def check() -> None:
                 (FACT[f"e3.proofs.{tag}.{d}.n"], ours),
                 (int(m.group(1)), exported),
             )
-            eq(f"E3 proof cost {d}", FACT[f"e3.proofs.cost.{d}"], float(m.group(3)))
+            eq(f"E3 proof cost {d}", FACT[f"e3.proofs.cost_list.{d}"], float(m.group(3)))
     txt = (EXP / "E3/results/statements.txt").read_text()
     for d in DOCS:
         m = re.search(
@@ -1363,7 +1564,7 @@ def check() -> None:
         )
     eq(
         "E3 statements cost",
-        FACT["e3.statement_cost_usd"],
+        FACT["e3.statement_cost_list_usd"],
         float(re.search(r"total \$([\d.]+)", txt).group(1)),
     )  # type: ignore[union-attr]
     txt = (EXP / "E3/results/stageA.txt").read_text()
@@ -1446,7 +1647,7 @@ def check() -> None:
             FACT[p + ".critic32_ok"],
             FACT[p + ".haiku_ok"],
             FACT[p + ".correct"],
-            FACT[p + ".cost_usd"],
+            FACT[p + ".cost_list_usd"],
         )
         eq(
             f"E4 {c}",
@@ -1485,7 +1686,7 @@ def check() -> None:
     assert m
     eq(
         "E4 whole-proof raw outcomes",
-        (FACT["e4.wholeproof.raw_outcomes"], FACT["e4.proofs.all.wholeproof.cost_usd"]),
+        (FACT["e4.wholeproof.raw_outcomes"], FACT["e4.proofs.all.wholeproof.cost_list_usd"]),
         (eval(m.group(2)), float(m.group(3))),
     )  # noqa: S307
 
@@ -1614,8 +1815,7 @@ def tables() -> None:
         "compiled outputs for which CriticLean-32B gave no parseable verdict (not ok). Correct = compiles "
         "$\\wedge$ CriticLean-32B ok $\\wedge$ Haiku ok"
         + (", with a 95\\% Wilson interval in percent" if STATS else "")
-        + ". Cost: "
-        "logged tokens, all input priced as uncached (an upper bound); Goedel ran on local GPUs.",
+        + ". Cost: at the rates billed (Table~\\ref{tab:costs}); Goedel ran on local GPUs.",
         sep="4pt",
     )
     # --- E1 strata / type / hard
@@ -1832,7 +2032,7 @@ def tables() -> None:
                 str(t["attempts"]),
                 usd(t["cost"], 3),
                 "passed" if t["lb_passed"] else "not passed",
-                usd(t["lb_cost"], 3),
+                usd(t["lb_cost_billed"], 3),
                 str(t["lb_turns"]),
             ]
         )
@@ -1846,7 +2046,7 @@ def tables() -> None:
             "",
             usd(FACT["e2.cost_usd"]),
             f"{FACT['e2.lb_solved']}/{FACT['e2.n']}",
-            usd(FACT["e2.lb_cost_usd"]),
+            usd(FACT["e2.lb_cost_billed_usd"]),
             "",
         ]
     )
@@ -1858,9 +2058,10 @@ def tables() -> None:
         size=r"\footnotesize",
         notes="Ours: whole-proof unit, 40 attempts, 8 Mathlib searches, graded by the benchmark's "
         "comparator with independent kernel replay. Leaderboard: AutoformBench's published "
-        "DeepSeek-V4.1-Flash run (own scaffold, tools, budget and stopping policy). Our costs price "
-        "all input as uncached; the leaderboard prices cached reads at the cached rate (priced like "
-        f"ours, its five runs cost {usd(FACT['e2.lb_cost_uncached_usd'])}). Our "
+        "DeepSeek-V4.1-Flash run (own scaffold, tools, budget and stopping policy). Both costs are "
+        "priced at the rates billed to this work (Table~\\ref{tab:costs}); the leaderboard logs its "
+        "cached input, ours is estimated (at list price, as published, the leaderboard's five runs "
+        f"cost {usd(FACT['e2.lb_cost_usd'])}). Our "
         "attempts are compile-repair attempts; its turns are agent turns.",
     )
     # --- E3 Stage A
@@ -1990,7 +2191,7 @@ def tables() -> None:
         rows,
         size=r"\footnotesize",
         notes="Chain: chain-correct entities (Correct, and every entity in the dependency chain of the "
-        "statement Correct). Cost: statement pass, all input priced as uncached.",
+        "statement Correct). Cost: statement pass, at the rates billed (Table~\\ref{tab:costs}).",
     )
     # --- E3 breakdown
     rows = []
@@ -2065,7 +2266,8 @@ def tables() -> None:
         size=r"\footnotesize",
         notes="FS: Full Success; DC: Dependency-Compromised; PS: Partial Structural; ST: Semantic-Type "
         "(Section~\\ref{subsubsec:failure_taxonomy}); no proof was Syntactic or Context Overflow. "
-        "Main run: have-skeleton with subgoals, at most \\$0.12 per entity before a new subgoal. "
+        "Main run: have-skeleton with subgoals; an entity starts no new subgoal once its cost, as "
+        "estimated during the run (list price, all input uncached), reaches \\$0.12. "
         "Finish pass: the subgoals that the per-entity cap had skipped, on the entities where "
         "they were the only open ones.",
     )
@@ -2485,9 +2687,16 @@ def tables() -> None:
         ["Item", "Cost"],
         rows,
         size=r"\footnotesize",
-        notes="Logged tokens priced with all input uncached (DeepSeek \\$0.30 / \\$1.20, Haiku \\$0.10 / "
-        "\\$0.50 per million input / output tokens), an upper bound on the amount billed. Open-weight "
-        "models (Goedel, CriticLean) ran on local GPUs and have no API cost.",
+        notes="DeepSeek: logged tokens at the rates billed, per million tokens \\$0.15 for uncached "
+        "input, \\$0.003 for cached input and \\$0.60 for output (half the list price; the E0 smoke "
+        "test was billed at the list price). The runs with search tools and the proof runs did not "
+        "log their cached input; it is estimated from the bill as "
+        f"{100 * FACT['costs.nov26.hit_share_estimated']:.0f}\\% of their input for the pilot, E1 and "
+        f"E2, and {100 * FACT['costs.nov27_29.hit_share_estimated']:.0f}\\% for E3 and E4. The "
+        f"DeepSeek total is the amount billed ({FACT['costs.bill.requests']:,} requests, "
+        f"{FACT['costs.bill.tokens'] / 1e6:.1f} million tokens). Haiku: \\$0.10 / \\$0.50 per million "
+        "input / output tokens. Open-weight models (Goedel, CriticLean) ran on local GPUs and have "
+        "no API cost.",
     )
 
 

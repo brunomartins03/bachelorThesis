@@ -23,7 +23,7 @@ cites must appear here.
 - `e0.deepseek.critic_ok` = 8  *(FP8 CriticLean-8B)*
 - `e0.deepseek.backtrans_ok` = 3  *(DeepSeek as judge)*
 - `e0.deepseek.both_ok` = 3
-- `e0.cost_usd` = 0.1317  *(DeepSeek generation + DeepSeek back-translation, token-priced)*
+- `e0.cost_usd` = 0.1257  *(DeepSeek generation + DeepSeek back-translation; at list price except the back-translation of the Goedel outputs, billed later at the half rate)*
 
 ## pilot
 
@@ -43,7 +43,7 @@ cites must appear here.
 - `pilot.S2b.output_tokens` = 74468
 - `pilot.S2b.searched` = 8
 - `pilot.S2b.mean_searches` = 4.3
-- `pilot.cost_usd` = 0.2591  *(DeepSeek, token-priced)*
+- `pilot.cost_usd` = 0.1157  *(DeepSeek, at the billed rates)*
 - `pilot.haiku_cost_usd` = 0.0267
 - `pilot.goedel_S1.n` = 5
 - `pilot.goedel_S1.success` = 0
@@ -111,7 +111,6 @@ cites must appear here.
 - `e1.deepseek.S1.search_hits_dropped` = 0
 - `e1.deepseek.S1.input_tokens` = 155858
 - `e1.deepseek.S1.output_tokens` = 1650134
-- `e1.deepseek.S1.cost_usd` = 2.03
 - `e1.deepseek.S1.issue.missing hypothesis` = 27
 - `e1.deepseek.S1.issue.extra hypothesis` = 4
 - `e1.deepseek.S1.issue.weaker conclusion` = 5
@@ -184,7 +183,6 @@ cites must appear here.
 - `e1.deepseek.S2a.search_hits_dropped` = 0
 - `e1.deepseek.S2a.input_tokens` = 483313
 - `e1.deepseek.S2a.output_tokens` = 1795972
-- `e1.deepseek.S2a.cost_usd` = 2.3
 - `e1.deepseek.S2a.issue.missing hypothesis` = 24
 - `e1.deepseek.S2a.issue.extra hypothesis` = 7
 - `e1.deepseek.S2a.issue.weaker conclusion` = 7
@@ -257,7 +255,6 @@ cites must appear here.
 - `e1.deepseek.S2b.search_hits_dropped` = 306
 - `e1.deepseek.S2b.input_tokens` = 2864209
 - `e1.deepseek.S2b.output_tokens` = 1318298
-- `e1.deepseek.S2b.cost_usd` = 2.44
 - `e1.deepseek.S2b.issue.missing hypothesis` = 18
 - `e1.deepseek.S2b.issue.extra hypothesis` = 4
 - `e1.deepseek.S2b.issue.weaker conclusion` = 14
@@ -330,7 +327,6 @@ cites must appear here.
 - `e1.deepseek.S3b.search_hits_dropped` = 289
 - `e1.deepseek.S3b.input_tokens` = 3140183
 - `e1.deepseek.S3b.output_tokens` = 1363155
-- `e1.deepseek.S3b.cost_usd` = 2.58
 - `e1.deepseek.S3b.issue.missing hypothesis` = 18
 - `e1.deepseek.S3b.issue.extra hypothesis` = 4
 - `e1.deepseek.S3b.issue.weaker conclusion` = 12
@@ -577,22 +573,27 @@ cites must appear here.
 - `e1.deepseek.compiled_outputs` = 470
 - `e1.goedel.compiled_outputs` = 33
 - `e1.deepseek.S2a_vs_S2b.haiku_paired` = {"S2a_only": 13, "S2b_only": 13}
-- `e1.deepseek.S1.cost_cache_priced_usd` = 2.01  *(cached input at $0.006 / 1M (closer to the amount billed))*
-- `e1.deepseek.S2a.cost_cache_priced_usd` = 2.23  *(cached input at $0.006 / 1M (closer to the amount billed))*
-- `e1.deepseek.S2b.cost_cache_priced_usd` = 2.44  *(cached input at $0.006 / 1M (closer to the amount billed))*
-- `e1.deepseek.S3b.cost_cache_priced_usd` = 2.58  *(cached input at $0.006 / 1M (closer to the amount billed))*
+- `e1.deepseek.S1.cost_list_usd` = 2.03  *(list, all input uncached)*
+- `e1.deepseek.S1.cost_usd` = 1.01  *(at the billed rates)*
+- `e1.deepseek.S2a.cost_list_usd` = 2.3  *(list, all input uncached)*
+- `e1.deepseek.S2a.cost_usd` = 1.12  *(at the billed rates)*
+- `e1.deepseek.S2b.cost_list_usd` = 2.44  *(list, all input uncached)*
+- `e1.deepseek.S2b.cost_usd` = 0.94  *(at the billed rates)*
+- `e1.deepseek.S3b.cost_list_usd` = 2.58  *(list, all input uncached)*
+- `e1.deepseek.S3b.cost_usd` = 0.99  *(at the billed rates)*
 
 ## e2
 
-- `e2.tasks` = [{"task": "noncomm_alg_proposition_6_5", "verdict": "accepted", "stop": "success", "attempts": 1, "searches": 8, "cost": 0.0106, "lb_passed": true, "lb_cost": 0.0291, "lb_cost_uncached": 0.14702189999999998, "lb_turns": 15, "lb_end": "success"}, {"task": "diff_analysis_lemma_5_2", "verdict": "unsolved", "stop": "repetition", "attempts": 6, "searches": 8, "cost": 0.1817, "lb_passed": true, "lb_cost": 0.061, "lb_cost_uncached": 0.35444760000000003, "lb_turns": 24, "lb_end": "success"}, {"task": "number_theory_Theorem18_29", "verdict": "accepted", "stop": "success", "attempts": 4, "searches": 8, "cost": 0.1353, "lb_passed": true, "lb_cost": 0.1105, "lb_cost_uncached": 0.588423, "lb_turns": 30, "lb_end": "success"}, {"task": "arith_geom_quadraticForm_equivalent_diagonal", "verdict": "accepted", "stop": "success", "attempts": 1, "searches": 3, "cost": 0.0033, "lb_passed": true, "lb_cost": 0.092, "lb_cost_uncached": 0.8500142999999999, "lb_turns": 35, "lb_end": "success"}, {"task": "lie_proposition_12_4", "verdict": "unsolved", "stop": "budget", "attempts": 40, "searches": 8, "cost": 1.5291, "lb_passed": true, "lb_cost": 0.1151, "lb_cost_uncached": 0.9657528000000001, "lb_turns": 45, "lb_end": "success"}]
+- `e2.tasks` = [{"task": "noncomm_alg_proposition_6_5", "verdict": "accepted", "stop": "success", "attempts": 1, "searches": 8, "cost_list": 0.0106, "cost": 0.0031898752241560323, "lb_passed": true, "lb_cost": 0.0291, "lb_cost_billed": 0.01456983, "lb_turns": 15, "lb_end": "success"}, {"task": "diff_analysis_lemma_5_2", "verdict": "unsolved", "stop": "repetition", "attempts": 6, "searches": 8, "cost_list": 0.1817, "cost": 0.07885572803287932, "lb_passed": true, "lb_cost": 0.061, "lb_cost_billed": 0.030477815999999998, "lb_turns": 24, "lb_end": "success"}, {"task": "number_theory_Theorem18_29", "verdict": "accepted", "stop": "success", "attempts": 4, "searches": 8, "cost_list": 0.1353, "cost": 0.0625158061730027, "lb_passed": true, "lb_cost": 0.1105, "lb_cost_billed": 0.055229483999999995, "lb_turns": 30, "lb_end": "success"}, {"task": "arith_geom_quadraticForm_equivalent_diagonal", "verdict": "accepted", "stop": "success", "attempts": 1, "searches": 3, "cost_list": 0.0033, "cost": 0.000826496435271205, "lb_passed": true, "lb_cost": 0.092, "lb_cost_billed": 0.04597764599999999, "lb_turns": 35, "lb_end": "success"}, {"task": "lie_proposition_12_4", "verdict": "unsolved", "stop": "budget", "attempts": 40, "searches": 8, "cost_list": 1.5291, "cost": 0.7142803817253491, "lb_passed": true, "lb_cost": 0.1151, "lb_cost_billed": 0.057568944000000004, "lb_turns": 45, "lb_end": "success"}]
 - `e2.solved` = 3
 - `e2.n` = 5
-- `e2.cost_usd` = 1.86
+- `e2.cost_usd` = 0.86  *(at the billed rates)*
+- `e2.cost_list_usd` = 1.86  *(as logged)*
 - `e2.lb_solved` = 5
 - `e2.lb_cost_usd` = 0.41  *(as published: (input - cached) x $0.30 + cached x $0.006 + output x $1.20 per 1M, checked per task)*
-- `e2.lb_cost_uncached_usd` = 2.91  *(leaderboard tokens priced like ours (all input uncached))*
+- `e2.lb_cost_billed_usd` = 0.2  *(leaderboard tokens, with their logged cache reads, at the rates billed to this work)*
 - `e2.bug_rows` = 2
-- `e2.bug_cost_usd` = 0.0136
+- `e2.bug_cost_usd` = 0.0104
 
 ## e3
 
@@ -608,7 +609,7 @@ cites must appear here.
 - `e3.by_doc.arx2611.12688.correct8` = 0
 - `e3.by_doc.arx2611.12688.chain_correct` = 0
 - `e3.by_doc.arx2611.12688.correct_given_verdict` = "0/4"
-- `e3.by_doc.arx2611.12688.statement_cost_usd` = 0.08
+- `e3.by_doc.arx2611.12688.statement_cost_usd` = 0.03
 - `e3.by_doc.arx2611.13357.n` = 16
 - `e3.by_doc.arx2611.13357.compiles` = 16
 - `e3.by_doc.arx2611.13357.csr_at_1` = 11
@@ -620,7 +621,7 @@ cites must appear here.
 - `e3.by_doc.arx2611.13357.correct8` = 1
 - `e3.by_doc.arx2611.13357.chain_correct` = 0
 - `e3.by_doc.arx2611.13357.correct_given_verdict` = "0/16"
-- `e3.by_doc.arx2611.13357.statement_cost_usd` = 0.26
+- `e3.by_doc.arx2611.13357.statement_cost_usd` = 0.08
 - `e3.by_doc.arx2611.14162.n` = 30
 - `e3.by_doc.arx2611.14162.compiles` = 30
 - `e3.by_doc.arx2611.14162.csr_at_1` = 23
@@ -632,7 +633,7 @@ cites must appear here.
 - `e3.by_doc.arx2611.14162.correct8` = 7
 - `e3.by_doc.arx2611.14162.chain_correct` = 2
 - `e3.by_doc.arx2611.14162.correct_given_verdict` = "2/26"
-- `e3.by_doc.arx2611.14162.statement_cost_usd` = 0.46
+- `e3.by_doc.arx2611.14162.statement_cost_usd` = 0.16
 - `e3.by_doc.unb-AryelKathleenDeAraujoSilva.n` = 80
 - `e3.by_doc.unb-AryelKathleenDeAraujoSilva.compiles` = 80
 - `e3.by_doc.unb-AryelKathleenDeAraujoSilva.csr_at_1` = 69
@@ -644,7 +645,7 @@ cites must appear here.
 - `e3.by_doc.unb-AryelKathleenDeAraujoSilva.correct8` = 21
 - `e3.by_doc.unb-AryelKathleenDeAraujoSilva.chain_correct` = 0
 - `e3.by_doc.unb-AryelKathleenDeAraujoSilva.correct_given_verdict` = "5/72"
-- `e3.by_doc.unb-AryelKathleenDeAraujoSilva.statement_cost_usd` = 0.91
+- `e3.by_doc.unb-AryelKathleenDeAraujoSilva.statement_cost_usd` = 0.26
 - `e3.by_doc.unb-BrunoZabanSilva.n` = 32
 - `e3.by_doc.unb-BrunoZabanSilva.compiles` = 32
 - `e3.by_doc.unb-BrunoZabanSilva.csr_at_1` = 26
@@ -656,7 +657,7 @@ cites must appear here.
 - `e3.by_doc.unb-BrunoZabanSilva.correct8` = 12
 - `e3.by_doc.unb-BrunoZabanSilva.chain_correct` = 4
 - `e3.by_doc.unb-BrunoZabanSilva.correct_given_verdict` = "9/26"
-- `e3.by_doc.unb-BrunoZabanSilva.statement_cost_usd` = 0.73
+- `e3.by_doc.unb-BrunoZabanSilva.statement_cost_usd` = 0.21
 - `e3.by_source.UnB.n` = 112
 - `e3.by_source.UnB.compiles` = 112
 - `e3.by_source.UnB.csr_at_1` = 95
@@ -668,7 +669,7 @@ cites must appear here.
 - `e3.by_source.UnB.correct8` = 33
 - `e3.by_source.UnB.chain_correct` = 4
 - `e3.by_source.UnB.correct_given_verdict` = "14/98"
-- `e3.by_source.UnB.statement_cost_usd` = 1.64
+- `e3.by_source.UnB.statement_cost_usd` = 0.46
 - `e3.by_source.arXiv.n` = 50
 - `e3.by_source.arXiv.compiles` = 50
 - `e3.by_source.arXiv.csr_at_1` = 37
@@ -680,7 +681,7 @@ cites must appear here.
 - `e3.by_source.arXiv.correct8` = 8
 - `e3.by_source.arXiv.chain_correct` = 2
 - `e3.by_source.arXiv.correct_given_verdict` = "2/46"
-- `e3.by_source.arXiv.statement_cost_usd` = 0.8
+- `e3.by_source.arXiv.statement_cost_usd` = 0.27
 - `e3.by_type.definition.n` = 31
 - `e3.by_type.definition.compiles` = 31
 - `e3.by_type.definition.csr_at_1` = 26
@@ -692,7 +693,7 @@ cites must appear here.
 - `e3.by_type.definition.correct8` = 12
 - `e3.by_type.definition.chain_correct` = 0
 - `e3.by_type.definition.correct_given_verdict` = "5/26"
-- `e3.by_type.definition.statement_cost_usd` = 0.42
+- `e3.by_type.definition.statement_cost_usd` = 0.12
 - `e3.by_type.result.n` = 131
 - `e3.by_type.result.compiles` = 131
 - `e3.by_type.result.csr_at_1` = 106
@@ -704,7 +705,7 @@ cites must appear here.
 - `e3.by_type.result.correct8` = 29
 - `e3.by_type.result.chain_correct` = 6
 - `e3.by_type.result.correct_given_verdict` = "11/118"
-- `e3.by_type.result.statement_cost_usd` = 2.02
+- `e3.by_type.result.statement_cost_usd` = 0.62
 - `e3.by_kind.corollary.n` = 10
 - `e3.by_kind.corollary.compiles` = 10
 - `e3.by_kind.corollary.csr_at_1` = 7
@@ -716,7 +717,7 @@ cites must appear here.
 - `e3.by_kind.corollary.correct8` = 2
 - `e3.by_kind.corollary.chain_correct` = 0
 - `e3.by_kind.corollary.correct_given_verdict` = "0/9"
-- `e3.by_kind.corollary.statement_cost_usd` = 0.15
+- `e3.by_kind.corollary.statement_cost_usd` = 0.04
 - `e3.by_kind.definition.n` = 31
 - `e3.by_kind.definition.compiles` = 31
 - `e3.by_kind.definition.csr_at_1` = 26
@@ -728,7 +729,7 @@ cites must appear here.
 - `e3.by_kind.definition.correct8` = 12
 - `e3.by_kind.definition.chain_correct` = 0
 - `e3.by_kind.definition.correct_given_verdict` = "5/26"
-- `e3.by_kind.definition.statement_cost_usd` = 0.42
+- `e3.by_kind.definition.statement_cost_usd` = 0.12
 - `e3.by_kind.lemma.n` = 41
 - `e3.by_kind.lemma.compiles` = 41
 - `e3.by_kind.lemma.csr_at_1` = 33
@@ -740,7 +741,7 @@ cites must appear here.
 - `e3.by_kind.lemma.correct8` = 5
 - `e3.by_kind.lemma.chain_correct` = 1
 - `e3.by_kind.lemma.correct_given_verdict` = "1/39"
-- `e3.by_kind.lemma.statement_cost_usd` = 0.63
+- `e3.by_kind.lemma.statement_cost_usd` = 0.2
 - `e3.by_kind.proposition.n` = 15
 - `e3.by_kind.proposition.compiles` = 15
 - `e3.by_kind.proposition.csr_at_1` = 12
@@ -752,7 +753,7 @@ cites must appear here.
 - `e3.by_kind.proposition.correct8` = 5
 - `e3.by_kind.proposition.chain_correct` = 2
 - `e3.by_kind.proposition.correct_given_verdict` = "4/13"
-- `e3.by_kind.proposition.statement_cost_usd` = 0.3
+- `e3.by_kind.proposition.statement_cost_usd` = 0.09
 - `e3.by_kind.theorem.n` = 65
 - `e3.by_kind.theorem.compiles` = 65
 - `e3.by_kind.theorem.csr_at_1` = 54
@@ -764,7 +765,7 @@ cites must appear here.
 - `e3.by_kind.theorem.correct8` = 17
 - `e3.by_kind.theorem.chain_correct` = 3
 - `e3.by_kind.theorem.correct_given_verdict` = "6/57"
-- `e3.by_kind.theorem.statement_cost_usd` = 0.94
+- `e3.by_kind.theorem.statement_cost_usd` = 0.28
 - `e3.by_stratum.0.n` = 33
 - `e3.by_stratum.0.compiles` = 33
 - `e3.by_stratum.0.csr_at_1` = 22
@@ -776,7 +777,7 @@ cites must appear here.
 - `e3.by_stratum.0.correct8` = 10
 - `e3.by_stratum.0.chain_correct` = 4
 - `e3.by_stratum.0.correct_given_verdict` = "4/31"
-- `e3.by_stratum.0.statement_cost_usd` = 0.78
+- `e3.by_stratum.0.statement_cost_usd` = 0.25
 - `e3.by_stratum.1-2.n` = 32
 - `e3.by_stratum.1-2.compiles` = 32
 - `e3.by_stratum.1-2.csr_at_1` = 24
@@ -788,7 +789,7 @@ cites must appear here.
 - `e3.by_stratum.1-2.correct8` = 9
 - `e3.by_stratum.1-2.chain_correct` = 1
 - `e3.by_stratum.1-2.correct_given_verdict` = "3/28"
-- `e3.by_stratum.1-2.statement_cost_usd` = 0.39
+- `e3.by_stratum.1-2.statement_cost_usd` = 0.13
 - `e3.by_stratum.3+.n` = 97
 - `e3.by_stratum.3+.compiles` = 97
 - `e3.by_stratum.3+.csr_at_1` = 86
@@ -800,7 +801,7 @@ cites must appear here.
 - `e3.by_stratum.3+.correct8` = 22
 - `e3.by_stratum.3+.chain_correct` = 1
 - `e3.by_stratum.3+.correct_given_verdict` = "9/85"
-- `e3.by_stratum.3+.statement_cost_usd` = 1.27
+- `e3.by_stratum.3+.statement_cost_usd` = 0.35
 - `e3.by_area.algebra.n` = 48
 - `e3.by_area.algebra.compiles` = 48
 - `e3.by_area.algebra.csr_at_1` = 37
@@ -812,7 +813,7 @@ cites must appear here.
 - `e3.by_area.algebra.correct8` = 13
 - `e3.by_area.algebra.chain_correct` = 4
 - `e3.by_area.algebra.correct_given_verdict` = "9/42"
-- `e3.by_area.algebra.statement_cost_usd` = 0.99
+- `e3.by_area.algebra.statement_cost_usd` = 0.28
 - `e3.by_area.number_theory.n` = 30
 - `e3.by_area.number_theory.compiles` = 30
 - `e3.by_area.number_theory.csr_at_1` = 23
@@ -824,7 +825,7 @@ cites must appear here.
 - `e3.by_area.number_theory.correct8` = 7
 - `e3.by_area.number_theory.chain_correct` = 2
 - `e3.by_area.number_theory.correct_given_verdict` = "2/26"
-- `e3.by_area.number_theory.statement_cost_usd` = 0.46
+- `e3.by_area.number_theory.statement_cost_usd` = 0.16
 - `e3.by_area.real_analysis.n` = 84
 - `e3.by_area.real_analysis.compiles` = 84
 - `e3.by_area.real_analysis.csr_at_1` = 72
@@ -836,7 +837,7 @@ cites must appear here.
 - `e3.by_area.real_analysis.correct8` = 21
 - `e3.by_area.real_analysis.chain_correct` = 0
 - `e3.by_area.real_analysis.correct_given_verdict` = "5/76"
-- `e3.by_area.real_analysis.statement_cost_usd` = 0.99
+- `e3.by_area.real_analysis.statement_cost_usd` = 0.29
 - `e3.by_gap.buildable.n` = 17
 - `e3.by_gap.buildable.compiles` = 17
 - `e3.by_gap.buildable.csr_at_1` = 13
@@ -848,7 +849,7 @@ cites must appear here.
 - `e3.by_gap.buildable.correct8` = 7
 - `e3.by_gap.buildable.chain_correct` = 0
 - `e3.by_gap.buildable.correct_given_verdict` = "1/14"
-- `e3.by_gap.buildable.statement_cost_usd` = 0.22
+- `e3.by_gap.buildable.statement_cost_usd` = 0.06
 - `e3.by_gap.in_mathlib.n` = 3
 - `e3.by_gap.in_mathlib.compiles` = 3
 - `e3.by_gap.in_mathlib.csr_at_1` = 3
@@ -860,7 +861,7 @@ cites must appear here.
 - `e3.by_gap.in_mathlib.correct8` = 1
 - `e3.by_gap.in_mathlib.chain_correct` = 0
 - `e3.by_gap.in_mathlib.correct_given_verdict` = "1/2"
-- `e3.by_gap.in_mathlib.statement_cost_usd` = 0.07
+- `e3.by_gap.in_mathlib.statement_cost_usd` = 0.02
 - `e3.by_gap.missing.n` = 142
 - `e3.by_gap.missing.compiles` = 142
 - `e3.by_gap.missing.csr_at_1` = 116
@@ -872,7 +873,7 @@ cites must appear here.
 - `e3.by_gap.missing.correct8` = 33
 - `e3.by_gap.missing.chain_correct` = 6
 - `e3.by_gap.missing.correct_given_verdict` = "14/128"
-- `e3.by_gap.missing.statement_cost_usd` = 2.15
+- `e3.by_gap.missing.statement_cost_usd` = 0.65
 - `e3.by_provenance.cited.n` = 85
 - `e3.by_provenance.cited.compiles` = 85
 - `e3.by_provenance.cited.csr_at_1` = 70
@@ -884,7 +885,7 @@ cites must appear here.
 - `e3.by_provenance.cited.correct8` = 26
 - `e3.by_provenance.cited.chain_correct` = 3
 - `e3.by_provenance.cited.correct_given_verdict` = "10/73"
-- `e3.by_provenance.cited.statement_cost_usd` = 1.15
+- `e3.by_provenance.cited.statement_cost_usd` = 0.34
 - `e3.by_provenance.original.n` = 77
 - `e3.by_provenance.original.compiles` = 77
 - `e3.by_provenance.original.csr_at_1` = 62
@@ -896,7 +897,7 @@ cites must appear here.
 - `e3.by_provenance.original.correct8` = 15
 - `e3.by_provenance.original.chain_correct` = 3
 - `e3.by_provenance.original.correct_given_verdict` = "6/71"
-- `e3.by_provenance.original.statement_cost_usd` = 1.29
+- `e3.by_provenance.original.statement_cost_usd` = 0.4
 - `e3.by_proof.with proof.n` = 94
 - `e3.by_proof.with proof.compiles` = 94
 - `e3.by_proof.with proof.csr_at_1` = 79
@@ -908,7 +909,7 @@ cites must appear here.
 - `e3.by_proof.with proof.correct8` = 16
 - `e3.by_proof.with proof.chain_correct` = 2
 - `e3.by_proof.with proof.correct_given_verdict` = "5/89"
-- `e3.by_proof.with proof.statement_cost_usd` = 1.29
+- `e3.by_proof.with proof.statement_cost_usd` = 0.39
 - `e3.by_proof.without proof.n` = 68
 - `e3.by_proof.without proof.compiles` = 68
 - `e3.by_proof.without proof.csr_at_1` = 53
@@ -920,7 +921,7 @@ cites must appear here.
 - `e3.by_proof.without proof.correct8` = 25
 - `e3.by_proof.without proof.chain_correct` = 4
 - `e3.by_proof.without proof.correct_given_verdict` = "11/55"
-- `e3.by_proof.without proof.statement_cost_usd` = 1.15
+- `e3.by_proof.without proof.statement_cost_usd` = 0.34
 - `e3.csr_at_1` = 132
 - `e3.correct_at_1` = 16
 - `e3.csr_at_2` = 155
@@ -948,7 +949,7 @@ cites must appear here.
 - `e3.issue.other` = 19
 - `e3.issue.unparsed` = 0
 - `e3.stage_a.llm_calls` = 162
-- `e3.stage_a.cost_usd` = 1.56  *(repriced with all input uncached)*
+- `e3.stage_a.cost_usd` = 0.3  *(at the billed rates; 3,519,398 input / 418,783 output tokens)*
 - `e3.stage_a.cost_logged_cached_usd` = 0.6  *(as logged, with DeepSeek's cached-input price)*
 - `e3.stage_a.UnB.entities` = 112
 - `e3.stage_a.UnB.page_found` = 112
@@ -958,7 +959,6 @@ cites must appear here.
 - `e3.stage_a.arXiv.page_found` = 45
 - `e3.stage_a.arXiv.llm_answer_ok` = 50
 - `e3.stage_a.arXiv.statement_cut` = 0  *(UnB only: the statement was cut from the page text)*
-- `e3.statement_cost_cache_priced_usd` = 2.44
 - `e3.doc.unb-BrunoZabanSilva.kinds` = {"definition": 7, "lemma": 4, "proposition": 5, "theorem": 14, "corollary": 2}
 - `e3.doc.unb-BrunoZabanSilva.proofs` = 14
 - `e3.doc.unb-BrunoZabanSilva.deps_per_entity` = 2.2
@@ -994,8 +994,9 @@ cites must appear here.
 - `e3.doc.arx2611.12688.cited` = 0
 - `e3.doc.arx2611.12688.gap` = {"missing": 3, "buildable": 1}
 - `e3.doc.arx2611.12688.area` = "real_analysis"
-- `e3.gap_cost_usd` = 0.19
-- `e3.statement_cost_usd` = 2.44
+- `e3.gap_cost_usd` = 0.1
+- `e3.statement_cost_usd` = 0.73
+- `e3.statement_cost_list_usd` = 2.44
 - `e3.haiku_cost_usd` = 0.26
 - `e3.flags.result_statements_checked` = 131
 - `e3.flags.trivial` = 0
@@ -1111,13 +1112,18 @@ cites must appear here.
 - `e3.proofs.finish.faithful_full_success` = 0
 - `e3.proofs.finish.faithful_full_success_8b` = 1
 - `e3.proofs.finish.full_success_statement_verdicts` = {"unb-AryelKathleenDeAraujoSilva_thm_1_2_4": {"critic32": false, "critic8": false, "haiku": true}, "unb-AryelKathleenDeAraujoSilva_thm_1_3_3": {"critic32": false, "critic8": false, "haiku": true}, "unb-AryelKathleenDeAraujoSilva_thm_2_3_5": {"critic32": false, "critic8": true, "haiku": true}}
-- `e3.proofs.cost.unb-BrunoZabanSilva` = 2.58
-- `e3.proofs.cost.unb-AryelKathleenDeAraujoSilva` = 7.41
-- `e3.proofs.cost.arx2611.14162` = 5.0
-- `e3.proofs.cost.arx2611.13357` = 1.91
-- `e3.proofs.cost.arx2611.12688` = 0.46
-- `e3.proofs.cost_usd` = 17.36
-- `e3.proofs.finish.cost_usd` = 2.33
+- `e3.proofs.cost.unb-BrunoZabanSilva` = 0.98
+- `e3.proofs.cost_list.unb-BrunoZabanSilva` = 2.58  *(as logged)*
+- `e3.proofs.cost.unb-AryelKathleenDeAraujoSilva` = 2.91
+- `e3.proofs.cost_list.unb-AryelKathleenDeAraujoSilva` = 7.41  *(as logged)*
+- `e3.proofs.cost.arx2611.14162` = 1.98
+- `e3.proofs.cost_list.arx2611.14162` = 5.0  *(as logged)*
+- `e3.proofs.cost.arx2611.13357` = 0.83
+- `e3.proofs.cost_list.arx2611.13357` = 1.91  *(as logged)*
+- `e3.proofs.cost.arx2611.12688` = 0.2
+- `e3.proofs.cost_list.arx2611.12688` = 0.46  *(as logged)*
+- `e3.proofs.cost_usd` = 6.92
+- `e3.proofs.finish.cost_usd` = 0.98
 - `e3.proofs.finish.goals` = 22
 - `e3.proofs.finish.goals_proved` = 10
 - `e3.proofs.finish.entities` = 9
@@ -1131,7 +1137,7 @@ cites must appear here.
 - `e3.goals.solved_total` = 112  *(main run and finish pass)*
 - `e3.goals.solved_with_escape_hatch` = ["unb-BrunoZabanSilva_thm_B"]  *(proved subgoals whose code contains notation/macro/sorry/admit/axiom; thm_B goal 2 redefines the goal's names with a local notation)*
 - `e3.goals.all_goals_proved_but_assembly_failed` = ["arx2611.14162_lem_19", "arx2611.14162_prop_17"]
-- `e3.proofs.skeleton_cost_mean_usd` = 0.0176
+- `e3.proofs.skeleton_cost_mean_usd` = 0.0064
 - `e3.propagation.skeleton.all_deps_proved.n` = 2  *(proof entities with at least one result (non-definition) dependency in depends_on; proved = Full Success or Dependency-Compromised; a dependency is proved under the same run; a result dependency without an informal proof is never proved (it stays a sorry stub))*
 - `e3.propagation.skeleton.all_deps_proved.proved` = 0
 - `e3.propagation.skeleton.some_dep_unproved.n` = 67
@@ -1149,7 +1155,8 @@ cites must appear here.
 - `e4.full.haiku_ok` = 38
 - `e4.full.correct` = 5
 - `e4.full.correct_ci95` = [2.7, 14.0]
-- `e4.full.cost_usd` = 0.92
+- `e4.full.cost_usd` = 0.27
+- `e4.full.cost_list_usd` = 0.92  *(as logged)*
 - `e4.no_context.compiles` = 79
 - `e4.no_context.csr_at_1` = 56
 - `e4.no_context.critic32_ok` = 16
@@ -1157,7 +1164,8 @@ cites must appear here.
 - `e4.no_context.haiku_ok` = 19
 - `e4.no_context.correct` = 7
 - `e4.no_context.correct_ci95` = [4.4, 17.2]
-- `e4.no_context.cost_usd` = 1.34
+- `e4.no_context.cost_usd` = 0.52
+- `e4.no_context.cost_list_usd` = 1.34  *(as logged)*
 - `e4.no_context.vs_full` = {"wins": 5, "losses": 3, "p": 0.726562}
 - `e4.no_context.haiku_vs_full` = {"wins": 7, "losses": 26, "p": 0.001319}
 - `e4.no_context.critic32_vs_full` = {"wins": 13, "losses": 4, "p": 0.049042}
@@ -1169,7 +1177,8 @@ cites must appear here.
 - `e4.no_bundle.haiku_ok` = 41
 - `e4.no_bundle.correct` = 7
 - `e4.no_bundle.correct_ci95` = [4.4, 17.2]
-- `e4.no_bundle.cost_usd` = 0.94
+- `e4.no_bundle.cost_usd` = 0.3
+- `e4.no_bundle.cost_list_usd` = 0.94  *(as logged)*
 - `e4.no_bundle.vs_full` = {"wins": 4, "losses": 2, "p": 0.6875}
 - `e4.no_bundle.haiku_vs_full` = {"wins": 16, "losses": 13, "p": 0.711071}
 - `e4.no_bundle.critic32_vs_full` = {"wins": 6, "losses": 3, "p": 0.507812}
@@ -1191,7 +1200,8 @@ cites must appear here.
 - `e4.proofs.subset.skeleton.syntactic` = 0
 - `e4.proofs.subset.skeleton.context_overflow` = 0
 - `e4.proofs.subset.skeleton.n` = 79
-- `e4.proofs.subset.skeleton.cost_usd` = 15.02
+- `e4.proofs.subset.skeleton.cost_usd` = 5.97
+- `e4.proofs.subset.skeleton.cost_list_usd` = 15.02  *(as logged)*
 - `e4.proofs.subset.wholeproof.full_success` = 3
 - `e4.proofs.subset.wholeproof.dependency_compromised` = 30
 - `e4.proofs.subset.wholeproof.partial_structural` = 17
@@ -1199,7 +1209,8 @@ cites must appear here.
 - `e4.proofs.subset.wholeproof.syntactic` = 0
 - `e4.proofs.subset.wholeproof.context_overflow` = 0
 - `e4.proofs.subset.wholeproof.n` = 79
-- `e4.proofs.subset.wholeproof.cost_usd` = 19.54
+- `e4.proofs.subset.wholeproof.cost_usd` = 7.85
+- `e4.proofs.subset.wholeproof.cost_list_usd` = 19.54  *(as logged)*
 - `e4.proofs.subset.paired` = {"both": 4, "skeleton_only": 0, "wholeproof_only": 29, "p": 0.0}
 - `e4.proofs.all.skeleton.full_success` = 1
 - `e4.proofs.all.skeleton.dependency_compromised` = 7
@@ -1208,7 +1219,8 @@ cites must appear here.
 - `e4.proofs.all.skeleton.syntactic` = 0
 - `e4.proofs.all.skeleton.context_overflow` = 0
 - `e4.proofs.all.skeleton.n` = 94
-- `e4.proofs.all.skeleton.cost_usd` = 17.36
+- `e4.proofs.all.skeleton.cost_usd` = 6.92
+- `e4.proofs.all.skeleton.cost_list_usd` = 17.36  *(as logged)*
 - `e4.proofs.all.wholeproof.full_success` = 3
 - `e4.proofs.all.wholeproof.dependency_compromised` = 38
 - `e4.proofs.all.wholeproof.partial_structural` = 20
@@ -1216,7 +1228,8 @@ cites must appear here.
 - `e4.proofs.all.wholeproof.syntactic` = 0
 - `e4.proofs.all.wholeproof.context_overflow` = 0
 - `e4.proofs.all.wholeproof.n` = 94
-- `e4.proofs.all.wholeproof.cost_usd` = 22.66
+- `e4.proofs.all.wholeproof.cost_usd` = 9.08
+- `e4.proofs.all.wholeproof.cost_list_usd` = 22.66  *(as logged)*
 - `e4.proofs.all.paired` = {"both": 8, "skeleton_only": 0, "wholeproof_only": 33, "p": 0.0}
 - `e4.proofs.by_source.UnB` = {"n": 54, "skeleton_full_success": 1, "skeleton_proved": 4, "wholeproof_full_success": 3, "wholeproof_proved": 20}
 - `e4.proofs.by_source.arXiv` = {"n": 40, "skeleton_full_success": 0, "skeleton_proved": 4, "wholeproof_full_success": 0, "wholeproof_proved": 21}
@@ -1229,7 +1242,8 @@ cites must appear here.
 - `e4.wholeproof.proved_at_2` = 23
 - `e4.wholeproof.proved_at_4` = 34
 - `e4.wholeproof.proved_at_8` = 41
-- `e4.wholeproof.mean_cost_usd` = 0.241
+- `e4.wholeproof.mean_cost_usd` = 0.097
+- `e4.wholeproof.mean_cost_list_usd` = 0.241  *(as logged: the unit of the E3 per-entity cap of $0.12)*
 - `e4.wholeproof.budget_stop_rows` = 1
 
 ## e3
@@ -1267,9 +1281,21 @@ cites must appear here.
 
 ## costs
 
+- `costs.bill.usd` = 26.12  *(DeepSeek usage export, 2026-11-26..29)*
+- `costs.bill.requests` = 5403
+- `costs.bill.tokens` = 95376045
+- `costs.bill.cache_hit_share` = 0.815  *(of billed input tokens)*
+- `costs.e0.hit_share_estimated` = 0.0
+- `costs.e0.unlogged_tokens` = {"input": 37, "output": 13}  *(billed minus logged)*
+- `costs.nov26.hit_share_estimated` = 0.656
+- `costs.nov26.unlogged_tokens` = {"input": 17238, "output": 4674}  *(billed minus logged)*
+- `costs.nov27_29.hit_share_estimated` = 0.839
+- `costs.nov27_29.unlogged_tokens` = {"input": 2424819, "output": 2702019}  *(billed minus logged)*
+- `costs.logged_usd` = 24.43  *(every logged DeepSeek call, at the billed rates)*
 - `costs.e3_bug_rows` = 60
-- `costs.e3_bug_cost_usd` = 0.8
-- `costs.items` = [["E0 smoke test (DeepSeek)", 0.13], ["E1 pilot (DeepSeek)", 0.26], ["E1 DeepSeek S1", 2.03], ["E1 DeepSeek S2a", 2.3], ["E1 DeepSeek S2b", 2.44], ["E1 DeepSeek S3b", 2.58], ["E2 AutoformBench", 1.86], ["E3 Stage A", 1.56], ["E3 statements", 2.44], ["E3 proofs, main run", 17.36], ["E3 proofs, finish pass", 2.33], ["E3 Mathlib-gap tag", 0.19], ["E4 no context file", 1.34], ["E4 no dependency bundle", 0.94], ["E4 whole proof", 22.66], ["Discarded rows (bugs, E2 and E3)", 0.81], ["Haiku judge, pilot", 0.03], ["Haiku judge, E1", 0.7], ["Haiku judge, E3", 0.26], ["Haiku judge, E4", 0.27]]
-- `costs.deepseek_total_usd` = 61.23
+- `costs.e3_bug_cost_usd` = 0.34
+- `costs.unlogged_usd` = 1.67  *(billed minus the logged items)*
+- `costs.items` = [["E0 smoke test (DeepSeek)", 0.13], ["E1 pilot (DeepSeek)", 0.12], ["E1 DeepSeek S1", 1.01], ["E1 DeepSeek S2a", 1.12], ["E1 DeepSeek S2b", 0.94], ["E1 DeepSeek S3b", 0.99], ["E2 AutoformBench", 0.86], ["E3 Stage A", 0.3], ["E3 statements", 0.73], ["E3 proofs, main run", 6.92], ["E3 proofs, finish pass", 0.98], ["E3 Mathlib-gap tag", 0.1], ["E4 no context file", 0.52], ["E4 no dependency bundle", 0.3], ["E4 whole proof", 9.08], ["Discarded rows (bugs, E2 and E3)", 0.35], ["Calls missing from the logs (billed minus logged)", 1.67], ["Haiku judge, pilot", 0.03], ["Haiku judge, E1", 0.7], ["Haiku judge, E3", 0.26], ["Haiku judge, E4", 0.27]]
+- `costs.deepseek_total_usd` = 26.12
 - `costs.haiku_total_usd` = 1.26
-- `costs.total_usd` = 62.49
+- `costs.total_usd` = 27.38

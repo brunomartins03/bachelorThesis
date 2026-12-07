@@ -6,10 +6,10 @@
 Cond. & CSR@1 & CSR & 32B ok & No verd. & Haiku ok & Correct & Correct@1 & Cost \\
 \midrule
 \multicolumn{9}{l}{\textit{DeepSeek-V4.1-Flash}} \\
-S1 & 56 & 117 & 34 & 19 & 48 & 26 (21.7\%) & 18 & \$2.03 \\
-S2a & 70 & 116 & 28 & 17 & 45 & 21 (17.5\%) & 14 & \$2.30 \\
-S2b & 77 & 118 & 31 & 22 & 45 & 20 (16.7\%) & 18 & \$2.44 \\
-S3b & 75 & 119 & 26 & 23 & 47 & 18 (15.0\%) & 13 & \$2.58 \\
+S1 & 56 & 117 & 34 & 19 & 48 & 26 (21.7\%) & 18 & \$1.01 \\
+S2a & 70 & 116 & 28 & 17 & 45 & 21 (17.5\%) & 14 & \$1.12 \\
+S2b & 77 & 118 & 31 & 22 & 45 & 20 (16.7\%) & 18 & \$0.94 \\
+S3b & 75 & 119 & 26 & 23 & 47 & 18 (15.0\%) & 13 & \$0.99 \\
 \midrule
 \multicolumn{9}{l}{\textit{Goedel-Formalizer-V2-8B}} \\
 S1 & 8 & 12 & 4 & 0 & 4 & 4 (3.3\%) & 4 & --- \\
@@ -18,4 +18,4 @@ S3a & 8 & 11 & 2 & 1 & 4 & 2 (1.7\%) & 2 & --- \\
 \bottomrule
 \end{tabularx}
 \par\smallskip
-{\footnotesize Counts of 120 entities. CSR@1 and Correct@1 are the single-pass setting S0 (the first attempt of S1). 32B ok and Haiku ok count compiled outputs accepted by each judge; No verd.\ counts compiled outputs for which CriticLean-32B gave no parseable verdict (not ok). Correct = compiles $\wedge$ CriticLean-32B ok $\wedge$ Haiku ok. Cost: logged tokens, all input priced as uncached (an upper bound); Goedel ran on local GPUs.}
+{\footnotesize Counts of 120 entities. CSR@1 and Correct@1 are the single-pass setting S0 (the first attempt of S1). 32B ok and Haiku ok count compiled outputs accepted by each judge; No verd.\ counts compiled outputs for which CriticLean-32B gave no parseable verdict (not ok). Correct = compiles $\wedge$ CriticLean-32B ok $\wedge$ Haiku ok. Cost: at the rates billed (Table~\ref{tab:costs}); Goedel ran on local GPUs.}
