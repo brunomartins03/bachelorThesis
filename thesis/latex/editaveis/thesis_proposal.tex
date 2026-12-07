@@ -1,7 +1,7 @@
 \chapter[Thesis Proposal]{Thesis Proposal}
 \label{chapter:thesis_proposal}
 
-This chapter describes the proposed pipeline and the design of the experiments that evaluate it; their results are presented in the next chapter. It begins with the \hyperref[sec:system_overview_design_rationale]{System Overview and Design Rationale}, followed by the \hyperref[sec:corpus_definition_data_preparation]{Corpus Definition and Data Preparation}, the \hyperref[sec:model_selection_configuration]{Model Selection and Experimental Configuration}, the \hyperref[sec:the_agentic_autoformalization_pipeline]{Agentic Autoformalization Pipeline}, and the \hyperref[sec:evaluation_design]{Evaluation Design}.
+This chapter describes the proposed pipeline and the design of the experiments that evaluate it. It begins with the \hyperref[sec:system_overview_design_rationale]{System Overview and Design Rationale}, followed by the \hyperref[sec:corpus_definition_data_preparation]{Corpus Definition and Data Preparation}, the \hyperref[sec:model_selection_configuration]{Model Selection and Experimental Configuration}, the \hyperref[sec:the_agentic_autoformalization_pipeline]{Agentic Autoformalization Pipeline}, and the \hyperref[sec:evaluation_design]{Evaluation Design}.
 
 % 5.1
 \section{System Overview and Design Rationale}
@@ -14,12 +14,12 @@ This chapter describes the proposed pipeline and the design of the experiments t
 The proposed pipeline is a two-stage neuro-symbolic system designed to translate informal mathematical content --- definitions, lemmas, theorems, and their associated proofs as they appear in recent research documents (theses, dissertations, and papers) --- into machine-verified formal code in Lean 4. The two stages are executed in sequence, with iterative compiler-feedback loops operating within Stage B, and their outputs pass through a common evaluation layer, as shown in Figure~\ref{fig:pipeline_overview}:
 
 \begin{itemize}
-    \item \textbf{Stage A --- extraction.} Converts each source document, either a PDF converted to \LaTeX\ by OCR or a \LaTeX\ source, into a structured, dependency-resolved collection of mathematical entities (Section~\ref{sec:corpus_definition_data_preparation});
-    \item \textbf{Stage B --- autoformalization.} Deploys an LLM agent in a multi-turn loop with the Lean compiler and Mathlib search tools, which formalizes the statement of each entity and then attempts its proof (Section~\ref{sec:the_agentic_autoformalization_pipeline});
-    \item \textbf{Evaluation.} Not a transformation stage but a fixed layer applied to every output: compilation checks, two automated faithfulness judges, and mechanical checks on the formal code (Section~\ref{sec:evaluation_design}).
+    \item \textbf{Stage A --- extraction.} Converts each source document, either a PDF converted to \LaTeX\ by OCR or a \LaTeX\ source, into a structured, dependency-resolved collection of mathematical entities;
+    \item \textbf{Stage B --- autoformalization.} Deploys an LLM agent in a multi-turn loop with the Lean compiler and Mathlib search tools, which formalizes the statement of each entity and then attempts its proof;
+    \item \textbf{Evaluation.} Fixed layer applied to the outputs of every experiment: compilation checks and the proof outcome taxonomy, and, for statements, two automated faithfulness judges and mechanical checks on the formal code. AutoformBench submissions are graded by the benchmark's own grader instead.
 \end{itemize}
 
-The two stages are not independent modules: the output fidelity of Stage A is a precondition for the meaningfulness of Stage B, since an entity extracted with wrong boundaries or missing dependencies cannot be formalized faithfully however capable the agent is. No stage involves training or fine-tuning: all models are used as released, and every data source is evaluation data (Subsection~\ref{subsec:data_roles}). The same pipeline, with the same toolchain and settings, is run on two public benchmarks and on the case-study corpus (Section~\ref{sec:corpus_definition_data_preparation}), so that its results can be placed next to published ones.
+The two stages are not independent modules: the output fidelity of Stage A is a precondition for the meaningfulness of Stage B, since an entity extracted with wrong boundaries or missing dependencies cannot be formalized faithfully however capable the agent is. No stage involves training or fine-tuning: all models are used as released, and every data source is evaluation data. The same pipeline, with the same toolchain and settings, is run on two public benchmarks and on the case-study corpus (Section~\ref{sec:corpus_definition_data_preparation}), so that its results can be placed next to published ones.
 
 \begin{figure}[htbp]
     \centering
@@ -36,7 +36,7 @@ The two stages are not independent modules: the output fidelity of Stage A is a 
         D0 -->|"[MathAtlas entity]"| M1
         M1 --> B1("Stage B: formalize the statements, in reading order")
         B1 --> D1{" "}
-        D1 -->|"[result with an informal proof]"| M2{" "}
+        D1 -->|"[case-study result with an informal proof]"| M2{" "}
         D0 -->|"[AutoformBench task]"| M2
         M2 --> B2("Stage B: prove the results")
         D1 -->|"[else]"| M3{" "}
@@ -44,7 +44,7 @@ The two stages are not independent modules: the output fidelity of Stage A is a 
         M3 --> E1("Evaluate: faithfulness judges, mechanical checks, metrics")
         E1 --> X@{ shape: fr-circ, label: "" }
     \end{mermaid}
-    \caption{UML activity diagram of the proposed pipeline: the kind of input selects the path through Stage A (extraction) and Stage B (autoformalization), and every output is then evaluated. Source: Author.}
+    \caption{UML Activity diagram of the proposed pipeline. Source: Author.}
     \label{fig:pipeline_overview}
 \end{figure}
 
@@ -52,13 +52,13 @@ The two stages are not independent modules: the output fidelity of Stage A is a 
 \subsection{Design Principles}
 \label{subsec:design_principles}
 
-During 2026, autoformalization research moved from single-statement benchmarks to textbooks and whole documents, and benchmarks for this setting, such as MathAtlas \cite{mathatlas_2026} and AutoformBench \cite{autoformbench_2026}, were published. The contribution of this work is therefore not the first document-level evaluation, but an open, low-budget pipeline evaluated on those benchmarks and on recent research documents. Four principles follow from this positioning and guide the design decisions of this chapter:
+During 2026, autoformalization research moved from single-statement benchmarks to textbooks and whole documents, and benchmarks for this setting, such as MathAtlas \cite{mathatlas_2026} and AutoformBench \cite{autoformbench_2026}, were published. The contribution of this work is therefore an open, low-budget pipeline evaluated on those benchmarks and on recent research documents. Four principles follow from this positioning and guide the design decisions of this chapter:
 
 \begin{enumerate}
-    \item \textbf{Low budget and openness.} The pipeline runs with an open-weight formalizer on modest GPUs and an inexpensive API model, and its code, frozen entity lists, and run logs are released.
+    \item \textbf{Low budget and openness.} The pipeline is driven by an inexpensive API model, an open-weight formalizer served on modest GPUs is evaluated as an alternative for statements, and the code, frozen entity lists, and run logs are released.
     \item \textbf{Comparability.} The models are chosen among those that appear in the published results of the benchmarks, so that differences can be attributed to the scaffold rather than to the model, and the benchmark runs follow the benchmarks' own evaluation settings.
     \item \textbf{One configuration.} A single toolchain and a single set of sampling settings are fixed before the experiments and used for every dataset, which removes the toolchain as a confounder between benchmarks and documents.
-    \item \textbf{Automated evaluation.} Faithfulness is judged by automated judges and mechanical checks rather than by a manual mathematical audit, which keeps the evaluation reproducible and within the time available, at a cost discussed among the threats to validity (Section~\ref{sec:limitations}).
+    \item \textbf{Automated evaluation.} Faithfulness is judged by automated judges and mechanical checks rather than by a manual mathematical audit, which keeps the evaluation reproducible and within the time available, at a cost discussed among the threats to validity.
 \end{enumerate}
 
 % 5.2
@@ -75,10 +75,10 @@ Two recent public benchmarks place the pipeline's results next to published ones
 
 \begin{itemize}
     \item \textbf{MathAtlas} \cite{mathatlas_2026} collects definitions and theorems from mathematical sources together with the dependency graph between them, and evaluates statement formalization. A stratified sample of 120 entities is drawn from its open split: 60 definitions and 60 theorems, stratified by dependency depth into the strata 0, 1--2, and 3 or more, with 25, 25, and 10 entities per type (the depth of 6 or more, a separate stratum in the original plan, contains only three theorems). Twenty of the 120 entities come from the harder MA-Hard subset, and the statement text is limited to 50--2{,}000 characters.
-    \item \textbf{AutoformBench} \cite{autoformbench_2026} asks for Lean proofs of results from advanced textbooks, together with the missing infrastructure they require, and grades submissions with its own checker. Its public leaderboard reports, per task, the cost at which each model solved it. Five single-target tasks, from five different books in algebra, number theory, and analysis, are selected among those that the API model of this work solved on the leaderboard for at most \$0.12. This selection makes the run affordable, at the price of a bias toward success that the results must state (Section~\ref{sec:limitations}).
+    \item \textbf{AutoformBench} \cite{autoformbench_2026} asks for Lean proofs of results from advanced textbooks, together with the missing infrastructure they require, and grades submissions with its own checker. Its public leaderboard reports, per task, the cost at which each model solved it. Since the leaderboard run of DeepSeek-V4.1-Flash costs a median of about \$13.6 per task, five tasks are chosen by hand within the budget of this work: single-target tasks from five different books, in algebra, number theory, and analysis, that this model solved on the leaderboard for at most \$0.12 each. The selection is biased toward easy tasks, so the result is a solve rate on the leaderboard's cheapest-solved tasks, not a benchmark-level rate.
 \end{itemize}
 
-Both samples are drawn with a fixed seed, and their identifiers are frozen before any run.
+The MathAtlas sample is drawn with a fixed seed. The identifiers of both samples are frozen before any run.
 
 % 5.2.2
 \subsection{Case-Study Corpus: Recent Theses and Papers}
@@ -96,7 +96,7 @@ Documents are selected according to the following inclusion criteria:
     \item \textbf{Language.} The dissertation or thesis must be written in English.
 \end{enumerate}
 
-The 70 UnB theses and dissertations available to this work were screened against these criteria. The department had no recent thesis in number theory, so that area is covered by arXiv alone. For arXiv, one paper per area was chosen among those posted in November 2026, preferring topics close to areas already present in Mathlib. Table~\ref{tab:case_study_corpus} lists the resulting corpus. Its size is set deliberately: large enough to surface a domain-diverse failure profile at the entity and chain levels, and small enough to be processed in full at the budget of this work.
+The 70 UnB theses and dissertations written in English available to this work were screened against these criteria, and five of them, in algebra and real analysis, met all of them. One document per area was kept, so that the corpus could be processed in full within the budget. The department had no recent thesis in number theory, so that area is covered by arXiv alone. For arXiv, one paper per area was chosen among those posted in November 2026, preferring topics close to areas already present in Mathlib. Table~\ref{tab:case_study_corpus} lists the resulting corpus. Its size is set deliberately: large enough to surface a domain-diverse failure profile at the entity and chain levels, and small enough to be processed in full at the budget of this work.
 
 \begin{table}[htbp]
    \centering
@@ -143,7 +143,7 @@ Translating a document into a machine-processable collection of formalization ta
         A5 --> J1@{ shape: fork, label: "" }
         A6 --> J1
         J1 --> O1[":EntityRecord [1..*]"]
-        O1 --> A8("Spot-check 20 random entities")
+        O1 --> A8("Spot-check 20 random UnB entities")
         A8 --> D1{" "}
         D1 -->|"[errors] / fix the code"| M0
         D1 -->|"[no errors]"| A10("Freeze the entity list")
@@ -151,48 +151,46 @@ Translating a document into a machine-processable collection of formalization ta
         class F1,J1 bar
         classDef bar fill:#000,stroke:#000
     \end{mermaid}
-    \caption{UML activity diagram of Stage A: extraction of entities and dependency bundles from the case-study documents. Source: Author.}
+    \caption{UML activity diagram of Stage A. Source: Author.}
     \label{fig:stage_a}
 \end{figure}
 
 % 5.2.3.1
 \subsubsection{Source Conversion and Segmentation}
 
-The UnB documents are converted to \LaTeX\ by Mathpix \cite{tech_mathpix}, a commercial OCR tool designed for academic documents, which preserves mathematical expressions as \LaTeX. Its output is assumed correct (Section~\ref{sec:limitations}). Each document is then segmented into entities: definitions, lemmas, propositions, theorems, and corollaries, each with its proof when one follows. Since the OCR output does not preserve the environment structure, an entity is delimited there by its printed header (e.g., ``Theorem 1.2.4'') and its proof by the opening ``Proof'' and the closing square; restatements of results in the introduction are skipped. In the arXiv sources, the environments themselves delimit the entities. Every entity receives an identifier and a provenance record: its document, page, and printed number or label.
+The UnB documents are converted to \LaTeX\ by Mathpix, which preserves mathematical expressions as \LaTeX. Each document is then segmented into entities: definitions, lemmas, propositions, theorems, and corollaries, each with its proof when one follows. Since the OCR output does not preserve the environment structure, an entity is delimited there by its printed header (e.g., ``Theorem 1.2.4'') and its proof by the opening ``Proof'' and the closing square; unnumbered restatements of results in the introduction are skipped. In the arXiv sources, the environments themselves delimit the entities. Every entity receives an identifier and a provenance record: its document, page, and printed number or label. Since the printed numbers of a \LaTeX\ source are known only after compilation, the arXiv entities are numbered in reading order and keep their \texttt{\textbackslash label}, and their page is located by the first words of the statement, which may fail when a statement is mostly mathematics.
 
 % 5.2.3.2
 \subsubsection{Dependency Bundle Construction}
 \label{subsubsec:dependency_bundle_construction}
 
-Formalizing a given mathematical statement in isolation is rarely sufficient --- as it typically presupposes definitions, notation, and prior results established earlier in the document, resulting in formally meaningless expressions or causing the agent model to hallucinate. Therefore, the fundamental unit of formalization in this pipeline must not be an individual environment but a dependency bundle: the minimal set of definitions, prior lemmas, and notation conventions required to render a given target statement self-contained.
+The fundamental unit of formalization in this pipeline is a dependency bundle: a minimal set of definitions, prior lemmas, and notation conventions required to render a given target statement self-contained. Dependency bundles are constructed with the full-context mode of the procedure described by \citeonline[p.~3-4]{lemma_bench_2026}: for each entity, in reading order, the API model receives the text of the document preceding the entity, in which every earlier entity is tagged with its identifier, and returns: the identifiers of the entities that the statement uses and of those that the proof uses; the notation introduced in untagged prose on which the statement relies; and the end of the statement, since a printed statement often runs into the commentary that follows it (used for the OCR documents only, since in a \LaTeX\ source the environment ends the statement). Explicit references in the text, such as ``by Theorem 1.2.4'' in the OCR output or \texttt{\textbackslash ref} commands in the \LaTeX\ sources, are also extracted and merged with the model's answer, while citations of other works are ignored. The targeted mode of the same procedure, in which the model first enumerates the non-standard objects of the statement and then retrieves the defining passage of each one, is not used: the text preceding every entity of the corpus, at most about 50{,}000 tokens, fits in the context window of the API model.
 
-Dependency bundles are constructed with the \textbf{full-context mode} of the procedure described by \citeonline[p.~3-4]{lemma_bench_2026}. For each entity, in reading order, the API model receives the text of the document preceding the entity, in which every earlier entity is tagged with its identifier, and returns: the identifiers of the entities that the statement uses and of those that the proof uses; the notation introduced in untagged prose on which the statement relies; and the end of the statement, since a printed statement often runs into the commentary that follows it. Explicit references in the text, such as ``by Theorem 1.2.4'' or \verb|\ref{...}|, are also extracted and merged in, whereas citations of external works are excluded, since their content is not in the document. The \textbf{targeted mode} of the same procedure, in which the model first enumerates the non-standard objects of the statement and then retrieves the defining passage of each one, is reserved for documents whose preceding text exceeds the model's context window.
-
-The output of this procedure is one JSON record per entity, containing: (i) its identifier, document, environment type, and area; (ii) its statement and proof text; (iii) the identifiers of its statement and proof dependencies, and its dependency depth, the length of its longest dependency chain; (iv) the notation and author-defined macros on which it relies; and (v) its provenance record. The list of entity identifiers is frozen before Stage B. This structured representation is the direct input to Stage B. For MathAtlas entities, the dependency bundle is built in the same format from the benchmark's own dependency graph.
+The output of this procedure is one JSON record per entity, containing: (i) its identifier, document, environment type, and area; (ii) its statement and proof text; (iii) the identifiers of its statement and proof dependencies, and its dependency depth, the length of its longest dependency chain, counting statement and proof dependencies alike; (iv) the notation and author-defined macros on which it relies; and (v) its provenance record. The list of entity identifiers is frozen before Stage B, after twenty entities of the UnB documents, sampled at random, are compared with their source for the boundaries of their statement and proof and the completeness of their dependencies; the arXiv entities, added to the corpus later, were not spot-checked. This structured representation is the direct input to Stage B. For MathAtlas entities, the dependency bundle is built from the benchmark's own dependency graph: the statements of the entities to which the entity links directly, without a notation list.
 
 % 5.2.3.3
-\subsubsection{Extraction Spot Check}
-\label{subsubsec:extraction_spot_check}
+% \subsubsection{Extraction Spot Check}
+% \label{subsubsec:extraction_spot_check}
 
-Before Stage B, twenty entities sampled at random with a fixed seed are compared against their source with respect to two criteria:
+% Before Stage B, twenty entities sampled at random with a fixed seed are compared against their source with respect to two criteria:
 
-\begin{enumerate}
-    \item \textbf{Boundary correctness.} The extracted statement and proof begin and end where they do in the source, without commentary absorbed from the surrounding text;
-    \item \textbf{Dependency completeness.} The bundle contains the definitions and results that the target statement requires, and no unrelated ones.
-\end{enumerate}
+% \begin{enumerate}
+%     \item \textbf{Boundary correctness.} The extracted statement and proof begin and end where they do in the source, without commentary absorbed from the surrounding text;
+%     \item \textbf{Dependency completeness.} The bundle contains the definitions and results that the target statement requires, and no unrelated ones.
+% \end{enumerate}
 
-Errors found are corrected in the extraction code, never by editing the extracted data, and the extraction is then run again on the whole corpus. The symbol-level fidelity of the OCR is not checked, since its output is assumed correct.
+% Errors found are corrected in the extraction code, never by editing the extracted data, and the extraction is then run again on the whole corpus. The symbol-level fidelity of the OCR is not checked, since its output is assumed correct.
 
 % 5.2.4
 \subsection{Data Roles and Contamination Prevention}
 \label{subsec:data_roles}
 
-No model is trained or fine-tuned in this work, so every data source is evaluation data, and contamination concerns the pretraining data of the models rather than a training split. Three rules apply: (i) the sampled identifiers of every dataset are frozen before any run, and no entity is replaced after its result is seen; (ii) no information that a benchmark provides only for grading reaches the model, in particular the links from MathAtlas entities to Mathlib declarations; and (iii) the same configuration is used for every dataset. Pretraining contamination cannot be excluded for the public benchmarks and the 2025 theses, but is unlikely for the arXiv papers posted in November 2026, so comparisons between datasets are read with this asymmetry in mind. Table~\ref{tab:datasets_use} gives the role of each data source.
+No model is trained or fine-tuned in this work, so every data source is evaluation data, and contamination concerns the pretraining data of the models rather than a training split. Three rules apply: (i) the sampled identifiers of every dataset are frozen before any run, and no entity is replaced after its result is seen; (ii) no information that a benchmark provides only for grading reaches the model, in particular the links from MathAtlas entities to Mathlib declarations; and (iii) the same configuration is used for every dataset. Table~\ref{tab:datasets_use} gives the role of each data source.
 
 \begin{table}[htbp]
    \centering
    \small
-   \caption{Role of each data source across the experiments.}
+   \caption{Role of data sources across the experiments. Source: Author.}
    \label{tab:datasets_use}
    \begin{tabularx}{\textwidth}{l l X}
         \toprule
@@ -227,7 +225,7 @@ Table~\ref{tab:models} lists the selected models, their roles, and how each is s
 \begin{table}[htbp]
    \centering
    \small
-   \caption{Selected models, their roles, and how they are served.}
+   \caption{Selected models and their roles.}
    \label{tab:models}
    \begin{tabularx}{\textwidth}{X X X l}
         \toprule
@@ -245,11 +243,11 @@ Table~\ref{tab:models} lists the selected models, their roles, and how each is s
 % 5.3.2
 \subsection{Selected Models}
 
-\textbf{Goedel-Formalizer-V2-8B}\footnote{Available at: \url{https://huggingface.co/Goedel-LM/Goedel-Formalizer-V2-8B}.} is the open-weight statement formalizer. It belongs to the Goedel-V2 family \cite{goedel_prover_2025} but has a different task from a prover: it is trained to translate natural-language statements into Lean 4 theorem statements, whereas provers such as Goedel-Prover-V2 receive a formal statement and search for its proof, and therefore do not address the \LaTeX-to-Lean translation studied here. The 8B variant is chosen because it can be served unquantized (bf16) on the available GPUs, matching the precision of published evaluations, so that quantization does not confound the comparison. The model is used with the prompt published on its model card, and, since it cannot call tools, only in the conditions without agentic search.
+\textbf{Goedel-Formalizer-V2-8B}\footnote{Available at: \url{https://huggingface.co/Goedel-LM/Goedel-Formalizer-V2-8B}.} is a open-weight statement formalizer from the Goedel-V2 family \cite{goedel_prover_2025}. The 8B variant is chosen because it can be served unquantized (bf16) on the available GPUs, matching the precision of published evaluations, so that quantization does not confound the comparison. The model is used with the prompt published on its model card, and, since it cannot call tools, only in the conditions without agentic search.
 
 \textbf{DeepSeek-V4.1-Flash}\footnote{Available at: \url{https://api-docs.deepseek.com}.} is the API model. It drives the agent for proofs, formalizes statements as the second model of E1 and in the case study, and performs the LLM steps of Stage A. It appears on the AutoformBench leaderboard, which provides a published anchor for the proof experiments, and its price per token allows the whole set of experiments within the budget of this work. It supports tool calls, which the agentic search conditions require, and it is used with a low reasoning effort to contain cost.
 
-Faithfulness is judged by two models from families other than the formalizers'. \textbf{CriticLeanGPT-Qwen3-32B-RL} \cite{criticlean_2025} is the judge used by the MathAtlas authors, so that the benchmark results can be compared with theirs. Since the 32B model does not fit unquantized on the available GPUs, it is served with 8-bit integer weights (W8A16, group size 128), adopted after a fidelity test that compared its token log-probabilities with those of the unquantized model; 8-bit floating-point weights were tested at that stage and discarded. \textbf{Claude Haiku 5.5}\footnote{Available at: \url{https://www.anthropic.com/claude/haiku}.} is the back-translation judge (Subsection~\ref{subsec:faithfulness_evaluation}); since it belongs to a different family from both formalizers, no model grades its own output. The smaller CriticLeanGPT-Qwen3-8B-RL, served unquantized, is run as a sensitivity check on the choice of the critic judge.
+Faithfulness is judged by two models from families other than the formalizers'. \textbf{CriticLeanGPT-Qwen3-32B-RL} \cite{criticlean_2025} is the judge used by the MathAtlas authors, so that the benchmark results can be compared with theirs. Since the 32B model does not fit unquantized on the available GPUs, it is served with 8-bit integer weights. \textbf{Claude Haiku 5.5}\footnote{Available at: \url{https://www.anthropic.com/claude/haiku}.} is the back-translation judge; since it belongs to a different family from both formalizers, no model grades its own output.
 
 % 5.3.3
 \subsection{Fixed Configuration}
@@ -268,10 +266,12 @@ The configuration in Table~\ref{tab:fixed_configuration} is fixed before the exp
         \midrule
         Lean & v4.32.2 \\
         Mathlib & commit \texttt{905b958} (the version pinned by AutoformBench) \\
-        Type checking & Lean language server, with Mathlib imported once per worker \\
-        Agent framework & LangGraph \cite{tech_langgraph} \\
-        Inference & vLLM \cite{tech_vllm} for open-weight models; provider APIs otherwise \\
-        Sampling & temperature 0.6, top-$p$ 0.95, at most 8{,}192 new tokens, seed 0 \\
+        Type checking & Lean language server, which keeps Mathlib loaded between checks \\
+        Check time limit & 60~s per check in E1, 120~s in E2--E4, 300~s for the mechanical checks \\
+        Agent framework & LangGraph \\
+        Inference & vLLM for open-weight models; provider APIs otherwise \\
+        Sampling & temperature 0.6, top-$p$ 0.95, at most 8{,}192 new tokens; seed 0 for the vLLM server \\
+        Back-translation judge & provider's default sampling, which the model requires; at most 4{,}096 new tokens \\
         Context length & 16{,}384 tokens for open-weight models \\
         API reasoning effort & low \\
         Samples & one per entity and condition (pass@1) \\
@@ -280,13 +280,13 @@ The configuration in Table~\ref{tab:fixed_configuration} is fixed before the exp
    \end{tabularx}
 \end{table}
 
-Every attempt is logged with its prompt, generated code, compiler messages, token counts, cost, and time, so that metrics at reduced budgets can be computed from the logs without new runs, and every reported number can be rebuilt from them.
+Every attempt is logged with its generated code, compiler messages, search queries and the names of their hits, token counts, and time, and every unit with its cost, so that metrics at reduced budgets can be computed from the logs without new runs, and every reported number can be rebuilt from them.
 
 % 5.4
 \section{The Agentic Autoformalization Pipeline}
 \label{sec:the_agentic_autoformalization_pipeline}
 
-Stage B receives the entities produced by Stage A, or the benchmark items, and produces for each one a Lean declaration whose acceptance by the Lean compiler is the first, necessary criterion of correctness. Stage B is implemented as a graph whose basic element is the \textit{unit}: one formalization task (a statement, a definition, a proof skeleton, a subgoal, or a whole proof) processed by a generate--check loop, in which the model proposes Lean code, the compiler checks it, and the compiler's messages are returned to the model until the unit is accepted or a stopping condition is met (Figure~\ref{fig:unit_loop} and Subsubsection~\ref{subsubsec:retry_budget_stopping_conditions}).
+Stage B receives the entities produced by Stage A, or the benchmark items, and produces for each one a Lean declaration whose acceptance by the Lean compiler is the first, necessary criterion of correctness. Stage B is implemented as a graph whose basic element is the \textit{unit}: one formalization task (a statement, a definition, a proof skeleton, a subgoal, or a whole proof) processed by a generate--check loop, in which the model proposes Lean code, the compiler checks it, and the compiler's messages are returned to the model until the unit is accepted or a stopping condition is met (Figure~\ref{fig:unit_loop}).
 
 \begin{figure}[htbp]
     \centering
@@ -298,11 +298,12 @@ Stage B receives the entities produced by Stage A, or the benchmark items, and p
         Prompting --> Generating
         state Generating {
             [*] --> Writing
-            Writing --> Searching : tool call [agentic, < 8 searches]
+            Writing --> Searching : tool call [agentic, searches left]
             Searching --> Writing : checked hits
             Writing --> [*] : code block
         }
         Generating --> Checking
+        Generating --> Stopped : [request rejected]
         Checking --> verdict
         verdict --> Accepted : [accepted]
         verdict --> Stopped : [repeated or N reached]
@@ -310,7 +311,7 @@ Stage B receives the entities produced by Stage A, or the benchmark items, and p
         Accepted --> [*]
         Stopped --> [*]
     \end{mermaid}
-    \caption{UML state machine of a Stage B unit: the generate--check loop and its stopping conditions. Source: Author.}
+    \caption{UML state machine of a Stage B unit. Source: Author.}
     \label{fig:unit_loop}
 \end{figure}
 
@@ -318,7 +319,7 @@ Stage B receives the entities produced by Stage A, or the benchmark items, and p
 \subsection{Formalization Order and Dependency Management}
 \label{subsec:formalization_order_dependency_management}
 
-The first design question is the order in which the entities of a document are presented to the agent. Each document is processed in two passes. In the \textbf{statement pass}, every entity is formalized in reading order: definitions as Lean definitions, and results (lemmas, propositions, theorems, and corollaries) as theorems whose proof is \textit{sorry}. Since a mathematical document defines and proves before it uses, reading order is a topological order of its dependency graph: each entity is formalized after the entities it depends on, and every accepted declaration is appended to the document's context file (Subsection~\ref{subsec:retrieval_tools}). In the \textbf{proof pass}, every result that has an informal proof and whose statement compiled is proved, with its statement fixed as produced by the statement pass, following the strategy of Subsection~\ref{subsec:source_native_proof_decomposition}. Different documents are processed in parallel, and the entities of each document sequentially.
+Each document is processed in two passes. In the statement pass, every entity is formalized in reading order: definitions as Lean definitions, and results (lemmas, propositions, theorems, and corollaries) as theorems whose proof is \textit{sorry}. Since a mathematical document defines and proves before it uses, reading order is a topological order of its dependency graph: each entity is formalized after the entities it depends on, and every accepted declaration is appended to the document's context file. In the proof pass, every result that has an informal proof and whose statement compiled is proved, with its statement fixed as produced by the statement pass.
 
 % 5.4.2
 \subsection{Source-Native Proof Decomposition}
@@ -327,11 +328,11 @@ The first design question is the order in which the entities of a document are p
 The second major design decision concerns the strategy the agent employs to prove a result. Given the Lean statement $S$ of a result, fixed by the statement pass, and its \LaTeX\ proof text $P$, the agent performs two sequential tasks, shown in Figure~\ref{fig:proof_decomposition}:
 
 \begin{enumerate}
-    \item \textbf{Skeleton.} The agent reads $P$, identifies the principal steps of the argument, and writes a proof skeleton: a sequence of \textit{have} declarations, one per intermediate claim, each stated as a proposition and closed by \textit{sorry}, followed by short tactics that derive the goal from these claims. The skeleton is a unit of its own, accepted when it compiles with \textit{sorry} only inside the \textit{have} steps and with $S$ unchanged.
-    \item \textbf{Subgoals.} Each \textit{sorry} of the accepted skeleton is turned into a standalone lemma, whose hypotheses are the local context at that point (Lean's \texttt{extract\_goal}), and the agent proves each lemma independently, as a unit of its own. The proved subgoals are then assembled into the skeleton, and the assembled proof is checked again, including its axioms (\texttt{\#print axioms}).
+    \item \textbf{Skeleton.} The agent reads $P$, identifies the principal steps of the argument, and writes a proof skeleton: a sequence of \textit{have} declarations, one per intermediate claim, each stated as a proposition and closed by \textit{sorry}, followed by short tactics that derive the goal from these claims. The skeleton is a unit of its own, in which \textit{sorry} is allowed. It is accepted when it compiles, contains at least one \textit{have} step, and contains $S$ unchanged up to whitespace; the restriction of \textit{sorry} to the \textit{have} steps is stated in the prompt but not checked.
+    \item \textbf{Subgoals.} Each \textit{sorry} of the accepted skeleton is turned into a standalone lemma, whose hypotheses are the local context at that point (Lean's \texttt{extract\_goal}), and the agent proves each lemma independently, as a unit of its own whose statement must also stay unchanged. The proved lemmas are placed before the skeleton, each \textit{sorry} is closed by applying its lemma (\texttt{apply} followed by simple closing tactics, or \texttt{solve\_by\_elim}), and the assembled proof is checked again, including its axioms (\texttt{\#print axioms}).
 \end{enumerate}
 
-A subgoal that exhausts its retry budget remains a \textit{sorry} in the assembled proof and is recorded as a subgoal-level failure, so that a partially proved skeleton still reports which steps of the informal argument were verified. To keep the cost of one entity bounded, no new subgoal is started once the entity has cost \$0.12 in API calls. The alternative strategy, \textbf{whole-proof generation}, in which the agent writes the complete proof as a single unit, is used for the AutoformBench tasks and as an ablation of the decomposition (Subsection~\ref{subsec:experiments_conditions}).
+A subgoal that exhausts its retry budget, or for which \texttt{extract\_goal} prints no lemma, remains a \textit{sorry} in the assembled proof and is recorded as a subgoal-level failure, so that a partially proved skeleton still reports which steps of the informal argument were verified. To keep the cost of one entity bounded, no new subgoal is started once the entity has cost \$0.12 in API calls. To measure the effect of this cap, a separate \textit{finish pass}, with a budget of \$2.50 and the same subgoal settings, then attempts the skipped subgoals of the entities in which skipped subgoals are the only open ones; it is logged apart from the main run, and its results are reported separately. The alternative strategy, \textbf{whole-proof generation}, in which the agent writes the complete proof as a single unit, is used for the AutoformBench tasks and as an ablation of the decomposition (Subsection~\ref{subsec:experiments_conditions}). Being a single unit, a whole proof is bounded by its retry and search budgets only: the per-entity cap, which stops new subgoals, does not apply to it.
 
 \begin{figure}[htbp]
     \centering
@@ -365,12 +366,11 @@ A subgoal that exhausts its retry budget remains a \textit{sorry} in the assembl
 \subsection{Retrieval, Tool Set, and External Knowledge Sources}
 \label{subsec:retrieval_tools}
 
-The agent has three sources of external knowledge that supplement the knowledge of Lean and Mathlib it acquired in pretraining: Mathlib search, the thesis context file, and the terminal tactics of Mathlib. Each one is described below.
+The agent has two sources of external knowledge that supplement the knowledge of Lean and Mathlib it acquired in pretraining: Mathlib search and the thesis context file. Each one is described below. Mathlib's automation tactics, such as \texttt{omega}, \texttt{linarith}, or \texttt{positivity}, are available to the agent only because Mathlib is imported: they are neither offered as tools nor listed in the prompt.
 
 \begin{itemize}
-    \item \textbf{Mathlib Search.} Two public search engines over Mathlib are used: LeanSearch\footnote{Available at: \url{https://leansearch.net}.}, which retrieves declarations from a natural-language query, and Loogle\footnote{Available at: \url{https://loogle.lean-lang.org}.}, which searches by name and type pattern. Search is provided in two modes, which the experiments compare: \textbf{passive}, in which the top eight LeanSearch hits for the entity's text are placed in the prompt before the first attempt; and \textbf{agentic}, in which the agent calls both engines as tools, at most eight times per unit, and the results of its earlier searches are carried into later attempts. Since the public indexes follow a newer Mathlib than the pinned one, every hit is filtered by \texttt{\#check} against the pinned version before it reaches the model, and all queries are cached so that runs are repeatable.
+    \item \textbf{Mathlib Search.} Two public search engines over Mathlib are used: LeanSearch\footnote{Available at: \url{https://leansearch.net}.}, which retrieves declarations from a natural-language query, and Loogle\footnote{Available at: \url{https://loogle.lean-lang.org}.}, which searches by name and type pattern. Search is provided in two modes, which the experiments compare: \textbf{passive}, in which the top eight LeanSearch hits for the entity's text are placed in the prompt before the first attempt; and \textbf{agentic}, in which the agent calls both engines as tools, at most eight times per unit, and the results of its earlier searches are carried into later attempts. Since the public indexes follow a newer Mathlib than the pinned one, every hit is filtered by \texttt{\#check} against the pinned version before it reaches the model, and all queries are cached so that runs are repeatable. Each search returns at most eight hits that pass this filter, each shown with its type and its docstring cut to 300 characters.
     \item \textbf{Thesis Context File.} The context file holds the Lean code of every unit accepted so far in the current document, each declaration tagged with its entity identifier. It is in scope when the current unit is compiled, and it is also shown to the agent, which is instructed to reuse its declarations rather than redefine them. In the proof pass, earlier results appear in it as statements with \textit{sorry} proofs, which the agent may use as lemmas; the outcome taxonomy records whether a proof relies on such stubs (Subsubsection~\ref{subsubsec:failure_taxonomy}).
-    \item \textbf{Terminal Tactic Library.} The agent's action space will include the full set of mathlib4 terminal decision procedures. These tactics implement specialized symbolic reasoning algorithms and are capable of closing a wide class of goals without requiring the model to produce step-by-step tactic sequences.
 \end{itemize}
 
 % 5.4.4
@@ -379,7 +379,7 @@ The agent has three sources of external knowledge that supplement the knowledge 
 The prompt used at each agent turn has a fixed structure across all formalization targets, consisting of the four components described below:
 \begin{itemize}
     \item \textbf{System Instruction Block.} The system prompt establishes the agent's task, constraints, and output format: a single Lean code block, to which \texttt{import Mathlib} is added by the pipeline; Lean 4 syntax and current Mathlib names; faithfulness to the source, keeping every hypothesis and the exact conclusion; preference for existing Mathlib notions over new definitions; and no use of \texttt{axiom}.
-    \item \textbf{Theorem Context Block.} This block contains the instruction for the kind of unit (statement, definition, skeleton, subgoal, or whole proof) and the source material: the context file; the document's \LaTeX\ macros; the dependency bundle, that is, the statements of the entities on which the target depends and the notation introduced in the surrounding prose; the \LaTeX\ statement; and, for proof units, the Lean statement to be proved and the informal proof.
+    \item \textbf{Theorem Context Block.} This block contains the instruction for the kind of unit (statement, definition, skeleton, subgoal, or whole proof) and the source material: the context file; the document's \LaTeX\ macros; the section heading; the dependency bundle, that is, the statements of the entities on which the target depends and the notation introduced in the surrounding prose; the \LaTeX\ statement, with the entity's title when it has one; and, for proof units, the Lean statement to be proved and the informal proof. A subgoal unit receives instead the extracted Lean lemma, the code that precedes the target theorem in the skeleton, the context file, and the informal proof of its entity, without the macros or the dependency bundle; an AutoformBench task receives the task's Lean files.
     \item \textbf{Premises Block.} In the passive search mode, this block lists the Mathlib declarations retrieved for the current target. In the agentic mode, it holds the results of the agent's searches in earlier attempts.
     \item \textbf{History Block.} This block contains the agent's most recent attempt for the current unit and the messages that the Lean compiler returned for it. The messages are passed as Lean reports them, with positions and goal states, shortened to a fixed length; when the code compiles but contains a \textit{sorry} where the unit forbids one, a message stating this replaces them.
 \end{itemize}
@@ -409,7 +409,7 @@ The accumulation of content across retry turns creates context growth pressure i
             unitInstruction
             contextFile : last 30,000 chars
             macros : 4,000 chars
-            dependencyBundle
+            dependencyBundle : 1,500 chars per dependency
             latexStatement
             leanTarget [0..1]
             informalProof [0..1]
@@ -437,7 +437,7 @@ The \textbf{pinned core} contains the system instruction block, the theorem cont
 
 The \textbf{rolling window} contains the history block, with a retention of $M = 1$: only the most recent attempt and its compiler messages are kept. Since each attempt is a complete revision of the previous one, the latest attempt and its errors carry the diagnostic information the next attempt needs, whereas older attempts would grow the prompt at every turn. In the agentic search mode, the results of all earlier searches are kept, since later attempts do not supersede them.
 
-Three components are bounded so that the pinned core stays within the model's context: the context file is truncated to its last 30{,}000 characters, keeping the declarations closest to the current entity; the list of macros to 4{,}000 characters; and the compiler messages to 4{,}000 characters. The \LaTeX\ statement and the system instruction block are never truncated. If a prompt still does not fit in the model's context window together with the maximum number of new tokens, the attempt is not sent and the unit is recorded as a context overflow failure. This limit concerns mainly the open-weight model, whose context window is set to 16{,}384 tokens.
+Four components are bounded so that the pinned core stays within the model's context: the context file is truncated to its last 30{,}000 characters, keeping the declarations closest to the current entity; the statement of each entity in the dependency bundle to 1{,}500 characters; the list of macros to 4{,}000 characters; and the compiler messages to 4{,}000 characters. The truncation of the context file applies to the prompt only: the whole context file stays in scope when the unit is compiled. The \LaTeX\ statement, the informal proof, and the system instruction block are never truncated. The prompt's length is not checked before it is sent: if the prompt does not fit in the model's context window together with the maximum number of new tokens, the inference server rejects the request, the unit ends there, and it is recorded as a context overflow failure, without the attempts made before the rejected one. This limit concerns mainly the open-weight model, whose context window is set to 16{,}384 tokens.
 
 % 5.4.6
 \subsection{Stopping Criteria and Failure Classification}
@@ -446,11 +446,11 @@ Three components are bounded so that the pinned core stays within the model's co
 \subsubsection{Retry Budget and Stopping Conditions}
 \label{subsubsec:retry_budget_stopping_conditions}
 
-Retry budgets are defined per unit: $N = 8$ attempts for statements, definitions, proof skeletons, and whole proofs; $N = 4$ for each subgoal of a skeleton; and $N = 40$ for an AutoformBench task, a larger unit that may require several declarations. Search budgets follow the same pattern, with eight searches per unit and four per subgoal. Cost caps bound the runs on top of these budgets: the per-entity cap on new subgoals (Subsection~\ref{subsec:source_native_proof_decomposition}) and a total cap per experiment. Three stopping conditions terminate the retry sequence of a unit:
+Retry budgets are defined per unit: $N = 8$ attempts for statements, definitions, proof skeletons, and whole proofs; $N = 4$ for each subgoal of a skeleton; and $N = 40$ for an AutoformBench task, a larger unit that may require several declarations. Search budgets follow the same pattern, with eight searches per unit and four per subgoal. Cost caps bound the runs on top of these budgets: the per-entity cap on new subgoals (Subsection~\ref{subsec:source_native_proof_decomposition}) and a total cap per experiment. The total caps of the proof runs were raised during the runs as funds were added, so that every entity was processed and none was left out by a total cap. Three stopping conditions terminate the retry sequence of a unit:
 
 \begin{enumerate}
     \item \textbf{Acceptance.} The compiler accepts the submitted code with no errors and, unless the unit allows it, with no \textit{sorry}. Statement units allow \textit{sorry}, since they are checked as \texttt{theorem ... := by sorry}; definitions, subgoals, and proofs do not. This constitutes a successful formalization of the unit.
-    \item \textbf{Repetition detection.} If the agent submits a proof block that is identical to any proof block submitted in a previous turn for the same unit, the agent is judged to have entered a corrective loop from which it cannot self-escape, and the retry sequence is finished, thus preventing wasted computation on degenerate cycling behavior.
+    \item \textbf{Repetition detection.} If the agent submits a code block that is identical to any code block submitted in a previous turn for the same unit, the agent is judged to have entered a corrective loop from which it cannot self-escape, and the retry sequence is finished, thus preventing wasted computation on degenerate cycling behavior.
     \item \textbf{Budget exhaustion.} The agent has consumed all $N$ turns without achieving compilation success and without triggering repetition detection.
 \end{enumerate}
 
@@ -458,16 +458,18 @@ Retry budgets are defined per unit: $N = 8$ attempts for statements, definitions
 \subsubsection{Failure Taxonomy}
 \label{subsubsec:failure_taxonomy}
 
-The outcome of each proof is classified into one of six categories, forming a hierarchical taxonomy (Figure~\ref{fig:proof_taxonomy}). The taxonomy attributes each outcome to a pipeline stage and failure mechanism, providing a diagnostic profile that is more informative than a single aggregate success rate. Failed statement units are classified instead by the class of the Lean message: \textit{syntactic} (parse errors), \textit{semantic-type} (type mismatches, unknown identifiers or constants, failed instance synthesis, and tactic failures), \textit{unsolved goals}, \textit{timeout} (heartbeat limit), and \textit{context overflow}.
+The outcome of each proof is classified into one of six categories, forming a hierarchical taxonomy (Figure~\ref{fig:proof_taxonomy}). The taxonomy attributes each outcome to a pipeline stage and failure mechanism, providing a diagnostic profile that is more informative than a single aggregate success rate. Failed statement units are classified instead by the class of the Lean errors of their last attempt: \textit{syntactic} (one of the errors is a parse error), \textit{unsolved goals} (all the errors are unsolved goals), \textit{semantic-type} (otherwise: type mismatches, unknown identifiers or constants, failed instance synthesis, and tactic failures), \textit{timeout} (time limit of the check), \textit{forbidden sorry} (the code compiles but keeps a \textit{sorry} where the unit forbids one, e.g., a definition answered with a theorem), and \textit{context overflow}.
 
 \begin{itemize}
-    \item \textbf{Full Success.} A proof compiles without errors and without any \textit{sorry}, \texttt{\#print axioms} lists only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, and every entity on which it depends, directly or transitively, is a definition or itself a Full Success.
-    \item \textbf{Dependency-Compromised Success.} A proof compiles without errors and without local \textit{sorry} instances, but whose dependency chain includes at least one \textit{sorry}-stubbed predecessor from the thesis context file. The proof strategy for the current item is formally correct relative to the types that the \textit{sorry}-stubs declare, but the overall verification chain is incomplete because one or more of those types has not been proved. This taxonomy demonstrates that the agent's formalization of the current item is structurally sound and would constitute a Full Success if the upstream dependencies were resolved.
-    \item \textbf{Partial Structural.} The source-native decomposition succeeded, that is, the skeleton compiles, but at least one subgoal remains open after budget exhaustion. The proof strategy has been identified and partially executed, and the open subgoals are specific, bounded verification tasks rather than a global proof failure. In whole-proof generation, the analogous outcome is a proof that compiles while keeping a \textit{sorry}.
-    \item \textbf{Semantic-Type Failure.} At least one generated output was syntactically well-formed but was rejected by the elaborator due to a type error, an unknown identifier, or a tactic application failure. Items in this category are those for which the agent's mathematical reasoning was insufficient to close the informal-formal gap.
-    \item \textbf{Syntactic Failure.} No generated output achieved a syntactically well-formed parse.
-    \item \textbf{Context Overflow Failure.} A formalization attempt that was not sent to the model because its prompt did not fit in the model's context window after the truncations of Subsection~\ref{subsec:context_window}.
+    \item \textbf{Full Success.} A proof compiles without errors and without any \textit{sorry}, \texttt{\#print axioms} lists only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, and every entity on which it depends, directly or transitively, is a definition whose code compiled or itself a Full Success.
+    \item \textbf{Dependency-Compromised Success.} A proof compiles without errors and without any \textit{sorry} of its own, but it is not a Full Success: it uses the \textit{sorry} stub of an earlier result from the thesis context file, so that \texttt{\#print axioms} lists \texttt{sorryAx}, or some entity in its dependency chain is not itself proved. The proof of the current item is correct relative to the statements of its dependencies, but the verification chain is incomplete, and the proof would become a Full Success if its dependencies were proved.
+    \item \textbf{Partial Structural.} The skeleton compiles, but the assembled proof is not complete: at least one subgoal remains open, because it exhausted its budget, was skipped by the cost cap, or could not be extracted, or the assembled proof does not compile. The proof strategy has been identified and partially executed. In whole-proof generation, the analogous outcome is a proof that compiles while keeping a \textit{sorry}.
+    \item \textbf{Semantic-Type Failure.} The skeleton, or the whole proof, was never accepted, and the errors of its last attempt include no parse error: type errors, unknown identifiers, tactic failures, or unsolved goals.
+    \item \textbf{Syntactic Failure.} The skeleton, or the whole proof, was never accepted, and the errors of its last attempt include a parse error.
+    \item \textbf{Context Overflow Failure.} A request rejected by the inference server because its prompt did not fit in the model's context window after the truncations of Subsection~\ref{subsec:context_window}.
 \end{itemize}
+
+A whole proof that the loop accepted, without a \textit{sorry}, is classified by its axioms and dependencies like an assembled proof. Results without an informal proof are not attempted in the proof pass and remain \textit{sorry} stubs, so an entity that depends on one of them can at best be Dependency-Compromised.
 
 \begin{figure}[htbp]
     \centering
@@ -479,14 +481,14 @@ The outcome of each proof is classified into one of six categories, forming a hi
     ---
     flowchart TB
         I@{ shape: f-circ, label: "" } --> D0{" "}
-        D0 -->|"[prompt too long]"| O0[":Context overflow"]
+        D0 -->|"[request rejected as too long]"| O0[":Context overflow"]
         D0 -->|"[fits]"| D1{" "}
-        D1 -->|"[no output parses]"| O1[":Syntactic failure"]
-        D1 -->|"[parses]"| D2{" "}
-        D2 -->|"[does not compile]"| O2[":Semantic-type failure"]
-        D2 -->|"[compiles]"| D3{" "}
-        D3 -->|"[own sorry left]"| O3[":Partial structural"]
-        D3 -->|"[no own sorry]"| D4{" "}
+        D1 -->|"[skeleton or whole proof never accepted]"| D2{" "}
+        D2 -->|"[parse error in the last attempt]"| O1[":Syntactic failure"]
+        D2 -->|"[else]"| O2[":Semantic-type failure"]
+        D1 -->|"[accepted]"| D3{" "}
+        D3 -->|"[open subgoal, own sorry, or assembly fails]"| O3[":Partial structural"]
+        D3 -->|"[complete proof]"| D4{" "}
         D4 -->|"[uses an unproved dependency]"| O4[":Dependency-compromised"]
         D4 -->|"[all dependencies proved]"| O5[":Full Success"]
     \end{mermaid}
@@ -525,7 +527,7 @@ CSR is defined by Equation~\ref{tp:csr}:
 \label{tp:csr}
 \text{CSR} = \frac{\left|\{p \in \mathcal{T} : \text{compiles}(p) = \text{true}\}\right|}{|\mathcal{T}|}
 \end{equation}
-where $\mathcal{T}$ denotes the set of evaluated units of a given kind and $\text{compiles}(p)$ denotes acceptance by the compiler with zero errors: statements are checked as \texttt{theorem ... := by sorry}, definitions as written, and proofs without any \textit{sorry}. Since every attempt is logged, CSR is also reported at reduced budgets: $\text{CSR}@N$ is the rate of units accepted within their first $N$ attempts, for $N = 1, 2, 4, 8$, and $\text{CSR}@1$ is the single-pass rate.
+where $\mathcal{T}$ denotes the set of evaluated units of a given kind and $\text{compiles}(p)$ denotes acceptance by the compiler with zero errors: statements are checked as \texttt{theorem ... := by sorry}, definitions as written and without \textit{sorry}, and proofs without any \textit{sorry}. Since every attempt is logged, CSR is also reported at reduced budgets: $\text{CSR}@N$ is the rate of units accepted within their first $N$ attempts, for $N = 1, 2, 4, 8$, and $\text{CSR}@1$ is the single-pass rate.
 
 \subsubsection{Correctness Rate}
 \label{subsubsec:correctness_rate}
@@ -544,7 +546,7 @@ MATS measures the computational efficiency of the pipeline. It is defined as the
 \label{tp:mats}
 \text{MATS} = \frac{1}{|\mathcal{S}|} \sum_{p \in \mathcal{S}} \text{turns}(p)
 \end{equation}
-where $\mathcal{S} \subseteq \mathcal{T}$ is the subset of units for which $\text{compiles}(p) = \text{true}$. MATS is a secondary efficiency metric and is not used to compare conditions: it characterizes the operational cost of successful formalization under each condition, together with the cost per entity and the wall-clock time. Cost is computed from the logged token counts, with all input priced as uncached, which gives an upper bound on the amount billed.
+where $\mathcal{S} \subseteq \mathcal{T}$ is the subset of units for which $\text{compiles}(p) = \text{true}$. MATS is a secondary efficiency metric and is not used to compare conditions: it characterizes the operational cost of successful formalization under each condition, together with the cost per entity. Cost is computed from the logged token counts, with all input priced as uncached, which gives an upper bound on the amount billed.
 
 \subsubsection{Failure Rate by Category (FRC)}
 \label{subsubsec:failure_rate_by_category}
@@ -567,7 +569,7 @@ At the secondary unit of analysis, an entity is \textbf{chain-correct} when it i
 Whether a formalization captures the mathematical intent of its source cannot be decided by the compiler, and an audit of every output by mathematicians is beyond the resources of this work. Faithfulness is therefore judged automatically on every compiled statement, by two judges of different kinds, and the conservative conjunction of their verdicts is the headline measure (Figure~\ref{fig:faithfulness_judges}):
 
 \begin{itemize}
-    \item \textbf{Critic judge.} CriticLeanGPT \cite{criticlean_2025}, a model trained to judge whether a Lean statement faithfully formalizes a natural-language one, receives the \LaTeX\ source and the Lean code and returns a verdict. It is the judge used by the MathAtlas authors, which makes the benchmark results comparable with theirs.
+    \item \textbf{Critic judge.} CriticLeanGPT \cite{criticlean_2025}, a model trained to judge whether a Lean statement faithfully formalizes a natural-language one, receives the \LaTeX\ source and the Lean code, in the prompt template used to train it, from which the line giving the answer of a competition problem is dropped, and returns a verdict. It is the judge used by the MathAtlas authors, which makes the benchmark results comparable with theirs.
     \item \textbf{Back-translation judge.} An API model from a different family than the formalizers performs two calls. First, it translates the Lean declaration into precise mathematical English, without adding or removing hypotheses. Second, it compares the original \LaTeX\ statement with that translation and answers whether they are mathematically equivalent, with the same objects, hypotheses, conclusion, and quantifiers; when they are not, it names the issue: a missing hypothesis, an extra hypothesis, a weaker conclusion, a wrong object, or another issue. This issue field yields a taxonomy of faithfulness errors at no extra cost.
 \end{itemize}
 
@@ -607,12 +609,12 @@ Mechanical checks complement the judges with properties that Lean can decide wit
 
 \begin{itemize}
     \item \textbf{Axiom flag.} The output of \texttt{\#print axioms} for a proof contains \texttt{sorryAx} or a non-standard axiom, so the proof is not complete.
-    \item \textbf{Trivial flag.} The statement is closed by one of \texttt{simp}, \texttt{aesop}, \texttt{decide}, \texttt{norm\_num}, \texttt{omega}, or \texttt{exact?}, under Lean's default heartbeat limit, so it may have been weakened, or may simply be easy given Mathlib.
-    \item \textbf{Vacuous flag.} With the same hypotheses and the goal \texttt{False}, one of \texttt{simp\_all}, \texttt{aesop}, \texttt{omega}, or \texttt{linarith} closes the goal, so the hypotheses are contradictory and the statement holds vacuously.
+    \item \textbf{Trivial flag.} A theorem statement is closed by one of \texttt{simp}, \texttt{aesop}, \texttt{decide}, \texttt{norm\_num}, \texttt{omega}, or \texttt{exact?}, under Lean's default heartbeat limit, so it may have been weakened, or may simply be easy given Mathlib.
+    \item \textbf{Vacuous flag.} With the hypotheses stated before the colon and the goal \texttt{False}, one of \texttt{simp\_all}, \texttt{aesop}, \texttt{omega}, or \texttt{linarith} closes the goal, so the hypotheses are contradictory and the statement holds vacuously.
     \item \textbf{Dependency reference rate.} The fraction of an entity's declared dependencies whose Lean names occur in its code, computed for the statement alone and for statement and proof together. It measures whether the formalization actually uses its dependency chain.
 \end{itemize}
 
-A tactic counts as closing a goal only if the resulting proof contains no \texttt{sorryAx}. Finally, every case-study entity receives a \textbf{Mathlib-gap tag}: given the entity and the top LeanSearch hits for it, the API model classifies the concept or result as already in Mathlib, buildable from Mathlib, or requiring theory missing from Mathlib. The tag is used only as a stratification variable.
+A tactic counts as closing a goal only if the resulting proof contains no \texttt{sorryAx}. The trivial and vacuous flags are computed for the theorem statements of E1 and E3, those of the documents inside their context file; the axiom flag and the dependency reference rate for E3. Finally, every case-study entity receives a \textbf{Mathlib-gap tag}: given the entity and the top LeanSearch hits for it, the API model classifies the concept or result as already in Mathlib, buildable from Mathlib, or requiring theory missing from Mathlib. The tag is used only as a stratification variable.
 
 % 5.5.5
 \subsection{Experiments and Conditions}
@@ -622,10 +624,10 @@ Five experiments, run after the PoCs of Section~\ref{sec:proof_of_concept}, comp
 
 \begin{itemize}
     \item \textbf{E1 --- Statement formalization on MathAtlas.} The 120 MathAtlas entities of Subsection~\ref{subsec:public_benchmarks} are formalized by both models under the conditions of Table~\ref{tab:e1_conditions}, each of which adds one component to the previous one. S0 reproduces the single-pass setting of the MathAtlas baselines and is not a separate run: it is the first attempt of S1. Since the open-weight model cannot call tools, S2b is run with the API model only, and S3 is built on the better of the two search modes, chosen by compilation rate and back-translation verdicts before the critic judging, so that the remaining budget could be committed to the case study. E1 tests H1 (S0 against S1), H5 (S1 against S2a and S2b), H2 (S2 against S3), and the depth trend of H3, and its results are compared with the published MathAtlas baselines.
-    \item \textbf{E2 --- Proofs on AutoformBench.} The agent attempts the five AutoformBench tasks of Subsection~\ref{subsec:public_benchmarks} with whole-proof generation and agentic search (40 attempts and eight searches per task), under a total API budget of \$10. A task counts as solved when the benchmark's own grader accepts the submission: its comparator, which checks that the submission proves the given statements, with the proofs re-checked by an independent kernel (nanoda). Since the tasks have no informal text and the grader already checks the statements, no faithfulness judge is applied. The result is compared with the leaderboard row of the same model, stating the model, scaffold, tools, budget, and stopping policy of each, which the benchmark authors require for pass rates to be comparable.
+    \item \textbf{E2 --- Proofs on AutoformBench.} The agent attempts the five AutoformBench tasks of Subsection~\ref{subsec:public_benchmarks} with whole-proof generation and agentic search (40 attempts and eight searches per task), under a total API budget of \$10. A task counts as solved when the benchmark's own grader accepts the submission: its comparator, which checks that the submission proves the given statements, with the proofs re-checked by an independent kernel (nanoda). The pipeline's own compile check decides when the loop stops: only the first submission it accepts is sent to the grader, and a rejection by the grader is final. Since the tasks have no informal text and the grader already checks the statements, no faithfulness judge is applied. The result is compared with the leaderboard row of the same model, stating the model, scaffold, tools, budget, and stopping policy of each, which the benchmark authors require for pass rates to be comparable.
     \item \textbf{E3 --- Case study.} Stage A and Stage B are run on the five documents of the case-study corpus. Statements are formalized by the API model in the S3 configuration of E1, together with the context file, and proofs with the source-native decomposition. Every statement is judged and checked mechanically, every proof is classified by the outcome taxonomy, and the chain metrics are computed. E3 answers RQ1 at the entity and chain levels.
 
-    \item \textbf{E4 --- Ablations on the case-study corpus.} On the case-study entities with dependency depth of at least one and an informal proof, one component of the E3 pipeline is removed at a time. The context file (H4) and the dependency bundle (H2 on real documents) are removed for statements only, since a proof pass without the context file would exceed the budget. The decomposition is replaced by whole-proof generation with the same retry and search budget, run on every entity with a proof so that the chains resolve. The effect of the retry budget (H1) is read from the E3 logs, as $\text{CSR}@N$ and $\text{Correct}@N$ for $N = 1, 2, 4, 8$, without new runs.
+    \item \textbf{E4 --- Ablations on the case-study corpus.} On the case-study entities with dependency depth of at least one and an informal proof, one component of the E3 pipeline is removed at a time. The context file (H4) and the dependency bundle (H2 on real documents) are removed for statements only, since a proof pass without the context file would exceed the budget. The decomposition is replaced by whole-proof generation with the same retry and search budget as a skeleton, without the per-entity cost cap, run on every entity with a proof so that the chains resolve. The effect of the retry budget (H1) is read from the E3 logs, as $\text{CSR}@N$ and $\text{Correct}@N$ for $N = 1, 2, 4, 8$, without new runs.
 
     \item \textbf{E5 --- From benchmarks to documents.} The compilation, correctness, and proof success rates of the same configuration are compared across MathAtlas (E1), AutoformBench (E2), and the case-study documents (E3). E5 requires no new runs. It answers RQ2 and tests the benchmark-to-document part of H3, read with the contamination asymmetry of Subsection~\ref{subsec:data_roles} in mind.
 \end{itemize}
@@ -725,5 +727,5 @@ Table~\ref{tab:experiments_summary} summarizes the experiments, and Table~\ref{t
    \end{tabularx}
 \end{table}
 
-Conditions are compared on the same entities, so each comparison is reported both as a difference in rates and as paired counts: the entities that one condition gets right and the other gets wrong, and vice versa. Since the E1 sample oversamples entities with dependencies, its rates are reported per depth stratum as well as overall. The correctness rate, with both judges, is the headline measure for every hypothesis; a difference that appears with one judge only is reported as such.
+Conditions are compared on the same entities, so each comparison is reported both as a difference in rates and as paired counts: the entities that one condition gets right and the other gets wrong, and vice versa. The paired counts are tested with the exact two-sided McNemar test, and rates are given with 95\% Wilson score intervals. Since the E1 sample oversamples entities with dependencies, its rates are reported per depth stratum as well as overall. The correctness rate, with both judges, is the headline measure for every hypothesis; a difference that appears with one judge only is reported as such.
 
