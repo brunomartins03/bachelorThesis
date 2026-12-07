@@ -1741,6 +1741,7 @@ def write_table(
     size: str = r"\small",
     notes: str = "",
     sep: str = "",
+    legend: str = "",
 ) -> None:
     if not STATS and STAT_COLUMNS & set(header):
         cols = colspec.split()
@@ -1762,8 +1763,12 @@ def write_table(
     for r in rows:
         lines.append(r if isinstance(r, str) else " & ".join(r) + r" \\")
     lines += [r"\bottomrule", r"\end{tabularx}"]
+    # thesis fixos/comandos.tex: \tablelegend (the abbreviations of the table) is printed,
+    # \tablenote (the other notes) is not
+    if legend:
+        lines.append(r"\tablelegend{" + legend + "}")
     if notes:
-        lines += [r"\par\smallskip", r"{\footnotesize " + notes + "}"]
+        lines.append(r"\tablenote{" + notes + "}")
     TABLES.mkdir(parents=True, exist_ok=True)
     (TABLES / f"{name}.tex").write_text("\n".join(lines) + "\n")
 
@@ -1810,9 +1815,10 @@ def tables() -> None:
         ],
         rows,
         size=r"\footnotesize",
-        notes="Counts of 120 entities. CSR@1 and Correct@1 are the single-pass setting S0 (the first attempt "
-        "of S1). 32B ok and Haiku ok count compiled outputs accepted by each judge; No verd.\\ counts "
-        "compiled outputs for which CriticLean-32B gave no parseable verdict (not ok). Correct = compiles "
+        legend="CSR@1 and Correct@1 are the single-pass setting S0 (the first attempt of S1). 32B ok and "
+        "Haiku ok count compiled outputs accepted by each judge; No verd.\\ counts compiled outputs for "
+        "which CriticLean-32B gave no parseable verdict (not ok).",
+        notes="Counts of 120 entities. Correct = compiles "
         "$\\wedge$ CriticLean-32B ok $\\wedge$ Haiku ok"
         + (", with a 95\\% Wilson interval in percent" if STATS else "")
         + ". Cost: at the rates billed (Table~\\ref{tab:costs}); Goedel ran on local GPUs.",
@@ -1877,11 +1883,10 @@ def tables() -> None:
         ],
         rows,
         size=r"\footnotesize",
-        notes="Paired on the same 120 entities. W/L: entities correct in the first condition only / in the "
-        "second only."
+        legend="W/L: entities correct in the first condition only / in the second only."
         + (" $p$: exact two-sided McNemar test." if STATS else "")
-        + " The 8B columns use CriticLean-8B (bf16) in "
-        "place of the 32B judge (sensitivity check).",
+        + " The 8B columns use CriticLean-8B (bf16) in place of the 32B judge.",
+        notes="Paired on the same 120 entities. The 8B columns are a sensitivity check.",
     )
     # --- E1 failures
     rows = []
@@ -2117,10 +2122,12 @@ def tables() -> None:
         rows,
         size=r"\footnotesize",
         sep="4pt",
-        notes="UnB PhD: doctoral thesis; UnB MSc: master's dissertation; the others are arXiv identifiers. "
-        "D\\slash L\\slash P\\slash T\\slash C: definitions / lemmas / propositions / theorems / corollaries. Cited: entities whose printed header cites another work (e.g.\\ ``See [2, Theorem 1.16]''), "
-        "i.e.\\ background results. Deps: mean number of dependencies per entity. Depth: longest "
-        "dependency chain. Gap: Mathlib-gap tag, missing / buildable from Mathlib / in Mathlib.",
+        legend="UnB PhD: doctoral thesis; UnB MSc: master's dissertation; the others are arXiv identifiers. "
+        "D\\slash L\\slash P\\slash T\\slash C: definitions / lemmas / propositions / theorems / corollaries. "
+        "Deps: mean number of dependencies per entity. "
+        "Gap: Mathlib-gap tag, missing / buildable from Mathlib / in Mathlib.",
+        notes="Cited: entities whose printed header cites another work (e.g.\\ ``See [2, Theorem 1.16]''), "
+        "i.e.\\ background results. Depth: longest dependency chain.",
     )
     # --- E3 statements per document
     rows = []
@@ -2190,8 +2197,9 @@ def tables() -> None:
         ],
         rows,
         size=r"\footnotesize",
-        notes="Chain: chain-correct entities (Correct, and every entity in the dependency chain of the "
-        "statement Correct). Cost: statement pass, at the rates billed (Table~\\ref{tab:costs}).",
+        legend="Chain: chain-correct entities (Correct, and every entity in the dependency chain of the "
+        "statement Correct).",
+        notes="Cost: statement pass, at the rates billed (Table~\\ref{tab:costs}).",
     )
     # --- E3 breakdown
     rows = []
@@ -2237,7 +2245,8 @@ def tables() -> None:
         ["Variable", "Value", "n", "Correct", "95\\% CI", "Correct (8B)"],
         rows,
         size=r"\footnotesize",
-        notes="All 162 statements compile. Correct (8B): with CriticLean-8B (bf16) in place of the 32B judge.",
+        legend="Correct (8B): with CriticLean-8B (bf16) in place of the 32B judge.",
+        notes="All 162 statements compile.",
     )
     # --- E3 proofs
     rows = []
@@ -2264,8 +2273,9 @@ def tables() -> None:
         ["Document", "n", "FS", "DC", "PS", "ST", "Cost"],
         rows,
         size=r"\footnotesize",
-        notes="FS: Full Success; DC: Dependency-Compromised; PS: Partial Structural; ST: Semantic-Type "
-        "(Section~\\ref{subsubsec:failure_taxonomy}); no proof was Syntactic or Context Overflow. "
+        legend="FS: Full Success; DC: Dependency-Compromised; PS: Partial Structural; ST: Semantic-Type "
+        "(Section~\\ref{subsubsec:failure_taxonomy}).",
+        notes="No proof was Syntactic or Context Overflow. "
         "Main run: have-skeleton with subgoals; an entity starts no new subgoal once its cost, as "
         "estimated during the run (list price, all input uncached), reaches \\$0.12. "
         "Finish pass: the subgoals that the per-entity cap had skipped, on the entities where "
@@ -2311,9 +2321,9 @@ def tables() -> None:
         ],
         rows,
         size=r"\footnotesize",
-        notes=f"The {FACT['e4.n']} E3 entities with dependency depth $\\geq 1$ and an informal proof. "
-        "W/L: Correct in the ablation only / in the full pipeline only"
+        legend="W/L: Correct in the ablation only / in the full pipeline only"
         + ("; $p$: exact McNemar test." if STATS else "."),
+        notes=f"The {FACT['e4.n']} E3 entities with dependency depth $\\geq 1$ and an informal proof.",
     )
     # --- E4 proofs
     rows = []
@@ -2352,7 +2362,8 @@ def tables() -> None:
         ["Entities", "Strategy", "FS", "DC", "PS", "ST", "Proved", "Cost"],
         rows,
         size=r"\footnotesize",
-        notes="Proved = FS + DC. Whole proof: one unit, $N = 8$ attempts, 8 searches, no per-entity cost cap, same context file and "
+        legend="FS, DC, PS, ST: as in Table~\\ref{tab:e3_proofs}. Proved = FS + DC.",
+        notes="Whole proof: one unit, $N = 8$ attempts, 8 searches, no per-entity cost cap, same context file and "
         "bundle. Its outcomes outside the taxonomy are mapped: a proof that compiles but keeps a "
         f"\\textit{{sorry}} ({raw.get('sorry_left', 0)}) is counted as PS, and unsolved goals "
         f"({raw.get('unsolved_goals', 0)}) as ST.",
@@ -2392,8 +2403,9 @@ def tables() -> None:
         ["Data", "Judges", "n", "Agreement", "$\\kappa$"],
         rows,
         size=r"\footnotesize",
+        legend="$\\kappa$: Cohen's kappa.",
         notes="Over compiled outputs; an answer without a parseable verdict counts as a rejection. "
-        "$\\kappa$: Cohen's kappa. E4: the 158 ablated statements (no CriticLean-8B run).",
+        "E4: the 158 ablated statements (no CriticLean-8B run).",
     )
     rows = []
     for m, c in RUNS[:4]:

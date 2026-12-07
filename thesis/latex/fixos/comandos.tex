@@ -41,6 +41,15 @@
 	{\fbox{\texttt{\detokenize\expandafter{\mermaid@file}} not rendered: run docker compose up --build}}}
 \makeatother
 
+% ---
+% Notes under the generated result tables (editaveis/results_tables/*.tex):
+% \tablelegend{...} explains the abbreviations of the table and is printed; \tablenote{...}
+% holds the other notes and is disabled (the command drops its argument). To print the other
+% notes again, define \tablenote as \tablelegend is.
+% ---
+\newcommand{\tablelegend}[1]{\par\smallskip{\footnotesize #1}}
+\newcommand{\tablenote}[1]{}
+
 
 % ---
 % Lean 4 code excerpts: \begin{lstlisting}[style=lean, caption=..., label=lst:...]
