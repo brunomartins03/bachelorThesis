@@ -4,6 +4,7 @@
 
 \usepackage[english]{babel}
 \usepackage[utf8]{inputenc}
+\usepackage{simpleicons}
 \usepackage[T1]{fontenc}
 \usepackage{csquotes}
 \usepackage[backend=biber, style=authoryear, maxcitenames=1, uniquelist=false,
@@ -65,6 +66,23 @@
   \node[dot] at (#1,0) {};
   \node[yr, anchor=south] at (#1,0.12) {#2};
   \node[ev, anchor=north] at (#1,-0.5) {#3};}
+% Tool tiles (Technological support): brand icons from the simpleicons package
+\definecolor{brPython}{HTML}{3776AB}\definecolor{brHF}{HTML}{FF9D00}
+\definecolor{brNvidia}{HTML}{76B900}\definecolor{brDeepSeek}{HTML}{4D6BFE}
+\definecolor{brClaude}{HTML}{D97757}\definecolor{brLangChain}{HTML}{1C3C3C}
+\definecolor{brArxiv}{HTML}{B31B1B}\definecolor{brLatex}{HTML}{008080}
+\definecolor{brUv}{HTML}{DE5FE9}\definecolor{brDocker}{HTML}{2496ED}
+\definecolor{brPytest}{HTML}{0A9EDC}\definecolor{brGit}{HTML}{F05032}
+\definecolor{brVllm}{HTML}{E3A008}
+% \tool{icon}{color}{name}{detail}: one cell of the tools table
+\newcommand{\tool}[4]{\parbox[t]{20mm}{\centering
+  \parbox[c][6mm][c]{20mm}{\centering\color{#2}\fontsize{14}{15}\selectfont #1}\\[0.5mm]
+  {\scriptsize\textbf{#3}}\\[-0.8mm]{\tiny\color{textgray}#4}}}
+% neutral badge for tools without an icon
+\newcommand{\nologo}[1]{\tikz[baseline=-0.6ex]\node[draw=mubeamer@gray4, fill=mubeamer@gray1,
+  rounded corners=2pt, minimum size=5mm, inner sep=0pt, font=\tiny\bfseries,
+  text=mubeamer@gray7] {#1};}
+\newcommand{\leanlogo}{{\fontsize{10}{15}\selectfont\textbf{L$\boldsymbol{\exists\forall}$N}}}
 \newcommand{\muted}[1]{{\color{textgray}#1}}
 % Notes under the generated tables (tables/*.tex, copied from the thesis)
 \newcommand{\tablelegend}[1]{\par\smallskip{\tiny #1}}
@@ -456,29 +474,39 @@ that is why the evaluation needs judges.}
 % =============================================================================================
 
 \begin{frame}{Technological support}
-\small
-\begin{columns}[T]
-  \column{0.485\textwidth}
-  \begin{block}{Lean}
-    Lean~4 v4.32.2 $\cdot$ Mathlib \texttt{905b958} $\cdot$ Lean language server\\
-    LeanSearch $\cdot$ Loogle (Mathlib search)
-  \end{block}
-  \begin{block}{Documents}
-    Mathpix OCR $\cdot$ arXiv API $\cdot$ RIUnB collector\\
-    (Requests, Beautiful Soup, lxml)
-  \end{block}
-  \column{0.485\textwidth}
-  \begin{block}{Models \& agents}
-    LangChain $\cdot$ LangGraph\\
-    vLLM on 2$\times$ NVIDIA A10 $\cdot$ DeepSeek API $\cdot$ Claude Haiku API
-  \end{block}
-  \begin{block}{Reproducibility}
-    Python 3.12 $\cdot$ uv $\cdot$ Docker $\cdot$ pytest, Ruff, mypy\\
-    Git / GitHub: code, frozen entity lists, run logs
-  \end{block}
-\end{columns}
+\centering
 \vfill
-\centering\muted{\footnotesize Open source or low cost, with pinned versions}
+\begin{tikzpicture}[
+    lab/.style={anchor=west, text width=17mm, font=\footnotesize\bfseries,
+                text=mubeamer@base, inner sep=0pt},
+    cell/.style={anchor=north, inner sep=0pt}]
+  \node[lab] at (0,-3mm) {Formal};
+  \node[cell] at (28mm,0mm) {\tool{\leanlogo}{black}{Lean 4}{v4.32.2}};
+  \node[cell] at (49mm,0mm) {\tool{\nologo{Ml}}{black}{Mathlib}{\texttt{905b958}}};
+  \node[cell] at (70mm,0mm) {\tool{\nologo{LS}}{black}{LeanSearch}{Mathlib search}};
+  \node[cell] at (91mm,0mm) {\tool{\nologo{Lo}}{black}{Loogle}{Mathlib search}};
+  \node[lab] at (0,-19mm) {Models \&\newline agents};
+  \node[cell] at (28mm,-16mm) {\tool{\simpleicon{huggingface}}{brHF}{Hugging Face}{open weights}};
+  \node[cell] at (49mm,-16mm) {\tool{\simpleicon{vllm}}{brVllm}{vLLM}{local serving}};
+  \node[cell] at (70mm,-16mm) {\tool{\simpleicon{nvidia}}{brNvidia}{NVIDIA}{2$\times$ A10}};
+  \node[cell] at (91mm,-16mm) {\tool{\simpleicon{deepseek}}{brDeepSeek}{DeepSeek}{API}};
+  \node[cell] at (112mm,-16mm) {\tool{\simpleicon{claude}}{brClaude}{Claude}{Haiku API}};
+  \node[cell] at (133mm,-16mm) {\tool{\simpleicon{langchain}\,\simpleicon{langgraph}}{brLangChain}{LangChain}{LangGraph agent}};
+  \node[lab] at (0,-35mm) {Documents};
+  \node[cell] at (28mm,-32mm) {\tool{\nologo{Mx}}{black}{Mathpix}{PDF OCR}};
+  \node[cell] at (49mm,-32mm) {\tool{\simpleicon{arxiv}}{brArxiv}{arXiv}{API}};
+  \node[cell] at (70mm,-32mm) {\tool{\simpleicon{latex}}{brLatex}{\LaTeX{}}{source files}};
+  \node[cell] at (91mm,-32mm) {\tool{\nologo{UnB}}{black}{RIUnB}{collector}};
+  \node[lab] at (0,-51mm) {Engineering};
+  \node[cell] at (28mm,-48mm) {\tool{\simpleicon{python}}{brPython}{Python}{3.12}};
+  \node[cell] at (49mm,-48mm) {\tool{\simpleicon{uv}}{brUv}{uv}{dependencies}};
+  \node[cell] at (70mm,-48mm) {\tool{\simpleicon{docker}}{brDocker}{Docker}{reproducible runs}};
+  \node[cell] at (91mm,-48mm) {\tool{\simpleicon{pytest}}{brPytest}{pytest}{+ Ruff, mypy}};
+  \node[cell] at (112mm,-48mm) {\tool{\simpleicon{git}}{brGit}{Git}{versioning}};
+  \node[cell] at (133mm,-48mm) {\tool{\simpleicon{github}}{black}{GitHub}{code, data, logs}};
+\end{tikzpicture}
+\vfill
+\muted{\footnotesize Open source or low cost, with pinned versions}
 \end{frame}
 
 % =============================================================================================

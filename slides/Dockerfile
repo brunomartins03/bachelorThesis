@@ -20,4 +20,5 @@ RUN tlmgr update --self && tlmgr install \
     psnfss    \
     amsfonts  \
     tools     \
+    simpleicons \
     && rm -rf /tmp/*
