@@ -12,9 +12,15 @@
     	citecolor=blue,        		% color of links to bibliography
     	filecolor=magenta,      		% color of file links
 		urlcolor=blue,
-		bookmarksdepth=4
+		bookmarksdepth=4,
+		breaklinks=true			% let link text (lists, \nameref, \hyperref) wrap at the margin
 }
 \makeatother
+% Lines that cannot be broken without overflowing the margin (long hyphenated words, links)
+% are stretched instead; three-digit page numbers fit in the lists and the table of contents.
+\setlength{\emergencystretch}{3em}
+\setpnumwidth{2em}
+\setrmarg{3em}
 \setlength{\parindent}{1.3cm}
 \setlength{\parskip}{0.2cm}  
 \makeindex
