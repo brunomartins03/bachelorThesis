@@ -370,14 +370,14 @@ Table~\ref{tab:activity_schedule} summarizes the sprint periods and the main act
        \toprule
        \textbf{Sprint} & \textbf{Period} & \textbf{Main Activities} \\
        \midrule
-       1  & Jul 27 -- Aug 09 & \textbf{[TO FILL]} \\
-       2  & Aug 10 -- Aug 23 & \textbf{[TO FILL]} \\
-       3  & Aug 24 -- Sep 06 & Repository organization; collection tool for UnB theses and dissertations \\
-       4  & Sep 07 -- Sep 20 & Page rendering of the collected documents; \textbf{[TO FILL]} \\
-       5  & Sep 21 -- Oct 04 & \textbf{[TO FILL]} \\
-       6  & Oct 05 -- Oct 18 & Collection tool for arXiv papers and their \LaTeX{} sources \\
-       7  & Oct 19 -- Nov 01 & \textbf{[TO FILL]} \\
-       8  & Nov 02 -- Nov 15 & First version of the pipeline and baseline; start of the mapping-study data extraction \\
+       1  & Jul 27 -- Aug 09 & Repository organization; import of the mapping-review search records \\
+       2  & Aug 10 -- Aug 23 & Collection tool for UnB theses and dissertations: data models, listing parser, and pagination \\
+       3  & Aug 24 -- Sep 06 & Collection tool for UnB theses and dissertations: downloads, resumable storage, and command-line interface \\
+       4  & Sep 07 -- Sep 20 & Collection of the Mathematics theses and dissertations; page rendering of the collected documents \\
+       5  & Sep 21 -- Oct 04 & Collection tool for arXiv papers: identifiers, data models, and search through the arXiv programming interface \\
+       6  & Oct 05 -- Oct 18 & Collection tool for arXiv papers: metadata completion, PDF and \LaTeX{} source downloads, and command-line interface \\
+       7  & Oct 19 -- Nov 01 & Pipeline foundations: Lean checker, language-model interface, and splitting of \LaTeX{} documents \\
+       8  & Nov 02 -- Nov 15 & Completion of the first pipeline version and baseline; start of the mapping-study data extraction \\
        9  & Nov 16 -- Nov 29 & Mapping-study data extraction and verification; experiment plan; experiments and faithfulness judging \\
        10 & Nov 30 -- Dec 04 & Consolidation of the results; results analysis; writing and revision \\
        \midrule
@@ -386,51 +386,51 @@ Table~\ref{tab:activity_schedule} summarizes the sprint periods and the main act
    \end{tabular}
 \end{table}
 
-\subsubsection{Sprint 1 (July 27 -- August 9): \textbf{[TO FILL]}}
+\subsubsection{Sprint 1 (July 27 -- August 9): Repository Organization}
 
-\textbf{[TO FILL: activities carried out in this sprint, in the past tense.]}
+The project repository was reorganized to hold both the text of the thesis and the code, in separate folders, and the earlier notebook prototype of the tool that collects theses and dissertations from the UnB institutional repository was added to it as the starting point of a new version. The records retrieved by the database searches of the mapping review were imported into the reference manager.
 
-\textbf{Outcomes:} \textbf{[TO FILL]}
+\textbf{Outcomes:} a single repository for the text and the code of the thesis; the search records of the mapping review in the reference manager.
 
-\subsubsection{Sprint 2 (August 10 -- 23): \textbf{[TO FILL]}}
+\subsubsection{Sprint 2 (August 10 -- 23): UnB Collection Tool, Parsing and Pagination}
 
-\textbf{[TO FILL: activities carried out in this sprint, in the past tense.]}
+The UnB collection tool started to be rebuilt from the notebook prototype into a command-line program. Typed data models for the collected documents and a parser for the listing pages of the repository were written, together with an HTTP client that follows the pagination of any listing of the repository.
 
-\textbf{Outcomes:} \textbf{[TO FILL]}
+\textbf{Outcomes:} the parsing and browsing layer of the UnB collection tool.
 
-\subsubsection{Sprint 3 (August 24 -- September 6): Repository Organization and Thesis Collection}
+\subsubsection{Sprint 3 (August 24 -- September 6): UnB Collection Tool, Downloads and Command-Line Interface}
 
-The project repository was reorganized to hold both the text of the thesis and the code. The tool that collects theses and dissertations from the UnB institutional repository was rebuilt from an earlier notebook prototype into a command-line program: it browses any listing of the repository, downloads the PDF file and the metadata of each listed document, and stores the results incrementally, so that an interrupted collection can be resumed. The records retrieved by the database searches of the mapping review were imported into the reference manager.
+The UnB collection tool was completed. It downloads the PDF file of each listed document and stores the results and the metadata incrementally, with an export to CSV, so that an interrupted collection can be resumed. Its settings and collection pipeline were exposed through a command-line interface, which replaced the notebook prototype.
 
-\textbf{Outcomes:} a resumable collection tool for the UnB institutional repository, applied to the theses and dissertations of the graduate program in Mathematics.
+\textbf{Outcomes:} a resumable collection tool for the UnB institutional repository.
 
-\subsubsection{Sprint 4 (September 7 -- 20): \textbf{[TO FILL]}}
+\subsubsection{Sprint 4 (September 7 -- 20): Thesis Collection and Page Rendering}
 
-The collection tool was extended to render the first pages of each downloaded PDF file as images, used to inspect the collected documents. \textbf{[TO FILL: other activities of this sprint.]}
+The collection tool was applied to the theses and dissertations of the graduate program in Mathematics. It was also extended to render the first pages of each downloaded PDF file as images, either a fixed number of pages or a percentage of the document, used to inspect the collected documents.
 
-\textbf{Outcomes:} \textbf{[TO FILL]}
+\textbf{Outcomes:} the collected theses and dissertations of the graduate program in Mathematics, with rendered pages for their inspection.
 
-\subsubsection{Sprint 5 (September 21 -- October 4): \textbf{[TO FILL]}}
+\subsubsection{Sprint 5 (September 21 -- October 4): arXiv Collection Tool, Search}
 
-\textbf{[TO FILL: activities carried out in this sprint, in the past tense.]}
+A second collection tool was started, for arXiv. After an implementation plan was written, the tool was built from the parsing of arXiv identifiers and the data models of papers, authors, and versions up to a rate-limited client of the arXiv programming interface, which selects papers by category, submission date, and query.
 
-\textbf{Outcomes:} \textbf{[TO FILL]}
+\textbf{Outcomes:} the search layer of the arXiv collection tool.
 
-\subsubsection{Sprint 6 (October 5 -- 18): arXiv Collection Tool}
+\subsubsection{Sprint 6 (October 5 -- 18): arXiv Collection Tool, Metadata and Sources}
 
-A second collection tool was developed for arXiv. It selects papers by category, submission date, and query through the arXiv programming interface, completes their metadata from the arXiv metadata records, and downloads both the PDF file and the \LaTeX{} source of each paper, detecting the main \TeX{} file of the source. Recent arXiv papers complement the UnB documents in the case study: they postdate the training data of the models, and their \LaTeX{} sources need no conversion from PDF. \textbf{[TO FILL: other activities of this sprint, if any.]}
+The arXiv collection tool was completed. It completes the metadata of the selected papers from the arXiv metadata records and downloads both the PDF file and the \LaTeX{} source of each paper, unpacking the source safely and detecting its main \TeX{} file. As in the UnB tool, the results are stored incrementally, and the collection is resumable and run from a command-line interface. Recent arXiv papers complement the UnB documents in the case study: they postdate the training data of the models, and their \LaTeX{} sources need no conversion from PDF.
 
 \textbf{Outcomes:} a resumable collection tool for arXiv papers, including their \LaTeX{} sources.
 
-\subsubsection{Sprint 7 (October 19 -- November 1): \textbf{[TO FILL]}}
+\subsubsection{Sprint 7 (October 19 -- November 1): Pipeline Foundations}
 
-\textbf{[TO FILL: activities carried out in this sprint, in the past tense.]}
+The implementation of the autoformalization pipeline started with its lower layers: a Lean workspace with Mathlib and a Lean checker backed by a persistent Lean server; a model-independent interface to language models, tested against a simulated model server; and the splitting of \LaTeX{} documents into formalizable units.
 
-\textbf{Outcomes:} \textbf{[TO FILL]}
+\textbf{Outcomes:} the checking, model-access, and document-splitting components of the pipeline.
 
 \subsubsection{Sprint 8 (November 2 -- 15): First Pipeline Version and Mapping-Study Extraction}
 
-The first version of the autoformalization pipeline was implemented: a Lean checker backed by a persistent Lean server with Mathlib; a model-independent interface to language models; the splitting of \LaTeX{} documents into formalizable units; prompts for each granularity level; and agents, built with LangGraph, that formalize a single unit or a whole document while feeding the compiler errors back to the model. A baseline benchmark, ranging from single expressions to a thesis, was assembled and run with Claude Haiku as the formalizer. In the mapping review, data extraction from the included studies started.
+The first version of the autoformalization pipeline was completed on top of these components: prompts for each granularity level, with the extraction of the Lean code from the answers of the model, and agents, built with LangGraph, that formalize a single unit or a whole document while feeding the compiler errors back to the model. A baseline benchmark, ranging from single expressions to a thesis, was assembled and run with Claude Haiku as the formalizer. In the mapping review, data extraction from the included studies started.
 
 \textbf{Outcomes:} an end-to-end pipeline, from \LaTeX{} input to Lean code checked by the compiler; baseline results from expressions to a full thesis; the first extraction records of the mapping review.
 
