@@ -53,3 +53,6 @@ dev = [
 experiments = [
     "pyarrow>=26.0.1",
 ]
+thesis = [
+    "matplotlib>=3.11.2",
+]
