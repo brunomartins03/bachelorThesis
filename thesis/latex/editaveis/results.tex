@@ -43,7 +43,7 @@ E1 ran the established conditions on the 120 sampled MathAtlas entities (Table~\
 
 \begin{table}[htbp]
     \centering
-    \caption{E1: paired comparisons of the conditions on Correct, with each critic judge.}
+    \caption{E1: paired comparisons of the conditions on Correct, with each critic judge. Source: Author.}
     \label{tab:e1_paired}
     \input{editaveis/results_tables/e1_paired}
 \end{table}
@@ -84,7 +84,7 @@ Table~\ref{tab:e1_published} places the single-pass results, judged by the 32B c
 
 \begin{table}[htbp]
     \centering
-    \caption{E1 against the published MathAtlas results (single judge).}
+    \caption{E1 against the published MathAtlas results (single judge). Source: \citeonline{mathatlas_2026}.}
     \label{tab:e1_published}
     \input{editaveis/results_tables/e1_published}
 \end{table}
@@ -128,14 +128,16 @@ Every statement compiles, but only 16 are Correct (Table~\ref{tab:e3_statements}
 
 \begin{table}[htbp]
     \centering
-    \caption{E3: statement formalization per document.}
+    \caption{E3: statement formalization per document. Source: Author.}
     \label{tab:e3_statements}
     \input{editaveis/results_tables/e3_statements}
 \end{table}
 
-Listing~\ref{lst:e3_success} shows a Correct statement at dependency depth 4. Its depth comes from the five earlier results used in its proof, none of which has a Correct statement; its statement uses no other entity, so it is chain-correct trivially. Its source reads: ``If $e\geqslant4$ is even, $r\geqslant1$ and $a\in\mathbb{F}_{3^e}^{\times}$, then $X^r(X^4+a)$ does not permute $\mathbb{F}_{3^e}$''. The formalization is direct: the nonzero element becomes the hypothesis \lstinline[style=lean]|ha : a ≠ 0| and ``does not permute'' becomes the negation of bijectivity on the finite field.
+Listing~\ref{lst:e3_success} shows a Correct statement at dependency depth 4. Its depth comes from the five earlier results used in its proof, none of which has a Correct statement; its statement uses no other entity, so it is chain-correct trivially.
 
-\begin{lstlisting}[style=lean, float=htbp, caption={E3: a Correct, chain-correct statement (arXiv:2611.14162, Proposition 29), accepted at the first attempt. Source: Author.}, label=lst:e3_success]
+% Its source reads: ``If $e\geqslant4$ is even, $r\geqslant1$ and $a\in\mathbb{F}_{3^e}^{\times}$, then $X^r(X^4+a)$ does not permute $\mathbb{F}_{3^e}$''. The formalization is direct: the nonzero element becomes the hypothesis \lstinline[style=lean]|ha : a ≠ 0| and ``does not permute'' becomes the negation of bijectivity on the finite field.
+
+\begin{lstlisting}[style=lean, float=htbp, caption={E3: a correct chain-correct statement accepted at the 1st attempt. Source: Author.}, label=lst:e3_success]
 theorem binomial_not_permutation_three_even_degree
     (e r : ℕ) (he : 4 ≤ e) (heven : Even e) (hr : 1 ≤ r)
     (a : GaloisField 3 e) (ha : a ≠ 0) :
@@ -144,7 +146,9 @@ theorem binomial_not_permutation_three_even_degree
   sorry
 \end{lstlisting}
 
-Listing~\ref{lst:e3_lost_object} shows a failure specific to documents. The source states that ``$1$ and the $x_i$ are not nonempty products of additive commutators in $U$'', where $U$ is the free skew field and the $x_i$ its generators, objects fixed earlier in the paper's prose. The formalization makes $U$ an arbitrary division ring and the $x_i$ arbitrary elements, which makes the statement false. Both judges reject it, and Haiku gives a valid counterexample: in the quaternions, $ij - ji = 2k$ and $-k/2$ are both additive commutators, and their product is $1$.
+Listing~\ref{lst:e3_lost_object} shows a failure specific to documents, which were rejected by the 2 judges.
+
+% The source states that ``$1$ and the $x_i$ are not nonempty products of additive commutators in $U$'', where $U$ is the free skew field and the $x_i$ its generators, objects fixed earlier in the paper's prose. The formalization makes $U$ an arbitrary division ring and the $x_i$ arbitrary elements, which makes the statement false. Both judges reject it, and Haiku gives a valid counterexample: in the quaternions, $ij - ji = 2k$ and $-k/2$ are both additive commutators, and their product is $1$.
 
 \begin{lstlisting}[style=lean, float=htbp, caption={E3: an unfaithful statement that generalizes objects fixed in the surrounding text (arXiv:2611.13357, Theorem 3). Source: Author.}, label=lst:e3_lost_object]
 theorem one_and_generators_not_nonempty_product_of_commutators
@@ -156,11 +160,14 @@ theorem one_and_generators_not_nonempty_product_of_commutators
 \end{lstlisting}
 
 % Table~\ref{tab:e3_breakdown} breaks Correct down by the stratification variables. Definitions, algebra, and the UnB documents have higher rates than results, real analysis, and the arXiv papers, but every interval overlaps the others. Unlike on MathAtlas, depth barely matters: the Correct rates of the three strata are 12.1\%, 9.4\%, and 9.3\%. Depth here counts proof dependencies as well (Subsubsection~\ref{subsubsec:dependency_bundle_construction}), so 29 entities sit in a deeper stratum than their statement dependencies alone would place them.
-Table~\ref{tab:e3_breakdown} breaks Correct down by the stratification variables. Definitions, algebra, and the UnB documents have higher rates than results, real analysis, and the arXiv papers, but the groups are small, and the differences amount to a few entities. Unlike on MathAtlas, depth barely matters: the Correct rates of the three strata are 12.1\%, 9.4\%, and 9.3\%. Depth here counts proof dependencies as well (Subsubsection~\ref{subsubsec:dependency_bundle_construction}), so 29 entities sit in a deeper stratum than their statement dependencies alone would place them.
+
+Table~\ref{tab:e3_breakdown} breaks Correct down by the stratification variables. Definitions, algebra, and the UnB documents have higher rates than results, real analysis, and the arXiv papers, but the groups are small, and the differences amount to a few entities.
+
+% Unlike on MathAtlas, depth barely matters: the Correct rates of the three strata are 12.1\%, 9.4\%, and 9.3\%. Depth here counts proof dependencies as well (Subsubsection~\ref{subsubsec:dependency_bundle_construction}), so 29 entities sit in a deeper stratum than their statement dependencies alone would place them.
 
 \begin{table}[htbp]
     \centering
-    \caption{E3: Correct statements by entity type, dependency depth, area, Mathlib gap, provenance, and source.}
+    \caption{E3: Correct statements by entity type, dependency depth, area, Mathlib gap, provenance, and source. Source: Author.}
     \label{tab:e3_breakdown}
     \input{editaveis/results_tables/e3_breakdown}
 \end{table}
@@ -172,7 +179,7 @@ Almost every proof is Partial Structural (Table~\ref{tab:e3_proofs} and Figure~\
 
 \begin{table}[htbp]
     \centering
-    \caption{E3: proof outcomes per document.}
+    \caption{E3: proof outcomes per document. Source: Author.}
     \label{tab:e3_proofs}
     \input{editaveis/results_tables/e3_proofs}
 \end{table}
@@ -184,55 +191,56 @@ Almost every proof is Partial Structural (Table~\ref{tab:e3_proofs} and Figure~\
     \label{fig:results_e3_proofs}
 \end{figure}
 
-The outcome table hides how far the proofs got. The 93 compiled skeletons have 375 subgoals in total. Of these, 195 were attempted and 102 proved (52.3\%); 164 were never attempted, because their entity had reached the \$0.12 cap on new subgoals (68 entities were cut this way); and 16 could not be extracted from the skeleton. In two entities every subgoal was proved, but the proofs could not be assembled into the skeleton. The cap is not what left most entities open, however: 58 of the 68 cut entities also have an attempted subgoal that failed, and only 9 were left open by the cap alone, the entities of the finish pass below. Most Partial Structural outcomes (72 of 85) therefore include at least one subgoal that was attempted and failed.
+The 93 compiled skeletons have 375 subgoals in total. Of these, 195 were attempted and 102 proved (52.3\%); 164 were never attempted, because their entity had reached the \$0.12 cap on new subgoals (68 entities were cut this way); and 16 could not be extracted from the skeleton.
+% In two entities every subgoal was proved, but the proofs could not be assembled into the skeleton. The cap is not what left most entities open, however: 58 of the 68 cut entities also have an attempted subgoal that failed, and only 9 were left open by the cap alone, the entities of the finish pass below. Most Partial Structural outcomes (72 of 85) therefore include at least one subgoal that was attempted and failed.
 
-One of the proved subgoals is not a proof of its goal. Listing~\ref{lst:e3_thm_b} shows the case. The extracted subgoal lost the types of its skeleton step, so that it asserts the existence of some $\psi$ with the two properties without saying what type $\psi$ has; the first subgoal of the same entity failed for the same reason, with an unresolved type class. For the second, the model declared a new structure and a local notation that redefines the two names of the goal, and then applied an earlier theorem of the document, itself an unproved stub. The subgoal checker requires only that the goal's text appear unchanged, so it accepted this code. A scan of the 112 subgoals proved in E3 (102 in the main run and 10 in the finish pass below) finds no other subgoal whose code contains a notation, macro, \textit{sorry}, or axiom. The case changes no outcome, since its entity is Partial Structural because of the failed first subgoal.
+% One of the proved subgoals is not a proof of its goal. Listing~\ref{lst:e3_thm_b} shows the case. The extracted subgoal lost the types of its skeleton step, so that it asserts the existence of some $\psi$ with the two properties without saying what type $\psi$ has; the first subgoal of the same entity failed for the same reason, with an unresolved type class. For the second, the model declared a new structure and a local notation that redefines the two names of the goal, and then applied an earlier theorem of the document, itself an unproved stub. The subgoal checker requires only that the goal's text appear unchanged, so it accepted this code. A scan of the 112 subgoals proved in E3 (102 in the main run and 10 in the finish pass below) finds no other subgoal whose code contains a notation, macro, \textit{sorry}, or axiom. The case changes no outcome, since its entity is Partial Structural because of the failed first subgoal.
 
-\begin{lstlisting}[style=lean, float=htbp, caption={E3: a skeleton step (top) and the code accepted for the corresponding subgoal after its types were lost (bottom), doctoral thesis, Theorem B. Source: Author.}, label=lst:e3_thm_b]
-  have hBaerSpecker :
-      ∃ ψ : RepresentationOfDegree 3 (Multiplicative (ℕ → ℤ)),
-        IsFaithfulRepresentation ψ ∧ IsStateClosedRepresentation ψ := by
-    sorry
--- ...
-local notation "IsFaithfulRepresentation" => SelfSimilarRep.IsFaithful
-local notation "IsStateClosedRepresentation" => SelfSimilarRep.IsStateClosed
+% \begin{lstlisting}[style=lean, float=htbp, caption={E3: a skeleton step (top) and the code accepted for the corresponding subgoal after its types were lost (bottom), doctoral thesis, Theorem B. Source: Author.}, label=lst:e3_thm_b]
+%   have hBaerSpecker :
+%       ∃ ψ : RepresentationOfDegree 3 (Multiplicative (ℕ → ℤ)),
+%         IsFaithfulRepresentation ψ ∧ IsStateClosedRepresentation ψ := by
+%     sorry
+% -- ...
+% local notation "IsFaithfulRepresentation" => SelfSimilarRep.IsFaithful
+% local notation "IsStateClosedRepresentation" => SelfSimilarRep.IsStateClosed
 
-theorem selfSimilar_cartesianProduct_representation_goal_2 :
-  ∃ ψ, IsFaithfulRepresentation ψ ∧ IsStateClosedRepresentation ψ := by
-  obtain ⟨α, -, m, φ, hf, -, hsc⟩ :=
-    exists_uncountable_free_abelian_faithful_transitive_selfSimilar_representation
-  exact ⟨⟨m, Multiplicative (FreeAbelianGroup α), _, φ⟩, hf, hsc⟩
-\end{lstlisting}
+% theorem selfSimilar_cartesianProduct_representation_goal_2 :
+%   ∃ ψ, IsFaithfulRepresentation ψ ∧ IsStateClosedRepresentation ψ := by
+%   obtain ⟨α, -, m, φ, hf, -, hsc⟩ :=
+%     exists_uncountable_free_abelian_faithful_transitive_selfSimilar_representation
+%   exact ⟨⟨m, Multiplicative (FreeAbelianGroup α), _, φ⟩, hf, hsc⟩
+% \end{lstlisting}
 
-\textbf{Budget sensitivity.} The finish pass attempted the 22 skipped subgoals of the 9 entities where they were the only open ones, and proved 10 of them, which adds two Full Success outcomes (last row of Table~\ref{tab:e3_proofs}). None of the three Full Success statements is Correct: Haiku accepts all three, and the 32B critic rejects all three.
+% \textbf{Budget sensitivity.} The finish pass attempted the 22 skipped subgoals of the 9 entities where they were the only open ones, and proved 10 of them, which adds two Full Success outcomes (last row of Table~\ref{tab:e3_proofs}). None of the three Full Success statements is Correct: Haiku accepts all three, and the 32B critic rejects all three.
 
-Listing~\ref{lst:e3_full_success} shows part of the Full Success of the main run, a theorem of the master's dissertation on $\omega$-periodic functions. Its source contains a typo: the hypothesis is stated for $\alpha+\mu(t) q(t)$, but the conclusion divides by $\alpha+\mu p$, whereas the dissertation's proof uses $\alpha+\mu q$. The formal statement reproduces the typo, and all three of its subgoals were proved. Haiku accepts the statement and notes that the mismatch is in the source as well; the 32B critic rejects it, and the 8B critic accepts it.
+% Listing~\ref{lst:e3_full_success} shows part of the Full Success of the main run, a theorem of the master's dissertation on $\omega$-periodic functions. Its source contains a typo: the hypothesis is stated for $\alpha+\mu(t) q(t)$, but the conclusion divides by $\alpha+\mu p$, whereas the dissertation's proof uses $\alpha+\mu q$. The formal statement reproduces the typo, and all three of its subgoals were proved. Haiku accepts the statement and notes that the mismatch is in the source as well; the 32B critic rejects it, and the 8B critic accepts it.
 
-\begin{lstlisting}[style=lean, float=htbp, caption={E3: the Full Success of the main run (master's dissertation, Theorem 2.3.5): the last conjunct of the statement, which keeps a typo of the source (top), and the proof of the first subgoal (bottom). Source: Author.}, label=lst:e3_full_success]
-      ((∀ t : T.carrier, α + T.mu t * q t ≠ 0) →
-        (fun t : T.carrier => p t / (α + T.mu t * p t)) ∈
-          omegaPeriodicFunctions T ω) := by
--- ...
-  change IsOmegaPeriodic T ω (fun t => α * p t + β * q t)
-  intro t ht
-  have hp' := hp t ht
-  have hq' := hq t ht
-  simp only [iteratedShiftComp_apply] at hp' hq'
-  simp only [iteratedShiftComp_apply]
-  calc
-    (T.mu (iteratedShift T ω t) / T.mu t) *
-        (α * p (iteratedShift T ω t) + β * q (iteratedShift T ω t))
-        = α * ((T.mu (iteratedShift T ω t) / T.mu t) * p (iteratedShift T ω t)) +
-          β * ((T.mu (iteratedShift T ω t) / T.mu t) * q (iteratedShift T ω t)) := by ring
-    _ = α * p t + β * q t := by rw [hp', hq']
-\end{lstlisting}
+% \begin{lstlisting}[style=lean, float=htbp, caption={E3: the Full Success of the main run (master's dissertation, Theorem 2.3.5): the last conjunct of the statement, which keeps a typo of the source (top), and the proof of the first subgoal (bottom). Source: Author.}, label=lst:e3_full_success]
+%       ((∀ t : T.carrier, α + T.mu t * q t ≠ 0) →
+%         (fun t : T.carrier => p t / (α + T.mu t * p t)) ∈
+%           omegaPeriodicFunctions T ω) := by
+% -- ...
+%   change IsOmegaPeriodic T ω (fun t => α * p t + β * q t)
+%   intro t ht
+%   have hp' := hp t ht
+%   have hq' := hq t ht
+%   simp only [iteratedShiftComp_apply] at hp' hq'
+%   simp only [iteratedShiftComp_apply]
+%   calc
+%     (T.mu (iteratedShift T ω t) / T.mu t) *
+%         (α * p (iteratedShift T ω t) + β * q (iteratedShift T ω t))
+%         = α * ((T.mu (iteratedShift T ω t) / T.mu t) * p (iteratedShift T ω t)) +
+%           β * ((T.mu (iteratedShift T ω t) / T.mu t) * q (iteratedShift T ω t)) := by ring
+%     _ = α * p t + β * q t := by rw [hp', hq']
+% \end{lstlisting}
 
-\subsection{Chain Metrics}
-\label{subsec:results_e3_chains}
+% \subsection{Chain Metrics}
+% \label{subsec:results_e3_chains}
 
-A Full Success is by definition a fully verified chain, since every result it depends on must itself be a Full Success; there is therefore one fully verified chain in the main run and three after the finish pass (the same three as with whole proofs, Subsection~\ref{subsec:results_e4_proofs}), and none of them has a Correct statement. Taking statement and proof together, the proofs use the names of their declared dependencies at a rate of 0.47 on average (over 79 entities). Failure propagation cannot be measured as planned, because almost no proof has all its dependencies proved: of the 69 proof entities that depend on at least one result, 2 have every such dependency proved (Full Success or Dependency-Compromised), and neither of them is proved itself, whereas 3 of the other 67 are. Part of this is structural: results without an informal proof are never attempted and stay \textit{sorry} stubs, so no entity that depends on one can be fully verified. The whole-proof run of E4 (Subsection~\ref{subsec:results_e4_proofs}) gives a larger contrast: 7 of 9 entities with all result dependencies proved are proved themselves, against 19 of 60 entities with at least one unproved result dependency. These groups are small, and the dependencies of an entity also differ in difficulty, so the contrast is descriptive only.
+% A Full Success is by definition a fully verified chain, since every result it depends on must itself be a Full Success; there is therefore one fully verified chain in the main run and three after the finish pass (the same three as with whole proofs, Subsection~\ref{subsec:results_e4_proofs}), and none of them has a Correct statement. Taking statement and proof together, the proofs use the names of their declared dependencies at a rate of 0.47 on average (over 79 entities). Failure propagation cannot be measured as planned, because almost no proof has all its dependencies proved: of the 69 proof entities that depend on at least one result, 2 have every such dependency proved (Full Success or Dependency-Compromised), and neither of them is proved itself, whereas 3 of the other 67 are. Part of this is structural: results without an informal proof are never attempted and stay \textit{sorry} stubs, so no entity that depends on one can be fully verified. The whole-proof run of E4 (Subsection~\ref{subsec:results_e4_proofs}) gives a larger contrast: 7 of 9 entities with all result dependencies proved are proved themselves, against 19 of 60 entities with at least one unproved result dependency. These groups are small, and the dependencies of an entity also differ in difficulty, so the contrast is descriptive only.
 
-E3 decides no hypothesis on its own, but it contributes to H3: \textbf{within the documents, Correct barely changes with dependency depth}.
+% E3 decides no hypothesis on its own, but it contributes to H3: \textbf{within the documents, Correct barely changes with dependency depth}.
 
 % ---------------------------------------------------------------------------
 \section{E4: Ablations on the Case-Study Corpus}
@@ -245,57 +253,60 @@ The statement ablations ran on the 79 entities with dependency depth of at least
 
 \begin{table}[htbp]
     \centering
-    \caption{E4: statement ablations on 79 case-study entities.}
+    \caption{E4: statement ablations on 79 case-study entities. Source: Author.}
     \label{tab:e4_statements}
     \input{editaveis/results_tables/e4_statements}
 \end{table}
 
 % \textbf{H4, the context file.} Without the context file, Correct does not decrease, but the two judges move in opposite directions. Paired on the same entities, Haiku's acceptances fall by half (7 wins, 26 losses, $p = 0.001$) and first-attempt compilation falls too (4/18, $p = 0.004$), whereas the 32B critic's acceptances more than double (13/4, $p = 0.049$). Without the file, the model redefines the notions of the document in each statement. For Theorem A of the doctoral thesis, it declares five new definitions and structures in 44 lines, where the full pipeline states the theorem in 17 lines over the declarations already in the context file. A critic that sees only the statement's own code can check such self-contained definitions, but not names it cannot see; Section~\ref{sec:results_judges} returns to this. On Correct, \textbf{H4 is not supported}; with the back-translation judge and on first-attempt compilation, the context file helps.
-\textbf{H4, the context file.} Without the context file, Correct does not decrease, but the two judges move in opposite directions. Paired on the same entities, Haiku's acceptances fall by half (7 wins, 26 losses) and first-attempt compilation falls too (4/18), whereas the 32B critic's acceptances more than double (13/4). Without the file, the model redefines the notions of the document in each statement. For Theorem A of the doctoral thesis, it declares five new definitions and structures in 44 lines, where the full pipeline states the theorem in 17 lines over the declarations already in the context file. A critic that sees only the statement's own code can check such self-contained definitions, but not names it cannot see; Section~\ref{sec:results_judges} returns to this. On Correct, \textbf{H4 is not supported}; with the back-translation judge and on first-attempt compilation, the context file helps.
+
+Without the context file, Correct does not decrease, but the two judges move in opposite directions. Paired on the same entities, Haiku's acceptances fall by half (7 wins, 26 losses) and first-attempt compilation falls too (4/18), whereas the 32B critic's acceptances more than double (13/4). Without the file, the model redefines the notions of the document in most statements (62 of 79, against 7 with the context file). On Correct, \textbf{H4 is not supported}; with the back-translation judge and on first-attempt compilation, the context file helps.
+
+% For Theorem A of the doctoral thesis, it declares five new definitions and structures in 44 lines, where the full pipeline states the theorem in 17 lines over the declarations already in the context file. A critic that sees only the statement's own code can check such self-contained definitions, but not names it cannot see; Section~\ref{sec:results_judges} returns to this. 
 
 % \textbf{H2 on documents.} Without the dependency bundle, no measure differs significantly from the full pipeline: \textbf{H2 is not supported} on the documents either.
-\textbf{H2 on documents.} Without the dependency bundle, every measure stays within three entities of the full pipeline: \textbf{H2 is not supported} on the documents either.
+Without the dependency bundle, every measure stays within three entities of the full pipeline: \textbf{H2 is not supported} on the documents either.
 
 \subsection{Proof Strategy}
 \label{subsec:results_e4_proofs}
 
-The whole-proof run replaced the have-skeleton decomposition with a single proof unit, with the same retry and search budget as a skeleton and without the per-entity cost cap, on all 94 proof entities. Whole proofs prove (Full Success or Dependency-Compromised) far more entities than the skeleton: 41 against 8 on all 94 entities and 33 against 4 on the subset of 79, and no entity is proved by the skeleton alone (Table~\ref{tab:e4_proofs}). They cost about 30\% more in total, \$0.24 per entity on average, twice the cap at which the skeleton stopped starting new subgoals. The whole-proof run has three Full Successes, the same three entities as the skeleton run with its finish pass (Subsection~\ref{subsec:results_e3_proofs}); the rest of the difference lies in Dependency-Compromised outcomes. It holds for both sources: whole proofs prove 20 of the 54 UnB entities and 21 of the 40 arXiv entities, including all 12 of arXiv:2611.13357, against 4 and 4 with the skeleton. Of the 41 proved whole proofs, 12 were found at the first attempt and 34 within four.
+The whole-proof run replaced the have-skeleton decomposition with a single proof unit, with the same retry and search budget as a skeleton and without the per-entity cost cap, on all 94 proof entities. Whole proofs prove (Full Success or Dependency-Compromised) far more entities than the skeleton: 41 against 8 on all 94 entities and 33 against 4 on the subset of 79, and no entity is proved by the skeleton alone (Table~\ref{tab:e4_proofs}). They cost about 30\% more in total, \$0.24 per entity on average, twice the cap at which the skeleton stopped starting new subgoals. The whole-proof run has three Full Successes, the same three entities as the skeleton run with its finish pass; the rest of the difference lies in Dependency-Compromised outcomes. It holds for both sources: whole proofs prove 20 of the 54 UnB entities and 21 of the 40 arXiv entities, including all 12 of arXiv:2611.13357, against 4 and 4 with the skeleton. Of the 41 proved whole proofs, 12 were found at the first attempt and 34 within four.
 
-A first classification of this run counted 19 of the accepted whole proofs as Semantic-Type. All 19 were statements formalized inside a Lean \texttt{namespace}, and the final axiom check, placed after the namespace was closed, could not resolve the theorem's name. The check was corrected and re-run on the logged proofs, without new model calls, and the numbers above are those of the corrected check.
+% A first classification of this run counted 19 of the accepted whole proofs as Semantic-Type. All 19 were statements formalized inside a Lean \texttt{namespace}, and the final axiom check, placed after the namespace was closed, could not resolve the theorem's name. The check was corrected and re-run on the logged proofs, without new model calls, and the numbers above are those of the corrected check.
 
 \begin{table}[htbp]
     \centering
-    \caption{E4: have-skeleton decomposition against whole-proof generation.}
+    \caption{E4: have-skeleton decomposition against whole-proof generation. Source: Author.}
     \label{tab:e4_proofs}
     \input{editaveis/results_tables/e4_proofs}
 \end{table}
 
-A Dependency-Compromised proof is only as good as the stubs it uses. Listing~\ref{lst:e4_dc} shows a whole proof that consists of a single application of an earlier result of the paper, available only as a \textit{sorry} stub. Its statement takes the evaluation of elements of $U$ at matrix points as an arbitrary function, and both judges reject it; Haiku names a missing hypothesis, since \texttt{eval} is an arbitrary assignment of complex matrices rather than an evaluation compatible with the algebra.
+% A Dependency-Compromised proof is only as good as the stubs it uses. Listing~\ref{lst:e4_dc} shows a whole proof that consists of a single application of an earlier result of the paper, available only as a \textit{sorry} stub. Its statement takes the evaluation of elements of $U$ at matrix points as an arbitrary function, and both judges reject it; Haiku names a missing hypothesis, since \texttt{eval} is an arbitrary assignment of complex matrices rather than an evaluation compatible with the algebra.
 
-\begin{lstlisting}[style=lean, float=htbp, caption={E4: a Dependency-Compromised whole proof that applies a stubbed earlier result (arXiv:2611.13357, Corollary 13). Source: Author.}, label=lst:e4_dc]
-theorem spectra_equal_iff_exists_unit_conjugation
-    (U : Type*) [DivisionRing U] [Algebra ℂ U]
-    (g : ℕ)
-    (dom : U → Set (EvalPoint ℂ g))
-    (eval : (r : U) → (X : EvalPoint ℂ g) → X ∈ dom r →
-        Matrix (Fin X.1) (Fin X.1) ℂ)
-    (r s : U) :
-    ((∀ (X : EvalPoint ℂ g) (hr : X ∈ dom r) (hs : X ∈ dom s),
-        spectrum ℂ (eval r X hr) = spectrum ℂ (eval s X hs)) ↔
-      ∃ (u : Uˣ), s = (u : U) * r * ↑(u⁻¹)) := by
-  exact (corollary_norms_spectra_characterization U g dom eval r s).2.2
-\end{lstlisting}
+% \begin{lstlisting}[style=lean, float=htbp, caption={E4: a Dependency-Compromised whole proof that applies a stubbed earlier result (arXiv:2611.13357, Corollary 13). Source: Author.}, label=lst:e4_dc]
+% theorem spectra_equal_iff_exists_unit_conjugation
+%     (U : Type*) [DivisionRing U] [Algebra ℂ U]
+%     (g : ℕ)
+%     (dom : U → Set (EvalPoint ℂ g))
+%     (eval : (r : U) → (X : EvalPoint ℂ g) → X ∈ dom r →
+%         Matrix (Fin X.1) (Fin X.1) ℂ)
+%     (r s : U) :
+%     ((∀ (X : EvalPoint ℂ g) (hr : X ∈ dom r) (hs : X ∈ dom s),
+%         spectrum ℂ (eval r X hr) = spectrum ℂ (eval s X hs)) ↔
+%       ∃ (u : Uˣ), s = (u : U) * r * ↑(u⁻¹)) := by
+%   exact (corollary_norms_spectra_characterization U g dom eval r s).2.2
+% \end{lstlisting}
 
-This comparison tests the design choice of Subsection~\ref{subsec:source_native_proof_decomposition} rather than a hypothesis: at the budget of this work, whose per-entity cap left many subgoals unattempted (Subsection~\ref{subsec:results_e3_proofs}) and did not apply to whole proofs, \textbf{whole-proof generation outperformed the decomposition}.
+% This comparison tests the design choice of Subsection~\ref{subsec:source_native_proof_decomposition} rather than a hypothesis: at the budget of this work, \textbf{whole-proof generation outperformed the decomposition}.
 
 \subsection{Retry Budget}
 \label{subsec:results_e4_retry}
 
-Table~\ref{tab:retry_budget} and Figure~\ref{fig:results_retry_budget} extend the S0--S1 comparison of E1 to every budget $N$ and to the documents. Compilation keeps rising with $N$, whereas Correct rises much less on MathAtlas and not at all on the documents, where every Correct statement was accepted at the first attempt. The extra attempts thus fix compilation, and correctness gains little or nothing from them: \textbf{H1 is supported} on both datasets.
+Table~\ref{tab:retry_budget} and Figure~\ref{fig:results_retry_budget} extend the S0--S1 comparison of E1 to every budget $N$ and to the documents. Compilation rises with $N$ until almost every statement compiles, whereas Correct rises much less on MathAtlas and not at all on the documents, where every Correct statement was accepted at the first attempt. The extra attempts thus fix compilation, and correctness gains little or nothing from them: \textbf{H1 is supported} on both datasets.
 
 \begin{table}[htbp]
     \centering
-    \caption{Statements accepted, and Correct, within the first $N$ attempts.}
+    \caption{Statements accepted, and Correct, within the first $N$ attempts. Source: Author.}
     \label{tab:retry_budget}
     \input{editaveis/results_tables/retry_budget}
 \end{table}
@@ -311,37 +322,37 @@ Table~\ref{tab:retry_budget} and Figure~\ref{fig:results_retry_budget} extend th
 \section{Reliability of the Faithfulness Judges}
 \label{sec:results_judges}
 
-The judges agree only moderately on MathAtlas, and on the documents the 32B critic and Haiku agree barely above chance (Table~\ref{tab:judges_agreement}). The disagreement is not only between the two kinds of judge: the two critics agree with each other about as much as the 8B critic agrees with Haiku ($\kappa$ of 0.36 against 0.34 on E1, and 0.25 against 0.30 on E3).
+The judges agree only fairly on MathAtlas, and on the documents the 32B critic and Haiku agree barely above chance (Table~\ref{tab:judges_agreement}). The disagreement is not only between the two kinds of judge: the two critics agree with each other about as much as the 8B critic agrees with Haiku ($\kappa$ of 0.36 against 0.34 on E1, and 0.25 against 0.30 on E3).
 
 \begin{table}[htbp]
     \centering
-    \caption{Agreement between the faithfulness judges.}
+    \caption{Agreement between the faithfulness judges. Source: Author.}
     \label{tab:judges_agreement}
     \input{editaveis/results_tables/judges_agreement}
 \end{table}
 
 % \textbf{Sensitivity to the critic.} Replacing the 32B critic with the 8B one raises every Correct count (Table~\ref{tab:judges_sensitivity}), but no verdict on a hypothesis changes: S1 improves on S0 with both critics, and no other difference between E1 conditions is significant with either (Table~\ref{tab:e1_paired}). The absolute rates, unlike the comparisons, depend on the choice of the critic.
-\textbf{Sensitivity to the critic.} Replacing the 32B critic with the 8B one raises every Correct count (Table~\ref{tab:judges_sensitivity}), but no verdict on a hypothesis changes: S1 improves on S0 with both critics, and the other differences between E1 conditions remain small with either (Table~\ref{tab:e1_paired}). The absolute rates, unlike the comparisons, depend on the choice of the critic.
+Replacing the 32B critic with the 8B one raises every Correct count (Table~\ref{tab:judges_sensitivity}), but no verdict on a hypothesis changes: S1 improves on S0 with both critics, and the other differences between E1 conditions remain small with either (Table~\ref{tab:e1_paired}). The absolute rates, unlike the comparisons, depend on the choice of the critic.
 
 \begin{table}[htbp]
     \centering
-    \caption{Correct statements with each critic judge.}
+    \caption{Correct statements with each critic judge. Source: Author.}
     \label{tab:judges_sensitivity}
     \input{editaveis/results_tables/judges_sensitivity}
 \end{table}
 
-\textbf{Behaviour of the 32B critic.} The 32B critic gave no verdict on 82 of the 503 compiled E1 outputs (16.3\%) and on 18 of the 162 E3 statements; each of these answers stopped at the limit of 8{,}192 new tokens. Overall, 177 of its 503 E1 answers and 52 of its 162 E3 answers reached that limit. Its answers are written in English but mix in Chinese words: 501 of the 503 E1 answers and all 162 E3 answers contain Chinese characters. On the documents, the critic accepts 15 of the 114 statements that depend on other entities and 9 of the 48 that do not, so judging the context declarations by name only does not by itself explain its low acceptance.
+The 32B critic gave no verdict on 82 of the 503 compiled E1 outputs (16.3\%) and on 18 of the 162 E3 statements; each of these answers stopped at the limit of 8{,}192 new tokens. Overall, 177 of its 503 E1 answers and 52 of its 162 E3 answers reached that limit. On the documents, the critic accepts 15 of the 114 statements that depend on other entities and 9 of the 48 that do not, so judging the context declarations by name only does not by itself explain its low acceptance.
 
-\textbf{The back-translation judge.} Haiku always gave a verdict. On the documents, its rejections name an extra hypothesis more often than on MathAtlas, where a missing hypothesis and a wrong object are the most frequent issues overall (Table~\ref{tab:judges_issues}). Its explanations name mathematical additions, such as an assumption of characteristic zero, a division ring, or a nonzero parameter, and in several cases state that the source statement lacks context to decide. On the documents, none names a Lean-only type-class binder, such as \texttt{DecidableEq}, as the extra hypothesis; on MathAtlas, one rejection lists decidable equality among several additions.
+Haiku always gave a verdict. On the documents, its rejections name an extra hypothesis more often than on MathAtlas, where a missing hypothesis and a wrong object are the most frequent issues overall (Table~\ref{tab:judges_issues}). Its explanations name mathematical additions, such as an assumption of characteristic zero, a division ring, or a nonzero parameter, and in several cases state that the source statement lacks context to decide.
 
 \begin{table}[htbp]
     \centering
-    \caption{Issue named by the back-translation judge for the rejected statements.}
+    \caption{Issue named by the back-translation judge for the rejected statements. Source: Author.}
     \label{tab:judges_issues}
     \input{editaveis/results_tables/judges_issues}
 \end{table}
 
-Both judges make errors that can be checked by hand. Listing~\ref{lst:judge_error} shows a theorem cited in the doctoral thesis: ``If $G$ is a cartesian sum of infinite cyclic groups, every countable subgroup of $G$ is free abelian''. Haiku rejects the formalization as a wrong object, reading ``cartesian sum'' as the direct sum, while the formalization uses the full product $\mathbb{Z}^I$. The full product is the intended reading: the thesis calls the Baer--Specker group $\mathbb{Z}^{\omega}$ ``the cartesian product of copies of the integers'', and for a direct sum the countability hypothesis would be superfluous, since every subgroup of a free abelian group is free. The 32B critic accepts it. Conversely, the 32B critic rejects the Full Success of Listing~\ref{lst:e3_full_success}, whose statement reproduces its source.
+Both judges make errors that can be checked by hand. Listing~\ref{lst:judge_error} shows a theorem cited in the doctoral thesis: ``If $G$ is a cartesian sum of infinite cyclic groups, every countable subgroup of $G$ is free abelian''. Haiku rejects the formalization as a wrong object, but the 32B critic accepts it.
 
 \begin{lstlisting}[style=lean, float=htbp, caption={A faithful statement rejected by the back-translation judge as a ``wrong object'' (doctoral thesis, Theorem 1.4.4). Source: Author.}, label=lst:judge_error]
 theorem Specker_countable_subgroup_is_free_abelian
@@ -352,7 +363,7 @@ theorem Specker_countable_subgroup_is_free_abelian
   sorry
 \end{lstlisting}
 
-The same judge can also treat the same structure in two ways. For Theorem A of the doctoral thesis, both the full-pipeline statement and the statement written without the context file assert the existence of some uncountable index type with the required representation; Haiku accepts the first and rejects the second as a weaker conclusion, on the grounds that it is only existential.
+% The same judge can also treat the same structure in two ways. For Theorem A of the doctoral thesis, both the full-pipeline statement and the statement written without the context file assert the existence of some uncountable index type with the required representation; Haiku accepts the first and rejects the second as a weaker conclusion, on the grounds that it is only existential.
 
 % ---------------------------------------------------------------------------
 \section{E5: From Benchmarks to Documents}
@@ -363,7 +374,7 @@ Table~\ref{tab:e5} and Figure~\ref{fig:results_e5} put the three datasets side b
 
 \begin{table}[htbp]
     \centering
-    \caption{E5: the same pipeline on the benchmarks and on the documents.}
+    \caption{E5: the same pipeline on the benchmarks and on the documents. Source: Author.}
     \label{tab:e5}
     \input{editaveis/results_tables/e5}
 \end{table}
@@ -383,14 +394,14 @@ Table~\ref{tab:hypotheses} collects the evidence and the verdict on each hypothe
 
 \begin{table}[htbp]
     \centering
-    \caption{Summary of the hypothesis tests.}
+    \caption{Summary of the hypothesis tests. Source: Author.}
     \label{tab:hypotheses}
     \input{editaveis/results_tables/hypotheses}
 \end{table}
 
 \begin{table}[htbp]
     \centering
-    \caption{API cost of the proofs of concept and experiments.}
+    \caption{API cost of the proofs of concept and experiments. Source: Author.}
     \label{tab:costs}
     \input{editaveis/results_tables/costs}
 \end{table}
@@ -399,57 +410,59 @@ Table~\ref{tab:hypotheses} collects the evidence and the verdict on each hypothe
 \section{Discussion}
 \label{sec:results_discussion}
 
-\subsection{How Far the Pipeline Gets on Research Documents}
-\label{subsec:discussion_rq1}
+% \subsection{How Far the Pipeline Gets on Research Documents}
+% \label{subsec:discussion_rq1}
 
-The first research question (Section~\ref{sec:research_question}) asks to what extent agentic architectures can translate the mathematics of research documents into Lean 4. For statements, the answer from E3 is that well-formedness is no longer the obstacle; faithfulness is. Every statement compiles, but only about one in ten passes both judges, and fewer still do so together with their whole dependency chain. Listing~\ref{lst:e3_lost_object} shows a failure that does not arise on benchmark statements: a research document fixes its objects in the prose, and a statement formalized on its own can lose them.
+The first research question (Section~\ref{sec:research_question}) asks to what extent agentic architectures can translate the mathematics of research documents into Lean 4. For statements, the answer from E3 is that well-formedness is no longer the obstacle; faithfulness is. Every statement compiles, but only about one in ten passes both judges, and fewer still do so together with their whole dependency chain.
 
-For proofs, the have-skeleton pipeline produced one complete, axiom-clean proof (three with the finish pass), whole-proof generation the same three, and none of them has a statement that both judges accept. Two facts qualify this result. First, about half of the attempted subgoals were proved, but a single failed subgoal leaves its entity open: 72 of the 85 Partial Structural entities have at least one, and the cost cap alone left only 9 open. Second, whole-proof generation proves 41 of the 94 entities, but 38 of these proofs are Dependency-Compromised; on the paper where it proves every entity, it often does so by applying earlier results that are themselves unproved (Listing~\ref{lst:e4_dc}). At the scale of a document, a proof is only as complete as the chain below it, and the chains of this corpus are long and rest largely on theory missing from Mathlib.
+% Listing~\ref{lst:e3_lost_object} shows a failure that does not arise on benchmark statements: a research document fixes its objects in the prose, and a statement formalized on its own can lose them.
 
-The research question, as stated in Chapter~1, names algebra and number theory; the corpus also covers real analysis, and the answer holds across the three areas, with algebra the most and real analysis the least successful on Correct.
+For proofs, the have-skeleton pipeline produced one complete, axiom-clean proof (three with the finish pass), whole-proof generation the same three, and none of them has a statement that both judges accept. About half of the attempted subgoals were proved, but a single failed subgoal leaves its entity open: 72 of the 85 Partial Structural entities have at least one, and the cost cap alone left only 9 open. Moreover, whole-proof generation proves 41 of the 94 entities, but 38 of these proofs are Dependency-Compromised; on the paper where it proves every entity, it often does so by applying earlier results that are themselves unproved. At the scale of a document, a proof is only as complete as the chain below it, and the chains of this corpus are long and rest largely on theory missing from Mathlib.
 
-\subsection{From Benchmarks to Research Documents}
-\label{subsec:discussion_rq2}
+% The research question, as stated in Chapter~1, names algebra and number theory; the corpus also covers real analysis, and the answer holds across the three areas, with algebra the most and real analysis the least successful on Correct.
 
-The second research question asks how much the pipeline degrades from curated benchmarks to research documents. E5 gives a differentiated answer. Compilation does not degrade at all. Correctness falls by about a third with the same configuration (15.0\% to 9.9\%), and proof success falls sharply. The arXiv papers, posted after the models' training data were collected, are the hardest part of the corpus on statements, which is consistent with some of the benchmark and thesis performance resting on training-data overlap; the small numbers do not allow a firmer conclusion. The proof comparison is also limited by the selection of the AutoformBench tasks, which the same model had already solved cheaply on the leaderboard.
+% \subsection{From Benchmarks to Research Documents}
+% \label{subsec:discussion_rq2}
 
-\subsection{Why the Hypotheses Came Out as They Did}
-\label{subsec:discussion_hypotheses}
+The second research question asks how much the pipeline degrades from curated benchmarks to research documents. By E5, we could observe that compilation does not degrade, whereas correctness falls by about a third with the same configuration, and proof success falls sharply. The arXiv papers, posted after the models' training data were collected, are the hardest part of the corpus on statements, which is consistent with some of the benchmark and thesis performance resting on training-data overlap; the small numbers do not allow a firmer conclusion.
 
-\textbf{H1.} The compiler checks that a statement is well formed, not what it means, and the repair loop optimizes for the compiler. It is therefore expected that extra attempts mostly add compiled but unfaithful statements, as they did on both datasets.
+% \subsection{Why the Hypotheses Came Out as They Did}
+% \label{subsec:discussion_hypotheses}
 
-\textbf{H2, H4, and H5.} None of the context mechanisms improved Correct. Three explanations are consistent with the data. First, on MathAtlas the model already knows the Mathlib vocabulary of standard mathematics, so retrieved premises add little; on the documents, most notions are missing from Mathlib, so there is little to retrieve. Second, more context gives more material to misuse: the bundle and the premises lengthen the prompt without constraining the meaning of the output. Third, and most important for H4, the measurement limits what the ablations can show. The opposite movement of the two judges when the context file is removed (Subsection~\ref{subsec:results_e4_statements}) reflects what each one sees: the critic judges only the statement's own code, so it favours statements that redefine every notion inline, whereas the back-translation judge rewards statements that reuse the document's own declarations. The mapping review found the opposite effect in the literature: S14 and S15 report large gains from supplying the true dependencies or the preceding file content (Subsection~\ref{subsec:mapping_mq5}). Those studies measure equivalence against reference formalizations, which do not exist for new mathematics; with reference-free judges of low agreement, an effect of this kind may be present and still not be measurable.
+% \textbf{H1.} The compiler checks that a statement is well formed, not what it means, and the repair loop optimizes for the compiler. It is therefore expected that extra attempts mostly add compiled but unfaithful statements, as they did on both datasets.
 
-\textbf{H3.} The depth trend on MathAtlas and its absence on the documents are compatible. In MathAtlas, depth measures how much a statement depends on other definitions of its source, which the model must reconstruct; in the documents, the context file provides the earlier declarations, and the shallow entities are often cited background results that are not easier to state.
+% \textbf{H2, H4, and H5.} None of the context mechanisms improved Correct. Three explanations are consistent with the data. First, on MathAtlas the model already knows the Mathlib vocabulary of standard mathematics, so retrieved premises add little; on the documents, most notions are missing from Mathlib, so there is little to retrieve. Second, more context gives more material to misuse: the bundle and the premises lengthen the prompt without constraining the meaning of the output. Third, and most important for H4, the measurement limits what the ablations can show. The opposite movement of the two judges when the context file is removed (Subsection~\ref{subsec:results_e4_statements}) reflects what each one sees: the critic judges only the statement's own code, so it favours statements that redefine every notion inline, whereas the back-translation judge rewards statements that reuse the document's own declarations. The mapping review found the opposite effect in the literature: S14 and S15 report large gains from supplying the true dependencies or the preceding file content (Subsection~\ref{subsec:mapping_mq5}). Those studies measure equivalence against reference formalizations, which do not exist for new mathematics; with reference-free judges of low agreement, an effect of this kind may be present and still not be measurable.
 
-\textbf{The decomposition.} The have-skeleton was chosen to break proofs into steps that are easier to close (Subsection~\ref{subsec:source_native_proof_decomposition}), and the subgoal results show that it does so. Under the per-entity cap, however, the decomposition spreads its budget over many subgoals, and the cap left many of them unattempted. A whole proof is a single unit, which the cap does not stop: it cost twice the cap on average, and in a paper of short corollaries such as arXiv:2611.13357 it can close an entity with a single application of an earlier result. The comparison therefore favours whole proofs both in strategy and in spending, and it refutes the decomposition as run here, with its cap, not in general. The cap is not the main reason, however: the finish pass, which attempted the skipped subgoals of the entities where they were the only open ones, raised the proved entities only from 8 to 11, since most entities cut by the cap also had a subgoal that failed. A skeleton needs every one of its steps, so one step that the model cannot close blocks the entity, whereas a whole proof need not follow the steps of the informal proof. The type-erased subgoal of Listing~\ref{lst:e3_thm_b} also shows a weakness to fix in the extraction of subgoals, which should keep the types of each step and check the accepted proof against the skeleton's own declarations.
+% \textbf{H3.} The depth trend on MathAtlas and its absence on the documents are compatible. In MathAtlas, depth measures how much a statement depends on other definitions of its source, which the model must reconstruct; in the documents, the context file provides the earlier declarations, and the shallow entities are often cited background results that are not easier to state.
 
-\textbf{The open-weight model.} Goedel-Formalizer-V2-8B is trained to translate statements into Lean theorems (Chapter~\ref{chapter:thesis_proposal}), and its failures match this: it turns definitions into theorems, it stops by repeating itself under compiler feedback, and the retrieved premises push its prompts past its context window. With 4 Correct of 120 at best, it is not a usable formalizer for this task in the pipeline's setting.
+% \textbf{The decomposition.} The have-skeleton was chosen to break proofs into steps that are easier to close (Subsection~\ref{subsec:source_native_proof_decomposition}), and the subgoal results show that it does so. Under the per-entity cap, however, the decomposition spreads its budget over many subgoals, and the cap left many of them unattempted. A whole proof is a single unit, which the cap does not stop: it cost twice the cap on average, and in a paper of short corollaries such as arXiv:2611.13357 it can close an entity with a single application of an earlier result. The comparison therefore favours whole proofs both in strategy and in spending, and it refutes the decomposition as run here, with its cap, not in general. The cap is not the main reason, however: the finish pass, which attempted the skipped subgoals of the entities where they were the only open ones, raised the proved entities only from 8 to 11, since most entities cut by the cap also had a subgoal that failed. A skeleton needs every one of its steps, so one step that the model cannot close blocks the entity, whereas a whole proof need not follow the steps of the informal proof. The type-erased subgoal of Listing~\ref{lst:e3_thm_b} also shows a weakness to fix in the extraction of subgoals, which should keep the types of each step and check the accepted proof against the skeleton's own declarations.
 
-\subsection{Measuring Faithfulness}
-\label{subsec:discussion_faithfulness}
+% \textbf{The open-weight model.} Goedel-Formalizer-V2-8B is trained to translate statements into Lean theorems (Chapter~\ref{chapter:thesis_proposal}), and its failures match this: it turns definitions into theorems, it stops by repeating itself under compiler feedback, and the retrieved premises push its prompts past its context window. With 4 Correct of 120 at best, it is not a usable formalizer for this task in the pipeline's setting.
 
-The judge results are a finding in their own right. Two judges built for this task, applied to the same outputs, agree with $\kappa$ between 0.12 and 0.37. Each makes errors that a mathematician can verify (Listings~\ref{lst:e3_full_success} and~\ref{lst:judge_error}), and the 32B critic fails to give a verdict on one in six benchmark outputs. The conservative conjunction used here makes Correct a lower bound in one sense, since a faithful statement rejected by either judge is lost, and an upper bound in another, since two lenient verdicts can coincide on an unfaithful statement. Because the conditions are compared on the same entities with the same judges, the comparisons between conditions are more robust than the absolute rates, as the sensitivity check confirms; the absolute rates should be read as properties of the pipeline and the judges together. This agrees with the mapping review, which found faithfulness evaluation to be fragmented and the judges themselves in need of validation (Subsection~\ref{subsec:mapping_mq4}).
+% \subsection{Measuring Faithfulness}
+% \label{subsec:discussion_faithfulness}
 
-\subsection{Relation to Published Results and to the Mapping Review}
-\label{subsec:discussion_related}
+% Two judges built for this task, applied to the same outputs, agree with $\kappa$ between 0.12 and 0.37. Each makes errors that a mathematician can verify (Listings~\ref{lst:e3_full_success} and~\ref{lst:judge_error}), and the 32B critic fails to give a verdict on one in six benchmark outputs. The conservative conjunction used here makes Correct a lower bound in one sense, since a faithful statement rejected by either judge is lost, and an upper bound in another, since two lenient verdicts can coincide on an unfaithful statement. Because the conditions are compared on the same entities with the same judges, the comparisons between conditions are more robust than the absolute rates, as the sensitivity check confirms; the absolute rates should be read as properties of the pipeline and the judges together. This agrees with the mapping review, which found faithfulness evaluation to be fragmented and the judges themselves in need of validation (Subsection~\ref{subsec:mapping_mq4}).
 
-On MathAtlas, the single-pass results with the authors' judge are of the same order as the published ones (Table~\ref{tab:e1_published}): above the best published rates on theorems and definitions for DeepSeek, below the published rate for Goedel, and none of the MA-Hard entities, where the best published rate is 2.6\%. Since the sample, toolchain, and judge precision differ, the comparison indicates the order of magnitude only. On AutoformBench, the pipeline solved fewer tasks than the leaderboard run of the same model (three of five against five), at a higher cost than the published one (\$1.86 against \$0.41) but a lower one when both are priced from their tokens (\$2.91 for the leaderboard run). The low success on research documents agrees with RLMEval (S13), whose best model autoformalizes 10.3\% of research-level proofs (Subsection~\ref{subsec:mapping_mq5}).
+% \subsection{Relation to Published Results and to the Mapping Review}
+% \label{subsec:discussion_related}
 
-Of the six gaps identified by the mapping review, this work addresses document-level autoformalization (gaps 1 and 4), with extraction from the \LaTeX{} and PDF sources and evaluation at the level of dependency chains; agentic search (gap 2); dependency handling (gap 3); and the use of open-weight models (gap 6). The results show that these gaps are not closed by the components that address them: the document-level pipeline runs end to end, but agentic search, the dependency bundle, and the context file did not improve faithfulness. Gap 5, the fragmentation of faithfulness evaluation, is confirmed rather than addressed: without reference formalizations, the measurement itself becomes the limit on what the experiments can show.
+% On MathAtlas, the single-pass results with the authors' judge are of the same order as the published ones (Table~\ref{tab:e1_published}): above the best published rates on theorems and definitions for DeepSeek, below the published rate for Goedel, and none of the MA-Hard entities, where the best published rate is 2.6\%. Since the sample, toolchain, and judge precision differ, the comparison indicates the order of magnitude only. On AutoformBench, the pipeline solved fewer tasks than the leaderboard run of the same model (three of five against five), at a higher cost than the published one (\$1.86 against \$0.41) but a lower one when both are priced from their tokens (\$2.91 for the leaderboard run). The low success on research documents agrees with RLMEval (S13), whose best model autoformalizes 10.3\% of research-level proofs (Subsection~\ref{subsec:mapping_mq5}).
 
-\subsection{Threats to Validity, Revisited}
-\label{subsec:discussion_threats}
+% Of the six gaps identified by the mapping review, this work addresses document-level autoformalization (gaps 1 and 4), with extraction from the \LaTeX{} and PDF sources and evaluation at the level of dependency chains; agentic search (gap 2); dependency handling (gap 3); and the use of open-weight models (gap 6). The results show that these gaps are not closed by the components that address them: the document-level pipeline runs end to end, but agentic search, the dependency bundle, and the context file did not improve faithfulness. Gap 5, the fragmentation of faithfulness evaluation, is confirmed rather than addressed: without reference formalizations, the measurement itself becomes the limit on what the experiments can show.
 
-The threats of Section~\ref{sec:limitations} materialized as follows.
+% \subsection{Threats to Validity, Revisited}
+% \label{subsec:discussion_threats}
 
-\begin{itemize}
-    \item \textbf{Automated faithfulness judges.} This threat proved to be the most important one (Subsection~\ref{subsec:discussion_faithfulness}). The planned mitigation by requiring both judges to agree makes Correct conservative but does not remove judge errors, and no expert audit of a sample of the outputs was made.
-    \item \textbf{Corpus specificity.} The corpus is dominated by the master's dissertation, most of whose entities are cited background results, and by theory missing from Mathlib (Table~\ref{tab:e3_stagea}).
-    \item \textbf{Benchmark contamination.} The arXiv papers are the hardest part of the corpus, as contamination would predict, but the difference from the UnB documents is within the uncertainty of the rates.
-    \item \textbf{Extraction assumed correct.} The extraction spot check, on 20 entities of the two UnB documents, judged their boundaries and dependencies plausible, and the arXiv extraction was not spot-checked; one failure mode was found later: statements that rely on objects fixed in the surrounding prose (Listing~\ref{lst:e3_lost_object}).
-    \item \textbf{Budget-limited runs.} The per-entity cap left 164 of the 375 subgoals unattempted, which bounds the proof results and the comparison of proof strategies, since the whole proofs had no such cap.
-    % \item \textbf{Subset sampling.} With 120 MathAtlas entities, 162 document entities, and 79 entities in the ablations, differences of a few entities are within noise; the intervals and paired tests make this explicit, and most comparisons between conditions are not significant.
-    \item \textbf{Subset sampling.} With 120 MathAtlas entities, 162 document entities, and 79 entities in the ablations, differences of a few entities are within noise, and most differences between conditions are of that size.
-    \item \textbf{Data and checker quality.} Not anticipated in the planning: one MathAtlas entity has a truncated text, one subgoal was accepted by redefining the names of its goal, and the first classification of the whole proofs mislabelled 19 accepted proofs because its axiom check could not resolve names inside a namespace (Subsection~\ref{subsec:results_e4_proofs}). The first two are isolated cases and the third was corrected, but they show that the inputs and the checkers also need to be checked.
-\end{itemize}
+% The threats of Section~\ref{sec:limitations} materialized as follows.
+
+% \begin{itemize}
+%     \item \textbf{Automated faithfulness judges.} This threat proved to be the most important one (Subsection~\ref{subsec:discussion_faithfulness}). The planned mitigation by requiring both judges to agree makes Correct conservative but does not remove judge errors, and no expert audit of a sample of the outputs was made.
+%     \item \textbf{Corpus specificity.} The corpus is dominated by the master's dissertation, most of whose entities are cited background results, and by theory missing from Mathlib (Table~\ref{tab:e3_stagea}).
+%     \item \textbf{Benchmark contamination.} The arXiv papers are the hardest part of the corpus, as contamination would predict, but the difference from the UnB documents is within the uncertainty of the rates.
+%     \item \textbf{Extraction assumed correct.} The extraction spot check, on 20 entities of the two UnB documents, judged their boundaries and dependencies plausible, and the arXiv extraction was not spot-checked; one failure mode was found later: statements that rely on objects fixed in the surrounding prose (Listing~\ref{lst:e3_lost_object}).
+%     \item \textbf{Budget-limited runs.} The per-entity cap left 164 of the 375 subgoals unattempted, which bounds the proof results and the comparison of proof strategies, since the whole proofs had no such cap.
+%     % \item \textbf{Subset sampling.} With 120 MathAtlas entities, 162 document entities, and 79 entities in the ablations, differences of a few entities are within noise; the intervals and paired tests make this explicit, and most comparisons between conditions are not significant.
+%     \item \textbf{Subset sampling.} With 120 MathAtlas entities, 162 document entities, and 79 entities in the ablations, differences of a few entities are within noise, and most differences between conditions are of that size.
+%     \item \textbf{Data and checker quality.} Not anticipated in the planning: one MathAtlas entity has a truncated text, one subgoal was accepted by redefining the names of its goal, and the first classification of the whole proofs mislabelled 19 accepted proofs because its axiom check could not resolve names inside a namespace (Subsection~\ref{subsec:results_e4_proofs}). The first two are isolated cases and the third was corrected, but they show that the inputs and the checkers also need to be checked.
+% \end{itemize}
