@@ -1,17 +1,23 @@
 \chapter[Results and Discussion]{Results and Discussion}
 \label{chapter:results}
 
-This chapter reports what the proofs of concept and the experiments E1--E5 of Chapter~\ref{chapter:thesis_proposal} produced, gives a verdict on each hypothesis of Subsection~\ref{subsec:research_hypotheses}, and closes with a discussion of the results. Sections~\ref{sec:results_poc} to~\ref{sec:results_summary} are factual; Section~\ref{sec:results_discussion} interprets them and answers the research questions. The two faithfulness judges are abbreviated as ``32B'' (CriticLeanGPT-Qwen3-32B-RL) and ``Haiku'' (Claude Haiku 5.5). Every number in the chapter is recomputed from the raw run files by a script, which also writes the tables and figures and checks each number against the reports exported by the experiments.
+This chapter reports results from the proofs of concept and the experiments E1--E5, gives a verdict on the established hypothesis, and closes with a discussion of the results. Sections~\ref{sec:results_poc} to~\ref{sec:results_summary} are factual; Section~\ref{sec:results_discussion} interprets them and answers the research questions.
+
+% The two faithfulness judges are abbreviated as ``32B'' (CriticLeanGPT-Qwen3-32B-RL) and ``Haiku'' (Claude Haiku 5.5). Every number in the chapter is recomputed from the raw run files by a script, which also writes the tables and figures and checks each number against the reports exported by the experiments.
 
 % ---------------------------------------------------------------------------
 \section{Proofs of Concept}
 \label{sec:results_poc}
 
-Table~\ref{tab:poc} summarizes the three proofs of concept of Section~\ref{sec:proof_of_concept}. The pipeline stages they test were judged adequate, except the prompt of Goedel-Formalizer-V2-8B, which was revisable: the model wrote theorems without a declaration name, which led to the model-card prompt noted in Chapter~\ref{chapter:thesis_proposal}. E0 ran before the final configuration, with 8-bit floating-point weights for both open-weight models, so its judge verdicts are not used elsewhere\footnote{The 8-bit floating-point CriticLean-8B verdicts of the early runs are not reported: that setup had a quantization bug and was replaced by the unquantized 8B model.}. The pilot showed that agentic search sends about ten times more input tokens than plain compile-repair for similar results. The full DeepSeek runs then cost about 1.4 times the estimate drawn from the pilot, so the dependency bundle (S3) was added to one search mode only, to keep the remaining budget for the case study.
+Table~\ref{tab:poc} summarizes the three proofs of concept of Section~\ref{sec:proof_of_concept}.
+
+The pipeline stages they test were judged adequate, except the prompt of Goedel-Formalizer-V2-8B, which was revisable: the model wrote theorems without a declaration name, which led to the model-card prompt noted in Chapter~\ref{chapter:thesis_proposal}. E0 ran before the final configuration, with 8-bit floating-point weights for both open-weight models, so its judge verdicts are not used elsewhere.
+The pilot showed that agentic search sends about ten times more input tokens than plain compile-repair for similar results. The full DeepSeek runs then cost about 1.4 times the estimate drawn from the pilot, so the dependency bundle (S3) was added to one search mode only, to keep the remaining budget for the case study.
+% \footnote{The 8-bit floating-point CriticLean-8B verdicts of the early runs are not reported: that setup had a quantization bug and was replaced by the unquantized 8B model.}.
 
 \begin{table}[htbp]
     \centering
-    \caption{Proofs of concept: sample, result, and decision.}
+    \caption{PoC results. Source: Author.}
     \label{tab:poc}
     \input{editaveis/results_tables/poc}
 \end{table}
@@ -20,18 +26,20 @@ Table~\ref{tab:poc} summarizes the three proofs of concept of Section~\ref{sec:p
 \section{E1: Statement Formalization on MathAtlas}
 \label{sec:results_e1}
 
-E1 ran the conditions of Table~\ref{tab:e1_conditions} on the 120 sampled MathAtlas entities (Table~\ref{tab:e1_main}). The S3 condition of DeepSeek was built on agentic search (S3b) because, before the critic judging, S2a and S2b tied on the back-translation judge, with 45 accepted outputs each (13 entities accepted only under S2a and 13 only under S2b), and S2b compiled two more entities. Goedel, which cannot call tools, ran S3 on passive search (S3a).
+E1 ran the established conditions on the 120 sampled MathAtlas entities (Table~\ref{tab:e1_main}). The S3 condition of DeepSeek was built on agentic search (S3b) because, before the critic judging, S2a and S2b tied on the back-translation judge, with 45 accepted outputs each (13 entities accepted only under S2a and 13 only under S2b), and S2b compiled two more entities. Goedel, which cannot call tools, ran S3 on passive search (S3a).
 
 \begin{table}[htbp]
     \centering
-    \caption{E1: statement formalization of 120 MathAtlas entities, per model and condition.}
+    \caption{E1: statement formalization of MathAtlas entities. Source: Author.}
     \label{tab:e1_main}
     \input{editaveis/results_tables/e1_main}
 \end{table}
 
-\textbf{H1, the repair loop.} Compared with the single-pass setting S0, the repair loop of S1 adds 61 compiled DeepSeek entities but only 8 Correct ones. The gain in Correct is small but significant with either critic, with no entity lost (8 wins and 0 losses with the 32B critic; Table~\ref{tab:e1_paired}). For Goedel, the loop adds compiled outputs but no Correct one.
+% \textbf{H1, the repair loop.} Compared with the single-pass setting S0, the repair loop of S1 adds 61 compiled DeepSeek entities but only 8 Correct ones. The gain in Correct is small but significant with either critic, with no entity lost (8 wins and 0 losses with the 32B critic; Table~\ref{tab:e1_paired}). For Goedel, the loop adds compiled outputs but no Correct one.
+\textbf{H1, the repair loop.} Compared with the single-pass setting S0, the repair loop of S1 adds 61 compiled DeepSeek entities but only 8 Correct ones. The gain in Correct is small, but no entity is lost with either critic (8 wins and 0 losses with the 32B critic, 12 and 0 with the 8B critic; Table~\ref{tab:e1_paired}). For Goedel, the loop adds compiled outputs but no Correct one.
 
-\textbf{H5 and H2, search and dependency bundle.} No difference between S1, S2a, S2b, and S3b is significant with either critic (Table~\ref{tab:e1_paired}), and with the 8B critic the four DeepSeek conditions are within three entities of each other. The null result is not due to unused tools: with agentic search, 110 (S2b) and 115 (S3b) of the 120 units called the search tools, 6.2 and 6.63 times on average. Goedel has too few Correct outputs for a comparison. On MathAtlas, \textbf{H5 and H2 are not supported}.
+% \textbf{H5 and H2, search and dependency bundle.} No difference between S1, S2a, S2b, and S3b is significant with either critic (Table~\ref{tab:e1_paired}), and with the 8B critic the four DeepSeek conditions are within three entities of each other. The null result is not due to unused tools: with agentic search, 110 (S2b) and 115 (S3b) of the 120 units called the search tools, 6.2 and 6.63 times on average. Goedel has too few Correct outputs for a comparison. On MathAtlas, \textbf{H5 and H2 are not supported}.
+\textbf{H5 and H2, search and dependency bundle.} The differences between S1, S2a, S2b, and S3b are small and go both ways with either critic (Table~\ref{tab:e1_paired}), and with the 8B critic the four DeepSeek conditions are within three entities of each other. The null result is not due to unused tools: with agentic search, 110 (S2b) and 115 (S3b) of the 120 units called the search tools, 6.2 and 6.63 times on average. Goedel has too few Correct outputs for a comparison. On MathAtlas, \textbf{H5 and H2 are not supported}.
 
 \begin{table}[htbp]
     \centering
@@ -51,12 +59,12 @@ E1 ran the conditions of Table~\ref{tab:e1_conditions} on the 120 sampled MathAt
 
 \begin{table}[htbp]
     \centering
-    \caption{E1: Correct statements per subset, for every model and condition.}
+    \caption{E1: Correct statements per subset, for every model and condition. Source: Author.}
     \label{tab:e1_strata}
     \input{editaveis/results_tables/e1_strata}
 \end{table}
 
-\textbf{Failures of the open-weight model.} Table~\ref{tab:e1_failures} classifies the units that were not accepted, almost all of them Goedel's. Two of its failure classes point to the model rather than to the task. Under S1, all 11 outputs that compile only with a forbidden \textit{sorry} are definitions that Goedel turned into theorems, as in the following case from Knapp's \textit{Basic Algebra}, whose source reads ``The $k$-by-$n$ matrix with 0 in each entry is called a \textbf{zero matrix}'':
+Table~\ref{tab:e1_failures} classifies the units that were not accepted, almost all of them Goedel's. Two of its failure classes point to the model rather than to the task. Under S1, all 11 outputs that compile only with a forbidden \textit{sorry} are definitions that Goedel turned into theorems, as in the following case from Knapp's \textit{Basic Algebra}, whose source reads ``The $k$-by-$n$ matrix with 0 in each entry is called a \textbf{zero matrix}'':
 
 \begin{lstlisting}[style=lean]
 theorem e1_9954c1cb (k n : ℕ) (R : Type*) [Ring R] :
@@ -67,12 +75,12 @@ theorem e1_9954c1cb (k n : ℕ) (R : Type*) [Ring R] :
 
 \begin{table}[htbp]
     \centering
-    \caption{E1: units not accepted, by the class of the last Lean message and by stopping condition.}
+    \caption{E1: units not accepted by stopping condition. Source: Author.}
     \label{tab:e1_failures}
     \input{editaveis/results_tables/e1_failures}
 \end{table}
 
-\textbf{Published baselines.} Table~\ref{tab:e1_published} places the single-pass results, judged by the 32B critic alone as in MathAtlas, next to those published by the MathAtlas authors for the open split from which the sample was drawn. Subsection~\ref{subsec:discussion_related} discusses the comparison.
+Table~\ref{tab:e1_published} places the single-pass results, judged by the 32B critic alone as in MathAtlas, next to those published by the MathAtlas authors for the open split from which the sample was drawn.
 
 \begin{table}[htbp]
     \centering
@@ -81,7 +89,7 @@ theorem e1_9954c1cb (k n : ℕ) (R : Type*) [Ring R] :
     \input{editaveis/results_tables/e1_published}
 \end{table}
 
-\textbf{Mechanical checks.} No compiled statement was flagged as vacuous. Between 3 and 5 DeepSeek outputs per condition were closed by a single automatic tactic, and one of them was Correct in each condition. In S1 and S2a it is Proposition 2.2.2 of the \textit{Tensor Categories} of Etingof et al.\ ($l_{1\otimes X}=\mathrm{id}_{1}\otimes l_{X}$ and $r_{X\otimes 1}=r_{X}\otimes \mathrm{id}_{1}$), a coherence identity that Mathlib's simplifier already proves. A trivial flag thus marks a statement that is easy given Mathlib, not necessarily a weakened one. In S2b and S3b it is a proposition on a separable polynomial from Milne's \textit{Fields and Galois Theory} whose MathAtlas text is cut off at both ends, so that the judges compared the formalization with a fragment.
+% \textbf{Mechanical checks.} No compiled statement was flagged as vacuous. Between 3 and 5 DeepSeek outputs per condition were closed by a single automatic tactic, and one of them was Correct in each condition. In S1 and S2a it is Proposition 2.2.2 of the \textit{Tensor Categories} of Etingof et al.\ ($l_{1\otimes X}=\mathrm{id}_{1}\otimes l_{X}$ and $r_{X\otimes 1}=r_{X}\otimes \mathrm{id}_{1}$), a coherence identity that Mathlib's simplifier already proves. A trivial flag thus marks a statement that is easy given Mathlib, not necessarily a weakened one. In S2b and S3b it is a proposition on a separable polynomial from Milne's \textit{Fields and Galois Theory} whose MathAtlas text is cut off at both ends, so that the judges compared the formalization with a fragment.
 
 % ---------------------------------------------------------------------------
 \section{E2: Proofs on AutoformBench}
@@ -146,7 +154,8 @@ theorem one_and_generators_not_nonempty_product_of_commutators
   sorry
 \end{lstlisting}
 
-Table~\ref{tab:e3_breakdown} breaks Correct down by the stratification variables. Definitions, algebra, and the UnB documents have higher rates than results, real analysis, and the arXiv papers, but every interval overlaps the others. Unlike on MathAtlas, depth barely matters: the Correct rates of the three strata are 12.1\%, 9.4\%, and 9.3\%. Depth here counts proof dependencies as well (Subsubsection~\ref{subsubsec:dependency_bundle_construction}), so 29 entities sit in a deeper stratum than their statement dependencies alone would place them.
+% Table~\ref{tab:e3_breakdown} breaks Correct down by the stratification variables. Definitions, algebra, and the UnB documents have higher rates than results, real analysis, and the arXiv papers, but every interval overlaps the others. Unlike on MathAtlas, depth barely matters: the Correct rates of the three strata are 12.1\%, 9.4\%, and 9.3\%. Depth here counts proof dependencies as well (Subsubsection~\ref{subsubsec:dependency_bundle_construction}), so 29 entities sit in a deeper stratum than their statement dependencies alone would place them.
+Table~\ref{tab:e3_breakdown} breaks Correct down by the stratification variables. Definitions, algebra, and the UnB documents have higher rates than results, real analysis, and the arXiv papers, but the groups are small, and the differences amount to a few entities. Unlike on MathAtlas, depth barely matters: the Correct rates of the three strata are 12.1\%, 9.4\%, and 9.3\%. Depth here counts proof dependencies as well (Subsubsection~\ref{subsubsec:dependency_bundle_construction}), so 29 entities sit in a deeper stratum than their statement dependencies alone would place them.
 
 \begin{table}[htbp]
     \centering
@@ -240,9 +249,11 @@ The statement ablations ran on the 79 entities with dependency depth of at least
     \input{editaveis/results_tables/e4_statements}
 \end{table}
 
-\textbf{H4, the context file.} Without the context file, Correct does not decrease, but the two judges move in opposite directions. Paired on the same entities, Haiku's acceptances fall by half (7 wins, 26 losses, $p = 0.001$) and first-attempt compilation falls too (4/18, $p = 0.004$), whereas the 32B critic's acceptances more than double (13/4, $p = 0.049$). Without the file, the model redefines the notions of the document in each statement. For Theorem A of the doctoral thesis, it declares five new definitions and structures in 44 lines, where the full pipeline states the theorem in 17 lines over the declarations already in the context file. A critic that sees only the statement's own code can check such self-contained definitions, but not names it cannot see; Section~\ref{sec:results_judges} returns to this. On Correct, \textbf{H4 is not supported}; with the back-translation judge and on first-attempt compilation, the context file helps.
+% \textbf{H4, the context file.} Without the context file, Correct does not decrease, but the two judges move in opposite directions. Paired on the same entities, Haiku's acceptances fall by half (7 wins, 26 losses, $p = 0.001$) and first-attempt compilation falls too (4/18, $p = 0.004$), whereas the 32B critic's acceptances more than double (13/4, $p = 0.049$). Without the file, the model redefines the notions of the document in each statement. For Theorem A of the doctoral thesis, it declares five new definitions and structures in 44 lines, where the full pipeline states the theorem in 17 lines over the declarations already in the context file. A critic that sees only the statement's own code can check such self-contained definitions, but not names it cannot see; Section~\ref{sec:results_judges} returns to this. On Correct, \textbf{H4 is not supported}; with the back-translation judge and on first-attempt compilation, the context file helps.
+\textbf{H4, the context file.} Without the context file, Correct does not decrease, but the two judges move in opposite directions. Paired on the same entities, Haiku's acceptances fall by half (7 wins, 26 losses) and first-attempt compilation falls too (4/18), whereas the 32B critic's acceptances more than double (13/4). Without the file, the model redefines the notions of the document in each statement. For Theorem A of the doctoral thesis, it declares five new definitions and structures in 44 lines, where the full pipeline states the theorem in 17 lines over the declarations already in the context file. A critic that sees only the statement's own code can check such self-contained definitions, but not names it cannot see; Section~\ref{sec:results_judges} returns to this. On Correct, \textbf{H4 is not supported}; with the back-translation judge and on first-attempt compilation, the context file helps.
 
-\textbf{H2 on documents.} Without the dependency bundle, no measure differs significantly from the full pipeline: \textbf{H2 is not supported} on the documents either.
+% \textbf{H2 on documents.} Without the dependency bundle, no measure differs significantly from the full pipeline: \textbf{H2 is not supported} on the documents either.
+\textbf{H2 on documents.} Without the dependency bundle, every measure stays within three entities of the full pipeline: \textbf{H2 is not supported} on the documents either.
 
 \subsection{Proof Strategy}
 \label{subsec:results_e4_proofs}
@@ -308,7 +319,8 @@ The judges agree only moderately on MathAtlas, and on the documents the 32B crit
     \input{editaveis/results_tables/judges_agreement}
 \end{table}
 
-\textbf{Sensitivity to the critic.} Replacing the 32B critic with the 8B one raises every Correct count (Table~\ref{tab:judges_sensitivity}), but no verdict on a hypothesis changes: S1 improves on S0 with both critics, and no other difference between E1 conditions is significant with either (Table~\ref{tab:e1_paired}). The absolute rates, unlike the comparisons, depend on the choice of the critic.
+% \textbf{Sensitivity to the critic.} Replacing the 32B critic with the 8B one raises every Correct count (Table~\ref{tab:judges_sensitivity}), but no verdict on a hypothesis changes: S1 improves on S0 with both critics, and no other difference between E1 conditions is significant with either (Table~\ref{tab:e1_paired}). The absolute rates, unlike the comparisons, depend on the choice of the critic.
+\textbf{Sensitivity to the critic.} Replacing the 32B critic with the 8B one raises every Correct count (Table~\ref{tab:judges_sensitivity}), but no verdict on a hypothesis changes: S1 improves on S0 with both critics, and the other differences between E1 conditions remain small with either (Table~\ref{tab:e1_paired}). The absolute rates, unlike the comparisons, depend on the choice of the critic.
 
 \begin{table}[htbp]
     \centering
@@ -345,7 +357,8 @@ The same judge can also treat the same structure in two ways. For Theorem A of t
 \section{E5: From Benchmarks to Documents}
 \label{sec:results_e5}
 
-Table~\ref{tab:e5} and Figure~\ref{fig:results_e5} put the three datasets side by side. Compilation does not drop from MathAtlas to the documents. Correctness does, with the same configuration, and the arXiv papers, which are unlikely to be in the models' training data, have the lowest rate; but the intervals overlap, so the drop is a tendency rather than a significant difference. Proof success drops more clearly, from three of the five AutoformBench tasks, which were chosen to favour success, to one Full Success among the 94 document proofs (three with whole-proof generation). On this evidence, \textbf{H3 is partially supported}: performance drops from benchmarks to documents in correctness and in proofs, not in compilation.
+% Table~\ref{tab:e5} and Figure~\ref{fig:results_e5} put the three datasets side by side. Compilation does not drop from MathAtlas to the documents. Correctness does, with the same configuration, and the arXiv papers, which are unlikely to be in the models' training data, have the lowest rate; but the intervals overlap, so the drop is a tendency rather than a significant difference. Proof success drops more clearly, from three of the five AutoformBench tasks, which were chosen to favour success, to one Full Success among the 94 document proofs (three with whole-proof generation). On this evidence, \textbf{H3 is partially supported}: performance drops from benchmarks to documents in correctness and in proofs, not in compilation.
+Table~\ref{tab:e5} and Figure~\ref{fig:results_e5} put the three datasets side by side. Compilation does not drop from MathAtlas to the documents. Correctness does, with the same configuration, and the arXiv papers, which are unlikely to be in the models' training data, have the lowest rate; but the groups are small (50 arXiv entities), so the drop is a tendency rather than an established difference. Proof success drops more clearly, from three of the five AutoformBench tasks, which were chosen to favour success, to one Full Success among the 94 document proofs (three with whole-proof generation). On this evidence, \textbf{H3 is partially supported}: performance drops from benchmarks to documents in correctness and in proofs, not in compilation.
 
 \begin{table}[htbp]
     \centering
@@ -435,6 +448,7 @@ The threats of Section~\ref{sec:limitations} materialized as follows.
     \item \textbf{Benchmark contamination.} The arXiv papers are the hardest part of the corpus, as contamination would predict, but the difference from the UnB documents is within the uncertainty of the rates.
     \item \textbf{Extraction assumed correct.} The extraction spot check, on 20 entities of the two UnB documents, judged their boundaries and dependencies plausible, and the arXiv extraction was not spot-checked; one failure mode was found later: statements that rely on objects fixed in the surrounding prose (Listing~\ref{lst:e3_lost_object}).
     \item \textbf{Budget-limited runs.} The per-entity cap left 164 of the 375 subgoals unattempted, which bounds the proof results and the comparison of proof strategies, since the whole proofs had no such cap.
-    \item \textbf{Subset sampling.} With 120 MathAtlas entities, 162 document entities, and 79 entities in the ablations, differences of a few entities are within noise; the intervals and paired tests make this explicit, and most comparisons between conditions are not significant.
+    % \item \textbf{Subset sampling.} With 120 MathAtlas entities, 162 document entities, and 79 entities in the ablations, differences of a few entities are within noise; the intervals and paired tests make this explicit, and most comparisons between conditions are not significant.
+    \item \textbf{Subset sampling.} With 120 MathAtlas entities, 162 document entities, and 79 entities in the ablations, differences of a few entities are within noise, and most differences between conditions are of that size.
     \item \textbf{Data and checker quality.} Not anticipated in the planning: one MathAtlas entity has a truncated text, one subgoal was accepted by redefining the names of its goal, and the first classification of the whole proofs mislabelled 19 accepted proofs because its axiom check could not resolve names inside a namespace (Subsection~\ref{subsec:results_e4_proofs}). The first two are isolated cases and the third was corrected, but they show that the inputs and the checkers also need to be checked.
 \end{itemize}

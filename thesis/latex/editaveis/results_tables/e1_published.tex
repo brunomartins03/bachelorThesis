@@ -16,5 +16,3 @@ Goedel-Formalizer-V2-8B, single pass & S0 & 3.3 (8.3) & 3.3 (5.0) & 0.0 (5.0) \\
 DeepSeek-V4.1-Flash, repair loop & S1 & 23.3 (98.3) & 33.3 (96.7) & 0.0 (90.0) \\
 \bottomrule
 \end{tabularx}
-\par\smallskip
-{\footnotesize Correct \% (compile \%). Correct = compiles $\wedge$ CriticLean-32B faithful, as in MathAtlas; it is less strict than the Correct of Table~\ref{tab:e1_main}, which also requires the back-translation judge. Not directly comparable: this work uses a stratified sample of 120 entities (60 theorems and 60 definitions, 20 of them MA-Hard) with deeper dependency chains oversampled, Lean v4.32.2 instead of v4.24.0, and CriticLeanGPT-Qwen3-32B-RL with INT8 weights.}
