@@ -25,11 +25,11 @@ Notes:
 
 ## Eligibility
 
-**Decision:** borderline  
-**Exclusion codes:** E1
+**Decision:** include  
+**Exclusion codes:** none
 
 **Reason:**
-- **Status of the decision:** Not yet decided by the researcher. E1 is the candidate code (it applies only if the decision becomes exclude); the extraction leans towards exclude.
+- **Status of the decision:** Borderline at extraction, with E1 as the candidate code and the extraction leaning towards exclude. Included after discussion with the advisor (December 2026), under the relaxed inclusion criteria.
 - **Revised E1 wording (protocol v1.1, §5):** E1 now explicitly covers "translation of non-mathematical reasoning into logic programs". LELMA translates LLM strategic reasoning into Prolog queries, so it is a clear candidate for E1 under the revised wording. The decision is nevertheless kept as borderline until the researcher decides.
 - **What the paper does:** An LLM "Translator" autoformalizes statements from another LLM's natural-language strategic reasoning into Prolog queries over a hand-written game-theory logic program. The solver's verdicts are turned into feedback that refines the *reasoning*.
 - **Why it might be included:** The paper calls this step autoformalization, and the content is about payoff comparisons in game theory, which is mathematical. The step is described (predicate set, Table I) and evaluated indirectly (error-detection accuracy), so E3 does not apply.

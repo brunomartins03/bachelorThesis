@@ -25,10 +25,10 @@ Notes:
 
 ## Eligibility
 
-**Decision:** borderline  
+**Decision:** include  
 **Exclusion codes:** none
 
-*Notes:* leaning include; E1 is the risk (see justification). Decision left to the researcher.
+*Notes:* borderline at extraction (E1 was the risk, see justification); included after discussion with the advisor (December 2026).
 
 **Reason:** This is a benchmark for two tasks: neural theorem proving (formal statement → formal proof, with no translation) and *proof autoformalization* (informal proof + formal statement → formal Lean proof). The second task is informal → formal at the proof level, which your inclusion criterion covers ("any granularity"). English. E5 check: first version 2025 (per PDF), inside the protocol date range Jan 2022 – search date (2026).
 

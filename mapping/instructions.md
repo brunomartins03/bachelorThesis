@@ -41,9 +41,10 @@ ai_strategy (multi):
 - multi-agent: several model instances with distinct roles interacting
 - neuro-symbolic: a symbolic component beyond just running the checker (e.g., grammar-constrained decoding, symbolic equivalence checking)
 - pre-LLM neural: seq2seq or neural translation models trained from scratch
+- data-synthesis: the approach generates synthetic training data for the autoformalizer or a downstream model (e.g., LLM back-translation/informalization, distillation from a stronger model, problems verified by a prover)
 Be careful with the line between fixed-pipeline-with-feedback and agentic. Explain your choice.
 
-models_used: for each model, give name, open or closed weights, and size if reported.
+models_used: for each model, give name, open or closed weights, and size if reported. Openness follows the model's public release status (e.g., GPT-4: closed; Llama, Mistral: open weights) even when the paper does not state it; use "not reported" only for unnamed or unreleased custom models.
 
 feedback_signals (multi): none | compiler/type-checker errors | back-translation (informalization) consistency | semantic equivalence check | proof search/prover result | LLM critic/judge | human feedback
 

@@ -54,7 +54,7 @@ method+resource
 
 - prompting
 - fixed-pipeline-with-feedback
-- Other: SFT + DPO training of the downstream solver models (RLTPF)
+- data-synthesis
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 2.2.3 + Algorithm 1, p.4; App. A.3, p.14; Sec. 2.3, p.4
 
@@ -63,7 +63,7 @@ method+resource
 *Justification:*
 - **Prompting:** gpt-4o formalizes with 10-shot (GSM8K), 8-shot (MATH Algebra) and 6-shot (MATH Counting & Probability) prompts, with no weight updates.
 - **Fixed-pipeline-with-feedback:** Algorithm 1 is a predefined loop: formalize → run Lean → on error, send error + proof back for refinement, up to R = 5 retries. The question formalisation is a fixed four-phase pipeline (CoMAT → autoformalise → auto-informalise → alignment check). The model does not choose tools or actions, so it is not agentic.
-- **Other (solver training):** fine-tuning (SFT with LoRA) and preference optimisation (DPO, framed by the authors as RL from theorem-prover feedback). These are applied to the downstream *solver* models, not to the autoformalizer. The authors call DPO "RL" ("we adopt a DPO-based RL approach", App. B). DPO is offline preference optimisation with no reward model. Either way, weights are updated only in the solver LLMs (Llama, Mistral, OLMo), never in the formalizer (gpt-4o). I put these under "Other" so they are not miscoded as autoformalization training. If your scheme codes the whole paper, add fine-tuning and reinforcement-learning.
+- **Data synthesis (solver training; coded `Other` until the codebook gained `data-synthesis`, December 2026):** the pipeline generates synthetic problems, verifies them with the theorem prover and uses them for training. The training steps are fine-tuning (SFT with LoRA) and preference optimisation (DPO, framed by the authors as RL from theorem-prover feedback). These are applied to the downstream *solver* models, not to the autoformalizer. The authors call DPO "RL" ("we adopt a DPO-based RL approach", App. B). DPO is offline preference optimisation with no reward model. Either way, weights are updated only in the solver LLMs (Llama, Mistral, OLMo), never in the formalizer (gpt-4o). I put these under "Other" so they are not miscoded as autoformalization training. If your scheme codes the whole paper, add fine-tuning and reinforcement-learning.
 - **Not neuro-symbolic:** CoMAT's "symbolic representation" is produced by LLM prompting, not by a symbolic component.
 
 ## Models used

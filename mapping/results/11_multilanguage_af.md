@@ -49,7 +49,7 @@ method+resource
 ## AI strategy
 
 - fine-tuning
-- Other: LLM back-translation (informalization) for training-data synthesis
+- data-synthesis
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 1 p.2; Sec. 2 p.3; Sec. 3 p.4; Sec. 4 p.6
 
@@ -57,7 +57,7 @@ method+resource
 
 *Justification:*
 - **Fine-tuning:** supervised fine-tuning of LLaMA-33B and Mistral 7B on MMA. Full-parameter vs LoRA is not stated explicitly; the hyperparameters suggest full fine-tuning, but that is my inference.
-- **Other (back-translation):** GPT-4 informalizes formal statements to build the parallel corpus ("distilled back-translation"). It is kept as `Other` because no codebook value covers LLM data synthesis in the formal → informal direction.
+- **Data synthesis (back-translation):** GPT-4 informalizes formal statements to build the parallel corpus ("distilled back-translation"). Coded `Other` until the codebook gained the `data-synthesis` value (December 2026).
 - **Prompting (not coded):** used only to create data (GPT-4 informalization, greedy decoding) and for the not-fine-tuned baselines. The baselines get the same zero-shot instruction, not few-shot.
 - **Not included:** no RL, no retrieval, no repair loop, no agents, no symbolic component. Fine-tuned models generate once, zero-shot.
 

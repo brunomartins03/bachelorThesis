@@ -1,0 +1,207 @@
+# Configuration of the mapping-study analysis. Paths are relative to this file.
+#
+# The per-paper results files (mapping/results/<ID>_<slug>.md) are the source of every
+# coded value. This file only holds what the results files do not: short names, cite
+# keys, the PRISMA-ScR counts of the screening phases, and decisions that are still open.
+# When a decision is settled, prefer changing the results file itself; [overrides] exists
+# so that a decision can be tried out without editing the extraction.
+
+results_dir = "../results"
+out_dir = "out"                                     # studies.json/csv, summary.md, previews
+figures_dir = "../../thesis/latex/figuras/mapping"   # EPS files used by the thesis
+tables_dir = "../../thesis/latex/editaveis/mapping_tables"
+# Screening spreadsheet: its "Filtered" tab (records after duplicate removal, the decision
+# as the row colour) becomes the appendix table search_records; see search.py.
+search_results = "../temp/search_results.xlsx"
+figure_formats = ["eps"]                            # add "pdf" if needed
+png_previews = true                                 # PNG copies in out/preview/
+
+[analysis]
+# Protocol 7.1: "Hybrid" = a study with two or more ai_strategy values. The three "Other"
+# strategy values (#11, #17, #18) are an open decision: set to false to ignore them.
+count_other_in_hybrid = true
+# Quality checklist items shown in the quality table. The methodology chapter (Table
+# "Quality Checklist") has two items; the results files also carry Q3.
+quality_items = ["Q1", "Q2"]
+# Datasets shown in the dataset-reuse chart: those used by at least this many studies.
+dataset_min_studies = 2
+
+# #13 and #20 were settled in their results files (included, decided with the advisor).
+# Settle a "borderline" decision here until the results file is updated, e.g.
+#   "13" = "include"
+#   "20" = "exclude"
+# Borderline studies without a decision are left out of every count and listed in
+# out/summary.md.
+[decisions]
+
+# Override any coded value of a study (applied after parsing). Values are strings, or
+# lists for multi-valued facets. Example, once FormalAlign's peer-reviewed version is
+# resolved:
+#   [overrides.7]
+#   venue = "ICLR 2025"
+#   venue_short = "ICLR"
+#   venue_type = "conference"
+#   peer_review_status = "peer-reviewed"
+# Keys: year, venue, venue_short, short, cite, title, decision, or any facet of codebook.py.
+[overrides]
+
+# Short name, venue acronym (for the venue table and per-study tables) and BibTeX key of
+# each study. A study without an entry gets its title as short name, and a table row
+# without a cite key prints the short name only (out/summary.md lists the missing keys).
+# Add source = "snowballing" to a study found by backward snowballing (default: database),
+# so the flow diagram puts it in the right column.
+[studies.1]
+short = "AutoForm4Lean"
+venue = "ICSE-NIER"
+cite = "doan_ai-assisted_2025"
+
+[studies.2]
+short = "Lean 4 AF benchmark"
+venue = "ICLR (Tiny Papers)"
+cite = "gulati_evaluation_2024"
+
+[studies.3]
+short = "AF in the wild"
+venue = "EMNLP"
+cite = "zhang_autoformalization_2025"
+
+[studies.4]
+short = "Consistent AF"
+venue = "EMNLP"
+cite = "zhang_consistent_2024"
+
+[studies.5]
+short = "LeanEuclid"
+venue = "ICML"
+cite = "murphy_autoformalizing_nodate"
+
+[studies.6]
+short = "Symbolic equivalence"
+venue = "NeurIPS"
+cite = "li_autoformalizing_nodate"
+
+[studies.7]
+short = "FormalAlign"
+venue = "ICLR"
+cite = "lu_formalalign_nodate"
+
+[studies.8]
+short = "FGeo-Parser"
+venue = "Symmetry"
+cite = "zhu_fgeo-parser_2025"
+
+[studies.9]
+short = "Don't Trust: Verify"
+venue = "ICLR"
+cite = "zhou_dont_2024"
+
+[studies.10]
+short = "MASA"
+venue = "EMNLP (Demos)"
+cite = "zhang_masa_2025"
+
+[studies.11]
+short = "MMA"
+venue = "NeurIPS"
+cite = "jiang_multi-language_2024"
+
+[studies.12]
+short = "Math LMs survey"
+venue = "ACM CSUR"
+cite = "liu_mathematical_2026"
+
+[studies.13]
+short = "RLMEval"
+venue = "EMNLP (Findings)"
+cite = "poiroux_rlmeval_2025"
+
+[studies.14]
+short = "Rethinking AF (BEq)"
+venue = "ICLR"
+cite = "liu_rethinking_2025"
+
+[studies.15]
+short = "Reliable eval. (BEq+)"
+venue = "EMNLP"
+cite = "poiroux_reliable_2024"
+
+[studies.16]
+short = "SITA"
+venue = "AAAI"
+cite = "li_sita_2025"
+
+[studies.17]
+short = "StepFun-Formalizer"
+venue = "AAAI"
+cite = "wu_stepfun-formalizer_2025"
+
+[studies.18]
+short = "TP-as-a-Judge"
+venue = "ACL"
+cite = "leang_theorem_2025"
+
+[studies.19]
+short = "AF math & code"
+venue = "MathNLP (ACL ws.)"
+cite = "cunningham_towards_2022"
+
+[studies.20]
+short = "LELMA"
+venue = "ICTAI"
+cite = "mensfelt_towards_2024"
+
+[studies.21]
+short = "Common framework for AF"
+venue = "AAAI"
+cite = "mensfelt_towards_2025"
+
+[studies.22]
+short = "Thinking Machines"
+venue = "BDCC"
+cite = "asperti_thinking_2026"
+
+[studies.23]
+short = "AF with LLMs"
+venue = "NeurIPS"
+cite = "wu_autoformalization_2022"
+
+[studies.24]
+short = "Conjecture extraction"
+venue = "SIMBIG (CCIS)"
+cite = "sorg_conjecture_2026"
+
+# Records excluded at full text that have no results file, so the flow diagram and the
+# exclusion table stay complete. Example:
+#   [[extra_fulltext_exclusions]]
+#   reference = "Author et al. 2023, Short title (Venue 2023)"
+#   cite = "bibtex_key"
+#   codes = ["E1"]
+# (Wang et al. 2020 is not one: search_results.xlsx shows it was excluded at title/abstract
+# screening, E5, so it is counted in screening_excluded_by_code below.)
+
+# PRISMA-ScR flow counts (item 17). Leave a count commented out to print "n = ?" in the
+# diagram. Counts that follow from the results files (full-text assessed, full-text
+# exclusions by code, included) are computed and do not belong here.
+[prisma]
+# Source: mapping/temp/search_results.xlsx (searches of June 6, 2026). Records identified
+# per database are the rows exported from each database, American and British spellings
+# together (tabs ACM1+ACM2, IEEE, Scopus1+Scopus2, WoS1+WoS2). arXiv and Google Scholar were
+# also searched (tabs arXiv1/2, Scholar1/2) but are not sources of studies (E8), so they are
+# not in the flow.
+# NOTE: these per-database counts differ from Chapter 4, Table "Search Strings and
+# Identified Records" (Scopus 26, WoS 10, IEEE 7, ACM 18); see TODO.md.
+databases = { "Scopus" = 32, "Web of Science" = 17, "ACM DL" = 12, "IEEE Xplore" = 3 }
+duplicates_removed = 24           # 64 rows -> 40 in the "No Duplicates" tab
+records_screened = 40             # titles, abstracts and keywords ("Filtered" tab)
+reports_not_retrieved = 1         # purple rows ("Private paper"): 3, minus Wu et al. 2022
+                                  # and Sorg et al., retrieved later from ResearchGate (#23, #24)
+# Title/abstract exclusions ("Filtered" tab, red and yellow rows). E1 = 9 records out of
+# scope + 4 proceedings front-matter records (yellow rows), coded E1 by decision of
+# 2026-12-03. Keys that are not exclusion codes are printed as they are.
+screening_excluded_by_code = { "E1" = 13, "E5" = 2 }
+# Backward snowballing: not done yet (TODO.md). With snowballing = false the flow diagram
+# has the database column only; set it to true and fill the counts once it is done.
+snowballing = false
+# snowballing_identified = 0
+# snowballing_screened_out = 0
+# snowballing_not_retrieved = 0

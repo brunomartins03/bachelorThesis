@@ -47,7 +47,7 @@ method+resource
 
 - fine-tuning
 - reinforcement-learning
-- Other: distillation-based data synthesis
+- data-synthesis
 
 **Basis:** stated · **Confidence:** high · **Location:** Sec. 4, p.3; Sec. 4.3–4.4, p.5
 
@@ -56,7 +56,7 @@ method+resource
 *Justification:*
 - **Fine-tuning:** Two-stage SFT on DeepSeek-R1-Distill-Qwen-7B/32B. Stage 1 uses knowledge pairs with an empty `<think></think>`; stage 2 uses template-guided reasoning trajectories.
 - **Reinforcement learning:** GRPO with DAPO improvements and a binary BEq reward against the human ground truth.
-- **Other: distillation-based data synthesis:** a specialised model (Kimina-Autoformalizer) and Claude 3.7 Sonnet are prompted to generate the training data (training only).
+- **Data synthesis (distillation; coded `Other` until the codebook gained `data-synthesis`, December 2026):** a specialised model (Kimina-Autoformalizer) and Claude 3.7 Sonnet are prompted to generate the training data (training only).
 - **Not coded neuro-symbolic:** BEq is a symbolic equivalence check run in Lean (`exact?`). It clusters training candidates for majority voting during data construction and serves as the RL reward, which is already coded as reinforcement-learning. It is never part of the generation method at inference: the trained model generates once, with no symbolic selection, constrained decoding or solver. Protocol §7.3 requires the symbolic component inside the generation method, so neuro-symbolic is not coded. The BEq uses are recorded in Feedback signals and Evaluation types.
 - **Prompting:** Used only to generate data (Kimina-Autoformalizer, Claude 3.7 Sonnet, DeepSeek-V3 as filter) and for baselines.
 - **Not included:** At inference, the model generates once (reasoning + statement). There is no compile–repair loop, no retrieval and no agentic behaviour.

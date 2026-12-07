@@ -10,9 +10,9 @@
 | Title | FormalAlign: Automated Alignment Evaluation for Autoformalization | stated | high | Title, p.1 |
 | Authors | Jianqiao Lu; Yingjia Wan; Yinya Huang; Jing Xiong; Zhengying Liu; Zhijiang Guo | stated | high | Author block, p.1 |
 | Year first version | 2024 | stated | high | p.1 margin |
-| Venue | arXiv preprint (marked 'Work in progress') | stated | high | Page header, all pages |
-| Venue type | preprint | stated | high | p.1 |
-| Peer review status | preprint-only | inferred | high | Page header |
+| Venue | ICLR 2025 (International Conference on Learning Representations) | stated | high | Page header of the ICLR 2025 version: "Published as a conference paper at ICLR 2025" |
+| Venue type | conference | stated | high | Page header of the ICLR 2025 version |
+| Peer review status | peer-reviewed | stated | high | Page header of the ICLR 2025 version (the extraction was made on arXiv v1; models, datasets, target system and evaluation were checked against the ICLR version) |
 | arXiv ID | 2410.10135v1 | stated | high | p.1 |
 | DOI | not reported | stated | high | — |
 

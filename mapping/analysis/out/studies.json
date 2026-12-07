@@ -1,0 +1,3439 @@
+[
+  {
+    "id": 1,
+    "short": "AutoForm4Lean",
+    "cite": "doan_ai-assisted_2025",
+    "venue_short": "ICSE-NIER",
+    "source": "database",
+    "title": "AI-Assisted Autoformalization of Combinatorics Problems in Proof Assistants",
+    "authors": "Long Doan; ThanhVu Nguyen",
+    "year": 2025,
+    "venue": "ICSE-NIER 2025 (2025 IEEE/ACM 47th International Conference on Software Engineering: New Ideas and Emerging Results)",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method+resource"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "fixed-pipeline-with-feedback"
+      ],
+      "feedback_signals": [
+        "compiler/type-checker errors",
+        "LLM critic/judge"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement",
+        "definition"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Definition",
+        "Statement"
+      ],
+      "input_domain": [
+        "mixed"
+      ],
+      "input_format": [
+        "natural language"
+      ],
+      "target_formal_system": [
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "syntactic",
+        "semantic-automatic",
+        "semantic-human"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "solution proposal"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "closed-only"
+      ]
+    },
+    "others": {},
+    "datasets": [
+      [
+        "Unnamed AutoForm4Lean combinatorics dataset",
+        "I"
+      ],
+      [
+        "Unnamed set of 10 seed combinatorics problems",
+        "I"
+      ]
+    ],
+    "models": [
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ],
+      [
+        "Custom / unnamed",
+        "not determinable"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "none"
+      ],
+      "libraries_used": [
+        "Mathlib"
+      ],
+      "metrics": [
+        "number successfully compiled (out of 10)",
+        "number correct as judged by LLM verifier (out of 10)",
+        "number correct as judged by human (out of 10)"
+      ],
+      "headline_results": [
+        "On 10 combinatorics problems: Iterative+ICL 10/10 compile, 7/10 correct (LLM), 8/10 correct (human); Iterative 9/10, 6/10, 6/10; Oversampling (64 candidates, no repair) 7/10, 6/10, 6/10. Motivating example: GPT-4o produced 3/64 compiling candidates."
+      ],
+      "stated_limitations": [
+        "No dedicated limitations section",
+        "The dataset is 'tiny' (100 problems)",
+        "Lean error messages can be ambiguous and cryptic (e.g., meta-variables like ?m.4640)",
+        "LLM hallucination can produce meaningless or incorrect generated problems, which is why the falsifier exists",
+        "Benefits of ICL may diminish as the dataset grows"
+      ],
+      "stated_future_work": [
+        "Generate a larger, more diverse combinatorics dataset",
+        "Train a specialized LLM for combinatorics autoformalization",
+        "Synthesize full Lean proofs for combinatorics problems",
+        "Contribute formalized combinatorics to Mathlib"
+      ],
+      "document_level_relevance": [
+        "Minimal. Problems are formalized independently. The only related point is the observation that Mathlib lacks core combinatorics concepts (generating functions, recurrence relations), so formalizations must invent helper definitions inline. This is a library-coverage issue that matters when formalizing longer combinatorics texts."
+      ],
+      "candidate_keywords": [
+        "combinatorics",
+        "Lean",
+        "compiler-feedback repair loop",
+        "iterative bug-fixing",
+        "LLM-as-judge verification",
+        "in-context learning",
+        "synthetic data generation",
+        "counterexample-based falsification",
+        "software-engineering techniques for autoformalization"
+      ]
+    },
+    "file": "1_combinatorics.md",
+    "group": "included"
+  },
+  {
+    "id": 2,
+    "short": "Lean 4 AF benchmark",
+    "cite": "gulati_evaluation_2024",
+    "venue_short": "ICLR (Tiny Papers)",
+    "source": "database",
+    "title": "An Evaluation Benchmark for Autoformalization in Lean4",
+    "authors": "Aryan Gulati; Devanshu Ladsaria; Shubhra Mishra; Jasdeep Sidhu; Brando Miranda",
+    "year": 2024,
+    "venue": "ICLR 2024 Tiny Papers Track",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "resource"
+      ],
+      "ai_strategy": [
+        "prompting"
+      ],
+      "feedback_signals": [
+        "none"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Statement"
+      ],
+      "input_domain": [
+        "mixed"
+      ],
+      "input_format": [
+        "natural language"
+      ],
+      "target_formal_system": [
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "semantic-human"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "closed-only"
+      ]
+    },
+    "others": {},
+    "datasets": [
+      [
+        "Unnamed Lean 4 autoformalization benchmark",
+        "I"
+      ]
+    ],
+    "models": [
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ],
+      [
+        "Google Gemini",
+        "closed"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "none"
+      ],
+      "libraries_used": [
+        "Mathlib"
+      ],
+      "metrics": [
+        "correction effort score 0–4 (0 = flawless, 4 = as much effort as formalizing from scratch)",
+        "average correction effort per model",
+        "distribution of correction-effort scores per model",
+        "average correction effort per topic"
+      ],
+      "headline_results": [
+        "On the 101-statement benchmark (lower is better): average correction effort 2.238 for GPT-3.5 and GPT-4, 2.248 for Gemini Pro. All models did best on Information Theory and Logic and worst on category and model theory."
+      ],
+      "stated_limitations": [
+        "No dedicated limitations section",
+        "Statements are not labelled by difficulty, so problem difficulty and autoformalization difficulty may be confounded",
+        "LLMs still fall short of accurate autoformalization (a finding about LLMs, not about the study)"
+      ],
+      "stated_future_work": [
+        "Label difficulty of each benchmark statement",
+        "Investigate subject-dependence of LLM autoformalization performance",
+        "Use Lean 4 as a testing ground to improve LLM autoformalization and automated theorem proving"
+      ],
+      "document_level_relevance": [
+        "Limited but non-zero. The benchmark includes graduate/research-level library theorems (category, model, representation theory) whose statements depend on many Mathlib definitions. Without library context, models invent definitions from scratch: GPT-4 builds Category/Functor structures itself and claims Lean 4 lacks category theory. This illustrates how much dependency/library grounding matters, though the paper does not study it."
+      ],
+      "candidate_keywords": [
+        "benchmark",
+        "Lean 4",
+        "Mathlib",
+        "zero-shot prompting",
+        "human evaluation",
+        "correction effort",
+        "topic-wise analysis",
+        "general-purpose LLMs (GPT, Gemini)"
+      ]
+    },
+    "file": "2_evaluation_benchmark.md",
+    "group": "included"
+  },
+  {
+    "id": 3,
+    "short": "AF in the wild",
+    "cite": "zhang_autoformalization_2025",
+    "venue_short": "EMNLP",
+    "source": "database",
+    "title": "Autoformalization in the Wild: Assessing LLMs on Real-World Mathematical Definitions",
+    "authors": "Lan Zhang; Marco Valentino; André Freitas",
+    "year": 2025,
+    "venue": "EMNLP 2025 (Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing), pp. 1720–1738",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method+resource"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "fixed-pipeline-with-feedback"
+      ],
+      "feedback_signals": [
+        "compiler/type-checker errors"
+      ],
+      "formalized_object": [
+        "definition",
+        "theorem/lemma statement"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Definition",
+        "Statement"
+      ],
+      "input_domain": [
+        "mixed"
+      ],
+      "input_format": [
+        "LaTeX",
+        "natural language"
+      ],
+      "target_formal_system": [
+        "Isabelle/HOL",
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "syntactic"
+      ],
+      "human_in_the_loop": [
+        "human assists during generation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-and-closed"
+      ]
+    },
+    "others": {},
+    "datasets": [
+      [
+        "Def_Wiki",
+        "I"
+      ],
+      [
+        "Def_ArXiv",
+        "I"
+      ],
+      [
+        "miniF2F",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "DeepSeek",
+        "open"
+      ],
+      [
+        "Llama",
+        "open"
+      ],
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ]
+    ],
+    "quality": {
+      "Q1": "yes",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "Formal Definition Grounding (FDG): definitions are extracted from the Isabelle/HOL library and filtered, then the relevant ones are MANUALLY assigned to each instance. (a) Post-FDG replaces the LLM-generated preamble/imports with the theory files holding those definitions. (b) Prompt-FDG (Appendix D) puts the formal definition code in the prompt, with a soft or hard instruction to use it. The prompt can also include natural-language 'preliminaries' that accompany a definition (important for Def_ArXiv 'specialized definitions'). Each definition is otherwise formalized independently."
+      ],
+      "libraries_used": [
+        "Isabelle/HOL library"
+      ],
+      "metrics": [
+        "Pass rate (passes the Isabelle check)",
+        "FEO: proportion of correct lines up to the first error",
+        "Error-category rates: TRO (time run-out), IVI (invalid input / fake theory), SYN (syntax), UDF (undefined item), TUF (type unification failed)",
+        "Overall error rate and per-category gain vs. direct test (Figs. 2–3)",
+        "Lean 4 pass rate (Table 4)"
+      ],
+      "headline_results": [
+        "Isabelle/HOL, GPT-4o zero-shot pass rate: miniF2F-test 25.41%, Def_Wiki-test 10.87%, Def_ArXiv 13.33%. Best Direct (no FDG) GPT-4o: 41.39% miniF2F ((ZS)+Detailed+CR-TUF), 21.74% Def_Wiki, 26.67% Def_ArXiv. With Post-FDG (manual import grounding): up to 83.61% / 45.65% / 33.33%. Lean 4 (GPT-4o): zero-shot 13.93 / 5.36 / 0.00, best 16.80 / 10.71 / 6.67 (miniF2F / Def_Wiki / Def_ArXiv)."
+      ],
+      "stated_limitations": [
+        "Error analysis done in Isabelle/HOL only; may not generalize to Lean or other assistants",
+        "Definition datasets are small",
+        "Refinements do not eliminate semantic inconsistencies between NL and formal definitions",
+        "Semantic consistency is not quantitatively evaluated (out of scope)",
+        "SR and FDG need system-specific designs and were not tested on Lean 4",
+        "SR is tied to specific error patterns (no effect on miniF2F)"
+      ],
+      "stated_future_work": [
+        "Expand datasets and cover more scientific domains",
+        "Study autoformalization in other formal systems",
+        "Develop reliable quantitative measures of semantic alignment",
+        "Improve LLM self-correction",
+        "Integrate stronger contextual understanding, including how to use in-context formal definitions"
+      ],
+      "document_level_relevance": [
+        "High relevance. (1) Definitions are the building blocks later results depend on. (2) The paper separates 'common' definitions with implicit preliminaries from 'specialized' definitions with explicit local preliminaries, which the model must also formalize. That is the dependency problem of formalizing papers, and Def_ArXiv is taken from research papers. (3) FDG links concepts to existing library definitions and imports. Correct imports alone raise miniF2F pass rate by over 40 points, i.e. library/context grounding is a major bottleneck. (4) A negative result: putting the relevant formal definitions in the prompt LOWERS pass rate (Def_Wiki-test 34.78 → 19.57 with Post-FDG), so LLMs fail to use supplied dependencies. (5) Errors become entangled in more complex inputs."
+      ],
+      "candidate_keywords": [
+        "mathematical definitions",
+        "Isabelle/HOL",
+        "error taxonomy",
+        "compiler-feedback refinement",
+        "categorical refinement",
+        "symbolic refinement",
+        "formal definition grounding",
+        "library/preamble grounding",
+        "real-world benchmark",
+        "zero-shot LLM evaluation"
+      ]
+    },
+    "file": "3_autoformalization_in_the_wild.md",
+    "group": "included"
+  },
+  {
+    "id": 4,
+    "short": "Consistent AF",
+    "cite": "zhang_consistent_2024",
+    "venue_short": "EMNLP",
+    "source": "database",
+    "title": "Consistent Autoformalization for Constructing Mathematical Libraries",
+    "authors": "Lan Zhang; Xin Quan; André Freitas",
+    "year": 2024,
+    "venue": "EMNLP 2024 (main) (Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing), pp. 4020–4033",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method+resource"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "retrieval-augmented",
+        "fixed-pipeline-with-feedback"
+      ],
+      "feedback_signals": [
+        "compiler/type-checker errors"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement",
+        "definition"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Definition",
+        "Statement"
+      ],
+      "input_domain": [
+        "Other"
+      ],
+      "input_format": [
+        "natural language",
+        "LaTeX"
+      ],
+      "target_formal_system": [
+        "Other"
+      ],
+      "evaluation_types": [
+        "syntactic",
+        "semantic-automatic"
+      ],
+      "human_in_the_loop": [
+        "fully automatic"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-and-closed"
+      ]
+    },
+    "others": {
+      "input_domain": [
+        "formal-library content (IsarMathLib: e.g., topology, integer arithmetic in ZF)"
+      ],
+      "target_formal_system": [
+        "Isabelle/ZF"
+      ]
+    },
+    "datasets": [
+      [
+        "MathLibForm",
+        "I"
+      ],
+      [
+        "IsarMathLib",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "Mistral",
+        "open"
+      ],
+      [
+        "Llemma",
+        "open"
+      ],
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "Retrieval of library items as exemplars. The knowledge base is the training split (90%) of the same library (IsarMathLib). For each test item, BM25 retrieves the top-3 most similar (NL, formal) pairs, using query and index variants over NL text, Mistral informalizations and formal statements. The same retrieved exemplars are reused in the denoising and Auto-SEF prompts to keep notation and style consistent with the library. Dependencies between definitions and lemmas are not resolved explicitly; each item is formalized on its own."
+      ],
+      "libraries_used": [
+        "IsarMathLib (source of the dataset and of the retrieval knowledge base)"
+      ],
+      "metrics": [
+        "Pass (no Isabelle syntax errors)",
+        "BLEU-2",
+        "ChrF",
+        "RUBY (string edit-distance implementation)",
+        "CodeBERTScore (with Llemma 7B as the representation model)",
+        "Pearson correlation between metrics"
+      ],
+      "headline_results": [
+        "MathLibForm test set (274 items). GPT-3.5-Turbo Pass: 3-shot 38.69% → MS-RAG 64.60% → Auto-SEF iteration 9: 70.80% (BLEU-2 14.23 → 36.32 → 38.01). Mistral Pass: 3-shot 5.47% → MS-RAG+CBD 21.53% → PBD 1D 28.10% → Auto-SEF iteration 9: 33.58%; Mistral's BLEU-2 falls from 17.32 to 11.17 across the Auto-SEF iterations."
+      ],
+      "stated_limitations": [
+        "Some natural-language statements (library comments) are too general or informal to formalize",
+        "More Auto-SEF iterations do not significantly improve Pass",
+        "LLMs cannot generate syntactically correct complex formal representations",
+        "Semantic correctness and consistency are too strict to evaluate with current LLMs, so proxies are used",
+        "Human evaluation is costly and subjective (stated as motivation for automatic metrics)"
+      ],
+      "stated_future_work": [
+        "not reported"
+      ],
+      "document_level_relevance": [
+        "High. This is the only paper in the batch framed around building whole libraries. (1) It formally defines library-based autoformalization and 'semantic consistency' with respect to a knowledge base: terms that refer to library items must be used as the KB uses them. (2) It retrieves similar library items so outputs reuse the library's notation, locales (e.g., 'int0') and operator style. (3) The denoising ablations show that keeping the library's syntactic style needs retrieved, not fixed, examples. (4) It names 'library consistency and coherence' as a core challenge. However, KB-consistency is defined but never measured directly, and items are formalized one at a time from a random split."
+      ],
+      "candidate_keywords": [
+        "library autoformalization",
+        "retrieval-augmented generation (BM25)",
+        "Isabelle/ZF",
+        "IsarMathLib",
+        "syntax-error feedback loop",
+        "output denoising",
+        "reference-based metrics (BLEU/ChrF/RUBY/CodeBERTScore)",
+        "small vs large LLMs"
+      ]
+    },
+    "file": "4_consistent_autoform.md",
+    "group": "included"
+  },
+  {
+    "id": 5,
+    "short": "LeanEuclid",
+    "cite": "murphy_autoformalizing_nodate",
+    "venue_short": "ICML",
+    "source": "database",
+    "title": "Autoformalizing Euclidean Geometry",
+    "authors": "Logan Murphy; Kaiyu Yang; Jialiang Sun; Zhaoyu Li; Anima Anandkumar; Xujie Si",
+    "year": 2024,
+    "venue": "ICML 2024 (Proceedings of the 41st International Conference on Machine Learning, PMLR 235)",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method+resource"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "neuro-symbolic"
+      ],
+      "feedback_signals": [
+        "none"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement",
+        "proof"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Statement",
+        "Proof"
+      ],
+      "input_domain": [
+        "textbook/undergraduate"
+      ],
+      "input_format": [
+        "natural language",
+        "LaTeX",
+        "Other"
+      ],
+      "target_formal_system": [
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "semantic-automatic",
+        "semantic-human",
+        "syntactic"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "closed-only"
+      ]
+    },
+    "others": {
+      "input_format": [
+        "diagram image"
+      ]
+    },
+    "datasets": [
+      [
+        "LeanEuclid",
+        "I"
+      ],
+      [
+        "UniGeo",
+        "E"
+      ],
+      [
+        "Euclid's Elements",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "(1) Statement prompts contain a description of the LeanEuclid language (sorts, relations, syntax guidelines) plus k in-context pairs. (2) Proof prompts for Elements contain all inference rules used in the manual formalization plus all variants of the PRECEDING propositions (for Proposition n, Propositions 1..n−1), i.e. the dependency order of Book I is respected. UniGeo proof prompts contain 'the relevant theorems from Elements' (App. D.3, p.31; how they are chosen is not described). (3) Implicit diagrammatic facts are not formalized by the model; the SMT engine derives them using E's non-construction rules. The preceding propositions are supplied as ground-truth formal statements, not as the model's own earlier outputs."
+      ],
+      "libraries_used": [
+        "Other: LeanEuclid (custom Lean 4 implementation of system E)"
+      ],
+      "metrics": [
+        "% of statements proved logically equivalent to ground truth (E3)",
+        "one-directional implication counts (Tgt ⇒ Tpred, Tpred ⇒ Tgt)",
+        "approximate equivalence: ratio of pre/postcondition clauses proved",
+        "E3 false-negative rate vs. human judgment",
+        "% proofs accepted by Lean",
+        "Levenshtein ratio between autoformalized and repaired proofs (median, 75th percentile)"
+      ],
+      "headline_results": [
+        "Statements (E3-proved equivalence, 5-shot): GPT-4 18.9%, GPT-4V 21.0% overall (Elements 16.3% / 20.9%; UniGeo 20.0% / 21.0%); 0-shot 2.8% / 4.2%. Proofs (5-shot): UniGeo 25% (GPT-4) / 31% (GPT-4V); Elements 2/43 for both; overall 18.8% / 23.1%. Levenshtein ratio of failed Elements proofs to their repaired versions: median 61.7% (GPT-4) / 64.0% (GPT-4V); 75th percentile at least 75.2% / 72.9%. E3 false-negative rate about 15.8% (3 of 19 truly correct)."
+      ],
+      "stated_limitations": [
+        "LeanEuclid (173 examples) is too small for fine-tuning-based approaches",
+        "E3 is incomplete: false negatives of about 15%, and it cannot apply some construction rules",
+        "Approximate equivalence only works when the bound variables match in number and type",
+        "SMT results cannot be fully certified by Lean",
+        "System E is a proof system, not a specification language, so statements are verbose and error-prone",
+        "The ground truth cannot anticipate every valid formalization",
+        "No new model is proposed"
+      ],
+      "stated_future_work": [
+        "Automatically translate existing geometry datasets (e.g., AlphaGeometry's synthetic data) into LeanEuclid",
+        "Have LLMs use Lean feedback to improve autoformalization",
+        "Neural theorem provers / proof repair tools on LeanEuclid",
+        "Build similar equivalence tools for other domains with a suitable formal theory",
+        "Domain-agnostic ideas: visual modality, retrieval, learning from feedback"
+      ],
+      "document_level_relevance": [
+        "High. (1) Elements Book I is formalized as an ordered chain of 48 interdependent propositions; each proof may use all earlier propositions, which the prompt provides. (2) It handles a characteristic gap in informal texts: steps left implicit (here diagrammatic) are delegated to an SMT engine so the LLM only formalizes explicit steps. This is an analogue of 'obvious' steps in research papers. (3) Faithful formalization of a whole book surfaced a real logical gap in Euclid (Prop. 24). (4) Automatic semantic equivalence checking (E3) addresses evaluation at scale. Caveat: dependencies are ground-truth statements, not the model's own earlier outputs."
+      ],
+      "candidate_keywords": [
+        "Euclidean geometry",
+        "Lean 4",
+        "formal system E",
+        "SMT solvers",
+        "diagrammatic reasoning gaps",
+        "automatic semantic equivalence checking",
+        "proof autoformalization",
+        "multimodal (vision) LLMs",
+        "benchmark"
+      ]
+    },
+    "file": "5_autoform_euclidian.md",
+    "group": "included"
+  },
+  {
+    "id": 6,
+    "short": "Symbolic equivalence",
+    "cite": "li_autoformalizing_nodate",
+    "venue_short": "NeurIPS",
+    "source": "database",
+    "title": "Autoformalizing Mathematical Statements by Symbolic Equivalence and Semantic Consistency",
+    "authors": "Zenan Li; Yifan Wu; Zhaoyu Li; Xinming Wei; Fan Yang; Xian Zhang; Xiaoxing Ma",
+    "year": 2024,
+    "venue": "NeurIPS 2024 (38th Conference on Neural Information Processing Systems)",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "neuro-symbolic"
+      ],
+      "feedback_signals": [
+        "semantic equivalence check",
+        "back-translation consistency"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Statement"
+      ],
+      "input_domain": [
+        "competition math"
+      ],
+      "input_format": [
+        "natural language",
+        "LaTeX"
+      ],
+      "target_formal_system": [
+        "Isabelle/HOL"
+      ],
+      "evaluation_types": [
+        "semantic-human",
+        "semantic-automatic"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-and-closed"
+      ]
+    },
+    "others": {},
+    "datasets": [
+      [
+        "MATH",
+        "E"
+      ],
+      [
+        "miniF2F",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "Mistral",
+        "open"
+      ],
+      [
+        "Llemma",
+        "open"
+      ],
+      [
+        "DeepSeek",
+        "open"
+      ],
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ],
+      [
+        "Encoders (BERT, BGE)",
+        "open"
+      ]
+    ],
+    "quality": {
+      "Q1": "yes",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "none"
+      ],
+      "libraries_used": [
+        "not reported"
+      ],
+      "metrics": [
+        "n@k accuracy (n = 1, 2, 3; k = 10)",
+        "pass@k curves (k up to ~10+)",
+        "average labeling cost σ and relative labeling efficiency E = 1 − σ/σ̃"
+      ],
+      "headline_results": [
+        "1@k with k=10, GPT-4: MATH baseline 37.5 → SymEq 42.0 → log-comb 45.3; miniF2F 32.9 → 41.1 → 43.6. Best MATH 1@k: Codex SymEq 46.1, log-comb 49.4. Gains of +7.8 (MATH) and +10.7 (miniF2F) for GPT-4 over the baseline. Relative labeling efficiency of log-comb: 8.4–21.9%."
+      ],
+      "stated_limitations": [
+        "LLMs lack knowledge of the formal library (non-existent or unknown definitions)",
+        "Autoformalization is more than translation; it requires reasoning and modeling",
+        "ATPs are too weak: they fail to prove some trivial equivalences (e.g., powr vs ^, log vs ln, type inference of numerals)",
+        "Embeddings may miss small but crucial notational differences",
+        "Evaluation still needs humans (formalizations can be equivalent yet oversimplified)",
+        "No statistical significance because of evaluation cost"
+      ],
+      "stated_future_work": [
+        "Support other provers such as Lean 4",
+        "Integrate stronger or fine-tuned LLMs (e.g., ProofGPT, MMA)",
+        "Use the framework to synthesize higher-quality aligned informal–formal datasets",
+        "Advanced retrieval mechanisms or more translation pairs with fine-tuning for library knowledge"
+      ],
+      "document_level_relevance": [
+        "Low. Problems are independent competition statements. Indirectly relevant: (1) ATP-based equivalence checking between candidate formalizations could support consistency checks across items. (2) The authors identify missing library knowledge as a key failure mode, which matters more for interdependent content."
+      ],
+      "candidate_keywords": [
+        "self-consistency",
+        "candidate reranking",
+        "symbolic equivalence (ATP/SMT)",
+        "back-translation / informalization",
+        "embedding similarity",
+        "Isabelle/HOL",
+        "competition math",
+        "n@k / pass@k",
+        "labeling efficiency"
+      ]
+    },
+    "file": "6_autoform_symbolic_equivalence.md",
+    "group": "included"
+  },
+  {
+    "id": 7,
+    "short": "FormalAlign",
+    "cite": "lu_formalalign_nodate",
+    "venue_short": "ICLR",
+    "source": "database",
+    "title": "FormalAlign: Automated Alignment Evaluation for Autoformalization",
+    "authors": "Jianqiao Lu; Yingjia Wan; Yinya Huang; Jing Xiong; Zhengying Liu; Zhijiang Guo",
+    "year": 2024,
+    "venue": "ICLR 2025 (International Conference on Learning Representations)",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method"
+      ],
+      "ai_strategy": [
+        "fine-tuning"
+      ],
+      "feedback_signals": [
+        "none"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Statement"
+      ],
+      "input_domain": [
+        "mixed"
+      ],
+      "input_format": [
+        "natural language",
+        "LaTeX"
+      ],
+      "target_formal_system": [
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "semantic-automatic",
+        "semantic-human"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-and-closed"
+      ]
+    },
+    "others": {},
+    "datasets": [
+      [
+        "FormL4",
+        "E"
+      ],
+      [
+        "MMA",
+        "E"
+      ],
+      [
+        "miniF2F",
+        "E"
+      ],
+      [
+        "Misalignment-augmented versions of FormL4-Basic, FormL4-Random, miniF2F-Valid, miniF2F-Test",
+        "I"
+      ],
+      [
+        "80-item human-evaluation sample from miniF2F-Test",
+        "I"
+      ]
+    ],
+    "models": [
+      [
+        "Mistral",
+        "open"
+      ],
+      [
+        "Phi",
+        "open"
+      ],
+      [
+        "Llama",
+        "open"
+      ],
+      [
+        "DeepSeek",
+        "open"
+      ],
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "none"
+      ],
+      "libraries_used": [
+        "Mathlib"
+      ],
+      "metrics": [
+        "Alignment-Selection score (AS: picks the aligned candidate among positives + negatives)",
+        "precision and recall of alignment detection at threshold θ = 0.7",
+        "correctness ratio vs. ground-truth labels (human comparison)",
+        "Fleiss' kappa",
+        "undefined autoformalization percentage (Appendix F)",
+        "pretrained-model loss for contamination analysis",
+        "BLEU and BERTScore (case study only)"
+      ],
+      "headline_results": [
+        "AS (FormalAlign vs GPT-4): FormL4-Basic 99.21 vs 88.91; FormL4-Random 85.85 vs 90.52; miniF2F-Valid 66.39 vs 64.34; miniF2F-Test 64.61 vs 68.31. Precision is much higher than GPT-4 (e.g., 93.65 vs 26.33 on Basic). Human comparison (80 miniF2F items): FormalAlign 65.00% correct, GPT-4o 47.50%, human experts 79.58% average."
+      ],
+      "stated_limitations": [
+        "not reported"
+      ],
+      "stated_future_work": [
+        "Scaling FormalAlign towards human-expert-level evaluation",
+        "Further research on improving automated evaluation methods",
+        "Investigating authentic misalignment representations through detailed misalignment-type analysis",
+        "Using contrastive learning to develop more effective autoformalization techniques"
+      ],
+      "document_level_relevance": [
+        "none"
+      ],
+      "candidate_keywords": [
+        "automated alignment evaluation",
+        "semantic faithfulness checking",
+        "contrastive learning",
+        "fine-tuned LLM evaluator",
+        "synthetic misalignment / negative sampling",
+        "LLM-as-judge comparison",
+        "Lean 4",
+        "Mathlib / FormL4",
+        "miniF2F"
+      ]
+    },
+    "file": "7_formalalign.md",
+    "group": "included"
+  },
+  {
+    "id": 8,
+    "short": "FGeo-Parser",
+    "cite": "zhu_fgeo-parser_2025",
+    "venue_short": "Symmetry",
+    "source": "database",
+    "title": "FGeo-Parser: Autoformalization and Solution of Plane Geometric Problems",
+    "authors": "Na Zhu; Xiaokai Zhang; Qike Huang; Fangzhen Zhu; Zhenbing Zeng; Tuo Leng",
+    "year": 2024,
+    "venue": "Symmetry (MDPI), 2025, vol. 17, article 8",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method+resource"
+      ],
+      "ai_strategy": [
+        "fine-tuning"
+      ],
+      "feedback_signals": [
+        "none"
+      ],
+      "formalized_object": [
+        "expression/formula",
+        "Other"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Expression",
+        "Other"
+      ],
+      "input_domain": [
+        "textbook/undergraduate"
+      ],
+      "input_format": [
+        "natural language",
+        "Other"
+      ],
+      "target_formal_system": [
+        "Other"
+      ],
+      "evaluation_types": [
+        "semantic-automatic",
+        "downstream"
+      ],
+      "human_in_the_loop": [
+        "fully automatic"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "journal"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-only"
+      ]
+    },
+    "others": {
+      "formalized_object": [
+        "geometry problem specification"
+      ],
+      "input_format": [
+        "diagram image"
+      ],
+      "target_formal_system": [
+        "FormalGeo CDL"
+      ]
+    },
+    "datasets": [
+      [
+        "FormalGeo7K-v2",
+        "I"
+      ],
+      [
+        "FormalGeo7K",
+        "E"
+      ],
+      [
+        "Geometry3K",
+        "E"
+      ],
+      [
+        "GeoQA+",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "BLIP",
+        "open"
+      ],
+      [
+        "T5",
+        "open"
+      ],
+      [
+        "Custom / unnamed",
+        "not determinable"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "none"
+      ],
+      "libraries_used": [
+        "Other: FormalGeo formal system definitions"
+      ],
+      "metrics": [
+        "BLEU-4",
+        "match accuracy (share of correct CDL sub-statements)",
+        "perfect accuracy (share of problems with all sub-statements correct)",
+        "problem-solving accuracy"
+      ],
+      "headline_results": [
+        "Best parser (BLIP ViT-L-129M + T5-base) on the 1,050-problem test set: BLEU-4 90.40, match 91.51%, perfect 56.47%. End-to-end solving with FGPS + HyperGNet: 63.45%, versus 85.53% with ground-truth CDL; baselines NGS 30.49% and DFE-GPS 64.76%."
+      ],
+      "stated_limitations": [
+        "Constrained to generating the FGPS-specific formal language",
+        "Solving requires all premise conditions to be generated accurately",
+        "Parses medium- and lower-difficulty problems; much room for improvement on challenging ones",
+        "Diagram parsing (cross-modal) is much harder than text parsing",
+        "Few challenging problems in the dataset; small samples at high difficulty cause oscillating accuracy"
+      ],
+      "stated_future_work": [
+        "Improve formalization precision, especially for complex geometric problems",
+        "Develop new formal systems for higher-difficulty geometry problems"
+      ],
+      "document_level_relevance": [
+        "none"
+      ],
+      "candidate_keywords": [
+        "geometry autoformalization",
+        "multimodal diagram parsing",
+        "vision-language model (BLIP)",
+        "T5 seq2seq",
+        "fine-tuning",
+        "FormalGeo / CDL",
+        "data augmentation (rule-based + LLM rewriting)",
+        "downstream neuro-symbolic solving",
+        "FormalGeo7K"
+      ]
+    },
+    "file": "8_fgeo_parser.md",
+    "group": "included"
+  },
+  {
+    "id": 9,
+    "short": "Don't Trust: Verify",
+    "cite": "zhou_dont_2024",
+    "venue_short": "ICLR",
+    "source": "database",
+    "title": "Don't Trust: Verify – Grounding LLM Quantitative Reasoning with Autoformalization",
+    "authors": "Jin Peng Zhou; Charles Staats; Wenda Li; Christian Szegedy; Kilian Q. Weinberger; Yuhuai Wu",
+    "year": 2024,
+    "venue": "ICLR 2024 (International Conference on Learning Representations)",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "neuro-symbolic"
+      ],
+      "feedback_signals": [
+        "proof search/prover result",
+        "LLM critic/judge"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement",
+        "proof"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Statement",
+        "Proof"
+      ],
+      "input_domain": [
+        "mixed"
+      ],
+      "input_format": [
+        "natural language",
+        "LaTeX"
+      ],
+      "target_formal_system": [
+        "Isabelle/HOL"
+      ],
+      "evaluation_types": [
+        "downstream"
+      ],
+      "human_in_the_loop": [
+        "fully automatic"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "closed-only"
+      ]
+    },
+    "others": {},
+    "datasets": [
+      [
+        "GSM8K",
+        "E"
+      ],
+      [
+        "MATH",
+        "E"
+      ],
+      [
+        "MultiArith",
+        "E"
+      ],
+      [
+        "Few-shot demonstration sets",
+        "I"
+      ]
+    ],
+    "models": [
+      [
+        "Google Minerva",
+        "closed"
+      ],
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ]
+    ],
+    "quality": {
+      "Q1": "yes",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "none"
+      ],
+      "libraries_used": [
+        "not reported"
+      ],
+      "metrics": [
+        "problem solve rate (%)",
+        "correct answer rate among verified informal solutions (%)",
+        "solve rate vs. number of samples (Fig. 6)"
+      ],
+      "headline_results": [
+        "Minerva 62B informal solutions, 64 samples: average solve rate is 61.5% with majority voting, 65.0% with DTV (Minerva 62B formalization) and 68.2% with DTV (GPT-3.5 statement formalization). GSM8K: 67.2 → 71.4 → 79.4. Number Theory: 23.7 → 31.9 → 36.1. With Minerva 8B informal solutions, DTV (Minerva 62B formalization) raises GSM8K from 27.7 (majority voting) to 48.4 (Table 2; no GPT-3.5 row for GSM8K/MultiArith)."
+      ],
+      "stated_limitations": [
+        "Requires the theorem-proving environment to support the domain (Isabelle has limited support for geometry and probability), so those MATH subsets were excluded",
+        "Limited by the LLM's ability to translate statements; mistakes can be subtle (e.g., natural-number subtraction)",
+        "The self-critique filter can reject faithful statements and miss unfaithful ones",
+        "Answer extraction relies on a fixed format and could be harder in other settings"
+      ],
+      "stated_future_work": [
+        "Apply DTV to other formal languages (Lean, Mizar)",
+        "More effective filters (e.g., trivial-statement filters)",
+        "RLHF to fine-tune LLMs on aligned formalizations",
+        "A classifier to predict whether a problem suits DTV",
+        "Evaluate geometry/probability once prover support exists",
+        "Combine DTV with informal prompting methods"
+      ],
+      "document_level_relevance": [
+        "Low. Problems are independent. Marginally relevant: (1) formalizing informal solution steps as proof sketches checked by ATPs; (2) the vacuous-hypothesis filter as a cheap faithfulness check that could transfer to longer documents."
+      ],
+      "candidate_keywords": [
+        "autoformalization as verifier",
+        "answer verification",
+        "self-consistency / majority voting",
+        "formal proof sketches",
+        "ATP / Sledgehammer",
+        "vacuous-statement filter",
+        "LLM self-critique",
+        "Isabelle",
+        "quantitative reasoning",
+        "few-shot prompting"
+      ]
+    },
+    "file": "9_dont_trust.md",
+    "group": "included"
+  },
+  {
+    "id": 10,
+    "short": "MASA",
+    "cite": "zhang_masa_2025",
+    "venue_short": "EMNLP (Demos)",
+    "source": "database",
+    "title": "MASA: LLM-Driven Multi-Agent Systems for Autoformalization",
+    "authors": "Lan Zhang; Marco Valentino; André Freitas",
+    "year": 2025,
+    "venue": "EMNLP 2025: System Demonstrations, pp. 615–624",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "multi-agent",
+        "fixed-pipeline-with-feedback",
+        "retrieval-augmented"
+      ],
+      "feedback_signals": [
+        "compiler/type-checker errors",
+        "LLM critic/judge"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement",
+        "definition"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Definition",
+        "Statement"
+      ],
+      "input_domain": [
+        "mixed"
+      ],
+      "input_format": [
+        "natural language"
+      ],
+      "target_formal_system": [
+        "Isabelle/HOL",
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "syntactic",
+        "semantic-automatic"
+      ],
+      "human_in_the_loop": [
+        "fully automatic"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-and-closed"
+      ]
+    },
+    "others": {},
+    "datasets": [
+      [
+        "miniF2F",
+        "E"
+      ],
+      [
+        "ProofNet",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ],
+      [
+        "DeepSeek",
+        "open"
+      ],
+      [
+        "Qwen",
+        "open"
+      ],
+      [
+        "Mistral",
+        "open"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "Library knowledge base with import retrieval (use case only); otherwise none. In the evaluated systems each statement is formalized in isolation, optionally with 3 informal–formal exemplars in the prompt."
+      ],
+      "libraries_used": [
+        "Isabelle/HOL library",
+        "Mathlib"
+      ],
+      "metrics": [
+        "Pass rate (% of formalizations accepted by Isabelle / Lean 4)",
+        "BLEU-4, ChrF, RUBY (% similarity to ground truth)",
+        "AF: % of formalizations that GPT-4.1-mini judges aligned with the informal statement",
+        "FC: % that GPT-4.1-mini judges valid and well-formed",
+        "\"Both\": % that pass and are AF-aligned (Fig. 2 only)"
+      ],
+      "headline_results": [
+        "**Iterative self-refinement (Alg. 3), miniF2F-test, Lean 4:** 35.25% (Qwen2.5-7B) and 61.89% (GPT-4.1-mini) of formalizations both pass and are AF-aligned.",
+        "**Hard critique + formal refinement (Table 1), GPT-4.1-mini 3-shot:** pass rate rises from 76.23% to 86.48% (miniF2F, Isabelle/HOL) and from 12.09% to 14.84% (ProofNet, Lean 4). When GPT-4.1-mini refines its own output, BLEU-4 drops clearly (e.g. miniF2F 3-shot 32.46 → 25.64; zero-shot 26.13 → 21.78; ProofNet 3-shot 21.35 → 18.98) and ChrF/RUBY mostly drop, except ChrF in the miniF2F zero-shot setting (33.83 → 34.35). When GPT-4.1-mini refines Deepseek-Math outputs, all three similarity scores rise (e.g. ProofNet BLEU-4 6.81 → 10.08); when Deepseek-Math refines its own outputs, they drop.",
+        "**Soft critique + informal refinement (Table 2), miniF2F, Lean 4:** Qwen2.5-7B 3-shot AF/FC is 54.51/62.70. After refinement targeting AF it is 73.77/66.39 when Qwen refines and 93.44/85.25 when GPT-4.1-mini refines."
+      ],
+      "stated_limitations": [
+        "There is no central controlling agent to distribute work among and coordinate the agents.",
+        "Semantic evaluation relies only on high-level LLM judges."
+      ],
+      "stated_future_work": [
+        "More advanced multi-agent systems (with central control) built on MASA",
+        "Judges with more fine-grained criteria for semantic evaluation"
+      ],
+      "document_level_relevance": [
+        "minimal"
+      ],
+      "candidate_keywords": [
+        "multi-agent autoformalization",
+        "modular framework / toolkit",
+        "critique-and-refine loop",
+        "theorem-prover feedback (hard critique)",
+        "LLM-as-a-judge (soft critique)",
+        "iterative self-refinement",
+        "import retrieval (BM25 over library knowledge base)",
+        "Isabelle/HOL and Lean 4",
+        "miniF2F / ProofNet"
+      ]
+    },
+    "file": "10_masa.md",
+    "group": "included"
+  },
+  {
+    "id": 11,
+    "short": "MMA",
+    "cite": "jiang_multi-language_2024",
+    "venue_short": "NeurIPS",
+    "source": "database",
+    "title": "Multi-language Diversity Benefits Autoformalization",
+    "authors": "Albert Q. Jiang; Wenda Li; Mateja Jamnik",
+    "year": 2024,
+    "venue": "NeurIPS 2024 (38th Conference on Neural Information Processing Systems)",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method+resource"
+      ],
+      "ai_strategy": [
+        "fine-tuning",
+        "data-synthesis"
+      ],
+      "feedback_signals": [
+        "none"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Statement"
+      ],
+      "input_domain": [
+        "mixed"
+      ],
+      "input_format": [
+        "natural language"
+      ],
+      "target_formal_system": [
+        "Isabelle/HOL",
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "syntactic",
+        "semantic-human"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-and-closed"
+      ]
+    },
+    "others": {},
+    "datasets": [
+      [
+        "MMA",
+        "I"
+      ],
+      [
+        "miniF2F",
+        "E"
+      ],
+      [
+        "ProofNet",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ],
+      [
+        "Llama",
+        "open"
+      ],
+      [
+        "Mistral",
+        "open"
+      ]
+    ],
+    "quality": {
+      "Q1": "yes",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "none"
+      ],
+      "libraries_used": [
+        "Archive of Formal Proofs",
+        "Mathlib"
+      ],
+      "metrics": [
+        "Validation loss; token accuracy with teacher forcing (MMA validation sets)",
+        "Compilation rate (% of 50 problems per benchmark)",
+        "Correction effort, 0–4 Likert scale (0 = none, 4 = at least as much effort as formalizing from scratch)",
+        "% \"acceptable with minimal corrections\" (effort 0 or 1), over 100 formalizations per model × language × regime",
+        "Mean effort level with 95% confidence interval (pooled over LLaMA + Mistral, 200 samples)",
+        "Dataset quality: % of informalizations fully correct, and counts per error type (200 sampled pairs)"
+      ],
+      "headline_results": [
+        "**Acceptable with minimal corrections (Isabelle / Lean 4):** base models 0%. Mistral jointly fine-tuned 29% / 31% vs single-language 20% / 26%. LLaMA jointly fine-tuned 18% / 16% vs single-language 6% / 10%.",
+        "**Mean effort (Table 3), Isabelle:** joint 2.415 [2.251–2.579] vs Isabelle-only 2.785 [2.622–2.948]; the intervals do not overlap.",
+        "**Mean effort (Table 3), Lean 4:** joint 2.495 [2.318–2.672] vs Lean 4-only 2.67 [2.501–2.839]; the intervals overlap.",
+        "**Dataset quality:** MMA informalizations are 74% correct (Isabelle 81/100, Lean 4 67/100)."
+      ],
+      "stated_limitations": [
+        "Informalizations can lose precision or hallucinate. About 74% are correct, so MMA should be treated as \"noisy approximations\" of ground truth, and an automatic filter seems \"highly non-trivial\".",
+        "Budget prevented a sweep over the Isabelle:Lean 4 data ratio (fine-tuning LLaMA cost $2885).",
+        "Manual evaluation covers only 100 samples per model–language pair, giving sampling variance.",
+        "Automatic autoformalization evaluation is hard: syntactic correctness ≠ meaning, and prover-based evaluation is expensive.",
+        "Isabelle compilation accepts statements with untyped variables, which inflates compile rates.",
+        "Math-continually-pretrained base models (Llemma, DeepSeekMath) were not tested.",
+        "Only one informalization was sampled per statement, and only two formal languages were used.",
+        "Iterated back-translation was not possible because GPT-4 is proprietary."
+      ],
+      "stated_future_work": [
+        "Improve the informalizing model so it produces more accurate translations",
+        "Sample several informalizations per statement for more diversity",
+        "Extend to more libraries (Isabelle standard library) and languages (HOL Light, Coq)",
+        "Unify informalization and autoformalization in one open model and iterate back-translation",
+        "(Community) enrich MMA with more domains and languages"
+      ],
+      "document_level_relevance": [
+        "minimal (indirect)"
+      ],
+      "candidate_keywords": [
+        "back-translation / informalization for data synthesis",
+        "synthetic parallel corpus",
+        "multi-language (multi-formal-system) fine-tuning",
+        "cross-language transfer",
+        "supervised fine-tuning of open LLMs",
+        "human correction-effort evaluation",
+        "Isabelle and Lean 4",
+        "AFP / mathlib4",
+        "MMA dataset"
+      ]
+    },
+    "file": "11_multilanguage_af.md",
+    "group": "included"
+  },
+  {
+    "id": 13,
+    "short": "RLMEval",
+    "cite": "poiroux_rlmeval_2025",
+    "venue_short": "EMNLP (Findings)",
+    "source": "database",
+    "title": "RLMEval: Evaluating Research-Level Neural Theorem Proving",
+    "authors": "Auguste Poiroux; Antoine Bosselut; Viktor Kunčak",
+    "year": 2025,
+    "venue": "Findings of the ACL: EMNLP 2025, pp. 10946–10957",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "resource"
+      ],
+      "ai_strategy": [
+        "prompting"
+      ],
+      "feedback_signals": [
+        "none"
+      ],
+      "formalized_object": [
+        "proof"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Proof"
+      ],
+      "input_domain": [
+        "graduate/research-level"
+      ],
+      "input_format": [
+        "natural language",
+        "Other"
+      ],
+      "target_formal_system": [
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "syntactic"
+      ],
+      "human_in_the_loop": [
+        "fully automatic"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-only"
+      ]
+    },
+    "others": {
+      "input_format": [
+        "formal Lean statement and in-file Lean context"
+      ]
+    },
+    "datasets": [
+      [
+        "RLMEval",
+        "I"
+      ]
+    ],
+    "models": [
+      [
+        "Llemma",
+        "open"
+      ],
+      [
+        "DeepSeek",
+        "open"
+      ],
+      [
+        "Goedel",
+        "open"
+      ],
+      [
+        "Kimina",
+        "open"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "**Easy mode:** all project lemmas are available, including auxiliary lemmas not in the blueprint.",
+        "**Normal mode:** auxiliary (non-blueprint) lemmas are removed."
+      ],
+      "libraries_used": [
+        "The six Lean blueprint projects (Carleson, FLT, PFR, PNT, FLT3, testing-lower-bounds) with their dependencies. Mathlib is never named in the paper."
+      ],
+      "metrics": [
+        "pass@k (%) for k = 1, 32, 128; pass@128 is the headline",
+        "Proof length in lines (average and maximum, comments trimmed), compared with human proofs"
+      ],
+      "headline_results": [
+        "**Best model (DeepSeek-Prover-V2-7B), pass@128:** proof autoformalization 10.3% (normal) and 16.7% (easy); neural theorem proving 8.8% (normal) and 14.7% (easy).",
+        "**Per project:** up to 32.1% on FLT3; Carleson at most 2.73% in normal mode (Table 5 shows 3.64% in easy mode, p@128; see flag 10).",
+        "**Value of the informal proof:** it adds about 1.5 points (8.8% → 10.3%, normal mode)."
+      ],
+      "stated_limitations": [
+        "Possible data contamination for models released after the projects started (only Llemma 7B predates them)",
+        "Limited scaling: pass@128 and the 7B DeepSeek-Prover-V2 (not the 671B one), so results likely underestimate the state of the art",
+        "Context: only in-file context is given, which may disadvantage provers trained on self-contained theorems",
+        "Informal proofs in the blueprints can be cryptic without broader project context (e.g. the PFR sample)"
+      ],
+      "stated_future_work": [
+        "New annual RLMEval versions with more recent projects, to limit contamination",
+        "Better context retrieval (RAG, summarizing or filtering premises from the whole project and its dependencies)",
+        "Better use of informal proofs, possibly with added context",
+        "Techniques for lemma discovery or generation"
+      ],
+      "document_level_relevance": [
+        "direct"
+      ],
+      "candidate_keywords": [
+        "research-level benchmark",
+        "proof autoformalization",
+        "neural theorem proving",
+        "Lean blueprint projects",
+        "project / in-file context",
+        "auxiliary lemma access (easy vs normal mode)",
+        "pass@k sampling",
+        "data contamination control (versioned benchmark)",
+        "Lean 4 multi-version tooling (LeanInteract)"
+      ]
+    },
+    "file": "13_rlmeval.md",
+    "group": "included"
+  },
+  {
+    "id": 14,
+    "short": "Rethinking AF (BEq)",
+    "cite": "liu_rethinking_2025",
+    "venue_short": "ICLR",
+    "source": "database",
+    "title": "Rethinking and Improving Autoformalization: Towards a Faithful Metric and a Dependency Retrieval-Based Approach",
+    "authors": "Qi Liu; Xinhao Zheng; Xudong Lu; Qinxiang Cao; Junchi Yan",
+    "year": 2025,
+    "venue": "ICLR 2025",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method+resource"
+      ],
+      "ai_strategy": [
+        "fine-tuning",
+        "retrieval-augmented"
+      ],
+      "feedback_signals": [
+        "none"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Statement"
+      ],
+      "input_domain": [
+        "mixed"
+      ],
+      "input_format": [
+        "natural language",
+        "LaTeX"
+      ],
+      "target_formal_system": [
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "syntactic",
+        "semantic-automatic",
+        "semantic-human"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-and-closed"
+      ]
+    },
+    "others": {},
+    "datasets": [
+      [
+        "Con-NF",
+        "I"
+      ],
+      [
+        "Topologically informalized Mathlib 4",
+        "I"
+      ],
+      [
+        "Human Equivalence Benchmark",
+        "I"
+      ],
+      [
+        "ProofNet",
+        "E"
+      ],
+      [
+        "Lean Workbook",
+        "E"
+      ],
+      [
+        "MMA",
+        "E"
+      ],
+      [
+        "PDA",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "InternLM",
+        "open"
+      ],
+      [
+        "Encoders (BERT, BGE)",
+        "open"
+      ],
+      [
+        "DeepSeek",
+        "open"
+      ],
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ]
+    ],
+    "quality": {
+      "Q1": "yes",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "Dependency retrieval from the formal library. The library's dependency graph is parsed (Mathlib 4: 243,797 objects). A fine-tuned dense retriever selects the top-5 formal objects (definitions and theorems) the target statement probably depends on, and these go into the autoformalizer's input. Oracle ablation (RA +R): ground-truth dependencies."
+      ],
+      "libraries_used": [
+        "Mathlib (Mathlib 4, commit 59fdb6b…)",
+        "Con(NF) Lean 4 library (commit 16041ae…)"
+      ],
+      "metrics": [
+        "Typecheck@1, Typecheck@8 (%)",
+        "BEq@1, BEq@8 (% equivalent to ground truth in at least one of k attempts)",
+        "Human@1 (estimated = Typecheck@1 × human accuracy among sampled typechecked predictions)",
+        "Precision, recall, accuracy of evaluation metrics vs expert labels",
+        "Retrieval Recall@5/10/100 and Precision@5/10/100",
+        "Counts of typecheck errors (hallucination vs other)"
+      ],
+      "headline_results": [
+        "**BEq on 200 expert-labelled pairs:** precision 100%, recall 72.86%, accuracy 90.50%. Best baseline (DeepSeek-V2.5 majority voting): 70.59 / 85.71 / 82.50.",
+        "**RAutoformalizer, BEq@8:** 18.18% on ProofNet (best baseline 12.83%, GPT-4o ICL) and 16.86% on Con-NF (best baseline 4.58%).",
+        "**Oracle dependencies (RA +R):** 31.28% (ProofNet) and 55.36% (Con-NF).",
+        "**Dependency retrieval Recall@5:** 35.52% (ProofNet) and 24.32% (Con-NF)."
+      ],
+      "stated_limitations": [
+        "BEq's accuracy depends on the quality of ground-truth formal statements. It is unsuitable for benchmarks with low-quality or missing references.",
+        "Human opinions on equivalence vary, so the choice of tactic set R and transformation LLM T is critical.",
+        "The retriever leaves a lot of room for improvement (gap to the oracle RA +R).",
+        "BEq's LLM transformation function (5-shot 20B) fails on harder cases (10 of 19 false negatives)."
+      ],
+      "stated_future_work": [
+        "Community refinement of BEq toward a domain standard",
+        "Retriever upgrades: multi-vector embeddings, re-ranking, query augmentation",
+        "Investigate why adding informalizations to embeddings hurts in-distribution but helps OOD retrieval",
+        "Extend RAutoformalizer to specifications, proofs and whole theories; apply the BEq idea to other symbolic generation tasks"
+      ],
+      "document_level_relevance": [
+        "direct (library-level dependencies)"
+      ],
+      "candidate_keywords": [
+        "dependency retrieval",
+        "retrieval-augmented autoformalization",
+        "topological informalization (dependency-ordered back-translation)",
+        "equivalence metric (BEq) / neuro-symbolic evaluation",
+        "definitional equality",
+        "out-of-distribution / research-level benchmark (Con-NF)",
+        "Lean 4 / Mathlib 4",
+        "identifier hallucination"
+      ]
+    },
+    "file": "14_rethinking_af.md",
+    "group": "included"
+  },
+  {
+    "id": 15,
+    "short": "Reliable eval. (BEq+)",
+    "cite": "poiroux_reliable_2024",
+    "venue_short": "EMNLP",
+    "source": "database",
+    "title": "Reliable Evaluation and Benchmarks for Statement Autoformalization",
+    "authors": "Auguste Poiroux; Gail Weiss; Viktor Kunčak; Antoine Bosselut",
+    "year": 2025,
+    "venue": "EMNLP 2025 (main proceedings), pp. 17947–17969",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method+resource"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "neuro-symbolic",
+        "fine-tuning"
+      ],
+      "feedback_signals": [
+        "compiler/type-checker errors",
+        "semantic equivalence check"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Statement"
+      ],
+      "input_domain": [
+        "mixed"
+      ],
+      "input_format": [
+        "natural language",
+        "LaTeX",
+        "Other"
+      ],
+      "target_formal_system": [
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "syntactic",
+        "semantic-automatic",
+        "semantic-human"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-and-closed"
+      ]
+    },
+    "others": {
+      "input_format": [
+        "Lean in-file context"
+      ]
+    },
+    "datasets": [
+      [
+        "ProofNetVerif",
+        "I"
+      ],
+      [
+        "ProofNet#",
+        "I"
+      ],
+      [
+        "RLM25",
+        "I"
+      ],
+      [
+        "ProofNet",
+        "E"
+      ],
+      [
+        "miniF2F",
+        "E"
+      ],
+      [
+        "PDA",
+        "E"
+      ],
+      [
+        "Lean Workbook",
+        "E"
+      ],
+      [
+        "MMA",
+        "E"
+      ],
+      [
+        "Con-NF",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "Llemma",
+        "open"
+      ],
+      [
+        "Llama",
+        "open"
+      ],
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ],
+      [
+        "DeepSeek",
+        "open"
+      ]
+    ],
+    "quality": {
+      "Q1": "yes",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "**ProofNet#:** none (self-contained statements, 12-shot prompt).",
+        "**RLM25:** in-file context, i.e. the Lean file content preceding the target. The ablation shows the best variant keeps everything except proofs. No retrieval."
+      ],
+      "libraries_used": [
+        "Mathlib (named as Lean's library; versions not given); the six Lean blueprint projects for RLM25"
+      ],
+      "metrics": [
+        "Type-check rate (%)",
+        "Accuracy (% manually judged semantically equivalent)",
+        "BEqL, BEq+ (%); BEq+ pass@n",
+        "Precision, recall, F1 of metrics on ProofNetVerif (overall and by statement length)",
+        "Pearson and Kendall correlation between metrics and human accuracy (65 benchmark-level points)",
+        "Low-correction-effort accuracy (correct or \"fixable in a matter of seconds\")",
+        "\"Hyp. Rej.\" (App. A.17; undefined)"
+      ],
+      "headline_results": [
+        "**BEq+ on ProofNetVerif:** P 98.0 / R 48.3 / F1 64.7 (BEqL: 100 / 30.9 / 47.2).",
+        "**Benchmark-level Kendall correlation with human accuracy:** 0.872 (BEq+) vs 0.560 (type-check).",
+        "**GPT-4o on ProofNet# test (manual accuracy):** 31.0% greedy → 45.1% with n = 50 + type-check filter + Self-BLEU.",
+        "**RLM25 without context:** BEq+ ≤ 2.78%.",
+        "**RLM25 with in-file context (proofs removed):** BEq+ 20.3–30.3% greedy; best 33.4% (Llemma-34B, filter + Self-BLEU)."
+      ],
+      "stated_limitations": [
+        "RLM25 covers statements only; proof autoformalization is not addressed, although the projects would support it",
+        "BEq+ and BEqL lose recall on long statements (BEq+ recall 62.5% short vs 29.6% long), so they over-penalize long formalizations",
+        "Both metrics need accurate ground-truth formalizations, which do not exist when formalizing new mathematics",
+        "Data contamination is judged unlikely after the authors' study (A.16)"
+      ],
+      "stated_future_work": [
+        "Powerful but efficient proof search to reduce BEq+ false negatives, while keeping alignment with humans",
+        "Context-aware formalization datasets for research-level projects",
+        "Evaluating across inference-time compute budgets as standard practice",
+        "(Implied) extending RLM25 to proof autoformalization"
+      ],
+      "document_level_relevance": [
+        "direct"
+      ],
+      "candidate_keywords": [
+        "evaluation metric for autoformalization (BEq+, symbolic equivalence)",
+        "metric meta-evaluation (ProofNetVerif)",
+        "benchmark correction (ProofNet#)",
+        "research-level benchmark (RLM25, Lean blueprints)",
+        "test-time compute / sampling scaling",
+        "type-check filtering",
+        "self-consistency selection (majority voting, Self-BLEU)",
+        "in-file context prompting",
+        "Lean 4"
+      ]
+    },
+    "file": "15_reliable_eval_bench.md",
+    "group": "included"
+  },
+  {
+    "id": 16,
+    "short": "SITA",
+    "cite": "li_sita_2025",
+    "venue_short": "AAAI",
+    "source": "database",
+    "title": "SITA: A Framework for Structure-to-Instance Theorem Autoformalization",
+    "authors": "Chenyi Li; Wanli Ma; Zichen Wang; Zaiwen Wen",
+    "year": 2026,
+    "venue": "AAAI-26 (Fortieth AAAI Conference on Artificial Intelligence), pp. 19224–19232",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method+resource"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "retrieval-augmented",
+        "fixed-pipeline-with-feedback"
+      ],
+      "feedback_signals": [
+        "compiler/type-checker errors"
+      ],
+      "formalized_object": [
+        "definition",
+        "theorem/lemma statement",
+        "proof",
+        "Other"
+      ],
+      "scope": [
+        "section/chapter"
+      ],
+      "granularity_level": [
+        "Section"
+      ],
+      "input_domain": [
+        "textbook/undergraduate"
+      ],
+      "input_format": [
+        "natural language",
+        "Other"
+      ],
+      "target_formal_system": [
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "syntactic",
+        "semantic-automatic",
+        "downstream"
+      ],
+      "human_in_the_loop": [
+        "fully automatic"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-only"
+      ]
+    },
+    "others": {
+      "formalized_object": [
+        "Lean typeclass `instance` declarations that link concrete problem classes to abstract structures; algorithm/operation classes"
+      ],
+      "input_format": [
+        "formal Lean template of the abstract structure"
+      ]
+    },
+    "datasets": [
+      [
+        "42-problem optimization benchmark",
+        "I"
+      ],
+      [
+        "Opt-bench",
+        "I"
+      ],
+      [
+        "Structured archive of intermediate artifacts",
+        "I"
+      ]
+    ],
+    "models": [
+      [
+        "DeepSeek",
+        "open"
+      ],
+      [
+        "Custom / unnamed",
+        "not determinable"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "Library/template context + retrieval + within-file dependencies. Generation is conditioned on a formalized abstract structure (a \"formal template\" of definitions, operations, conditions and theorems from Optlib/Mathlib) plus rule-based header snippets. Errors trigger retrieval of library lemmas and usage patterns. Each proof `sorry` gets its extracted local environment. Definitions, instances and theorems for one problem are generated together as one interdependent Lean file."
+      ],
+      "libraries_used": [
+        "Mathlib; Optlib (formalized optimization library, cited as Li et al. 2024a, 2025, by the same research group)"
+      ],
+      "metrics": [
+        "Definition success ratio (% syntactically correct definitions without `sorry`)",
+        "Theorem success ratio (% syntactically correct theorem statements, `sorry` allowed)",
+        "Instance success ratio (% syntactically correct instance declarations, `sorry` allowed)",
+        "File success / FS (% fully correct files)",
+        "MV: LLM majority-voting semantic score (0–100)",
+        "SC: syntactic correctness rate of statements in failed files (%)",
+        "PS: proof completion rate in syntactically successful files (%)",
+        "DM / TM / FL: number of definitions, number of lemmas and theorems, average file length in lines",
+        "Share of runtime per pipeline stage (%)",
+        "FS / PS / SC per generation pass (Fig. 3)"
+      ],
+      "headline_results": [
+        "**SITA-R1:** Def 93.8%, Thm 95.6%, Instance 95.4%, File 57.14%, MV 76.9.",
+        "**SITA-V3:** File 27.2%, MV 66.1.",
+        "**Direct generation (V3 / R1):** File 0.0% for both; MV 50.2 / 46.0.",
+        "**Table 2 overall (attributed to SITA-R1 by inference):** SC 90.72% (statements in failed files); PS 51.23% (proofs in successful files). Table 2 does not name the model; the attribution is inferred because Table 3 \"Full pipeline\" (FS 57.14% = SITA-R1) shows the same SC 90.7% / PS 51.23%.",
+        "**Generated outputs:** 88 compiled files, 449 theorems, 222 with correct proofs (Opt-bench was reorganized from these).",
+        "**Setting:** All results use 3 generation attempts and 3 fix iterations on the 42-problem benchmark."
+      ],
+      "stated_limitations": [
+        "The remaining proof failures involve \"intricate reasoning steps or subtle dependencies\", hard to resolve \"without fne-grained guidance\"",
+        "The experiments cover optimization only (the framework is claimed to be domain-independent)",
+        "Some condition checks, e.g. the Kurdyka–Łojasiewicz property, \"can be challenging\"",
+        "Proof success is much lower for some classes (ADMM PS 20.0%)"
+      ],
+      "stated_future_work": [
+        "Extend to other areas of mathematics with reusable operational structure (signal processing and algebraic computation are named)",
+        "Build reusable verified libraries and structured datasets",
+        "Use the stored artifacts as training data for proof generation, error correction and formal–informal alignment, including bi-directional models"
+      ],
+      "document_level_relevance": [
+        "direct (partial)"
+      ],
+      "candidate_keywords": [
+        "structure-to-instance autoformalization",
+        "typeclass instance generation",
+        "whole-file Lean generation",
+        "compile–repair loop",
+        "error knowledge base (retrieval-augmented repair)",
+        "rule-based symbolic fixing",
+        "proof refinement of `sorry` placeholders",
+        "optimization algorithms (Optlib)",
+        "LLM majority-voting evaluation",
+        "Lean"
+      ]
+    },
+    "file": "16_sita.md",
+    "group": "included"
+  },
+  {
+    "id": 17,
+    "short": "StepFun-Formalizer",
+    "cite": "wu_stepfun-formalizer_2025",
+    "venue_short": "AAAI",
+    "source": "database",
+    "title": "StepFun-Formalizer: Unlocking the Autoformalization Potential of LLMs Through Knowledge-Reasoning Fusion",
+    "authors": "Yutong Wu; Di Huang; Ruosi Wan; Yue Peng; Shijie Shang; Chenrui Cao; Lei Qi; Rui Zhang; Xishan Zhang; Zidong Du; Jie Yan; Xing Hu",
+    "year": 2025,
+    "venue": "AAAI-26 (Fortieth AAAI Conference on Artificial Intelligence), pp. 33980–33988",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method+resource"
+      ],
+      "ai_strategy": [
+        "fine-tuning",
+        "reinforcement-learning",
+        "data-synthesis"
+      ],
+      "feedback_signals": [
+        "semantic equivalence check",
+        "compiler/type-checker errors",
+        "LLM critic/judge"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Statement"
+      ],
+      "input_domain": [
+        "mixed"
+      ],
+      "input_format": [
+        "natural language"
+      ],
+      "target_formal_system": [
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "semantic-automatic",
+        "semantic-human",
+        "downstream"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-and-closed"
+      ]
+    },
+    "others": {},
+    "datasets": [
+      [
+        "Knowledge Dataset",
+        "I"
+      ],
+      [
+        "Reasoning Dataset",
+        "I"
+      ],
+      [
+        "NuminaMath-1.5",
+        "E"
+      ],
+      [
+        "miniF2F",
+        "E"
+      ],
+      [
+        "ProofNet",
+        "E"
+      ],
+      [
+        "PutnamBench",
+        "E"
+      ],
+      [
+        "Compfiles",
+        "E"
+      ],
+      [
+        "FormalMATH-Train",
+        "E"
+      ],
+      [
+        "FormalMATH-Lite",
+        "E"
+      ],
+      [
+        "ProverBench",
+        "E"
+      ],
+      [
+        "CombiBench",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "StepFun-Formalizer",
+        "open"
+      ],
+      [
+        "DeepSeek",
+        "open"
+      ],
+      [
+        "Kimina",
+        "open"
+      ],
+      [
+        "Anthropic Claude",
+        "closed"
+      ],
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ],
+      [
+        "Google Gemini",
+        "closed"
+      ],
+      [
+        "LeanFormalizer",
+        "open"
+      ],
+      [
+        "Herald",
+        "open"
+      ],
+      [
+        "Goedel",
+        "open"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "none (statements formalized in isolation). One exception: for ProverBench and CombiBench items whose ground truth contains extra definitions, functions or lemmas, these are given in the prompt and the model writes only the main theorem."
+      ],
+      "libraries_used": [
+        "not reported"
+      ],
+      "metrics": [
+        "BEq@1, BEq@16 (%): share of problems where at least one of k attempts is BEq-equivalent to the ground truth",
+        "Error-type shares (%): Correct / NLU / IFM / Other, judged by GPT-4o and by humans",
+        "Proportion of provable statements by domain (%), and absolute count proved (of 10K)"
+      ],
+      "headline_results": [
+        "**StepFun-Formalizer-32B, BEq@1:** 40.5% FormalMATH-Lite, 26.7% ProverBench, 6.9% CombiBench.",
+        "**StepFun-Formalizer-7B, BEq@1:** 38.3 / 25.1 / 5.2.",
+        "**Best prior, BEq@1:** FormalMATH-Lite Kimina-Autoformalizer-7B 35.1; ProverBench o3-pro 24.7; CombiBench Claude4-thinking 9.7.",
+        "**Downstream:** Kimina-Prover proves 4,940 of 10K statements from StepFun-7B vs 4,549 from Kimina-Autoformalizer-7B (49.4% vs 45.5%). StepFun is higher in every domain except inequalities (19.4% vs 20.3%; Table 6).",
+        "**7B vs 32B:** 32B is ahead on all three BEq@1 columns and on two of three BEq@16 columns; 7B leads only on FormalMATH-Lite BEq@16 (61.2 vs 59.3)."
+      ],
+      "stated_limitations": [
+        "The authors state that the 7B model \"performs comparably to or slightly better than\" the 32B model, possibly because of limited data. Their own Table 3 contradicts this (flag 11).",
+        "CombiBench (combinatorics, real-world scenarios, long contexts) remains very challenging; the model trails general-purpose models there",
+        "There is too little high-quality human-annotated data, so the same 5.8K problems are reused for SFT and RL",
+        "Automatic judgment of semantic equivalence against the informal problem is hard, so BEq against human formalizations is used as a proxy"
+      ],
+      "stated_future_work": [
+        "not reported (implied only: \"The 32B model may require more data for further improvement\")"
+      ],
+      "document_level_relevance": [
+        "minimal"
+      ],
+      "candidate_keywords": [
+        "statement autoformalization (Lean 4)",
+        "knowledge distillation from a specialised autoformalizer",
+        "template-guided reasoning trajectory synthesis",
+        "two-stage supervised fine-tuning",
+        "RL with verifiable reward (GRPO/DAPO)",
+        "BEq equivalence as reward and as evaluation metric",
+        "equivalence-based majority voting for data selection",
+        "LLM-based data filtering",
+        "informal-to-formal reasoning (chain of thought)"
+      ]
+    },
+    "file": "17_stepfun_formalizer.md",
+    "group": "included"
+  },
+  {
+    "id": 18,
+    "short": "TP-as-a-Judge",
+    "cite": "leang_theorem_2025",
+    "venue_short": "ACL",
+    "source": "database",
+    "title": "Theorem Prover as a Judge for Synthetic Data Generation",
+    "authors": "Joshua Ong Jun Leang; Giwon Hong; Wenda Li; Shay B. Cohen",
+    "year": 2025,
+    "venue": "ACL 2025 (63rd Annual Meeting of the ACL, Vol. 1: Long Papers), pp. 29941–29977",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method+resource"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "fixed-pipeline-with-feedback",
+        "data-synthesis"
+      ],
+      "feedback_signals": [
+        "compiler/type-checker errors",
+        "back-translation consistency",
+        "LLM critic/judge",
+        "proof search/prover result"
+      ],
+      "formalized_object": [
+        "definition",
+        "theorem/lemma statement",
+        "proof",
+        "Other"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Definition",
+        "Statement",
+        "Proof",
+        "Other"
+      ],
+      "input_domain": [
+        "Other"
+      ],
+      "input_format": [
+        "natural language"
+      ],
+      "target_formal_system": [
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "syntactic",
+        "semantic-human",
+        "downstream"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-and-closed"
+      ]
+    },
+    "others": {
+      "formalized_object": [
+        "solution reasoning steps with `#eval` checks"
+      ],
+      "input_domain": [
+        "synthetic grade-school and competition-style word problems"
+      ]
+    },
+    "datasets": [
+      [
+        "SIMQA",
+        "I"
+      ],
+      [
+        "GSM8K-Synthetic",
+        "I"
+      ],
+      [
+        "GSM8K",
+        "E"
+      ],
+      [
+        "MATH",
+        "E"
+      ],
+      [
+        "SVAMP",
+        "E"
+      ],
+      [
+        "MultiArith",
+        "E"
+      ],
+      [
+        "GSM-Symbolic",
+        "E"
+      ],
+      [
+        "MATH-500",
+        "E"
+      ],
+      [
+        "AQUA",
+        "E"
+      ],
+      [
+        "AIME 2024",
+        "E"
+      ],
+      [
+        "OlympiadBench",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ],
+      [
+        "Llama",
+        "open"
+      ],
+      [
+        "OLMo",
+        "open"
+      ],
+      [
+        "Mistral",
+        "open"
+      ],
+      [
+        "DeepSeek",
+        "open"
+      ],
+      [
+        "NuminaMath / OpenMath",
+        "open"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "none"
+      ],
+      "libraries_used": [
+        "Mathlib"
+      ],
+      "metrics": [
+        "Lean execution rate (%) before and after iterative refinement",
+        "Distribution of iterations needed (count per iteration, Fig. 6); share needing more than one iteration",
+        "Error rates (%): question autoformalisation error, alignment-check error, answer formalisation error",
+        "Confusion matrix, F1 and recall of TP-as-a-Judge vs manual labels; same for an o1-mini LLM judge",
+        "Average sequence length per iteration (tokens)",
+        "Pass@1 accuracy (exact match / numeric parsing; a gpt-4o-mini judge for some benchmarks, which ones is inconsistent: see flag 13)",
+        "Mean ± std over 3 seeds (App. C)",
+        "Dataset creation cost (stated as \"approximately $50 for generating 300 samples, averaging $0.60 per sample\", which is internally inconsistent: see flag 12)"
+      ],
+      "headline_results": [
+        "**Iterative autoformalisation:** Lean execution rate rises from 60% to 87% within ≤5 iterations.",
+        "**Verification vs manual labels (54 samples):** TP-as-a-Judge F1 0.87, recall 0.91, vs o1-mini judge F1 0.72, recall 0.78.",
+        "**Error rates:** question autoformalisation 13.1%, alignment check 10.0%, answer formalisation 5.4%.",
+        "**Downstream (RLTPF vs CoT):** Mistral-7B MultiArith +5.56 (62.22 → 67.78); Llama-2-7B SVAMP +6.00 (38.00 → 44.00); Llama-3.1-8B AQUA +3.55 (53.54 → 57.09)."
+      ],
+      "stated_limitations": [
+        "Theorem-prover verification is hard to extend beyond mathematics",
+        "Formalisation is \"not flawless\" and needs further refinement",
+        "Coverage is limited to algebra, counting & probability, and problem solving",
+        "Dataset complexity is capped by what the LLM can reliably solve; harder generated problems often fail",
+        "Compute limits scaling beyond 8B parameters",
+        "Iterative formalisation is computationally expensive"
+      ],
+      "stated_future_work": [
+        "Extend to more mathematical areas and to domains beyond mathematics",
+        "Generate more complex problems",
+        "Make verification and training more efficient and scalable",
+        "Increase the dataset size",
+        "Evaluate CoMAT with the alignment check"
+      ],
+      "document_level_relevance": [
+        "none"
+      ],
+      "candidate_keywords": [
+        "iterative autoformalisation (compile–repair loop)",
+        "theorem prover as a judge",
+        "step-level verification of reasoning chains",
+        "back-translation alignment check",
+        "synthetic data generation (reverse question answering)",
+        "preference optimisation from prover feedback (RLTPF / DPO)",
+        "math word problems",
+        "Lean"
+      ]
+    },
+    "file": "18_theorem_prover_judge.md",
+    "group": "included"
+  },
+  {
+    "id": 19,
+    "short": "AF math & code",
+    "cite": "cunningham_towards_2022",
+    "venue_short": "MathNLP (ACL ws.)",
+    "source": "database",
+    "title": "Towards Autoformalization of Mathematics and Code Correctness: Experiments with Elementary Proofs",
+    "authors": "Garett Cunningham; Razvan C. Bunescu; David Juedes",
+    "year": 2022,
+    "venue": "Proceedings of the 1st Workshop on Mathematical Natural Language Processing (MathNLP), pp. 25–32",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method+resource"
+      ],
+      "ai_strategy": [
+        "pre-LLM neural"
+      ],
+      "feedback_signals": [
+        "none"
+      ],
+      "formalized_object": [
+        "definition",
+        "theorem/lemma statement",
+        "proof",
+        "Other"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Definition",
+        "Statement",
+        "Proof",
+        "Other"
+      ],
+      "input_domain": [
+        "Other"
+      ],
+      "input_format": [
+        "LaTeX"
+      ],
+      "target_formal_system": [
+        "Coq/Rocq"
+      ],
+      "evaluation_types": [
+        "syntactic",
+        "semantic-automatic",
+        "semantic-human"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "workshop"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "not-determinable"
+      ]
+    },
+    "others": {
+      "formalized_object": [
+        "Hoare-logic correctness proofs of Imp programs"
+      ],
+      "input_domain": [
+        "synthetic elementary arithmetic and program-correctness proofs"
+      ]
+    },
+    "datasets": [
+      [
+        "EVEN-ODD",
+        "I"
+      ],
+      [
+        "COMPOSITES",
+        "I"
+      ],
+      [
+        "POWERS",
+        "I"
+      ],
+      [
+        "POLY",
+        "I"
+      ],
+      [
+        "45 hand-written LaTeX theorem–proof pairs",
+        "I"
+      ]
+    ],
+    "models": [
+      [
+        "Custom / unnamed",
+        "not determinable"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "none"
+      ],
+      "libraries_used": [
+        "Coq standard library",
+        "Software Foundations: Programming Language Foundations (PLF)"
+      ],
+      "metrics": [
+        "Sequence-level accuracy (%): exact match of theorem + proof, by expression length / number of factors / program lines",
+        "Semantic-level accuracy (%): exact theorem match + Coq accepts the proof",
+        "Semantic-level accuracy on the 45 hand-written pairs (%, per class, n = 15 each)"
+      ],
+      "headline_results": [
+        "**Arithmetic (synthetic test set):**",
+        "**POLY (code correctness):** Seq = Sem. 100% at 2–3 lines, 82.1% at 4, 45.1% at 6, 15.7% at 8, 35.6% at 10, 93.5% at 11 (a training length), 0% at ≥ 12.",
+        "**Hand-written examples:** Sem 53.3% for EVEN-ODD and COMPOSITES, 73.3% for POWERS."
+      ],
+      "stated_limitations": [
+        "Only very restricted domains of math and code-correctness proofs",
+        "Fails on lengths longer than those seen in training (Transformer systematic-generalization limits)",
+        "Lower accuracy on hand-written examples; errors come from mishandled out-of-vocabulary tokens and from inputs that deviate from the training grammar",
+        "Aligned natural/formal data is scarce",
+        "Deeper models generalize better but cost much more compute"
+      ],
+      "stated_future_work": [
+        "Apply the approach to a larger segment of mathematics and code verification",
+        "Use pre-trained language models, or pre-train on mathematical corpora such as MATH, to address data scarcity",
+        "Increase model depth to improve generalization to intermediate lengths",
+        "Integrate autoformalization into proof assistants for introductory math and software-verification courses, to detect missing steps in students' proofs"
+      ],
+      "document_level_relevance": [
+        "minimal: the method formalizes whole proofs (not just statements), including in-item definitions and sublemmas, and it studies length generalization. Inputs are short, synthetic and independent."
+      ],
+      "candidate_keywords": [
+        "pre-LLM neural autoformalization",
+        "Universal Transformer / seq2seq trained from scratch",
+        "copying mechanism for numbers and variables",
+        "proof autoformalization (theorem + proof)",
+        "Coq",
+        "Hoare logic / program-correctness proofs",
+        "grammar-generated synthetic parallel data",
+        "length generalization",
+        "LaTeX input"
+      ]
+    },
+    "file": "19_af_math_code_correctness.md",
+    "group": "included"
+  },
+  {
+    "id": 20,
+    "short": "LELMA",
+    "cite": "mensfelt_towards_2024",
+    "venue_short": "ICTAI",
+    "source": "database",
+    "title": "Towards Logically Sound Natural Language Reasoning with Logic-Enhanced Language Model Agents",
+    "authors": "Agnieszka Mensfelt; Kostas Stathis; Vince Trencsenyi",
+    "year": 2025,
+    "venue": "2025 IEEE 37th International Conference on Tools with Artificial Intelligence (ICTAI), pp. 838–842",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "fixed-pipeline-with-feedback"
+      ],
+      "feedback_signals": [
+        "proof search/prover result"
+      ],
+      "formalized_object": [
+        "Other"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Other"
+      ],
+      "input_domain": [
+        "Other"
+      ],
+      "input_format": [
+        "natural language"
+      ],
+      "target_formal_system": [
+        "Other"
+      ],
+      "evaluation_types": [
+        "downstream"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "closed-only"
+      ]
+    },
+    "others": {
+      "formalized_object": [
+        "individual claims extracted from natural-language strategic reasoning (payoff comparisons, best/guaranteed-payoff choices), formalized as Prolog queries"
+      ],
+      "input_domain": [
+        "LLM-generated game-theoretic reasoning"
+      ],
+      "target_formal_system": [
+        "Prolog (SWI-Prolog)"
+      ]
+    },
+    "datasets": [
+      [
+        "obfuscated Hawk-Dove / Prisoner's Dilemma / Stag Hunt reasoning samples",
+        "I"
+      ]
+    ],
+    "models": [
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ],
+      [
+        "Google Gemini",
+        "closed"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "Fixed, hand-designed predicate vocabulary given to the Translator in a one-shot prompt; game rules and the payoff matrix live in the solver; each reasoning sample is translated in isolation."
+      ],
+      "libraries_used": [
+        "none"
+      ],
+      "metrics": [
+        "Share of correct reasoning samples (%), initial vs final attempt, per game and model (human-judged)",
+        "Error-detection accuracy (%) and confusion matrices (initial attempts) vs human labels",
+        "Fleiss' κ between the three human evaluators",
+        "Distribution of attempts (1–5) and of action choices (initial vs final)",
+        "Computational cost: tokens per attempt, seconds per attempt, total runtime"
+      ],
+      "headline_results": [
+        "**Reasoning correctness (averaged over 3 games):** GPT-4o 22.22% → 77.78%; Gemini 1.0 Pro 18.79% → 36.65%.",
+        "**Detection accuracy vs human labels (initial attempts):** GPT-4o 84%; Gemini 1.0 Pro 86% (lowest on Hawk-Dove: 73% / 81%).",
+        "**Inter-rater agreement:** κ = 0.31 (GPT-4o samples), 0.59 (Gemini samples)."
+      ],
+      "stated_limitations": [
+        "Manual assessment of reasoning correctness limited the sample size",
+        "Translation accuracy (NL → formal) directly limits error detection. Imperfect translation causes false negatives (which undermine trust) and false positives (which add cost and may bias choices)",
+        "The predicate set did not cover some model-specific errors (e.g. Gemini's expected-payoff miscalculations)",
+        "Feedback suggesting a particular choice may bias the agent toward it",
+        "Human evaluation is hard (κ fair to moderate) and does not scale"
+      ],
+      "stated_future_work": [
+        "Improve NL → query translation accuracy, possibly by fine-tuning the Translator",
+        "Validate across a wider range of language models",
+        "Extend to more complex game-theoretic models and to domains beyond game theory",
+        "Systematic error sampling before predicate design",
+        "Automated or semi-automated evaluation (LLM-derived metrics, prompting LLMs, human–LLM collaborative evaluation, fine-tuning)"
+      ],
+      "document_level_relevance": [
+        "none"
+      ],
+      "candidate_keywords": [
+        "autoformalization as a verifier of LLM reasoning",
+        "natural language → Prolog",
+        "logic-program solver feedback",
+        "generate–translate–check–refine loop",
+        "self-refinement of reasoning",
+        "game-theoretic reasoning",
+        "error detection in chain-of-thought",
+        "neural/symbolic split (authors' framing)"
+      ]
+    },
+    "file": "20_lelma.md",
+    "group": "included"
+  },
+  {
+    "id": 23,
+    "short": "AF with LLMs",
+    "cite": "wu_autoformalization_2022",
+    "venue_short": "NeurIPS",
+    "source": "database",
+    "title": "Autoformalization with Large Language Models",
+    "authors": "Yuhuai Wu; Albert Q. Jiang; Wenda Li; Markus N. Rabe; Charles Staats; Mateja Jamnik; Christian Szegedy",
+    "year": 2022,
+    "venue": "NeurIPS 2022 (36th Conference on Neural Information Processing Systems)",
+    "decision": "include",
+    "exclusion_codes": [],
+    "facets": {
+      "paper_type": [
+        "method"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "data-synthesis"
+      ],
+      "feedback_signals": [
+        "none"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Statement"
+      ],
+      "input_domain": [
+        "competition math"
+      ],
+      "input_format": [
+        "natural language",
+        "LaTeX"
+      ],
+      "target_formal_system": [
+        "Isabelle/HOL"
+      ],
+      "evaluation_types": [
+        "syntactic",
+        "semantic-automatic",
+        "semantic-human",
+        "downstream"
+      ],
+      "human_in_the_loop": [
+        "human only in evaluation"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "closed-only"
+      ]
+    },
+    "others": {},
+    "datasets": [
+      [
+        "miniF2F",
+        "E"
+      ],
+      [
+        "MATH",
+        "E"
+      ],
+      [
+        "PISA",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ],
+      [
+        "Google PaLM",
+        "closed"
+      ],
+      [
+        "Custom / unnamed",
+        "not determinable"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "yes"
+    },
+    "text": {
+      "context_handling": [
+        "none"
+      ],
+      "libraries_used": [
+        "Isabelle/HOL library; Archive of Formal Proofs"
+      ],
+      "metrics": [
+        "BLEU against human ground-truth formalizations",
+        "perfect-translation rate (human evaluation, out of 150)",
+        "failure-mode counts (human evaluation, Table 2)",
+        "syntactic correctness rate (3,363 / 3,908)",
+        "proof success rate on the autoformalized theorems (per expert-iteration round)",
+        "proof success rate on miniF2F (valid, test)",
+        "informalization correctness (out of 38, human judgement)"
+      ],
+      "headline_results": [
+        "Codex translates 38 of 150 MATH problems perfectly (25.3%). BLEU on miniF2F: Codex 57.13 (algebra) / 43.33 (number theory), PaLM 540B 50.30 / 36.16. Expert iteration on the autoformalized theorems raises miniF2F proof rates to 37.3% (valid) / 35.2% (test), from 33.6% / 29.6% for the previous state of the art (FMSCL). Informalization: 29 of 38 (76%) more-or-less correct."
+      ],
+      "stated_limitations": [
+        "The formalization model is static; formalizing larger theories would require keeping whole theories in the context window, which exceeds current LLMs",
+        "The approach is limited to fairly small pieces of formal mathematics; entire theories with their definitions need new research ideas",
+        "Advanced mathematics fails mainly on aligning informal and formal definitions",
+        "No error bars"
+      ],
+      "stated_future_work": [
+        "Continuous training or expert iteration, cycle-consistency-based training, or novel uses of in-context learning for larger theories",
+        "Models that recall longer sequences; retrieval-augmented language models such as the memorizing transformer",
+        "Back-translation, given that informalization works better than formalization"
+      ],
+      "document_level_relevance": [
+        "Direct, as a stated limitation. The authors say whole theories cannot be autoformalized because the model would need the newly introduced notions in context, and they point to retrieval-augmented and long-context models. Sec. 6.1 shows advanced statements failing because definitions and context are missing."
+      ],
+      "candidate_keywords": [
+        "few-shot prompting",
+        "Codex",
+        "PaLM scaling",
+        "Isabelle/HOL",
+        "BLEU",
+        "human failure analysis",
+        "expert iteration",
+        "autoformalized training data",
+        "informalization"
+      ]
+    },
+    "file": "23_af_with_llms.md",
+    "group": "included"
+  },
+  {
+    "id": 12,
+    "short": "Math LMs survey",
+    "cite": "liu_mathematical_2026",
+    "venue_short": "ACM CSUR",
+    "source": "database",
+    "title": "Mathematical Language Models: A Survey",
+    "authors": "Wentao Liu; Hanglei Hu; Jie Zhou; Yuyang Ding; Junsong Li; Jiayi Zeng; Mengliang He; Qin Chen; Bo Jiang; Aimin Zhou; Liang He",
+    "year": 2025,
+    "venue": "ACM Computing Surveys, Vol. 58, No. 6, Article 146 (December 2025)",
+    "decision": "exclude",
+    "exclusion_codes": [
+      "E4",
+      "E1"
+    ],
+    "facets": {
+      "venue_type": [
+        "journal"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "not-determinable"
+      ]
+    },
+    "others": {},
+    "datasets": [],
+    "models": [],
+    "quality": {},
+    "text": {},
+    "file": "12_math_lms_survey.md",
+    "group": "excluded"
+  },
+  {
+    "id": 21,
+    "short": "Common framework for AF",
+    "cite": "mensfelt_towards_2025",
+    "venue_short": "AAAI",
+    "source": "database",
+    "title": "Towards a Common Framework for Autoformalization",
+    "authors": "Agnieszka Mensfelt; David Tena Cucala; Santiago Franco; Angeliki Koutsoukou-Argyraki; Vince Trencsenyi; Kostas Stathis",
+    "year": 2025,
+    "venue": "The Fortieth AAAI Conference on Artificial Intelligence (AAAI-26), pp. 40971–40980",
+    "decision": "exclude",
+    "exclusion_codes": [
+      "E4",
+      "E1"
+    ],
+    "facets": {
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "not-determinable"
+      ]
+    },
+    "others": {},
+    "datasets": [],
+    "models": [],
+    "quality": {},
+    "text": {},
+    "file": "21_common_framework_af.md",
+    "group": "excluded"
+  },
+  {
+    "id": 22,
+    "short": "Thinking Machines",
+    "cite": "asperti_thinking_2026",
+    "venue_short": "BDCC",
+    "source": "database",
+    "title": "Thinking Machines: Mathematical Reasoning in the Age of LLMs",
+    "authors": "Andrea Asperti; Alberto Naibo; Claudio Sacerdoti Coen",
+    "year": 2026,
+    "venue": "Big Data and Cognitive Computing 2026, 10(1), 38",
+    "decision": "exclude",
+    "exclusion_codes": [
+      "E4"
+    ],
+    "facets": {
+      "venue_type": [
+        "journal"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "not-determinable"
+      ]
+    },
+    "others": {},
+    "datasets": [],
+    "models": [],
+    "quality": {},
+    "text": {},
+    "file": "22_thinking_machines.md",
+    "group": "excluded"
+  },
+  {
+    "id": 24,
+    "short": "Conjecture extraction",
+    "cite": "sorg_conjecture_2026",
+    "venue_short": "SIMBIG (CCIS)",
+    "source": "database",
+    "title": "Conjecture extraction for proof autoformalization",
+    "authors": "Simon Sorg; Wenda Li; Soumya Banerjee",
+    "year": 2025,
+    "venue": "SIMBIG 2025 (12th International Conference on Information Management and Big Data, Lima, Peru), Communications in Computer and Information Science vol. 2895, pp. 510–521",
+    "decision": "exclude",
+    "exclusion_codes": [
+      "E7"
+    ],
+    "facets": {
+      "paper_type": [
+        "method"
+      ],
+      "ai_strategy": [
+        "prompting",
+        "fixed-pipeline-with-feedback",
+        "retrieval-augmented"
+      ],
+      "feedback_signals": [
+        "compiler/type-checker errors",
+        "proof search/prover result"
+      ],
+      "formalized_object": [
+        "theorem/lemma statement",
+        "proof"
+      ],
+      "scope": [
+        "set of independent problems"
+      ],
+      "granularity_level": [
+        "Statement",
+        "Proof"
+      ],
+      "input_domain": [
+        "competition math"
+      ],
+      "input_format": [
+        "natural language",
+        "Other"
+      ],
+      "target_formal_system": [
+        "Lean 4"
+      ],
+      "evaluation_types": [
+        "syntactic"
+      ],
+      "human_in_the_loop": [
+        "fully automatic"
+      ],
+      "research_type": [
+        "validation research"
+      ],
+      "research_method": [
+        "controlled experiment/benchmark evaluation"
+      ],
+      "venue_type": [
+        "conference"
+      ],
+      "peer_review_status": [
+        "peer-reviewed"
+      ],
+      "model_access": [
+        "open-and-closed"
+      ]
+    },
+    "others": {
+      "input_format": [
+        "formal Lean 4 problem statement"
+      ]
+    },
+    "datasets": [
+      [
+        "miniF2F",
+        "E"
+      ],
+      [
+        "PutnamBench",
+        "E"
+      ]
+    ],
+    "models": [
+      [
+        "OpenAI GPT / o-series",
+        "closed"
+      ],
+      [
+        "Custom / unnamed",
+        "not determinable"
+      ],
+      [
+        "ReProver",
+        "open"
+      ],
+      [
+        "Self-Play Theorem Prover",
+        "open"
+      ]
+    ],
+    "quality": {
+      "Q1": "partial",
+      "Q2": "yes",
+      "Q3": "no"
+    },
+    "text": {
+      "context_handling": [
+        "Proven conjectures become a growing library: the 10 most similar ones are retrieved and injected as hypotheses into the next conjecture (\"hypothesis injection\"); conjectures extracted from one informal proof are proved separately and recomposed into the proof of the original theorem."
+      ],
+      "libraries_used": [
+        "not reported"
+      ],
+      "metrics": [
+        "proof rate on miniF2F valid and test (pass@1; pass@5×32 with STP)",
+        "number of PutnamBench problems solved",
+        "conjecture counts per pipeline stage (extracted, formalized, not rejected, proven)"
+      ],
+      "headline_results": [
+        "miniF2F test proof rate 25.9% vs 14.7% for DSP (Pantograph) and 12.7% for Aesop alone (valid: 21.3% / 12.7% / 11.5%). PutnamBench with ReProver: 2 problems solved vs 0. With STP: 144 miniF2F problems after five extraction rounds (pass@5×32) vs 135 without conjecture extraction (pass@32); 1,192 conjectures formalized, 200 proven, 12 rejected."
+      ],
+      "stated_limitations": [
+        "The evaluation is preliminary",
+        "STP was not trained to use additional premises, so premises are injected as hypotheses",
+        "Hypothesis injection fails on one pretty-printing edge case (definite integrals)",
+        "Conjectures that cannot be formalized in 10 attempts are dropped"
+      ],
+      "stated_future_work": [
+        "Explore further uses of the open-source pipeline (online training of ATP models, large-scale training)",
+        "Scale formalization across diverse proof assistants"
+      ],
+      "document_level_relevance": [
+        "Direct but partial. The method decomposes one informal proof into interdependent lemmas, keeps a growing store of proven lemmas reused as premises across problems, and recomposes them; the authors aim it at \"large-scale proof autoformalization\" for formalization projects. It still works on independent competition problems."
+      ],
+      "candidate_keywords": [
+        "proof autoformalization",
+        "conjecture extraction / proof decomposition",
+        "Lean 4",
+        "type-check-and-retry loop",
+        "premise retrieval",
+        "hypothesis injection",
+        "whole-proof generation",
+        "comparison with Draft, Sketch, and Prove"
+      ]
+    },
+    "file": "24_conjecture_extraction.md",
+    "group": "excluded"
+  }
+]
