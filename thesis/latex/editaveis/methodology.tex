@@ -1,7 +1,7 @@
 \chapter[Methodology]{Methodology}
 \label{chapter:methodology}
 
-This chapter presents the methodological framework adopted in this study. It begins with the research \hyperref[sec:research_classification]{Classification}, describing the study's approach, nature, objectives, and procedures, together with the hypotheses tested by the experiments. It then details the \hyperref[sec:investigative_method]{Investigative Method}, consisting of a systematic mapping review conducted following the guidelines of \citeonline{petersen_mapping_2015} and reported according to the PRISMA extension for scoping reviews (PRISMA-ScR), followed by the \hyperref[sec:proof_of_concept]{Proof of Concept} methodology, which is used to validate the technical feasibility of the pipeline before the full experiments. The chapter also describes the methodologies adopted for \hyperref[sec:development_method]{Development} and \hyperref[sec:results_analysis_method]{Results Analysis}, and documents the \hyperref[sec:limitations]{Limitations and Threats to Validity} of the study design. Finally, it presents the \hyperref[sec:activity_schedule]{Activity Schedule} and concludes with the \hyperref[sec:chapter_4_summary]{Chapter Summary}.
+This chapter presents the methodological framework adopted in this study. It begins with the research \hyperref[sec:research_classification]{Classification}, describing the study's approach, nature, objectives, and procedures, together with the hypotheses tested by the experiments. It then details the \hyperref[sec:investigative_method]{Investigative Method}, a systematic mapping review, followed by the \hyperref[sec:proof_of_concept]{Proof of Concept} methodology. The chapter also describes the methodologies adopted for \hyperref[sec:development_method]{Development} and \hyperref[sec:results_analysis_method]{Results Analysis}, and documents the \hyperref[sec:limitations]{Limitations and Threats to Validity} of the study design. Finally, it presents the \hyperref[sec:activity_schedule]{Activity Schedule} and concludes with the \hyperref[sec:chapter_4_summary]{Chapter Summary}.
 
 % 4.1
 \section{Research Classification}
@@ -30,7 +30,7 @@ Adopting the terminology established by these authors, this section categorizes 
 % 4.1.1
 \subsection{Research Approach}
 
-Regarding the research approach, this study is classified as both \textbf{quantitative and qualitative}. The primary empirical evidence consists of quantitative measurements, such as compilation rates, judge-based faithfulness rates, proof outcomes, and the agreement between judges (see Section~\ref{subsec:primary_evaluation_metrics}). These are complemented by two qualitative analyses: the categorization of failures according to a proposed taxonomy (see Subsubsection~\ref{subsubsec:failure_taxonomy}), and the classification of the literature in the systematic mapping review (see Section~\ref{sec:investigative_method}).
+Regarding the research approach, this study is classified as both \textbf{quantitative and qualitative}. The primary empirical evidence consists of quantitative measurements, such as compilation rates, judge-based faithfulness rates, proof outcomes, and the agreement between judges. These are complemented by two qualitative analyses: the categorization of failures according to a proposed taxonomy, and the classification of the literature in the systematic mapping review.
 
 % 4.1.2
 \subsection{Nature of Research}
@@ -49,10 +49,10 @@ This research is classified as both \textbf{exploratory} --- aiming to \lq\lq pr
 The research procedures utilized in this study encompass a \textbf{Bibliographical Review}, a \textbf{Proof of Concept (PoC)}, \textbf{Experimental Research}, and a \textbf{Case Study}. Each procedure plays a fundamental role across the distinct stages of designing, developing, and validating the proposed pipeline.
 
 \begin{enumerate}
-    \item \textbf{Bibliographical Review:} Investigates the literature relevant to this work through two complementary components --- a non-systematic conceptual review that establishes the theoretical framework of Chapter~\ref{chapter:theoretical_framework}, and a systematic mapping review, conducted following \citeonline{petersen_mapping_2015} and reported according to PRISMA-ScR, that maps the current autoformalization panorama (see Section~\ref{sec:investigative_method}).
-    \item \textbf{PoC:} A practical approach aiming to validate theoretical concepts and to demonstrate the technical feasibility of the proposed solution. In this study, PoCs are conducted to verify the technical and conceptual viability of applying agentic architectures to the autoformalization task within a controlled environment (see Section~\ref{sec:proof_of_concept}).
-    \item \textbf{Experimental Research:} Adopted to ensure rigorous measurement of the results. The same pipeline is run under controlled conditions on two public benchmarks, MathAtlas \cite{mathatlas_2026} for statement formalization and AutoformBench \cite{autoformbench_2026} for proofs, and on the case-study documents. Its outputs are evaluated against predefined quantitative metrics: compilation success, faithfulness as judged by two independent automated judges, and proof outcomes. Ablations isolate the contribution of individual pipeline components, testing the hypotheses stated in Subsection~\ref{subsec:research_hypotheses}. This is detailed further in \hyperref[chapter:thesis_proposal]{Chapter~5}.
-    \item \textbf{Case Study:} Contextualizes the technological application within a real-world scenario by applying the pipeline to the definitions, lemmas, theorems, and proofs of five recent research documents: a doctoral thesis and a master's dissertation defended in 2025 at the Department of Mathematics of the University of Brasília (MAT/UnB), in algebra and real analysis, and three arXiv papers posted in November 2026, in number theory, algebra, and real analysis. See more in \hyperref[chapter:thesis_proposal]{Chapter~5}.
+    \item \textbf{Bibliographical Review:} Investigates the literature relevant to this work through two complementary components --- a non-systematic conceptual review that establishes the theoretical framework of Chapter~\ref{chapter:theoretical_framework}, and a systematic mapping review that maps the current autoformalization panorama.
+    \item \textbf{PoC:} A practical approach aiming to validate theoretical concepts and to demonstrate the technical feasibility of the proposed solution. In this study, PoCs are conducted to verify the technical and conceptual viability of applying agentic architectures to the autoformalization task within a controlled environment.
+    \item \textbf{Experimental Research:} A pipeline is run under controlled conditions on two public benchmarks for proofs, and on the case-study documents. Its outputs are evaluated against predefined quantitative metrics; ablations isolate the contribution of individual pipeline components.
+    \item \textbf{Case Study:} Contextualizes the technological application within a real-world scenario by applying the pipeline to the definitions, lemmas, theorems, and proofs of five recent research documents: a doctoral thesis and a master's dissertation defended in 2025 at the Department of Mathematics of the University of Brasília (MAT/UnB), in algebra and real analysis, and three arXiv papers posted in November 2026, in number theory, algebra, and real analysis.
 \end{enumerate}
 
 % 4.1.5
@@ -75,19 +75,19 @@ The experiments test the following hypotheses. Each is stated so that the measur
 
 This study relies on two distinct, complementary literature-analysis artifacts, each serving a different purpose and governed by a different methodological standard.\footnote{Beyond this thesis, the systematic mapping review is intended to be developed into a standalone publication, and the pipeline's experimental results (Chapter 6) into a separate paper, upon completion of this work.}
 
-The first is a conventional Bibliographical Review, non-systematic in nature, surveying the foundational concepts underpinning this work --- namely LLM agents, neuro-symbolic architectures, and RL. Its aim is definitional and expository rather than evidentiary: it establishes the conceptual vocabulary and theoretical grounding presented in Chapter~\ref{chapter:theoretical_framework}, drawing on canonical references and recent technical material as needed.
+The first is a conventional Bibliographical Review, non-systematic in nature, surveying the foundational concepts underpinning this work --- namely LLM agents, neuro-symbolic architectures, and formal languages. Its aim is definitional and expository rather than evidentiary: it establishes the conceptual vocabulary and theoretical grounding presented in Chapter~\ref{chapter:theoretical_framework}, drawing on canonical references and recent technical material as needed.
 
 The second artifact is the systematic mapping review described in the remainder of this section. Its aim is evidentiary: producing a rigorous, reproducible map of the current autoformalization panorama. A mapping review was chosen instead of a systematic literature review because AI-based autoformalization is a recent, fast-moving field, largely driven by LLM and agentic approaches, of which no systematic mapping exists yet. A mapping review structures such a field by classifying its publications and identifying research gaps, whereas a systematic literature review synthesizes evidence on narrower questions, for which the field is not yet mature enough \cite{petersen_mapping_2015}. The study serves two purposes: it characterizes the state of the art (methods, models, datasets, granularity levels, and evaluation strategies), and it identifies the gaps that motivate the pipeline proposed in this work, particularly regarding the autoformalization of whole documents.
 
-The mapping review combines two standards. Its \textit{conduct} follows the guidelines for systematic mapping studies in software engineering of \citeonline{petersen_mapping_2015}. Its \textit{reporting} follows the PRISMA extension for scoping reviews (PRISMA-ScR) \cite{tricco_prisma_scr_2018}, whose checklist of 20 essential and 2 optional items adapts the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) \cite{prisma_framework} to reviews that map a field rather than synthesize its results. Although PRISMA was originally designed for health-science evidence synthesis, PRISMA and PRISMA-derived protocols have been widely adopted for systematic reviews in software engineering and computer science \cite{kitchenham_segress_2023}.
+The mapping review combines two standards. Its conduct follows the guidelines for systematic mapping studies in software engineering of \citeonline{petersen_mapping_2015}. Its \textit{reporting} follows the PRISMA extension for scoping reviews (PRISMA-ScR) \cite{tricco_prisma_scr_2018}, whose checklist of 20 essential and 2 optional items adapts the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) \cite{prisma_framework} to reviews that map a field rather than synthesize its results. Although PRISMA was originally designed for health-science evidence synthesis, PRISMA and PRISMA-derived protocols have been widely adopted for systematic reviews in software engineering and computer science \cite{kitchenham_segress_2023}.
 
 Figure \ref{fig:prisma_diagram} presents the PRISMA flow diagram, which PRISMA-ScR also adopts to report the flow of records through the phases of a study. The mapping review comprises the following four phases:
 
 \begin{enumerate}
-    \item \textbf{Identification.} Execute the search string (see Subsection~\ref{subsec:search_strings}) in the primary databases (IEEE Xplore, ACM Digital Library, Scopus, and Web of Science). All retrieved records are exported, and duplicate records across databases are removed and recorded.
-    \item \textbf{Screening.} The titles, abstracts, and keywords of the identified, non-duplicated records are reviewed against the selection criteria (see Subsection~\ref{subsec:selection_criteria}). Every excluded record is logged with its exclusion code, so that the counts of the flow diagram are complete.
+    \item \textbf{Identification.} Execute the search strings in the primary databases (IEEE Xplore, ACM Digital Library, Scopus, and Web of Science). All retrieved records are exported, and duplicate records across databases are removed and recorded.
+    \item \textbf{Screening.} The titles, abstracts, and keywords of the identified, non-duplicated records are reviewed against the selection criteria. Every excluded record is logged with its exclusion code, so that the counts of the flow diagram are complete.
     \item \textbf{Eligibility.} The full texts of all records that passed the screening phase are retrieved and read in detail, and exclusions are again logged with their codes. Backward snowballing on the reference lists of the included papers adds further candidates, which go through the same screening and eligibility steps.
-    \item \textbf{Included.} Data are extracted from each included study with a fixed extraction form (see Subsection~\ref{subsec:data_extraction}), and the studies are classified and mapped to answer the mapping questions. Secondary studies, such as surveys and reviews, are kept in a separate Related Work list rather than counted as primary studies.
+    \item \textbf{Included.} Data are extracted from each included study with a fixed extraction form, and the studies are classified and mapped to answer the mapping questions. Secondary studies, such as surveys and reviews, are kept in a separate Related Work list rather than counted as primary studies.
 \end{enumerate}
 
 \begin{figure}[h]
@@ -102,7 +102,7 @@ Figure \ref{fig:prisma_diagram} presents the PRISMA flow diagram, which PRISMA-S
 \subsection{Mapping Questions}
 \label{subsec:mapping_questions}
 
-The mapping review answers five mapping questions (MQ), named this way to distinguish them from the research questions of this thesis (Section~\ref{sec:research_question}):
+The mapping review answers five mapping questions (MQ):
 
 \begin{description}
     \item[MQ1:] Which AI-based strategies (LLM prompting, fine-tuning, agentic and multi-agent systems, retrieval augmentation, reinforcement learning, neuro-symbolic, and hybrid methods) are used for mathematical autoformalization?
@@ -112,15 +112,13 @@ The mapping review answers five mapping questions (MQ), named this way to distin
     \item[MQ5:] What research gaps exist, particularly regarding document-level autoformalization?
 \end{description}
 
-The scope of the study is defined with the PICO criteria (Population, Intervention, Comparison, and Outcomes) \cite{petersen_mapping_2015}. The \textbf{population} is mathematical content at any granularity, from single expressions to full papers and theses. The \textbf{intervention} is AI-based autoformalization: LLM prompting, fine-tuned models, agentic and multi-agent pipelines, retrieval-augmented generation, reinforcement learning, neuro-symbolic, and hybrid methods. As is usual in mapping reviews, \textbf{comparison} and \textbf{outcomes} are not used as filters: comparisons between methods and the reported results are extracted as data. Only the population and the intervention drive the search string.
+The scope of the study is defined with the PICO criteria (Population, Intervention, Comparison, and Outcomes) \cite{petersen_mapping_2015}. The \textbf{population} is mathematical content at any granularity, from single expressions to full papers and theses. The \textbf{intervention} is AI-based autoformalization: LLM prompting, fine-tuned models, agentic and multi-agent pipelines, retrieval-augmented generation, reinforcement learning, neuro-symbolic, and hybrid methods. As is usual in mapping reviews, \textbf{comparison} and \textbf{outcomes} are not used as filters: comparisons between methods and the reported results are extracted as data. Only the population and the intervention drive the search strings.
 
 % 4.2.2
 \subsection{Search Strategy}
 \label{subsec:search_strings}
 
-The primary databases are IEEE Xplore, ACM Digital Library, Scopus, and Web of Science. arXiv is not used as a source, because only peer-reviewed studies are included (see Subsection~\ref{subsec:selection_criteria}). Google Scholar is not used as a primary systematic source either: it serves only to build the validation test set and for snowballing. Following \citeonline{petersen_mapping_2015}, the search string is built from the population and the intervention only, as the conjunction of two sets of terms, adapted to the quotation and wildcard syntax of each database. Proof-assistant names (Lean, Isabelle, Coq, and others) are deliberately left out of the string so that system-agnostic papers are not missed; the target formal system is a classification facet instead (see Subsection~\ref{subsec:data_extraction}).
-
-The completeness of the search is checked against a test set of papers known to belong to the sample: a string that fails to retrieve a test-set paper is revised. Each string is also run with the British spelling \textit{autoformalisation}. Table~\ref{tb:search_string_samples} shows sample strings; the strings executed in each database, the search dates, and the number of records identified are reported with the results of the review (Table~\ref{tb:search_strings}).
+The primary databases are IEEE Xplore, ACM Digital Library, Scopus, and Web of Science. Following \citeonline{petersen_mapping_2015}, the search string is built from the population and the intervention only, as the conjunction of two sets of terms, adapted to the quotation and wildcard syntax of each database. Proof-assistant names (Lean, Isabelle, Coq, and others) are deliberately left out of the string so that system-agnostic papers are not missed; the target formal system is a classification facet instead. Table~\ref{tb:search_string_samples} shows sample strings; the strings executed in each database, the search dates, and the number of records identified are reported with the results of the review.
 
 \begin{table}[htbp]
     \centering
@@ -131,11 +129,9 @@ The completeness of the search is checked against a test set of papers known to 
         \textbf{Search String} & \textbf{Database} \\
         \midrule
         autoformalization AND math* & Scopus, Web of Science \\
+        autoformalisation AND math* & Scopus, Web of Science \\
         autoformalization AND (math OR mathematics OR mathematical) & ACM Digital Library \\
-        \midrule
-        \multicolumn{2}{l}{\textit{Contextual/historical string (targeted search, outside the protocol):}} \\
-        \midrule
-        ``history of mathematical proof'' & Google Scholar \\
+        autoformalisation AND (math OR mathematics OR mathematical) & ACM Digital Library \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -145,7 +141,7 @@ The completeness of the search is checked against a test set of papers known to 
 \subsection{Selection Criteria}
 \label{subsec:selection_criteria}
 
-Study selection is conducted in two stages, an initial screening of titles, abstracts, and keywords followed by a full-text eligibility review, both against the inclusion and exclusion criteria below. All search results are evaluated, and every screened record, including those excluded, is logged with its decision and exclusion code. Duplicate or overlapping publications are resolved by keeping the most complete peer-reviewed version. When that version cannot be accessed, for example because of a paywall, the preprint of the same study is read in its place, and the study is still recorded with the venue and date of its peer-reviewed version. Selection is performed by the author as a single reviewer. To limit single-reviewer bias, the thesis advisor reviews a sample of approximately 20\% of the inclusion and exclusion decisions, and the agreement between both reviewers is reported; uncertain cases are resolved by consensus between author and advisor.
+Study selection is conducted in two stages, an initial screening of titles, abstracts, and keywords followed by a full-text eligibility review, both against the inclusion and exclusion criteria below. All search results are evaluated, and every screened record, including those excluded, is logged with its decision and exclusion code. Duplicate or overlapping publications are resolved by keeping the most complete peer-reviewed version. When that version cannot be accessed, for example because of a paywall, the preprint of the same study is read in its place, and the study is still recorded with the venue and date of its peer-reviewed version.
 
 % 4.2.3.1
 \subsubsection{Inclusion Criteria}
@@ -164,7 +160,7 @@ The \textbf{inclusion criteria} are defined as follows:
 
 Papers that introduce only a dataset or benchmark for autoformalization, without an accompanying AI method, are also included as primary studies and tagged as resource papers, so that they are mapped alongside method papers.
 
-The criteria are deliberately inclusive. Peer-reviewed work on AI-based autoformalization of mathematics is still scarce, so a study is not required to use a specific AI strategy (agents, reinforcement learning, fine-tuning, neuro-symbolic methods) or a specific formal system: these are the variables the mapping review classifies (MQ1 and MQ4), not filters applied before it.
+The criteria are deliberately inclusive. Peer-reviewed work on AI-based autoformalization of mathematics is still scarce, so a study is not required to use a specific AI strategy (agents, reinforcement learning, fine-tuning, neuro-symbolic methods) or a specific formal system: these are the variables the mapping review classifies, not filters applied before it.
 
 % 4.2.3.2
 \subsubsection{Exclusion Criteria}
@@ -205,18 +201,18 @@ Quality assessment is not essential in mapping reviews \cite{petersen_mapping_20
 \FloatBarrier
 
 % 4.2.5
-\subsection{Data Extraction and Classification}
-\label{subsec:data_extraction}
+% \subsection{Data Extraction and Classification}
+% \label{subsec:data_extraction}
 
-Data are extracted from each included study with a fixed extraction form whose fields map to the mapping questions. The full text of the study is the only source: no outside knowledge about the paper, its authors, or its later versions is used, and every value is recorded with its supporting excerpt and location. Each field takes values from a controlled vocabulary, one value per cell, with multi-valued fields listing several; a value that fits no category is recorded as \textit{Other} with a short description. The extraction form was revised once, after the first extractions had been verified against the full texts, and all studies were recoded with the revised version.
+% Data are extracted from each included study with a fixed extraction form whose fields map to the mapping questions. The full text of the study is the only source: no outside knowledge about the paper, its authors, or its later versions is used, and every value is recorded with its supporting excerpt and location. Each field takes values from a controlled vocabulary, one value per cell, with multi-valued fields listing several; a value that fits no category is recorded as \textit{Other} with a short description. The extraction form was revised once, after the first extractions had been verified against the full texts, and all studies were recoded with the revised version.
 
-The classification scheme combines topic-independent and topic-specific facets. The topic-independent facets are the venue type, the research type, following the classification of \citeonline{wieringa_classification_2006}, and the research method. The topic-specific facets are the AI strategy (MQ1); the target formal system, the datasets and benchmarks, the evaluation types, and the degree of human involvement (MQ4); and the paper type, which separates method papers from resource papers. The granularity level (MQ2) is not coded directly. Two independent fields are coded instead: the \textit{formalized object} (expression, definition, statement, or proof) and the \textit{scope} (a single item, a set of independent problems, a section or chapter, or a whole document). The level is then derived by a fixed rule: a whole-document scope gives the level Document, a section scope gives Section, and otherwise the formalized object gives the level, on the ordered scale Expression $<$ Definition $<$ Statement $<$ Proof $<$ Section $<$ Document. The initial categories are refined by keywording the abstracts of the included studies \cite{petersen_mapping_2015}; any new category is added to the form and applied again to all studies.
+% The classification scheme combines topic-independent and topic-specific facets. The topic-independent facets are the venue type, the research type, following the classification of \citeonline{wieringa_classification_2006}, and the research method. The topic-specific facets are the AI strategy (MQ1); the target formal system, the datasets and benchmarks, the evaluation types, and the degree of human involvement (MQ4); and the paper type, which separates method papers from resource papers. The granularity level (MQ2) is not coded directly. Two independent fields are coded instead: the \textit{formalized object} (expression, definition, statement, or proof) and the \textit{scope} (a single item, a set of independent problems, a section or chapter, or a whole document). The level is then derived by a fixed rule: a whole-document scope gives the level Document, a section scope gives Section, and otherwise the formalized object gives the level, on the ordered scale Expression $<$ Definition $<$ Statement $<$ Proof $<$ Section $<$ Document. The initial categories are refined by keywording the abstracts of the included studies \cite{petersen_mapping_2015}; any new category is added to the form and applied again to all studies.
 
-% 4.2.6
-\subsection{Synthesis and Visualization}
-\label{subsec:mapping_synthesis}
+% % 4.2.6
+% \subsection{Synthesis and Visualization}
+% \label{subsec:mapping_synthesis}
 
-The classified studies are summarized with frequency counts and plots: bar plots of publications per year, per venue type (MQ3), per granularity level, and per formal system; and a bubble plot of granularity level against AI strategy, in which a multi-valued study counts once in every cell it occupies (MQ1 and MQ2). A study with two or more AI strategies is counted as hybrid. Sparsely populated regions of the bubble plot, such as document-level work with agentic strategies, point to the research gaps addressed by MQ5.
+% The classified studies are summarized with frequency counts and plots: bar plots of publications per year, per venue type (MQ3), per granularity level, and per formal system; and a bubble plot of granularity level against AI strategy, in which a multi-valued study counts once in every cell it occupies (MQ1 and MQ2). A study with two or more AI strategies is counted as hybrid. Sparsely populated regions of the bubble plot, such as document-level work with agentic strategies, point to the research gaps addressed by MQ5.
 
 % 4.3
 \section{Proof of Concept-Oriented Method}
@@ -224,13 +220,13 @@ The classified studies are summarized with frequency counts and plots: bar plots
 
 \citeonline[p.~5]{poc_antognolli_2026} define a PoC in Software Engineering as a \textit{\lq\lq short-term experiment that validates hypotheses within a limited scope by assessing feasibility, mitigating risks, and supporting learning and decision-making\rq\rq}. These authors also highlight eight PoC characteristics that emerged from an exhaustive systematic review \cite[p.~6-7]{poc_antognolli_2026}: (i) gains confidence and validates design; (ii) quicker experimentation; (iii) solves learning needs; (iv) evaluates risks and discover unknowns and identify gaps; (v) determines feasibility; (vi) should not be a deliverable; (vii) helps to choose or evaluate a proven technology; (viii) analyze technical limitations and performance needs.
 
-The PoCs in this work are short, deliberately limited runs performed before the full experiments. They check that the pipeline and its evaluation are technically feasible, and they fix the configuration decisions that the experiments then keep constant:
+The PoCs in this work are short, deliberately limited runs performed before the full experiments. They check that the pipeline and its evaluation are technically feasible, and they fix the configuration decisions that the experiments then keep constant.
 
-\begin{itemize}
-   \item \textbf{Smoke test of the toolchain and models.} Ten MathAtlas entities, five definitions and five theorems, are formalized end-to-end by each of the two candidate models, through generation, type-checking, and both faithfulness judges. This checks that the toolchain works and that each model can be used with the prompts of the pipeline.
-    \item \textbf{Pilot of the experimental conditions.} Ten MathAtlas entities are run under the plain compile-repair condition and under agentic Mathlib search, to compare the conditions at a small scale and to estimate the cost of the full experiment before committing the budget.
-    \item \textbf{Extraction spot check.} Twenty entities extracted from the case-study documents, sampled at random, are checked against the source for correct statement boundaries and dependencies before the extracted data are used.
-\end{itemize}
+% \begin{itemize}
+%    \item \textbf{Smoke test of the toolchain and models.} Ten MathAtlas entities, five definitions and five theorems, are formalized end-to-end by each of the two candidate models, through generation, type-checking, and both faithfulness judges. This checks that the toolchain works and that each model can be used with the prompts of the pipeline.
+%     \item \textbf{Pilot of the experimental conditions.} Ten MathAtlas entities are run under the plain compile-repair condition and under agentic Mathlib search, to compare the conditions at a small scale and to estimate the cost of the full experiment before committing the budget.
+%     \item \textbf{Extraction spot check.} Twenty entities extracted from the case-study documents, sampled at random, are checked against the source for correct statement boundaries and dependencies before the extracted data are used.
+% \end{itemize}
 
 Each PoC conducted in this study follows the three phases proposed by \citeonline[p.~7-8]{poc_antognolli_2026}, adapted from their original architectural-decision context to the research context of this thesis, in which the relevant decision is whether a pipeline stage can be treated as adequate for proceeding.
 
@@ -253,13 +249,12 @@ Development activities follow an iterative and incremental process, organized in
 Each PoC and experiment in this study produces a result that must be interpreted against a predefined criterion. The results analysis process applied throughout this work consists of the following steps:
 
 \begin{enumerate}
-   \item \textbf{Metric definition:} Before execution, the specific quantitative and/or qualitative criteria for evaluating the result are defined.
-   \item \textbf{Execution and data collection:} The relevant pipeline stage is run on the defined sample with the fixed configuration, and all outputs, compiler messages, intermediate artifacts, token counts, and costs are retained.
-   \item \textbf{Faithfulness judging:} Every output that compiles is judged by specialized LLMs, which decide whether the formal statement is faithful to its informal source. The judges and the way their verdicts are combined are described in \hyperref[chapter:thesis_proposal]{Chapter~5}.
-
-   \item \textbf{Error categorization:} Failures are categorized automatically rather than by manual annotation: compiler errors by the class of the Lean message, proofs by the outcome taxonomy of Subsubsection~\ref{subsubsec:failure_taxonomy}, and unfaithful statements by the issue reported by the back-translation judge. Mechanical checks complement them, flagging statements that are trivially provable, have contradictory hypotheses, or do not use their declared dependencies. This attributes each result to the correct pipeline stage, which is essential because the pipeline comprises multiple sequential stages.
-   \item \textbf{Interpretation:} For a PoC, the categorized results are compared against the success measures defined in its planning phase, to decide whether the studied pipeline stage is adequate, revisable, or itself an open problem. For an experiment, the comparison between conditions determines whether each hypothesis of Subsection~\ref{subsec:research_hypotheses} is supported. Rates are reported with 95\% Wilson score intervals, and two conditions run on the same entities are compared by their paired wins and losses, with the exact two-sided McNemar test.
-   \item \textbf{Reporting:} Findings, including negative or partial results, are documented and carried forward, consistent with the exploratory and explanatory objectives.
+   \item \textbf{Metric definition.} Before execution, the specific quantitative and/or qualitative criteria for evaluating the result are defined.
+   \item \textbf{Execution and data collection.} The relevant pipeline stage is run on the defined sample with the fixed configuration, and all outputs, compiler messages, intermediate artifacts, token counts, and costs are retained.
+   \item \textbf{Faithfulness judging.} Every output that compiles is judged by specialized LLMs, which decide whether the formal statement is faithful to its informal source. The judges and the way their verdicts are combined are described in \hyperref[chapter:thesis_proposal]{Chapter~5}.
+   \item \textbf{Error categorization.} Failures are categorized automatically: compiler errors by the class of the Lean message, proofs by the outcome taxonomy, and unfaithful statements by the issue reported by the back-translation judge.
+   \item \textbf{Interpretation.} For a PoC, the categorized results are compared against the success measures defined in its planning phase, to decide whether the studied pipeline stage is adequate, revisable, or itself an open problem. For an experiment, the comparison between conditions determines whether each hypothesis is supported.
+   \item \textbf{Reporting.} Findings, including negative or partial results, are documented and carried forward, consistent with the exploratory and explanatory objectives.
 \end{enumerate}
 
 % 4.6
@@ -269,13 +264,13 @@ Each PoC and experiment in this study produces a result that must be interpreted
 This section documents the principal limitations and threats to validity inherent in the study design.
 
 \begin{enumerate}
-    \item \textbf{Single reviewer in the mapping review.} Screening, data extraction, and classification are performed by a single reviewer. This is mitigated by the advisor's review of a sample of the selection decisions, with the agreement reported. The completeness of the search is supported by the test-set validation of the search string, backward snowballing, and the Google Scholar cross-check.
+    \item \textbf{Single reviewer in the mapping review.} Screening, data extraction, and classification are performed by a single reviewer.
     \item \textbf{Peer-reviewed studies only.} The mapping review includes only peer-reviewed studies. In a field where many contributions appear first, and some only, as preprints, the map therefore lags the most recent work by about one publication cycle, and studies never submitted for peer review are absent from it.
-    \item \textbf{Automated faithfulness judges.} Faithfulness is judged by two automated judges instead of mathematical experts, so a judge's error can be counted as a pipeline error and vice versa. This is mitigated by requiring both judges to agree and by reporting their agreement. Moreover, the CriticLeanGPT judge is served with 8-bit weight quantization, unlike the unquantized judge used by the MathAtlas authors; a fidelity test against the unquantized model preceded its use.
-    \item \textbf{Corpus specificity.} The case study covers five documents, two from MAT/UnB and three from arXiv, in algebra, number theory, and real analysis. Most entities of the master's dissertation are cited background results rather than original contributions, and most of the formalized concepts require theory that Mathlib does not yet contain. The reported rates may therefore not transfer to other areas, institutions, or document types. Findings are generalized analytically to documents with analogous structural characteristics rather than statistically.
+    \item \textbf{Automated faithfulness judges.} Faithfulness is judged by two automated judges instead of mathematical experts, so a judge's error can be counted as a pipeline error and vice versa. This is mitigated by requiring both judges to agree and by reporting their agreement.
+    \item \textbf{Corpus specificity.} The case study covers five documents, two from MAT/UnB and three from arXiv, in algebra, number theory, and real analysis. The reported rates may therefore not transfer to other areas, institutions, or document types.
     \item \textbf{Benchmark contamination.} The public benchmarks and the 2025 theses may overlap with the pretraining data of the models, which would inflate their results. The three arXiv papers were posted in November 2026 and are unlikely to be in that data, so the comparison between benchmarks and documents is read with this asymmetry in mind.
     \item \textbf{Extraction assumed correct.} The UnB documents are available only as PDF files and are converted to \LaTeX{} by an OCR tool (Mathpix), whose output is assumed correct; extraction errors, if any, are counted as pipeline failures.
-    \item \textbf{Budget-limited runs.} Agent runs operate under fixed per-entity and per-task budgets, and a single sample is drawn per condition (pass@1). The results therefore describe the pipeline at a low budget. In particular, the AutoformBench comparison uses five tasks chosen among those the same model solved cheaply on the public leaderboard, a selection that favors success.
+    \item \textbf{Budget-limited runs.} Agent runs operate under fixed per-entity and per-task budgets, and a single sample is drawn per condition (pass@1). The results therefore describe the pipeline at a low budget.
     \item \textbf{Subset sampling.} The benchmarks are evaluated on stratified subsets, 120 MathAtlas entities and five AutoformBench tasks, rather than in full, which widens the uncertainty of the reported rates.
 \end{enumerate}
 

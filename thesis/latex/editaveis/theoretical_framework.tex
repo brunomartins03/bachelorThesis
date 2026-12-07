@@ -24,7 +24,7 @@ The concept of \textbf{definition} is given by \citeonline[p.~113]{hammack_2009}
 \textbf{Definition:} Let $D \subseteq \mathbb{R}$ and $f \colon D \to \mathbb{R}$. The function $f$ is said to be continuous at a point $x_0 \in D$ if and only if for every $\varepsilon > 0$ there exists $\delta > 0$ such that $|f(x) - f(x_0)| < \varepsilon$ for every $x \in D$ with $|x - x_0| < \delta$.
 \end{citacao}
 
-Formal libraries do not always state a definition in its textbook form. Mathlib, the library used in this work (Subsection~\ref{subsec:mathlib}), defines continuity at a point through filters: \texttt{ContinuousAt f x} states that $f(y)$ tends to $f(x)$ as $y$ tends to $x$, written \texttt{Tendsto f (nhds x) (nhds (f x))}, where \texttt{nhds x} is the filter of neighbourhoods of $x$. The $\varepsilon$--$\delta$ form above is a theorem about this definition rather than the definition itself. A formalizer must recognize that both express the same notion, a recurring difficulty, since the same informal term may correspond to different formal definitions \cite[p.~2]{lu_automated_2025}.
+Formal libraries, however, do not always state a definition in its textbook form. For instance, Mathlib, the library used in this work, defines continuity at a point through filters: \texttt{ContinuousAt f x} states that $f(y)$ tends to $f(x)$ as $y$ tends to $x$. A formalizer must recognize that both express the same notion, a recurring difficulty, since the same informal term may correspond to different formal definitions \cite[p.~2]{lu_automated_2025}.
 
 \subsubsection{Theorem and Proof}
 
@@ -67,7 +67,7 @@ A \textbf{lemma} is ``a theorem whose main purpose is to help prove another theo
 
 A \textbf{corollary} is ``a result that is an immediate consequence of a theorem or proposition'' \cite[p.~114]{hammack_2009}.
 
-Definitions and these kinds of results --- lemmas, propositions, theorems, and corollaries --- are the \textit{entities} that the pipeline of this work extracts from research documents and formalizes one by one (Subsection~\ref{subsec:mathematical_content_extraction}).
+Definitions and these kinds of results --- lemmas, propositions, theorems, and corollaries --- are the entities that the pipeline of this work extracts from research documents and formalizes one by one (Subsection~\ref{subsec:mathematical_content_extraction}).
 
 \section{Formal Languages, Proof Assistants \& Autoformalization}
 \label{sec:formallanguages_autoformalization}
@@ -81,21 +81,19 @@ Two families of systems operate on such languages. \textbf{Automated theorem pro
 Many ITPs are built around a small trusted \textit{kernel} and satisfy the \textbf{de Bruijn criterion}: the proofs they produce can be checked by a small, independent program, so that the correctness of a proof depends only on this checker and not on the larger, untrusted code that helps to build it, such as tactics, automation, or, in this work, a language model \cite[p.~12]{barendregt_challenge_2005} \cite[p.~53]{harrison_history_2014}.
 This property makes ITPs suitable as verifiers of LLM output: a proof that the kernel accepts is correct whatever produced it, and it can even be re-checked by an independent kernel. Whether the statement it proves means what its source means is, however, a separate question, which the kernel cannot answer (Subsection~\ref{subsec:autoformalization}).
 
-Widely used ITPs include Isabelle/HOL, based on higher-order logic \cite[p.~21]{harrison_history_2014}, Coq, based on a variant of the Calculus of Inductive Constructions \cite[p.~10]{harrison_history_2014}, and Lean, based on a dependent type theory (Subsection~\ref{subsec:lean4}).
-Lean 4, together with its library Mathlib, is the most frequent target among the studies included in the Systematic Mapping Review of this work (Subsection~\ref{subsec:mapping_mq4}).
+Widely used ITPs include Isabelle/HOL, based on higher-order logic \cite[p.~21]{harrison_history_2014}, Coq, based on a variant of the Calculus of Inductive Constructions \cite[p.~10]{harrison_history_2014}, and Lean, based on a dependent type theory.
 
 \subsection{Lean 4}
 \label{subsec:lean4}
 
-The \textbf{Lean theorem prover} is an open-source ITP designed to bridge the gap between interactive and automated theorem proving by situating automated reasoning tools within a framework that produces fully specified, axiomatic proofs \cite[p.~1-2]{lean_2015}. The logical foundation of Lean is a \textbf{dependent type theory}, a version of the Calculus of Inductive Constructions \cite[p.~2]{lean_2015}, which merges the inductive types of Martin-L\"of's type theory \cite[p.~10]{harrison_history_2014} with the Calculus of Constructions, a higher-order formalism in which every proof is a $\lambda$-term whose type is the proposition it proves \cite[p.~95]{coquand_constructions_1988}.
-In a dependent type theory, types may depend on values: for instance, \texttt{Fin n}, the type of the natural numbers smaller than $n$, depends on the number $n$, and \texttt{Matrix (Fin k) (Fin n) R}, the type of $k \times n$ matrices over a ring $R$, depends on $k$, $n$, and $R$. The architecture of Lean is built around a small trusted kernel, which reduces the amount of code that must be trusted for a proof to be correct \cite[p.~1-2]{lean_2015}. Lean 4, the version used in this work, is a reimplementation of the system in Lean itself, in which users can extend the elaborator and the tactic framework, and it is also a functional programming language \cite{lean4_2021}.
+The \textbf{Lean theorem prover} is an open-source ITP designed to bridge the gap between interactive and automated theorem proving by situating automated reasoning tools within a framework that produces fully specified, axiomatic proofs \cite[p.~1-2]{lean_2015}. The logical foundation of Lean is a dependent type theory, a version of the Calculus of Inductive Constructions \cite[p.~2]{lean_2015}, which merges the inductive types of Martin-L\"of's type theory \cite[p.~10]{harrison_history_2014} with the Calculus of Constructions, a higher-order formalism in which every proof is a $\lambda$-term whose type is the proposition it proves \cite[p.~95]{coquand_constructions_1988}. In a dependent type theory, types may depend on values. The architecture of Lean is built around a small trusted kernel, which reduces the amount of code that must be trusted for a proof to be correct \cite[p.~1-2]{lean_2015}.
 
-Lean proves mathematical theorems by means of the \textbf{Curry--Howard correspondence}, also known as \textit{propositions as types} \cite{howard1980formulae}. Under this correspondence, a proposition is represented as a type, a proof of the proposition is a term of that type, and a theorem is a definition whose type is the proposition it states \cite[p.~3]{lean4_2021}. In Lean, propositions are the types of the universe \texttt{Prop}, and proving a theorem means constructing a well-typed term, a \textit{proof object}, that inhabits its type \cite{lean_2015, lean4_2021}. Because writing such terms by hand is impractical for nontrivial proofs, Lean relies on an \textbf{elaborator}, which takes partially specified user input --- which may contain ``holes'', or metavariables, representing missing information --- and synthesizes a fully specified, type-correct term for the kernel. In this process, the elaborator performs higher-order unification, reductions modulo definitional equality, the insertion of implicit coercions, and the resolution of overloaded notation \cite[p.~3-6]{lean_2015}.
+Lean proves mathematical theorems by means of the \textbf{Curry--Howard correspondence} \cite{howard1980formulae}: a proposition is represented as a type, a proof of the proposition is a term of that type, and a theorem is a definition whose type is the proposition it states \cite[p.~3]{lean4_2021}. In Lean, propositions are the types of the universe \texttt{Prop}, and proving a theorem means constructing a well-typed term, a \textit{proof object}, that inhabits its type \cite{lean_2015, lean4_2021}. Because writing such terms by hand is impractical for nontrivial proofs, Lean relies on an \textbf{elaborator}, which takes partially specified user input --- which may contain ``holes'', or metavariables, representing missing information --- and synthesizes a fully specified, type-correct term for the kernel. In this process, the elaborator performs higher-order unification, reductions modulo definitional equality, the insertion of implicit coercions, and the resolution of overloaded notation \cite[p.~3-6]{lean_2015}.
 
 Users construct proof terms through two styles, which can be mixed:
 
 \begin{enumerate}
-    \item \textbf{Declarative Proofs.} Inspired by systems such as Mizar and Isabelle/Isar, this style lets the user write human-readable proofs \cite[p.~7-8]{lean_2015}. In Lean 4, it relies on constructs such as \texttt{have}, which introduces and proves an intermediate claim, \texttt{show}, which states the expected goal, and \texttt{suffices}, which reduces the goal to a claim that is sufficient for it; for equational reasoning, \texttt{calc} chains intermediate equalities or inequalities by transitivity \cite{theorem_proving_lean4}.
+    \item \textbf{Declarative Proofs.} It relies on constructs such as \texttt{have}, which introduces and proves an intermediate claim, \texttt{show}, which states the expected goal, and \texttt{suffices}, which reduces the goal to a claim that is sufficient for it; for equational reasoning, \texttt{calc} chains intermediate equalities or inequalities by transitivity \cite{theorem_proving_lean4}.
     \item \textbf{Tactic-Based Proofs.} Tactics are metaprograms that transform the \textit{proof state}, the list of goals that remain to be proved, each with its local hypotheses. By invoking tactics such as \texttt{intro}, \texttt{apply}, \texttt{rw}, \texttt{induction}, or \texttt{simp}, users instruct Lean to construct the underlying proof term step by step. In Lean 4, tactics are themselves written in Lean, which lets users and libraries define new ones \cite[p.~1, 4]{lean4_2021}.
 \end{enumerate}
 
@@ -131,9 +129,9 @@ By the principle of mathematical induction, the identity holds for all $n \in \m
 
 \end{proof}
 
-Listing~\ref{lst:lean4_code_example} shows a Lean 4 counterpart of this theorem and its proof. The formal statement is not a literal transcription of the informal one. Division on the natural numbers is truncated in Lean (for example, \texttt{7 / 2 = 3}), so the identity is stated with both sides multiplied by 2, which avoids reasoning about truncated division; and \texttt{Finset.range (n + 1)} is the set $\{0, 1, \dots, n\}$, whose extra term $k = 0$ does not change the sum. The proof follows the informal one: \texttt{induction} splits it into the base case, closed by the simplifier \texttt{simp}, and the inductive step, in which \texttt{rw} rewrites the goal with the lemma \texttt{Finset.sum\_range\_succ}, which splits off the last term of the sum, and with the induction hypothesis \texttt{ih}, after which \texttt{ring} closes the remaining algebraic identity. Choosing such an equivalent but different formulation, and judging whether it still says what the source says, is the core difficulty of autoformalization (Subsection~\ref{subsec:autoformalization}).
+Listing~\ref{lst:lean4_code_example} shows a Lean 4 counterpart of this theorem and its proof.
 
-\begin{lstlisting}[style=lean, float=htbp, caption={Lean 4 statement and proof of the theorem above, checked with the toolchain of this work. Source: Author.}, label=lst:lean4_code_example]
+\begin{lstlisting}[style=lean, float=htbp, caption={Lean 4 proof for the sum of the first $n$ integers. Source: Author.}, label=lst:lean4_code_example]
 import Mathlib
 
 theorem sum_first_n_mul_two (n : ℕ) :
@@ -152,34 +150,14 @@ theorem sum_first_n_mul_two (n : ℕ) :
 
 \textbf{Mathlib} is the community-maintained mathematical library of Lean \cite{mathlib2020}. It is developed as a single, unified repository covering areas such as algebra, analysis, topology, and number theory, with common naming conventions and a shared hierarchy of algebraic and order structures. Since a formal statement can only use notions that are already defined, the library determines in practice what can be formalized directly: a concept missing from Mathlib must first be defined, together with the basic theory around it, before statements about it can be written.
 
-\subsection{Lean Mechanisms Used in This Work}
-\label{subsec:lean_mechanisms}
-
-Besides tactics, the pipeline and its evaluation (Chapter~\ref{chapter:thesis_proposal}) rely on four mechanisms of Lean and Mathlib, described below \cite{theorem_proving_lean4}.
-
-\textbf{Type classes.} Mathlib encodes algebraic and order structures as \textit{type classes}. A binder such as \texttt{[Ring R]} in a statement declares that the type \texttt{R} carries a ring structure, and the elaborator finds the required structure, an \textit{instance}, automatically, by a search called typeclass resolution, or instance synthesis \cite[p.~1-3]{selsam_tabled_2020}.
-A statement that uses an operation without the corresponding class fails to elaborate with a ``failed to synthesize'' error, one of the semantic-type errors of the failure taxonomy (Subsubsection~\ref{subsubsec:failure_taxonomy}).
-
-\textbf{Incomplete proofs.} The term \texttt{sorry} closes any goal without a proof. Lean accepts a declaration that contains it, with a warning, by means of the axiom \texttt{sorryAx}, which proves any proposition. This makes it possible to check that a statement is well formed before proving it, as in \texttt{theorem t : P := by sorry}, which is how statements are checked in this work, and to write a \textbf{proof skeleton}: a proof whose intermediate \texttt{have} steps are stated but closed by \texttt{sorry}. Mathlib's \texttt{extract\_goal} prints the goal at a given point of a proof, together with its local hypotheses, as a standalone theorem statement, which turns each open step of a skeleton into an independent lemma (Subsection~\ref{subsec:source_native_proof_decomposition}).
-
-\textbf{Axioms.} The command \texttt{\#print axioms} lists the axioms on which a declaration depends, directly or through the declarations it uses. Lean has three standard axioms: propositional extensionality (\texttt{propext}), the axiom of choice (\texttt{Classical.choice}), and the quotient axiom (\texttt{Quot.sound}). A proof that depends on \texttt{sorryAx}, or on an axiom introduced with the \texttt{axiom} command, is not a complete proof, which is why the pipeline forbids the \texttt{axiom} command and checks the axioms of every proof (Subsection~\ref{subsec:mechanical_checks}). The proof of Listing~\ref{lst:lean4_code_example}, for instance, depends only on the three standard axioms.
-
-\textbf{Automation.} Lean and Mathlib provide tactics that close whole classes of goals without a step-by-step proof: \texttt{simp} rewrites the goal with a database of simplification lemmas; \texttt{norm\_num} evaluates numerical expressions; \texttt{decide} evaluates decidable propositions; \texttt{omega} decides linear arithmetic over the integers and the natural numbers; \texttt{linarith} proves goals that follow linearly from hypotheses over ordered fields; and \texttt{aesop} performs a best-first search over a set of rules \cite[p.~253]{limperg_aesop_2023}.
-Elaboration is bounded by a \textit{heartbeat} limit, a deterministic measure of the work done, after which Lean reports a timeout. In this work, these tactics are also used to flag statements that are trivially provable or whose hypotheses are contradictory (Subsection~\ref{subsec:mechanical_checks}).
-
 \subsection{Autoformalization}
 \label{subsec:autoformalization}
 
 \textbf{Autoformalization} is the task of automatically translating mathematical content written in natural language into a formal language \cite{szegedy_promisingpath, wu_autoformalization_2022, consistent_autoformalization_2024}. Early work trained neural machine translation models to translate \LaTeX{} statements into the Mizar language \cite{wang_first_experiments}, and \citeonline{szegedy_promisingpath} argued that autoformalization is a promising path towards systems capable of general-purpose reasoning; \citeonline[p.~1]{wu_autoformalization_2022} then showed that large language models can correctly formalize a significant part of a set of competition problems in Isabelle/HOL.
-Following \citeonline[p.~4021-4022]{consistent_autoformalization_2024}, autoformalization can be described as a function $f \colon \mathcal{S} \to \mathcal{F}$ that maps an informal mathematical statement $s \in \mathcal{S}$, written in natural language and \LaTeX{} notation, to a formal statement $\phi = f(s)$ in a formal language $\mathcal{F}$. Such a function is not unique: a statement admits many formalizations, which differ in notation, in the library notions they use, or in how they encode the same mathematical object, and several of them may be equally correct.
 
-A formalization $\phi = f(s)$ is \textbf{faithful}, or semantically correct, when it expresses the same mathematical content as $s$: the same objects, hypotheses, quantifiers, and conclusion. If $s$ had a formal semantics, a necessary condition would be logical equivalence under the intended interpretation of its vocabulary:
+Following \citeonline[p.~4021-4022]{consistent_autoformalization_2024}, autoformalization can be described as a function $f \colon \mathcal{S} \to \mathcal{F}$ that maps an informal mathematical statement $s \in \mathcal{S}$, written in natural language and \LaTeX{} notation, to a formal statement $\phi = f(s)$ in a formal language $\mathcal{F}$. Note that such a function is not unique: a statement may admit many formalizations, which differ in notation, in the library notions they use, or in how they encode the same mathematical object, and several of them may be equally correct.
 
-\[
-\forall \mathcal{M} : \quad \mathcal{M} \models s \iff \mathcal{M} \models \phi,
-\]
-
-where $\mathcal{M}$ ranges over the models of the background theory and $\models$ denotes satisfaction. The condition is not sufficient: relative to a background theory, all of its theorems are equivalent to one another, so a faithful formalization must, in addition, be built from the objects and the logical structure of its source. Requiring only that some model satisfy both statements, $\exists \mathcal{M} : \mathcal{M} \models s \wedge \mathcal{M} \models \phi$, would be weaker still, since any two statements that are true together share a model. Moreover, neither condition can be checked mechanically, because $s$ is written in natural language and has no formal semantics: its meaning depends on conventions, on the context fixed earlier in the text, and on the reader. Faithfulness can therefore only be assessed indirectly --- by human experts, by proving that $\phi$ is equivalent to a reference formalization, or by automated judges (Section~\ref{sec:autoformalization_evaluation}). It must also be distinguished from well-formedness: a statement that the compiler accepts may mean something other than its source, for example because a hypothesis was dropped, which makes the formal statement stronger than the source, or added, which makes it weaker.
+A formalization $\phi = f(s)$ is \textbf{faithful}, or semantically correct, when it expresses the same mathematical content as $s$: the same objects, hypotheses, quantifiers, and conclusion.
 
 Given a knowledge base $\mathcal{KB}$ of formal definitions and statements in $\mathcal{F}$, such as a library, a \textbf{library-based autoformalization function} $f_{\mathcal{KB}}$ produces statements that are semantically consistent with $\mathcal{KB}$ \cite[p.~4022]{consistent_autoformalization_2024}.
 
@@ -191,13 +169,13 @@ A statement $\phi$ is semantically consistent with $\mathcal{KB}$ if every term 
 
 where $\text{terms}(\phi)$ denotes the set of terms in $\phi$, $\text{references}(\mathcal{KB})$ the set of terms defined in $\mathcal{KB}$, and $t_\phi = t_{\mathcal{KB}}$ means that $t$ denotes the same notion in $\phi$ and in $\mathcal{KB}$, rather than being redefined or used with another meaning. In this work, the knowledge base consists of Mathlib and of the declarations already formalized from the same document, which the agent is instructed to reuse rather than redefine (Subsection~\ref{subsec:retrieval_tools}).
 
-Under these formal notations, LLM-based autoformalization (LLMs are presented in Section~\ref{sec:llm}) is defined, following \citeonline[p.~4022-4023]{consistent_autoformalization_2024}, by the function
+Under these formal notations, LLM-based autoformalization is defined, following \citeonline[p.~4022-4023]{consistent_autoformalization_2024}, by the function
 
 \[
 f(s) = \text{LLM}(p_{\text{auto}}, \{(s_i, \phi_i)\}, s),
 \]
 
-where $p_{\text{auto}}$ is a prompt for autoformalization and $\{(s_i, \phi_i)\}$ is a set of exemplars, pairs of informal statements and their formalizations placed in the prompt (few-shot prompting, Subsection~\ref{subsec:prompting}). The simplest strategy fixes the exemplars: subcategories $\mathcal{SC}_j$ of mathematics are defined, and fixed exemplars $\{(s_i, \phi_i)\}_j \subseteq \mathcal{SC}_j$ are chosen for each subcategory, so that the transformation function becomes:
+where $p_{\text{auto}}$ is a prompt for autoformalization and $\{(s_i, \phi_i)\}$ is a set of exemplars, pairs of informal statements and their formalizations placed in the prompt. The simplest strategy fixes the exemplars: subcategories $\mathcal{SC}_j$ of mathematics are defined, and fixed exemplars $\{(s_i, \phi_i)\}_j \subseteq \mathcal{SC}_j$ are chosen for each subcategory, so that the transformation function becomes:
 
 \[
 f(s) = \text{LLM}(p_{\text{auto}}, \{(s_i, \phi_i)\}_j, s), \quad \text{if } s \in \mathcal{SC}_j.
@@ -209,34 +187,32 @@ Given a knowledge base $\mathcal{KB}$, the exemplars can instead be retrieved fo
 f_{\mathcal{KB}}(s) = \text{LLM}(p_{\text{auto}}, \{(s_i, \phi_i)\}_s, s),
 \]
 
-where $(s_i, \phi_i) \in \mathcal{MS}(s)$. The prompts of this work contain no fixed exemplars; they carry, instead, context retrieved or built for each statement: Mathlib declarations, the statements on which the target depends, and the declarations already formalized from the same document (Section~\ref{sec:the_agentic_autoformalization_pipeline}).
+where $(s_i, \phi_i) \in \mathcal{MS}(s)$.
 
-The well-formedness of a formal statement $\phi$ can be checked by a theorem prover $\mathcal{TP}$ for $\mathcal{F}$, which returns the set of error messages $\mathcal{TP}(\phi) = \{e_k\}$, empty when $\phi$ is accepted. Besides syntax errors, these messages report type errors, unknown identifiers, and failed tactics (Subsubsection~\ref{subsubsec:failure_taxonomy}). Using them as feedback, a prompt $p_{\text{err}}$ asks the LLM to recognize and correct its errors, again with the retrieved exemplars, which gives an iterative process:
+The well-formedness of a formal statement $\phi$ can be checked by a theorem prover $\mathcal{TP}$ for $\mathcal{F}$, which returns the set of error messages $\mathcal{TP}(\phi) = \{e_k\}$, empty when $\phi$ is accepted. Besides syntax errors, these messages report type errors, unknown identifiers, and failed tactics. Using them as feedback, a prompt $p_{\text{err}}$ asks the LLM to recognize and correct its errors, again with the retrieved exemplars, which gives an iterative process:
 
 \[
 \phi_0 = f_{\mathcal{KB}}(s), \qquad \phi_{k+1} = \text{LLM}\big(p_{\text{err}}, \{(s_i, \phi_i)\}_s, s, \phi_k, \mathcal{TP}(\phi_k)\big),
 \]
 
-repeated until $\mathcal{TP}(\phi_k) = \emptyset$ or a budget of $N$ attempts is exhausted. In the original formulation, a denoising step is first applied to the output, and only the first error message is fed back at each iteration \cite[p.~4022-4023]{consistent_autoformalization_2024}. This \textbf{compile-repair loop} is a fixed pipeline in the sense of Subsection~\ref{subsec:llm_agents}, and the compiler on which it relies checks well-formedness, not meaning.
+repeated until $\mathcal{TP}(\phi_k) = \emptyset$ or a budget of $N$ attempts is exhausted. In the original formulation, a denoising step is first applied to the output, and only the first error message is fed back at each iteration \cite[p.~4022-4023]{consistent_autoformalization_2024}.
 
 \subsection{Statement and Proof Autoformalization}
 \label{subsec:statement_proof_af}
 
-Autoformalization applies to different kinds of content. \textbf{Statement autoformalization} translates a definition or the statement of a result. Its output is checked with the proof left as \texttt{sorry} (Subsection~\ref{subsec:lean_mechanisms}), so the compiler establishes that the statement is well formed, not that it is true or faithful. \textbf{Proof autoformalization} translates an informal proof into a formal proof of a given formal statement. Its output can be fully verified by the kernel, but only relative to the statement it proves: a proof of an unfaithful statement verifies a theorem different from the one in the source. Proof autoformalization differs from automated theorem proving, in which a prover searches for a proof of a formal statement without an informal proof to follow \cite[p.~2-3]{li_survey_2024}. A common strategy translates the informal proof first into a formal \textit{sketch}, whose intermediate steps are stated and left open, and then proves each step separately \cite{jiang2023draft}. The source-native proof decomposition of this work follows this strategy (Subsection~\ref{subsec:source_native_proof_decomposition}).
+Autoformalization applies to different kinds of content. \textbf{Statement autoformalization} translates a definition or the statement of a result. Its output is checked with the proof left as \texttt{sorry}, so the compiler establishes that the statement is well formed, not that it is true or faithful. \textbf{Proof autoformalization} translates an informal proof into a formal proof of a given formal statement. Its output can be fully verified by the kernel, but only relative to the statement it proves: a proof of an unfaithful statement verifies a theorem different from the one in the source. Proof autoformalization differs from automated theorem proving, in which a prover searches for a proof of a formal statement without an informal proof to follow \cite[p.~2-3]{li_survey_2024}. A common strategy translates the informal proof first into a formal \textit{sketch}, whose intermediate steps are stated and left open, and then proves each step separately \cite{jiang2023draft}.
 
 \subsection{Document-Level Autoformalization}
 \label{subsec:document_af}
 
 In a mathematical document, statements are not independent: a theorem uses definitions, notation, and earlier results of the same text. These relations form a \textbf{dependency graph} $G = (V, E)$, a directed graph whose vertices are the entities of the document and in which an edge $(u, v) \in E$ means that entity $v$ uses entity $u$. Since no result of a document is used, directly or indirectly, to establish itself, $G$ is acyclic; and since a document normally defines and proves before it uses, its reading order is, apart from occasional forward references, a \textbf{topological order} of $G$: every entity appears after all the entities on which it depends \cite[p.~612]{cormen_algorithms}. The \textbf{dependency depth} of an entity is the number of edges of the longest path in $G$ that ends at it, so that an entity without dependencies has depth zero.
 
-Document-level autoformalization must formalize the entities in such an order and keep their formal versions consistent with one another: the formalizations of the earlier entities become part of the knowledge base $\mathcal{KB}$ of the later ones (Subsection~\ref{subsec:autoformalization}). An error in an early entity therefore propagates to every entity that depends on it, and a result is fully verified only if every entity in its chain of dependencies is. In this work, the dependency graph of each document is extracted from its text by an LLM (Subsubsection~\ref{subsubsec:dependency_bundle_construction}), and results are measured both per entity and per dependency chain (Subsection~\ref{subsec:units_of_analysis}).
+Document-level autoformalization must formalize the entities in such an order and keep their formal versions consistent with one another: the formalizations of the earlier entities become part of the knowledge base $\mathcal{KB}$ of the later ones. An error in an early entity therefore propagates to every entity that depends on it, and a result is fully verified only if every entity in its chain of dependencies is.
 
 \section{Large Language Models}
 \label{sec:llm}
 
-A \textbf{language model} assigns a probability to a sequence of \textit{tokens}, the units, such as words or word pieces, into which a text is split. Autoregressive language models factor this probability as $P(x_1, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$ and are trained to predict the next token. \textbf{Large language models} (LLMs) are autoregressive models with billions of parameters, based on the Transformer architecture, and \textit{pretrained} on large and heterogeneous corpora, which include mathematical exposition \cite[p.~4]{asperti_thinking_2026} \cite{fewshotlearners_2020, radford2019language}.
-
-After pretraining, models are usually adapted to follow instructions, by supervised fine-tuning on examples of the desired behaviour and by reinforcement learning from human feedback \cite{training_mls_following_instructions_2022} or from automated feedback. The same techniques produce specialized models, such as the statement formalizer and the critic judge used in this work \cite[p.~3-4]{goedel_prover_2025} \cite[p.~1]{criticlean_2025}. This work, however, does not train or fine-tune any model: all models are used as released (Subsection~\ref{subsec:data_roles}).
+A \textbf{language model} assigns a probability to a sequence of \textit{tokens}, the units, such as words or word pieces, into which a text is split. Autoregressive language models factor this probability as $P(x_1, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_1, \dots, x_{t-1})$ and are trained to predict the next token. \textbf{Large language models} (LLMs) are autoregressive models with billions of parameters, based on the Transformer architecture, and pretrained on large and heterogeneous corpora, which include mathematical exposition \cite[p.~4]{asperti_thinking_2026} \cite{fewshotlearners_2020, radford2019language}. After pretraining, models are usually adapted to follow instructions, by supervised fine-tuning on examples of the desired behaviour and by reinforcement learning from human feedback \cite{training_mls_following_instructions_2022} or from automated feedback. 
 
 LLMs generate fluent text without verifying it, and may produce content that is unsupported by their input or false, a behaviour known as \textbf{hallucination} \cite[p.~248:3]{survey_hallucination_nlg_2023}. In formalization, hallucinations take the form of undefined library concepts, misused symbols, or definitions from outdated versions of the library \cite[p.~1-2]{lu_automated_2025}, errors that a proof assistant detects.
 
@@ -278,18 +254,18 @@ An LLM generates text one token at a time. At each step, the model computes a sc
 \[
 p_i = \frac{\exp(z_i / \tau)}{\sum_j \exp(z_j / \tau)},
 \]
-where $\tau > 0$ is the \textbf{temperature}: values below 1 concentrate the probability on the most likely tokens \cite[p.~6]{holtzman_degeneration_2020}, and as $\tau \to 0$ sampling approaches greedy decoding, which always picks the most likely token. \textbf{Nucleus}, or \textbf{top-$p$}, sampling further restricts the draw to the smallest set of most likely tokens whose cumulative probability reaches $p$ \cite[p.~4]{holtzman_degeneration_2020}. Because sampling is stochastic, two runs with the same prompt may produce different outputs, which is why results are reported together with the number of samples drawn (Section~\ref{sec:autoformalization_evaluation}) and why the sampling settings are fixed across the experiments (Subsection~\ref{subsec:fixed_configuration}).
+where $\tau > 0$ is the \textbf{temperature}: values below 1 concentrate the probability on the most likely tokens \cite[p.~6]{holtzman_degeneration_2020}, and as $\tau \to 0$ sampling approaches greedy decoding, which always picks the most likely token. \textbf{Nucleus}, or \textbf{top-$p$}, sampling further restricts the draw to the smallest set of most likely tokens whose cumulative probability reaches $p$ \cite[p.~4]{holtzman_degeneration_2020}. Because sampling is stochastic, two runs with the same prompt may produce different outputs.
 
-The \textbf{context window} is the maximum number of tokens, prompt and generated output together, that a model can process in one call. It bounds how much of a document, of the retrieved library, and of the previous attempts can be given to the model, which motivates the context management of Subsection~\ref{subsec:context_window}.
+The \textbf{context window} is the maximum number of tokens, prompt and generated output together, that a model can process in one call. It bounds how much of a document, of the retrieved library, and of the previous attempts can be given to the model.
 
-Some recent models, often called \textbf{reasoning models}, are trained to generate a long intermediate reasoning before their final answer, and some providers let the user set the effort spent on it. This reasoning consumes output tokens, and therefore cost and context, which is why the API model of this work is used with a low reasoning effort (Subsection~\ref{subsec:fixed_configuration}).
+Some recent models, often called \textbf{reasoning models}, are trained to generate a long intermediate reasoning before their final answer, and some providers let the user set the effort spent on it. This reasoning consumes output tokens, and therefore cost and context.
 
 \subsection{Prompting}
 \label{subsec:prompting}
 
 A \textbf{prompt} is the input that conditions the generation of an LLM. Chat models receive it as a sequence of messages: a \textbf{system message}, which fixes the task, the constraints, and the output format, followed by alternating user and model turns. In \textbf{zero-shot} prompting, the prompt contains only the instruction and the input; in \textbf{few-shot} prompting, also called in-context learning, it also contains solved examples, from which the model infers the task without any update of its parameters \cite[p.~3]{fewshotlearners_2020}.
 
-\textbf{Chain-of-thought} prompting asks the model to produce, or shows it examples of, intermediate reasoning steps before the answer, which improves performance on multi-step reasoning tasks \cite{chain_of_thought}. In autoformalization, the examples are pairs of informal and formal statements (Subsection~\ref{subsec:autoformalization}), and the prompt may also carry retrieved library declarations, the statements on which the target depends, and the messages of the compiler, as in the prompt structure of this work (Figure~\ref{fig:prompt_structure}).
+\textbf{Chain-of-thought} prompting asks the model to produce, or shows it examples of, intermediate reasoning steps before the answer, which improves performance on multi-step reasoning tasks \cite{chain_of_thought}. In autoformalization, the examples are pairs of informal and formal statements (Subsection~\ref{subsec:autoformalization}), and the prompt may also carry retrieved library declarations, the statements on which the target depends, and the messages of the compiler.
 
 \subsection{LLM Agents and Tool Use}
 \label{subsec:llm_agents}
@@ -298,14 +274,12 @@ In artificial intelligence, an \textbf{agent} is anything that can be viewed as 
 
 An \textbf{LLM agent} uses a language model to choose its actions: at each step, the model receives the task and the observations collected so far, and produces either a final answer or a call to a \textbf{tool}, an external function such as a search engine or a compiler, whose result is returned to it as a new observation. ReAct \cite{react} interleaves reasoning traces with such actions, and current models can emit tool calls as structured output, which the surrounding program executes \cite{toolformer_2023}.
 
-The difference between an agent and a fixed pipeline lies in who decides the control flow. In a \textbf{fixed pipeline}, the sequence of steps is set by its designers, as in the compile-repair loop of Subsection~\ref{subsec:autoformalization}, where the model is called again whenever the compiler reports errors. In an \textbf{agentic} system, the model decides its own next action, such as which tool to call, with which arguments, or when to stop. This is the sense used in the Systematic Mapping Review (Subsection~\ref{subsec:mapping_mq1}) and in the pipeline of this work, in which the agent decides when to search Mathlib and with which queries, while the stopping conditions remain fixed by the pipeline (Subsection~\ref{subsec:retrieval_tools}).
+The difference between an agent and a fixed pipeline lies in who decides the control flow: in a \textbf{fixed pipeline}, the sequence of steps is set by its designers, whereas in an \textbf{agentic} system, the model decides its own next action, such as which tool to call, with which arguments, or when to stop.
 
 \section{Neuro-Symbolic AI}
 \label{sec:nsy_ai}
 
 \textbf{Neuro-symbolic AI} (NeSy) is a paradigm that bridges \textbf{connectionist learning} and \textbf{structured symbolic reasoning} \cite[p.~1-2]{nawaz_review_2025}. Connectionist models, especially deep neural networks, excel at inductive learning, recognizing hierarchical patterns in large amounts of high-dimensional, unstructured data such as images or natural language. However, these models lack transparency, are data-inefficient, and generalize poorly to compositions not seen in training \cite[p.~878]{wang_towards_2025}. Symbolic AI --- which encompasses knowledge graphs, formal logic, and rule-based expert systems --- operates on declarative knowledge and localist representations \cite[p.~878-879]{wang_towards_2025}. Symbolic frameworks support rigorous deductive and abductive inference \cite[p.~12814]{bhuyan_neuro-symbolic_2024}, but they are intolerant of ambiguous and noisy data, and their rule-based, top-down strategy demands substantial manual tuning \cite[p.~878]{wang_towards_2025}. By integrating these paradigms, NeSy AI seeks to combine the pattern recognition of neural networks with the logical rigor, compositional flexibility, and explicability of symbolic structures \cite[p.~37-38]{acharya_comprehensive_2026}.
-
-The inspiration for NeSy systems is frequently drawn from cognitive science, in particular from the dual-process theory of human cognition popularized by Daniel Kahneman \cite{kahneman2011thinking}. Within this analogy, neural modules play the role of ``System~1'' --- fast, intuitive, and automatic processing --- while symbolic components play the role of ``System~2'' --- slow, deliberate, sequential, and logical reasoning \cite[p.~12816]{bhuyan_neuro-symbolic_2024}. NeSy systems thereby form a feedback loop in which neural perception informs the extraction of structured knowledge, and symbolic reasoning guides and constrains the neural component.
 
 NeSy architectures can be classified by how their components are integrated: the symbolic component in a hybrid architecture can serve as an \textit{Enhancer} --- providing semantic regularization and inductive biases to the neural network, a \textit{Target} --- where the neural model's objective is to construct or complete symbolic structures, or a \textit{Partner} --- where both components engage dynamically for structured prediction and unified reasoning \cite[p.~4]{hamdy_survey_2026}. A more granular classification, originally proposed by Henry Kautz, distinguishes six types of hybrid systems, as described by \citeonline[p.~38-40]{acharya_comprehensive_2026} and \citeonline[p.~882-885]{wang_towards_2025}.
 
@@ -318,7 +292,7 @@ NeSy architectures can be classified by how their components are integrated: the
     \item \textbf{Neuro[Symbolic].} Architectures where a symbolic reasoning engine is embedded within a neural system, which can invoke it when exact combinatorial reasoning is needed.
 \end{itemize}
 
-The pipeline of this work fits the \textbf{Neuro | Symbolic} configuration: the language model, the neural component, translates the informal input into Lean code, a symbolic representation that the Lean compiler, the symbolic component, checks, returning its error messages to the model (Subsection~\ref{subsec:autoformalization}). In the agentic search conditions, the model also decides when to query the Mathlib search engines (Subsection~\ref{subsec:llm_agents}), but the symbolic checker itself remains outside its control.
+The pipeline of this work fits the \textbf{Neuro | Symbolic} configuration: the language model, the neural component, translates the informal input into Lean code, a symbolic representation that the Lean compiler, the symbolic component, checks, returning its error messages to the model.
 
 \section{Optical Character Recognition of Mathematical Documents}
 \label{sec:ocr}
@@ -327,39 +301,39 @@ The pipeline of this work fits the \textbf{Neuro | Symbolic} configuration: the 
 
 Scientific knowledge is mostly published as PDF files, from which the semantic information of mathematical expressions is hard to extract; moreover, OCR engines that read a page line by line treat superscripts and subscripts like the surrounding text, although in mathematical notation the relative positions of characters are crucial \cite[p.~1]{nougat_2023}. Historically, grammar-based methods for mathematical expressions were improved upon by different encoder-decoder models, and recently, the field has seen both the decoder and the encoder replaced with the Transformer architecture \cite[p.~2]{nougat_2023}.
 
-Specialized OCR services convert the pages of scientific documents directly into markup in which formulas are recognized as mathematics and written in \LaTeX{}. This work uses Mathpix \cite{tech_mathpix}, a commercial service of this kind, to convert the UnB documents, which are available only as PDF files, into \LaTeX{} (Subsection~\ref{subsec:mathematical_content_extraction}). Two properties of OCR output matter for autoformalization. First, a recognition error in a formula changes its mathematical content, and therefore the statement to be formalized; in this work, the OCR output is assumed correct, a threat discussed in Section~\ref{sec:limitations}. Second, the output preserves the text and the formulas of a page but not the logical structure of the source, such as the boundaries of theorem environments, which must be recovered afterwards.
+Specialized OCR services convert the pages of scientific documents directly into markup in which formulas are recognized as mathematics and written in \LaTeX{}. This work uses Mathpix \cite{tech_mathpix}, a commercial service of this kind, to convert the UnB documents, which are available only as PDF files, into \LaTeX{}.
 
 \section{Retrieval-Augmented Generation \& Mathlib Search}
 \label{sec:rag}
 
 \textbf{Retrieval-augmented generation} (RAG) complements the knowledge stored in the parameters of a language model with items retrieved from an external collection at inference time: a retriever selects the items most relevant to the input, and the generator conditions on them \cite{rag_2020}.
 
-In formal mathematics, the corresponding problem is \textbf{premise selection}: proving, or stating, a theorem relies on premises, such as lemmas and definitions, drawn from a large library. Since a library such as Mathlib is far too large to be placed in the context window of an LLM (Subsection~\ref{subsec:llm_generation}), a model without retrieval must recall from its training data the names and the exact forms of the declarations it needs, and may invent names that do not exist (Section~\ref{sec:llm}) or use declarations that have since been renamed or removed. Retrieval addresses this limitation by selecting, for each input, a small set of candidate declarations from the library.
+In formal mathematics, the corresponding problem is \textbf{premise selection}: proving, or stating, a theorem relies on premises, such as lemmas and definitions, drawn from a large library. Since a library such as Mathlib is far too large to be placed in the context window of an LLM, a model without retrieval must recall from its training data the names and the exact forms of the declarations it needs, and may invent names that do not exist or use declarations that have since been renamed or removed. Retrieval addresses this limitation by selecting, for each input, a small set of candidate declarations from the library.
 
 Retrievers differ in how they match a query with the items of the collection. A \textbf{dense} retriever encodes the query and the items as vectors with a neural encoder and returns the $m$ items whose vectors are most similar to that of the query, as measured by their inner product or their cosine similarity; the retriever of RAG is of this kind \cite{rag_2020}. Because the comparison is made between vectors rather than words, a query in natural language can retrieve an item written in a formal language. A \textbf{symbolic} retriever, in contrast, matches the query against the structure of the items, such as their names or the form of their types, and returns only the items that fit the query exactly.
-Retrieval is also used in autoformalization, where the query is the informal statement and the retrieved items are exemplars or library declarations (Subsection~\ref{subsec:autoformalization}); \citeonline[p.~2]{liu_rethinking_2025}, for instance, retrieve from the library the formal objects on which the target statement potentially depends.
+Retrieval is also used in autoformalization, where the query is the informal statement and the retrieved items are exemplars or library declarations.
 
 For Mathlib, two public search engines are used in this work, one of each kind. LeanSearch\footnote{Available at: \url{https://leansearch.net}.} is a dense retriever: each Mathlib declaration is paired with an informal description generated by an LLM, the pairs are embedded as vectors, and a natural-language query, first expanded by an LLM, returns the declarations closest to it in the embedding space \cite[p.~8003-8004]{gao_semantic_2024}. Loogle\footnote{Available at: \url{https://loogle.lean-lang.org}.} is a symbolic search engine that finds declarations by name, by the constants they mention, and by patterns of their types.
 
-Retrieved items can reach the model in two ways. In \textbf{passive} retrieval, the pipeline queries the retriever and places the hits in the prompt before generation; in \textbf{agentic} retrieval, the model itself decides when to search and with which query, through tool calls (Subsection~\ref{subsec:llm_agents}). The experiments of this work compare both modes (Subsection~\ref{subsec:retrieval_tools}).
+Retrieved items can reach the model in two ways. In \textbf{passive} retrieval, the pipeline queries the retriever and places the hits in the prompt before generation; in \textbf{agentic} retrieval, the model itself decides when to search and with which query, through tool calls.
 
 \section{Evaluation of Autoformalization}
 \label{sec:autoformalization_evaluation}
 
-Evaluating an autoformalization requires answering two different questions: whether the formal output is well formed, which a proof assistant decides, and whether it is faithful to its source, which no proof assistant can decide (Subsection~\ref{subsec:autoformalization}). This section presents the metrics used for each question and a threat that affects both, the contamination of benchmarks.
+Evaluating an autoformalization requires answering two different questions: whether the formal output is well formed, which a proof assistant decides, and whether it is faithful to its source, which no proof assistant can decide.
 
 \subsection{Compilation and Sampling Metrics}
 
-The \textbf{compilation} rate, or type-check rate, is the fraction of outputs that the proof assistant accepts. For statements, acceptance means that the statement is well formed, with its proof left as \texttt{sorry}; for proofs, it means that the proof is complete and verified by the kernel (Subsection~\ref{subsec:lean_mechanisms}). Since LLM generation is stochastic, success is often reported as \textbf{pass@$k$}, the probability that at least one of $k$ independent samples for a problem succeeds \cite[p.~2-3]{chen_evaluating_2021}. Given $n \geq k$ samples for each problem, of which $c$ succeed, an unbiased estimate is
+The \textbf{compilation} rate, or type-check rate, is the fraction of outputs that the proof assistant accepts. For statements, acceptance means that the statement is well formed, with its proof left as \texttt{sorry}; for proofs, it means that the proof is complete and verified by the kernel. Since LLM generation is stochastic, success is often reported as \textbf{pass@$k$}, the probability that at least one of $k$ independent samples for a problem succeeds \cite[p.~2-3]{chen_evaluating_2021}. Given $n \geq k$ samples for each problem, of which $c$ succeed, an unbiased estimate is
 \[
 \text{pass@}k = \mathbb{E}_{\text{problems}}\left[1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}\right],
 \]
-and with a single sample per problem, pass@1 is simply the fraction of problems solved. The attempts of a repair loop are not independent samples, since each attempt depends on the errors of the previous one; the rate of units accepted within their first $N$ attempts, CSR@$N$ in this work (Subsubsection~\ref{subsubsec:compilation_success_rate}), is therefore related to, but not the same as, pass@$N$.
+and with a single sample per problem, pass@1 is simply the fraction of problems solved. The attempts of a repair loop are not independent samples, since each attempt depends on the errors of the previous one.
 
 \subsection{Reference-Based Faithfulness Metrics}
 
 A compiled statement may still mean something other than its source, so compilation is a necessary but weak criterion of correctness. When a reference formalization $\phi_{\text{ref}}$ exists, the output $\phi$ can be compared with it. String metrics, such as exact match or BLEU, measure surface similarity \cite[p.~311-312]{papineni_bleu_2002}, which two correct formalizations of the same statement need not share.
-Equivalence checks instead try to prove that $\phi$ and $\phi_{\text{ref}}$ imply each other: BEq lets an LLM, restricted to a small set of tactics, transform each statement into the other \cite[p.~2]{liu_rethinking_2025}, and BEq+, inspired by it, uses only the automation tactics of the proof assistant, which makes it deterministic and cheap to run \cite[p.~17947, 17949-17950]{poiroux_reliable_2024}. A successful equivalence proof is conclusive, but a failed one is not, and all of these metrics require a reference formalization, which does not exist for new mathematics. Without a reference, faithfulness must be judged directly, by human experts or by automated judges.
+Equivalence checks instead try to prove that $\phi$ and $\phi_{\text{ref}}$ imply each other: BEq lets an LLM, restricted to a small set of tactics, transform each statement into the other \cite[p.~2]{liu_rethinking_2025}, and BEq+, inspired by it, uses only the automation tactics of the proof assistant, which makes it deterministic and cheap to run \cite[p.~17947, 17949-17950]{poiroux_reliable_2024}. A successful equivalence proof is conclusive, but a failed one is not, and all of these metrics require a reference formalization, which does not exist for new mathematics.
 
 \subsection{LLM Judges and Back-Translation}
 
@@ -367,52 +341,51 @@ An \textbf{LLM-as-a-judge} uses a language model to evaluate the output of anoth
 For autoformalization, judges can be general-purpose models prompted to compare the informal and the formal statement, or models trained for the task, such as CriticLeanGPT \cite[p.~1]{criticlean_2025}, trained to decide whether a Lean statement faithfully formalizes a natural-language one, and FormalAlign \cite{lu_formalalign_nodate}, which scores the alignment between the two.
 
 \textbf{Back-translation} is the automatic translation of a text back into the language of its source; in neural machine translation, it was introduced to create synthetic training data from monolingual text \cite[p.~87-88]{sennrich_improving_2016}.
-Applied to autoformalization, it consists of \textit{informalizing} the formal statement $\phi$ into natural language, obtaining $s'$, and comparing $s'$ with the source $s$: the formalization is accepted when both state the same mathematics. Comparing two texts in natural language is easier than comparing a text with Lean code, but the method depends on the informalization: one that silently corrects or omits a detail of $\phi$ hides the error. Among the studies of the Systematic Mapping Review, back-translation is used by \citeonline[p.~2]{li_autoformalizing_nodate}, who compare the embeddings of the source and of the informalized statement, and by \citeonline[p.~29943]{leang_theorem_2025}, who translate the formal statement back into natural language and check its alignment with the original question.
-Automated judges introduce errors of their own, so their reliability must itself be measured, for example by their agreement with each other or with human labels (Section~\ref{sec:statistical_methods}).
+Applied to autoformalization, it consists of \textit{informalizing} the formal statement $\phi$ into natural language, obtaining $s'$, and comparing $s'$ with the source $s$: the formalization is accepted when both state the same mathematics. Comparing two texts in natural language is easier than comparing a text with Lean code, but the method depends on the informalization: one that silently corrects or omits a detail of $\phi$ hides the error.
 
 \subsection{Data Contamination}
 
 Public benchmarks may be part of the data on which a model was pretrained. A model evaluated on such data may reproduce memorized formalizations, and its results then overestimate its performance on unseen mathematics.
 
-Since the training data of most LLMs are not disclosed, contamination can rarely be excluded; a common mitigation is to evaluate on material published after the training data of the models were collected, as done with the arXiv papers of the case study (Subsection~\ref{subsec:data_roles}).
+Since the training data of most LLMs are not disclosed, contamination can rarely be excluded; a common mitigation is to evaluate on material published after the training data of the models were collected, as done with the arXiv papers of the case study.
 
-\section{Statistical Methods}
-\label{sec:statistical_methods}
+% \section{Statistical Methods}
+% \label{sec:statistical_methods}
 
-The experiments of this work report proportions, such as the fraction of statements that compile, over samples of at most a few hundred units, and compare conditions run on the same units. This section presents the three statistical tools used for this purpose.
+% The experiments of this work report proportions, such as the fraction of statements that compile, over samples of at most a few hundred units, and compare conditions run on the same units. This section presents the three statistical tools used for this purpose.
 
-\subsection{Wilson Score Interval}
+% \subsection{Wilson Score Interval}
 
-Let $x$ be the number of successes among $n$ independent units, and $\hat{p} = x/n$ the observed rate. The usual (Wald) interval, $\hat{p} \pm z\sqrt{\hat{p}(1-\hat{p})/n}$, performs poorly for small $n$ and for rates close to 0 or 1, which are frequent in this work. % TODO: cite (Brown, Cai and DasGupta, 2001, Interval Estimation for a Binomial Proportion)
-The \textbf{Wilson score interval}, obtained by inverting the score test, avoids these problems. % TODO: cite (Wilson, 1927, Probable Inference, the Law of Succession, and Statistical Inference)
-It is given by
-\[
-\frac{1}{1 + z^2/n}\left(\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}\right),
-\]
-where $z$ is the $1-\alpha/2$ quantile of the standard normal distribution, $z \approx 1.96$ for a 95\% interval. Unlike the Wald interval, it always lies within $[0, 1]$ and does not collapse to a single point when $x = 0$ or $x = n$.
+% Let $x$ be the number of successes among $n$ independent units, and $\hat{p} = x/n$ the observed rate. The usual (Wald) interval, $\hat{p} \pm z\sqrt{\hat{p}(1-\hat{p})/n}$, performs poorly for small $n$ and for rates close to 0 or 1, which are frequent in this work. % TODO: cite (Brown, Cai and DasGupta, 2001, Interval Estimation for a Binomial Proportion)
+% The \textbf{Wilson score interval}, obtained by inverting the score test, avoids these problems. % TODO: cite (Wilson, 1927, Probable Inference, the Law of Succession, and Statistical Inference)
+% It is given by
+% \[
+% \frac{1}{1 + z^2/n}\left(\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}\right),
+% \]
+% where $z$ is the $1-\alpha/2$ quantile of the standard normal distribution, $z \approx 1.96$ for a 95\% interval. Unlike the Wald interval, it always lies within $[0, 1]$ and does not collapse to a single point when $x = 0$ or $x = n$.
 
-\subsection{Exact McNemar Test}
+% \subsection{Exact McNemar Test}
 
-When two conditions $A$ and $B$ are applied to the same $n$ units, their outcomes are paired, and the units on which both succeed or both fail carry no information about the difference between them. The \textbf{McNemar test} uses only the discordant pairs: $b$, the number of units on which $A$ succeeds and $B$ fails, and $c$, the number on which $B$ succeeds and $A$ fails. % TODO: cite (McNemar, 1947, Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages)
-Under the null hypothesis that both conditions have the same probability of success, each discordant pair is equally likely to favour $A$ or $B$, so that, given $b + c$, the count $b$ follows a binomial distribution with $b + c$ trials and probability $1/2$. The exact two-sided $p$-value is
-\[
-p = \min\left(1,\; 2\sum_{i=0}^{\min(b,c)} \binom{b+c}{i}\left(\frac{1}{2}\right)^{b+c}\right).
-\]
-The exact test is preferred to its chi-squared approximation when $b + c$ is small, as in most comparisons of this work. A difference is called significant when $p < \alpha$. % TODO: state the significance level used in Chapter 7 (e.g., alpha = 0.05) and whether multiple comparisons are corrected
+% When two conditions $A$ and $B$ are applied to the same $n$ units, their outcomes are paired, and the units on which both succeed or both fail carry no information about the difference between them. The \textbf{McNemar test} uses only the discordant pairs: $b$, the number of units on which $A$ succeeds and $B$ fails, and $c$, the number on which $B$ succeeds and $A$ fails. % TODO: cite (McNemar, 1947, Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages)
+% Under the null hypothesis that both conditions have the same probability of success, each discordant pair is equally likely to favour $A$ or $B$, so that, given $b + c$, the count $b$ follows a binomial distribution with $b + c$ trials and probability $1/2$. The exact two-sided $p$-value is
+% \[
+% p = \min\left(1,\; 2\sum_{i=0}^{\min(b,c)} \binom{b+c}{i}\left(\frac{1}{2}\right)^{b+c}\right).
+% \]
+% The exact test is preferred to its chi-squared approximation when $b + c$ is small, as in most comparisons of this work. A difference is called significant when $p < \alpha$. % TODO: state the significance level used in Chapter 7 (e.g., alpha = 0.05) and whether multiple comparisons are corrected
 
-\subsection{Cohen's Kappa}
+% \subsection{Cohen's Kappa}
 
-The agreement between two judges that classify the same $n$ items can be measured by the observed proportion of agreement $p_o$. Part of this agreement, however, is expected by chance, and is large when both judges accept, or both reject, most items. \textbf{Cohen's kappa} corrects for it: % TODO: cite (Cohen, 1960, A Coefficient of Agreement for Nominal Scales)
-\[
-\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_e = \sum_{k} p_{1k}\, p_{2k},
-\]
-where $p_{jk}$ is the proportion of items that judge $j$ assigns to category $k$, so that $p_e$ is the agreement expected if the two judges assigned categories independently, with their observed frequencies. A value $\kappa = 1$ indicates perfect agreement, $\kappa = 0$ agreement at the level of chance, and negative values agreement below chance. A widely used, though arbitrary, scale qualifies values from 0.21 to 0.40 as fair, from 0.41 to 0.60 as moderate, and from 0.61 to 0.80 as substantial agreement. % TODO: cite (Landis and Koch, 1977, The Measurement of Observer Agreement for Categorical Data)
+% The agreement between two judges that classify the same $n$ items can be measured by the observed proportion of agreement $p_o$. Part of this agreement, however, is expected by chance, and is large when both judges accept, or both reject, most items. \textbf{Cohen's kappa} corrects for it: % TODO: cite (Cohen, 1960, A Coefficient of Agreement for Nominal Scales)
+% \[
+% \kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_e = \sum_{k} p_{1k}\, p_{2k},
+% \]
+% where $p_{jk}$ is the proportion of items that judge $j$ assigns to category $k$, so that $p_e$ is the agreement expected if the two judges assigned categories independently, with their observed frequencies. A value $\kappa = 1$ indicates perfect agreement, $\kappa = 0$ agreement at the level of chance, and negative values agreement below chance. A widely used, though arbitrary, scale qualifies values from 0.21 to 0.40 as fair, from 0.41 to 0.60 as moderate, and from 0.61 to 0.80 as substantial agreement. % TODO: cite (Landis and Koch, 1977, The Measurement of Observer Agreement for Categorical Data)
 
 \section{Chapter Summary}
 \label{sec:chapter_2_summary}
 
 This chapter presented the concepts on which this work relies. The vocabulary of axiomatic mathematics --- definitions, lemmas, propositions, theorems, and corollaries --- names the entities that the pipeline extracts from research documents. Interactive theorem provers check formal proofs with a small trusted kernel; Lean 4, based on dependent type theory, and its library Mathlib form the formal environment of this work, and mechanisms such as \texttt{sorry}, \texttt{\#print axioms}, and Mathlib's automation tactics support both the pipeline and its mechanical checks. Autoformalization was defined as the translation of informal mathematics into a formal language, with faithfulness, rather than compilation, as its criterion of correctness, and was extended to whole documents, whose entities form a dependency graph.
 
-Large language models were recalled, from the Transformer architecture to decoding, prompting, and agents that call tools, and the pipeline was placed in the Neuro | Symbolic configuration of neuro-symbolic AI. Finally, the chapter presented the OCR of mathematical documents, retrieval-augmented generation and the dense and symbolic search of Mathlib, the metrics used to evaluate autoformalization, including LLM judges and back-translation, and the statistical methods --- Wilson score intervals, the exact McNemar test, and Cohen's kappa --- used to analyze the results.
+Large language models were recalled, from the Transformer architecture to decoding, prompting, and agents that call tools, and the pipeline was placed in the Neuro | Symbolic configuration of neuro-symbolic AI. Finally, the chapter presented the OCR of mathematical documents, retrieval-augmented generation and the dense and symbolic search of Mathlib, the metrics used to evaluate autoformalization, including LLM judges and back-translation.
 
-
+% , and the statistical methods --- Wilson score intervals, the exact McNemar test, and Cohen's kappa --- used to analyze the results.
