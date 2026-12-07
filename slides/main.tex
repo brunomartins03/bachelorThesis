@@ -56,6 +56,15 @@
   \draw[partorange, line width=0.7pt] (0,0) circle (0.75ex);
   \fill[partorange] (0,-0.75ex) arc (-90:90:0.75ex) -- cycle;}}
 \newcommand{\src}[1]{{\tiny\color{textgray}\parencite{#1}}}
+% Timeline milestones (Introduction): \tlev{x}{year}{text}: milestone above the axis; \tlevb: below
+\newcommand{\tlev}[3]{\draw[mubeamer@gray4] (#1,0) -- (#1,0.5);
+  \node[dot] at (#1,0) {};
+  \node[yr, anchor=north] at (#1,-0.12) {#2};
+  \node[ev, anchor=south] at (#1,0.5) {#3};}
+\newcommand{\tlevb}[3]{\draw[mubeamer@gray4] (#1,0) -- (#1,-0.5);
+  \node[dot] at (#1,0) {};
+  \node[yr, anchor=south] at (#1,0.12) {#2};
+  \node[ev, anchor=north] at (#1,-0.5) {#3};}
 \newcommand{\muted}[1]{{\color{textgray}#1}}
 % Notes under the generated tables (tables/*.tex, copied from the thesis)
 \newcommand{\tablelegend}[1]{\par\smallskip{\tiny #1}}
@@ -178,6 +187,34 @@
 \section{Introduction}
 % =============================================================================================
 
+\begin{frame}{From Euclid to Lean: a short timeline}
+\centering
+\vfill
+\begin{tikzpicture}[
+    ev/.style={text width=27mm, text=black, align=center, font=\scriptsize, inner sep=1pt,
+               execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+    yr/.style={font=\footnotesize\bfseries, text=mubeamer@base},
+    dot/.style={circle, fill=mubeamer@base, inner sep=0pt, minimum size=2mm}]
+  \draw[-{Stealth[length=2.5mm]}, very thick, mubeamer@gray4] (-0.3,0) -- (12.05,0);
+  \tlev{0.0}{c.\ 300 BCE}{Euclid's \emph{Elements}: the axiomatic-deductive model of proof}
+  \tlevb{1.45}{1900}{Hilbert (ICM Paris): rigor as ``a finite number of steps''}
+  \tlev{2.9}{1922}{Hilbert's program: mathematics as formal systems with mechanical rules}
+  \tlevb{4.35}{1931}{G\"odel: no consistent, expressive system proves its own consistency}
+  \tlev{5.8}{2005, 2014}{Four Color Theorem (Coq) and Kepler conjecture fully machine-checked}
+  \tlevb{7.25}{2021}{\structure{Lean~4} + \structure{Mathlib}: a community library of
+    formalized mathematics}
+  \tlev{8.7}{2022}{\alert{Autoformalization} with LLMs \src{wu_autoformalization_2022}}
+  \tlevb{10.15}{2024}{AlphaProof + AlphaGeometry~2 reach IMO silver level; DeepSeek-Prover
+    learns from Lean feedback}
+  \tlev{11.6}{2026}{First document-scale benchmarks: MathAtlas, AutoformBench}
+\end{tikzpicture}
+\vfill
+\textit{From human rigor, to machine-checked proofs, to LLMs that translate into the
+checker.}
+\note{Fast: about 40 seconds. The point is the arc: rigor by hand, then machines check
+proofs, now LLMs translate into the checker.}
+\end{frame}
+
 \begin{frame}{Why formalize mathematics?}
 \begin{itemize}
   \item Peer review misses errors: Wiles' gap took a year to fix; Voevodsky found his own
@@ -215,7 +252,7 @@
 on it.}
 \end{frame}
 
-\begin{frame}{Gap, research questions, and objective}
+\begin{frame}{Gap and research questions}
 \begin{alertblock}{Gap}
   Autoformalization is evaluated on \textbf{isolated, curated statements}, not on research
   documents whose results \textbf{depend on each other}.
@@ -232,12 +269,67 @@ on it.}
     benchmarks to research documents?
   \end{block}
 \end{columns}
-\medskip
-\textbf{Objective:} an \structure{open, low-budget} agentic pipeline, evaluated on
-\structure{2 public benchmarks} and \structure{5 recent research documents}
-(2 MAT/UnB, 3 arXiv).
 \note{MathAtlas and AutoformBench (2026) began to address documents. New here: an open,
 low-budget pipeline and recent, uncurated documents (2 MAT/UnB, 3 arXiv from Nov 2026).}
+\end{frame}
+
+\begin{frame}{Justifications}
+\begin{columns}[T]
+  \column{0.32\textwidth}
+  \begin{block}{Beyond curated benchmarks}
+    \footnotesize
+    \begin{itemize}
+      \item Evaluations use isolated, curated statements, possibly seen in training
+      \item Here: 2026 document benchmarks + recent research documents (arXiv papers newer
+        than the models' training data)
+      \item Faithfulness judged by 2 independent judges
+    \end{itemize}
+  \end{block}
+  \column{0.32\textwidth}
+  \begin{block}{Relevance for UnB}
+    \footnotesize
+    \begin{itemize}
+      \item Aligned informal--formal pairs are scarce training data
+        \src{jiang_multi-language_2024}
+      \item Applies the pipeline to MAT/UnB's own thesis and dissertation
+      \item Releases entities, dependency bundles, and Lean code as a starting point
+    \end{itemize}
+  \end{block}
+  \column{0.32\textwidth}
+  \begin{block}{Open and low-cost}
+    \footnotesize
+    \begin{itemize}
+      \item The strongest results come from industry labs with closed models and large
+        budgets \src{google_alphaproof}
+      \item Here: an open-weight formalizer on modest GPUs + an inexpensive API model
+      \item Every cost reported; code and logs released
+    \end{itemize}
+  \end{block}
+\end{columns}
+\note{One sentence per column. The contribution is not the first document-level
+evaluation, but an open, low-budget one that also covers uncurated documents.}
+\end{frame}
+
+\begin{frame}{Objectives}
+\begin{block}{General objective}
+  Develop an \textbf{open, low-budget agentic pipeline} that translates recent research
+  documents (\LaTeX{}) into Lean~4, and evaluate its \textbf{compilation, faithfulness, and
+  proof success} on public benchmarks and on a corpus of research documents.
+\end{block}
+\smallskip
+\textbf{Specific objectives}
+\footnotesize
+\begin{enumerate}
+  \item Map the literature on AI-based autoformalization through a Systematic Mapping
+    Review (SMR)
+  \item Prepare the SMR for publication as a standalone paper
+  \item Extract entities and dependency bundles from PDF and \LaTeX{}
+  \item Formalize statements and proofs in Lean~4 with compiler feedback, Mathlib search, and
+    document context
+  \item Evaluate on MathAtlas, AutoformBench, and 5 research documents (2 MAT/UnB, 3 arXiv)
+  \item Assess components through ablations and test the hypotheses
+  \item Release the code, entity lists, run logs, and Lean files
+\end{enumerate}
 \end{frame}
 
 % =============================================================================================
@@ -1043,20 +1135,6 @@ mathematician's job:\\ mathematicians are more needed now than ever.}
 \setcounter{mainframes}{\value{framenumber}}
 \setcounter{framenumber}{0}
 \section{Backup}
-
-\begin{frame}{Specific objectives}
-\small
-\begin{enumerate}
-  \item Map the peer-reviewed literature on AI-based autoformalization through an SMR
-  \item Prepare the SMR for publication as a standalone paper
-  \item Extract mathematical entities and their dependency bundles from PDF and \LaTeX{}
-    documents
-  \item Implement an agentic pipeline that formalizes statements and proofs in Lean~4
-  \item Evaluate it on MathAtlas, AutoformBench, and 5 recent research documents
-  \item Assess individual components through ablations and test the hypotheses
-  \item Release the code, frozen entity lists, run logs, and generated Lean files
-\end{enumerate}
-\end{frame}
 
 \begin{frame}{Proofs of concept}
 \centering
