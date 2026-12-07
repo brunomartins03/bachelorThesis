@@ -781,8 +781,9 @@ evidentiary one. It is being prepared as a standalone paper.}
 \section{Systematic Mapping Review}
 % =============================================================================================
 
-\begin{frame}{Selection and publication trend \hfill \normalfont\small MQ3}
+\begin{frame}{Study selection}
 \centering
+\vfill
 \begin{tikzpicture}[
     st/.style={draw=mubeamer@base, fill=mubeamer@base!8, rounded corners=3pt,
                text width=19mm, minimum height=10mm, align=center, font=\scriptsize},
@@ -794,7 +795,7 @@ evidentiary one. It is being prepared as a standalone paper.}
   \node[st, right=9mm of n3] (n4) {\textbf{24}\\full texts};
   \node[st, right=9mm of n4, fill=mubeamer@base, text=white] (n5) {\textbf{20}\\included};
   \foreach \a/\b in {n1/n2, n2/n3, n3/n4, n4/n5} \draw[arr] (\a) -- (\b);
-  \node[ex, anchor=south west, inner xsep=0pt, text width=45mm, align=left]
+  \node[ex, anchor=south west, inner xsep=0pt, text width=80mm, align=left]
     at ([yshift=0.5mm]n1.north west) {Scopus 32 $\cdot$ WoS 17 $\cdot$ ACM 12 $\cdot$ IEEE 3 (June 6, 2026)};
   \node[ex, below=1mm of $(n1)!0.5!(n2)$, yshift=-5mm] {$-$24 duplicates};
   \node[ex, below=1mm of $(n2)!0.5!(n3)$, yshift=-5mm] {$-$15 off-topic or\\out of range};
@@ -802,6 +803,71 @@ evidentiary one. It is being prepared as a standalone paper.}
   \node[ex, below=1mm of $(n4)!0.5!(n5)$, yshift=-5mm] {$-$3 secondary studies\\$-$1 full text unavailable};
 \end{tikzpicture}
 \vfill
+\raggedright
+\small
+\begin{itemize}
+  \item \textbf{20 primary studies} included (IDs S1--S23: the gaps are excluded reports)
+  \item 3 secondary studies kept as related work; 1 excluded: only an incomplete author copy
+  \item Two of the three reports not accessible at first were later obtained
+\end{itemize}
+\vfill
+\muted{\scriptsize Full PRISMA flow diagram: Backup}
+\note{The flow follows the PRISMA diagram of the thesis; the original figure is in the backup.}
+\end{frame}
+
+\begin{frame}{AI strategies and feedback \hfill \normalfont\small MQ1}
+\centering
+\begin{columns}[T]
+  \column{0.52\textwidth}
+  \centering
+  {\footnotesize\textbf{AI strategy}}\\
+  \includegraphics{figures/slides_ai_strategy.pdf}
+  \column{0.46\textwidth}
+  \centering
+  {\footnotesize\textbf{Feedback signal during generation}}\\
+  \includegraphics{figures/slides_feedback_signals.pdf}
+\end{columns}
+\vfill
+\raggedright
+\footnotesize
+\begin{itemize}
+  \item Prompting in 14 of 20; 15 combine strategies; GPT models in 16 of 20
+  \item \alert{Agentic: 0}: fixed control flow everywhere $\cdot$ 9 single-pass $\cdot$
+    \alert{no} human feedback
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Granularity and input domain \hfill \normalfont\small MQ2}
+\begin{columns}[T]
+  \column{0.5\textwidth}
+  \centering
+  {\footnotesize\textbf{Granularity}}\\
+  \includegraphics{figures/slides_granularity.pdf}
+  \column{0.48\textwidth}
+  \centering
+  {\footnotesize\textbf{Input domain}}\\
+  \includegraphics{figures/slides_input_domain.pdf}
+\end{columns}
+\vfill
+\small
+\begin{itemize}
+  \item Statements dominate: 16 of 20; \alert{Document: 0}
+  \item 19 of 20 treat items as \textbf{independent problems}; no study reads PDFs
+  \item Research-level mathematics as the main domain: 1 study (RLMEval)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Granularity vs AI strategy \hfill \normalfont\small MQ1 $\times$ MQ2}
+\centering
+\vfill
+\includegraphics{figures/slides_bubble_granularity_strategy.pdf}
+\vfill
+\small
+Strategies concentrate on statements and definitions: only 5 studies reach proofs, 1 a
+section, and the \alert{Document} row is empty
+\end{frame}
+
+\begin{frame}{Publication trend and venues \hfill \normalfont\small MQ3}
 \begin{columns}[c]
   \column{0.52\textwidth}
   \centering
@@ -815,57 +881,45 @@ evidentiary one. It is being prepared as a standalone paper.}
     \item \alert{0} at formal-methods or ITP venues
   \end{itemize}
 \end{columns}
-\end{frame}
-
-\begin{frame}{AI strategies \hfill \normalfont\small MQ1}
-\begin{columns}[c]
-  \column{0.6\textwidth}
-  \centering
-  \includegraphics{figures/slides_ai_strategy.pdf}
-  \column{0.38\textwidth}
-  \small
-  \begin{itemize}
-    \item Prompting: 14 of 20\\15 of 20 combine strategies
-    \item Fixed pipeline with feedback: 7
-    \item \alert{Agentic: 0}\\
-      \muted{\footnotesize even the multi-agent study follows a fixed sequence}
-    \item Feedback: compiler errors 8 $\cdot$ none 9 $\cdot$ human 0
-    \item GPT models in 16 of 20
-  \end{itemize}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Granularity \hfill \normalfont\small MQ2}
-\begin{columns}[c]
-  \column{0.56\textwidth}
-  \centering
-  \includegraphics{figures/slides_granularity.pdf}
-  \column{0.42\textwidth}
-  \small
-  \begin{itemize}
-    \item Statements dominate: 16 of 20
-    \item \alert{Document: 0}
-    \item 19 of 20 treat items as \textbf{independent problems}
-    \item Research-level math as the main domain: 1 study
-    \item No study reads PDFs
-  \end{itemize}
-\end{columns}
+\note{The field is driven by the language-model community; its results reach the
+formal-library community only indirectly.}
 \end{frame}
 
 \begin{frame}{Evaluation \hfill \normalfont\small MQ4}
-\begin{columns}[c]
-  \column{0.56\textwidth}
+\begin{columns}[T]
+  \column{0.5\textwidth}
   \centering
-  \includegraphics{figures/slides_evaluation_types.pdf}\\[3mm]
-  {\footnotesize Target: \textbf{Lean~4} in 13 of 20 $\cdot$ Isabelle/HOL in 6}
-  \column{0.42\textwidth}
-  \small
+  {\footnotesize\textbf{Evaluation type}}\\
+  \includegraphics{figures/slides_evaluation_types.pdf}\\[2mm]
+  \raggedright\small
   \begin{itemize}
     \item 60 datasets, \alert{51 used once}\\
       \muted{\footnotesize miniF2F the most reused (8)}
-    \item Faithfulness: BLEU, exact match, BEq / BEq+, LLM judges\\
-      $\Rightarrow$ \textbf{no shared metric}
-    \item Most need a reference formalization, which new mathematics does not have
+    \item Faithfulness: BLEU, exact match, BEq\,/\,BEq+, LLM judges $\Rightarrow$
+      \textbf{no shared metric}
+  \end{itemize}
+  \column{0.48\textwidth}
+  \centering
+  {\footnotesize\textbf{Target formal system}}\\
+  \includegraphics{figures/slides_formal_system.pdf}\\[1mm]
+  {\footnotesize Lean~4 + Mathlib: the reference target}
+\end{columns}
+\note{Most automatic metrics need a reference formalization, which new mathematics does not
+have.}
+\end{frame}
+
+\begin{frame}{AI strategy vs evaluation type \hfill \normalfont\small MQ1 $\times$ MQ4}
+\begin{columns}[c]
+  \column{0.62\textwidth}
+  \centering
+  \includegraphics{figures/slides_heatmap_strategy_evaluation.pdf}
+  \column{0.36\textwidth}
+  \small
+  \begin{itemize}
+    \item Prompting and fixed pipelines: evaluated mostly by \textbf{compilation}
+    \item Fine-tuning: more automatic and human \textbf{semantic} checks
+    \item RAG: compilation + automatic metrics; 1 human check
+    \item 8 of 20 studies: \alert{no human check} of faithfulness
   \end{itemize}
 \end{columns}
 \end{frame}
@@ -1466,6 +1520,11 @@ Faithful, but Haiku rejects it as a ``wrong object''; the 32B critic accepts it.
   10 & Nov 30 -- Dec 04 & Consolidation, analysis, writing and revision\\
   \bottomrule
 \end{tabularx}
+\end{frame}
+
+\begin{frame}{SMR: PRISMA flow diagram}
+\centering
+\includegraphics[height=0.86\textheight]{figures/slides_prisma_flow.pdf}
 \end{frame}
 
 \begin{frame}{SMR: included studies}

@@ -35,7 +35,56 @@ SHORT = {
     "Pre-LLM neural": "Pre-LLM",
     "Semantic (automatic)": "Sem. (auto)",
     "Semantic (human)": "Sem. (human)",
+    "Compiler / type-checker errors": "Compiler errors",
+    "Hybrid (2 or more strategies)": "Hybrid (2+)",
+    "Back-translation consistency": "Back-translation",
+    "Semantic equivalence check": "Sem. equivalence",
+    "Textbook / undergraduate": "Textbook / undergrad.",
+    "Graduate / research": "Graduate / research",
+    "Semantic\n(automatic)": "Sem.\n(auto)",
+    "Semantic\n(human)": "Sem.\n(human)",
 }
+
+
+def shorten(fig, axes: str = "xy", rotate: bool = False) -> None:
+    """Swap long category labels for the short ones in SHORT."""
+    ax = fig.axes[0]
+    if "y" in axes:
+        ys = [t.get_text() for t in ax.get_yticklabels()]
+        ax.set_yticks(ax.get_yticks(), [SHORT.get(t, t) for t in ys])
+    if "x" in axes:
+        xs = [t.get_text() for t in ax.get_xticklabels()]
+        kw = {"rotation": 35, "ha": "right"} if rotate else {}
+        ax.set_xticks(ax.get_xticks(), [SHORT.get(t, t) for t in xs], **kw)
+
+
+def short_sized(make, width: float, height: float, axes: str = "y", rotate: bool = False,
+                tight: bool = False, bubbles=None):
+    """Like sized(), with the long category labels shortened first."""
+
+    def build(d):
+        F.WIDTH = width
+        size = F._bubble_size
+        if bubbles:
+            F._bubble_size = bubbles
+        fig = make(d)
+        F._bubble_size = size
+        shorten(fig, axes, rotate)
+        ax = fig.axes[0]
+        for t in ax.texts:  # counts inside bubbles and cells
+            t.set_fontsize(FONT - 2)
+        ax.tick_params(axis="x", labelsize=FONT - 1)
+        fig.set_size_inches(width, height)
+        if not tight:
+            fig.set_layout_engine("constrained")
+        return fig, tight
+
+    return build
+
+
+def prisma(d):
+    from mapping_analysis.prisma import prisma_flow
+    return prisma_flow(d), True  # crop the empty margins
 
 
 def sized(make, width: float, height: float):
@@ -96,11 +145,20 @@ def main(out_dir: Path, preview_dir: Path | None = None) -> None:
     F._bubble_size = lambda n, nmax: 0 if n == 0 else 30 + 160 * n / max(nmax, 1)
 
     charts = {
-        "slides_ai_strategy": sized(F.FIGURES["mapping_ai_strategy"], 3.45, 2.45),
-        "slides_granularity": sized(F.FIGURES["mapping_granularity"], 3.2, 1.9),
-        "slides_evaluation_types": sized(F.FIGURES["mapping_evaluation_types"], 3.2, 1.25),
+        "slides_ai_strategy": short_sized(F.FIGURES["mapping_ai_strategy"], 2.9, 2.1),
+        "slides_granularity": sized(F.FIGURES["mapping_granularity"], 2.85, 1.75),
+        "slides_evaluation_types": sized(F.FIGURES["mapping_evaluation_types"], 2.85, 1.3),
         "slides_years": years,
         "slides_bubble_two_sided": two_sided,
+        "slides_feedback_signals": short_sized(F.FIGURES["mapping_feedback_signals"], 2.75, 2.0),
+        "slides_input_domain": short_sized(F.FIGURES["mapping_input_domain"], 2.75, 1.5),
+        "slides_formal_system": short_sized(F.FIGURES["mapping_formal_system"], 2.75, 1.95),
+        "slides_bubble_granularity_strategy": short_sized(
+            F.FIGURES["mapping_bubble_granularity_strategy"], 5.6, 2.3, "x", rotate=True,
+            bubbles=lambda n, nmax: 0 if n == 0 else 70 + 230 * n / max(nmax, 1)),
+        "slides_heatmap_strategy_evaluation": short_sized(
+            F.FIGURES["mapping_heatmap_strategy_evaluation"], 3.7, 2.75, "xy"),
+        "slides_prisma_flow": prisma,
     }
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, make in charts.items():
