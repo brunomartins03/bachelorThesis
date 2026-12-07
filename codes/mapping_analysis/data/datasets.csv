@@ -1,0 +1,83 @@
+study_id,name,status
+1,Unnamed AutoForm4Lean combinatorics dataset (100 problems generated from 10 seeds),introduced by this paper
+1,Unnamed set of 10 seed combinatorics problems (textbooks and AoPS forum),introduced by this paper
+2,"Unnamed Lean 4 autoformalization benchmark (101 NL–Lean 4 pairs, 17 topics)",introduced by this paper
+3,Def_Wiki,introduced by this paper
+3,Def_ArXiv,introduced by this paper
+3,miniF2F,existing
+4,MathLibForm,introduced by this paper
+4,IsarMathLib,existing
+5,LeanEuclid (173: 48 Euclid's Elements Book I + 125 UniGeo; evaluation on 43 + 100 after removing few-shot examples),introduced by this paper
+5,"UniGeo (125 sampled, 25 per category)",existing
+5,Euclid's Elements (open-source Heiberg edition),existing
+6,MATH (random subset of 400 problems),existing
+6,"miniF2F (488 problems, Isabelle oracle statements)",existing
+7,FormL4 (train; Basic and Random test sets),existing
+7,MMA (train),existing
+7,miniF2F (valid and test),existing
+7,"Misalignment-augmented versions of FormL4-Basic, FormL4-Random, miniF2F-Valid, miniF2F-Test (each positive pair + 21 synthetic negatives from 6 strategies)",introduced by this paper
+7,80-item human-evaluation sample from miniF2F-Test,introduced by this paper
+8,"FormalGeo7K-v2 (7,000 problems; re-annotated text, GeoGebra diagrams, CDL, theorem sequences)",introduced by this paper
+8,FormalGeo7K,existing
+8,"Geometry3K (2,848 problems) and GeoQA+ (4,152 problems), as sources",existing
+9,GSM8K,existing
+9,MATH,existing
+9,MultiArith,existing
+9,Few-shot demonstration sets (unnamed),introduced by this paper
+10,miniF2F,existing
+10,ProofNet,existing
+11,MMA,introduced by this paper
+11,miniF2F,existing
+11,ProofNet,existing
+13,RLMEval (613 blueprint theorems from 6 Lean projects),introduced by this paper
+14,"Con-NF (961 theorems + 1,348 formal objects, from the Con(NF) library)",introduced by this paper
+14,"Topologically informalized Mathlib 4 (243,797 objects, 139,933 theorems)",introduced by this paper
+14,"Human Equivalence Benchmark (200 formal statement pairs, expert labels)",introduced by this paper
+14,"ProofNet (Lean 4 port ""ProofNet-lean4""), extended with dependency annotations",existing
+14,"MMA, PDA, Lean Workbook",existing
+15,"ProofNetVerif (3,752 pairs, 1,142 equivalent; human binary labels)",introduced by this paper
+15,"ProofNet# (corrected Lean 4 ProofNet, 371 entries, 118 corrected)",introduced by this paper
+15,RLM25 (619 pairs from 6 Lean blueprint projects),introduced by this paper
+15,ProofNet (Lean 3 original; Lean 4 ports cited as Vishwakarma 2024 and Xin et al. 2024),existing
+15,miniF2F,existing
+15,PDA (Process-Driven Autoformalization; 50 sampled per split × 3),existing
+15,"MMA, Lean Workbook",existing
+15,Con-NF,existing
+16,"42-problem optimization benchmark (unnamed; GD, PGM, Nesterov, BCD, ADMM classes)",introduced by this paper
+16,Opt-bench (built by reorganizing the generated output files; its own size is not reported),introduced by this paper
+16,"Structured archive of intermediate artifacts (incomplete proofs, error traces, back-translations)",introduced by this paper
+17,Knowledge Dataset,introduced by this paper
+17,Reasoning Dataset,introduced by this paper
+17,NuminaMath-1.5,existing
+17,miniF2F,existing
+17,ProofNet,existing
+17,PutnamBench,existing
+17,Compfiles,existing
+17,FormalMATH-Train,existing
+17,FormalMATH-Lite,existing
+17,ProverBench,existing
+17,CombiBench,existing
+18,SIMQA,introduced by this paper
+18,GSM8K-Synthetic,introduced by this paper
+18,GSM8K,existing
+18,MATH,existing
+18,SVAMP,existing
+18,MultiArith,existing
+18,GSM-Symbolic,existing
+18,MATH-500,existing
+18,AQUA,existing
+18,AIME 2024,existing
+18,OlympiadBench,existing
+19,EVEN-ODD,introduced by this paper
+19,COMPOSITES,introduced by this paper
+19,POWERS,introduced by this paper
+19,POLY,introduced by this paper
+19,Other: 45 hand-written LaTeX theorem–proof pairs (unnamed),introduced by this paper
+20,Other: obfuscated Hawk-Dove / Prisoner's Dilemma / Stag Hunt reasoning samples (unnamed),introduced by this paper
+23,miniF2F,existing
+23,MATH,existing
+23,PISA,existing
+24,miniF2F,existing
+24,PutnamBench,existing
+24,Lean Workbook,"existing (discussed only, not used)"
+24,ProofNet,"existing (discussed only, not used)"

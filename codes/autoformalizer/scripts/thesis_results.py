@@ -2714,7 +2714,7 @@ def tables() -> None:
 
 # --------------------------------------------------------------------------- figures ---
 
-SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#8e44ad"]  # as mapping/analysis/figures.py
+SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#8e44ad"]  # as codes/mapping_analysis/src/mapping_analysis/figures.py
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
 OUTCOME_COLOR = {
     "full_success": "#00b894",

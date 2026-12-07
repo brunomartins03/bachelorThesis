@@ -1,12 +1,12 @@
 """Render the mapping-review charts at slide size, as PDF, for the defense slides.
 
-Reuses the chart functions of `mapping/analysis` (same data, same palette, same ordering as
+Reuses the chart functions of `codes/mapping_analysis` (same data, same palette, same ordering as
 the thesis figures) but sets each figure to the exact size it takes on its slide, so the
 slides include them unscaled and the 9 pt text stays 9 pt. The thesis figures are not touched.
 
-Run from mapping/analysis, so its environment and config are used:
+Run from codes/mapping_analysis, so its environment and config are used:
 
-    cd mapping/analysis
+    cd codes/mapping_analysis
     uv run python ../../slides/scripts/render_mapping_figures.py ../../slides/figures [preview_dir]
 
 The optional second argument writes PNG previews there.

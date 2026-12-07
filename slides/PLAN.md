@@ -392,7 +392,7 @@ Each slide below has:
 
 ## Implementation notes
 
-1. **Figures are EPS, and the slide build runs `pdflatex`.** The Mermaid diagrams already have `.pdf` versions in `thesis/latex/figuras/mermaid/`. The mapping and results plots exist only as `.eps`. Re-export them as PDF from their scripts (`mapping/analysis/`, `codes/autoformalizer/scripts/thesis_results.py`) at **slide size with larger fonts** (e.g. 6 × 3.4 in, ≥ 14 pt labels), because the thesis versions are sized for A4 text width and will be hard to read when projected. Fallback: `epstopdf`, which keeps the small fonts.
+1. **Figures are EPS, and the slide build runs `pdflatex`.** The Mermaid diagrams already have `.pdf` versions in `thesis/latex/figuras/mermaid/`. The mapping and results plots exist only as `.eps`. Re-export them as PDF from their scripts (`codes/mapping_analysis/`, `codes/autoformalizer/scripts/thesis_results.py`) at **slide size with larger fonts** (e.g. 6 × 3.4 in, ≥ 14 pt labels), because the thesis versions are sized for A4 text width and will be hard to read when projected. Fallback: `epstopdf`, which keeps the small fonts.
 2. **New visuals to make:**
    - N1: motivation strip (S1.1)
    - N2: DAG + Neuro|Symbolic loop (S2.2)

@@ -14,7 +14,7 @@ all: build
 # Refresh the assets copied or rendered from the thesis (the Docker build mounts only this
 # folder): mapping charts at slide size, the generated result tables, and the SMR studies list.
 assets:
-	cd ../mapping/analysis && uv run python ../../slides/scripts/render_mapping_figures.py ../../slides/figures
+	cd ../codes/mapping_analysis && uv run python ../../slides/scripts/render_mapping_figures.py ../../slides/figures
 	for t in $(TABLES); do cp $(THESIS)/editaveis/$$t.tex tables/; done
 	python3 scripts/compact_studies.py
 
