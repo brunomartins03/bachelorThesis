@@ -367,6 +367,47 @@ theorem sum_first_n_mul_two (n : ℕ) :
 \end{columns}
 \end{frame}
 
+\begin{frame}{Autoformalization}
+\begin{columns}[T]
+  \column{0.47\textwidth}
+  \begin{block}{Definition}
+    \footnotesize
+    Automatic translation of natural-language mathematics into a formal language
+    \src{wu_autoformalization_2022}\par\smallskip
+    {\centering $f \colon \mathcal{S} \to \mathcal{F}, \qquad \varphi = f(s)$\par}\smallskip
+    Not unique: a statement admits many correct formalizations.
+  \end{block}
+  \footnotesize
+  \begin{itemize}
+    \item \textbf{Faithful}: $\varphi$ has the same objects, hypotheses, quantifiers, and
+      conclusion as $s$
+    \item \textbf{Consistent} with a knowledge base $\mathcal{KB}$ (here: Mathlib + earlier
+      declarations of the document):\par\smallskip
+      $\forall t \in \mathrm{terms}(\varphi) \cap \mathrm{references}(\mathcal{KB}):
+       \ t_\varphi = t_{\mathcal{KB}}$
+  \end{itemize}
+  \column{0.5\textwidth}
+  \textbf{LLM-based autoformalization} \src{consistent_autoformalization_2024}
+  \footnotesize
+  \begin{itemize}
+    \item Fixed exemplars per subarea $\mathcal{SC}_j$:
+      \[ f(s) = \mathrm{LLM}\big(p_{\text{auto}}, \{(s_i, \varphi_i)\}_j, s\big),
+         \quad s \in \mathcal{SC}_j \]
+    \item Retrieved exemplars, $(s_i, \varphi_i) \in \mathcal{MS}(s) \subseteq \mathcal{KB}$:
+      \[ f_{\mathcal{KB}}(s) = \mathrm{LLM}\big(p_{\text{auto}}, \{(s_i, \varphi_i)\}_s, s\big) \]
+    \item Compiler feedback, $\mathcal{TP}(\varphi) = \{e_k\}$ the error messages:
+      \[ \begin{aligned}
+         \varphi_0 &= f_{\mathcal{KB}}(s)\\
+         \varphi_{k+1} &= \mathrm{LLM}\big(p_{\text{err}}, \{(s_i, \varphi_i)\}_s, s,
+           \varphi_k, \mathcal{TP}(\varphi_k)\big)
+         \end{aligned} \]
+      until $\mathcal{TP}(\varphi_k) = \emptyset$ or $N$ attempts
+  \end{itemize}
+\end{columns}
+\note{The compiler can certify $\mathcal{TP}(\varphi) = \emptyset$, never faithfulness:
+that is why the evaluation needs judges.}
+\end{frame}
+
 \begin{frame}{From statements to documents}
 \begin{columns}[T]
   \column{0.5\textwidth}
@@ -400,13 +441,11 @@ theorem sum_first_n_mul_two (n : ℕ) :
     \draw[arr, s3] (lean.south west) to[bend left=25]
       node[below, font=\scriptsize, text=black] {compiler errors} (llm.south east);
   \end{tikzpicture}\\[1mm]
-  {\footnotesize $\varphi_{k+1} = \mathrm{LLM}\big(s,\ \varphi_k,\ \mathrm{errors}(\varphi_k)\big)$
-   \src{consistent_autoformalization_2024}}\\[1mm]
+  {\footnotesize repeat until $\mathcal{TP}(\varphi_k) = \emptyset$ or $N$ attempts}\\[1mm]
   {\scriptsize\muted{Neuro $|$ Symbolic: the network proposes, the prover checks}}
 \end{columns}
 \vfill
 \begin{itemize}
-  \item \textbf{Faithful}: same objects, hypotheses, quantifiers, and conclusion as the source
   \item \textbf{Fixed pipeline} vs \textbf{agent}: an agent chooses its own next action
     (search, retry, stop) \src{react}
 \end{itemize}
