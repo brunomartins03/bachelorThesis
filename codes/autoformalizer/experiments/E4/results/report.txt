@@ -10,7 +10,7 @@ E3 statements (full), retry budget N: compiles@N / correct@N (correct = both jud
 
 proofs: skeleton (E3 main run) vs whole-proof
   subset         skeleton   n= 79 {'partial_structural': 75, 'dependency_compromised': 3, 'full_success': 1} $15.02
-  subset         wholeproof n= 79 {'semantic_type': 46, 'dependency_compromised': 13, 'sorry_left': 17, 'full_success': 1, 'unsolved_goals': 2} $19.54
+  subset         wholeproof n= 79 {'full_success': 3, 'semantic_type': 27, 'dependency_compromised': 30, 'sorry_left': 17, 'unsolved_goals': 2} $19.54
   all E3 proofs  skeleton   n= 94 {'partial_structural': 85, 'semantic_type': 1, 'dependency_compromised': 7, 'full_success': 1} $17.36
-  all E3 proofs  wholeproof n= 94 {'semantic_type': 50, 'dependency_compromised': 21, 'sorry_left': 20, 'full_success': 1, 'unsolved_goals': 2} $22.66
-  wholeproof proved@N: N=1: 11  N=2: 17  N=4: 20  N=8: 22
+  all E3 proofs  wholeproof n= 94 {'full_success': 3, 'semantic_type': 31, 'dependency_compromised': 38, 'sorry_left': 20, 'unsolved_goals': 2} $22.66
+  wholeproof proved@N: N=1: 12  N=2: 23  N=4: 34  N=8: 41

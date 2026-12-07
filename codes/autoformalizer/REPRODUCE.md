@@ -191,6 +191,8 @@ python e4.py ids                           # data/e4_ids.txt (79 entities, in gi
 python e4.py statements no_context         # $1.34
 python e4.py statements no_bundle          # $0.94
 python e4.py wholeproof                    # 94 entities; $22.66
+python e4.py recheck                       # needs Lean, no LLM: re-runs the final axiom check
+                                           # (fixed 2026-12-07; old rows: runs/bug_wholeproof_axioms.jsonl)
 python e4.py judge backtrans backtrans     # Haiku
 # serve CriticLean-32B INT8 as `criticlean`
 python e4.py judge critic critic_32b

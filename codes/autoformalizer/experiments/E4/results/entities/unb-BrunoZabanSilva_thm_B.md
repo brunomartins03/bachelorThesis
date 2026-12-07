@@ -522,8 +522,8 @@ declaration uses `sorry`
 
 | | have-skeleton (E3) | whole-proof |
 |---|---|---|
-| **outcome** | **Partial Structural** | **Semantic-Type** |
-| outcome as logged | Partial Structural | semantic_type |
+| **outcome** | **Partial Structural** | **Dependency-Compromised** |
+| outcome as logged | Partial Structural | proved |
 | status / stop reason | success / success | success / success |
 | attempts | skeleton 2, goals 2 (1 solved) | 4 |
 | cost | $0.24852 | $0.23457 |
@@ -534,10 +534,10 @@ Final check (the accepted file with `#print axioms`):
 
 | field | value |
 |---|---|
-| compiles | ✘ |
+| compiles | ✔ |
 | uses sorry | ✘ |
-| axioms | — |
-| errors (distinct) | Unknown constant `selfSimilar_cartesianProduct_representation` |
+| axioms | propext, sorryAx, Classical.choice, Quot.sound |
+| errors (distinct) | — |
 
 ```lean
 namespace OneRootedMRegularTree

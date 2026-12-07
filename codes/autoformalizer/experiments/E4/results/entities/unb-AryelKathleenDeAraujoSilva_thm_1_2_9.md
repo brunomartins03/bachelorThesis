@@ -604,8 +604,8 @@ declaration uses `sorry`
 
 | | have-skeleton (E3) | whole-proof |
 |---|---|---|
-| **outcome** | **Dependency-Compromised** | **Semantic-Type** |
-| outcome as logged | Partial Structural | semantic_type |
+| **outcome** | **Dependency-Compromised** | **Dependency-Compromised** |
+| outcome as logged | Partial Structural | proved |
 | status / stop reason | success / success | success / success |
 | attempts | skeleton 1, goals 4 (4 solved) | 2 |
 | cost | $0.09671 | $0.09145 |
@@ -616,10 +616,10 @@ Final check (the accepted file with `#print axioms`):
 
 | field | value |
 |---|---|
-| compiles | ✘ |
+| compiles | ✔ |
 | uses sorry | ✘ |
-| axioms | — |
-| errors (distinct) | Unknown constant `power_delta_derivative` |
+| axioms | propext, sorryAx, Classical.choice, Quot.sound |
+| errors (distinct) | — |
 
 ```lean
 namespace TimeScale

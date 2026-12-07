@@ -12,6 +12,10 @@ pipeline and keeps the rest:
                           8 searches) instead of have-skeleton + goals; same context file. Run on
                           every E3 proof entity (94), so dependency chains resolve; reported on
                           the 79 and on all 94
+  recheck                 re-runs the final ``#print axioms`` check of every accepted whole proof
+                          (Lean only, no LLM) and rewrites ``outcome`` / ``final`` in
+                          runs/proofs_wholeproof_deepseek.jsonl; the rows as first classified
+                          are kept in runs/bug_wholeproof_axioms.jsonl (see :func:`final_check`)
   judge critic|backtrans NAME   judges the ablation statements (-> runs/<NAME>_statements.jsonl)
   report                  ablations vs E3 full on the same entities, and E3 statement success
                           at retry budget N = 1, 2, 4, 8 (from the E3 logs, no new runs)
@@ -19,13 +23,15 @@ pipeline and keeps the rest:
 Context-file ablation for proofs: not run (budget; user, 2026-11-28). Outputs in ``runs/``;
 every phase resumes from what it already wrote.
 
-Usage (from experiments/E4/): ``python e4.py ids | statements COND | wholeproof | judge ... |
-report NAME``. Paths: ``runs/`` is experiments/E4/runs, E3's outputs are read from
+Usage (from experiments/E4/): ``python e4.py ids | statements COND | wholeproof | recheck |
+judge ... | report NAME``. Paths: ``runs/`` is experiments/E4/runs, E3's outputs are read from
 experiments/E3/runs; ``data/`` is codes/autoformalizer/data.
 """
 
 from __future__ import annotations
 
+import json
+import re
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -50,6 +56,7 @@ from E3.e3 import OUT as E3  # noqa: E402
 
 from autoformalizer.graph import build_unit_graph, run_unit
 from autoformalizer.judge import back_translate, critic
+from autoformalizer.lean import LeanServer
 from autoformalizer.llm import make_llm
 from autoformalizer.prompts import Task
 from autoformalizer.search import MathlibSearch
@@ -129,6 +136,26 @@ def statements(cond: str) -> None:
             list(pool.map(one, [x for x in subset() if x not in done]))
 
 
+_TRAILING_ENDS_RE = re.compile(r"(?:\n[ \t]*end(?:[ \t]+\S+)?[ \t]*)+\s*$")
+
+
+def final_check(lean: Any, code: str, target: Any, ctx: str) -> tuple[str, dict[str, Any]]:
+    """Outcome of an accepted whole proof: ``proved`` if it compiles with ``#print axioms``
+    listing only the standard axioms (and ``sorryAx`` from earlier ``sorry`` stubs), else
+    ``semantic_type``; and the check record.
+
+    ``#print axioms`` goes before the code's trailing ``end`` lines, so the theorem's name
+    resolves inside its namespace. (Bug fixed 2026-12-07: appended after them, it raised
+    ``Unknown constant`` for the 19 statements formalized inside a ``namespace``, which were
+    then counted as Semantic-Type; ``recheck`` reclassified the logged proofs.)"""
+    ends = _TRAILING_ENDS_RE.search(code)
+    body, tail = (code[: ends.start()], ends.group()) if ends else (code, "")
+    check = lean.check(f"{body}\n\n#print axioms {target.name}{tail}", ctx)
+    ax = axioms(check)
+    ok = check.compiles and ax is not None and set(ax) <= STANDARD_AXIOMS | {"sorryAx"}
+    return ("proved" if ok else "semantic_type"), {"axioms": ax, **check.to_dict()}
+
+
 def wholeproof() -> None:
     rows = read_jsonl(ENTITIES)
     by_id = {r["entity_id"]: r for r in rows}
@@ -182,11 +209,7 @@ def wholeproof() -> None:
             cost = usage_cost(record["attempts"])[2]
             final = None
             if record["status"] == "success":
-                check = lean.check(f"{record['code']}\n\n#print axioms {target.name}", ctx)
-                ax = axioms(check)
-                ok = check.compiles and ax is not None and set(ax) <= STANDARD_AXIOMS | {"sorryAx"}
-                outcome = "proved" if ok else "semantic_type"
-                final = {"axioms": ax, **check.to_dict()}
+                outcome, final = final_check(lean, record["code"], target, ctx)
             else:
                 outcome = _class_of(record) or "sorry_left"  # compiles, sorry kept
             row.update(proof=record, final=final, outcome=outcome, cost_usd=round(cost, 5))
@@ -203,6 +226,32 @@ def wholeproof() -> None:
 
         with ThreadPoolExecutor(4) as pool:
             list(pool.map(one, todo))
+
+
+def recheck() -> None:
+    """Re-run :func:`final_check` on every accepted whole proof from the log (no LLM) and rewrite
+    ``outcome`` / ``final`` in runs/proofs_wholeproof_deepseek.jsonl. The rows as first
+    classified go to runs/bug_wholeproof_axioms.jsonl (once; a re-run keeps that copy)."""
+    rows = read_jsonl(ENTITIES)
+    stmts = {r["entity_id"]: r for r in read_jsonl(E3 / "statements_deepseek.jsonl")}
+    contexts = proof_contexts(rows, stmts)
+    path = OUT / "proofs_wholeproof_deepseek.jsonl"
+    res = read_jsonl(path)
+    bug = OUT / "bug_wholeproof_axioms.jsonl"
+    if not bug.exists():
+        bug.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in res))
+    with LeanServer(timeout=120.0) as lean:
+        for r in res:
+            if (r.get("proof") or {}).get("status") != "success":
+                continue
+            eid = r["entity_id"]
+            target = split_target(stmts[eid]["code"])
+            assert target is not None
+            ctx = "\n\n".join(x for x in (contexts[eid], target.prelude) if x.strip())
+            before = r["outcome"]
+            r["outcome"], r["final"] = final_check(lean, r["proof"]["code"], target, ctx)
+            print(eid, before, "->", r["outcome"], r["final"]["axioms"], flush=True)
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in res))
 
 
 def judge(kind: str, name: str) -> None:
@@ -382,4 +431,4 @@ if __name__ == "__main__":
     elif cmd == "report":
         report(sys.argv[2] if len(sys.argv) > 2 else "critic_32b")
     else:
-        {"ids": ids, "wholeproof": wholeproof}[cmd]()
+        {"ids": ids, "wholeproof": wholeproof, "recheck": recheck}[cmd]()

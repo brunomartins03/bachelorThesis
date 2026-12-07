@@ -581,8 +581,8 @@ declaration uses `sorry`
 
 | | have-skeleton (E3) | whole-proof |
 |---|---|---|
-| **outcome** | **Dependency-Compromised** | **Semantic-Type** |
-| outcome as logged | proved | semantic_type |
+| **outcome** | **Dependency-Compromised** | **Dependency-Compromised** |
+| outcome as logged | proved | proved |
 | status / stop reason | success / success | success / success |
 | attempts | skeleton 2, goals 5 (5 solved) | 3 |
 | cost | $0.07819 | $0.03575 |
@@ -593,10 +593,10 @@ Final check (the accepted file with `#print axioms`):
 
 | field | value |
 |---|---|
-| compiles | ✘ |
+| compiles | ✔ |
 | uses sorry | ✘ |
-| axioms | — |
-| errors (distinct) | Unknown constant `iteratedShift_exponential_composition` |
+| axioms | propext, sorryAx, Classical.choice, Quot.sound |
+| errors (distinct) | — |
 
 ```lean
 namespace TimeScale

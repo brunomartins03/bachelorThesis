@@ -743,8 +743,8 @@ declaration uses `sorry`
 
 | | have-skeleton (E3) | whole-proof |
 |---|---|---|
-| **outcome** | **Partial Structural** | **Semantic-Type** |
-| outcome as logged | Partial Structural | semantic_type |
+| **outcome** | **Partial Structural** | **Full Success** |
+| outcome as logged | Partial Structural | proved |
 | status / stop reason | success / success | success / success |
 | attempts | skeleton 1, goals 4 (4 solved) | 2 |
 | cost | $0.14956 | $0.07454 |
@@ -755,10 +755,10 @@ Final check (the accepted file with `#print axioms`):
 
 | field | value |
 |---|---|
-| compiles | ✘ |
+| compiles | ✔ |
 | uses sorry | ✘ |
-| axioms | — |
-| errors (distinct) | Unknown constant `continuous_rd_continuous_properties` |
+| axioms | propext, Classical.choice, Quot.sound |
+| errors (distinct) | — |
 
 ```lean
 lemma le_sigma (T : TimeScale) (t : T.carrier) :

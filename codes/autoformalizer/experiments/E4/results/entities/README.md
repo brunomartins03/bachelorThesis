@@ -25,9 +25,9 @@ Verdict marks: `compiles CriticLean Haiku`, bold when Correct; ✔ yes · ✘ no
 | entities | condition | Full Success | Dependency-Compromised | other |
 |---|---|---|---|---|
 | subset (79) | have-skeleton | 1 | 3 | Partial Structural 75 |
-| subset (79) | whole-proof | 1 | 13 | Semantic-Type 46, Unsolved goals 2, sorry left 17 |
+| subset (79) | whole-proof | 3 | 30 | Semantic-Type 27, Unsolved goals 2, sorry left 17 |
 | all (94) | have-skeleton | 1 | 7 | Partial Structural 85, Semantic-Type 1 |
-| all (94) | whole-proof | 1 | 21 | Semantic-Type 50, Unsolved goals 2, sorry left 20 |
+| all (94) | whole-proof | 3 | 38 | Semantic-Type 31, Unsolved goals 2, sorry left 20 |
 
 Not rendered: `runs/budget_stop_wholeproof.jsonl` (1 row: the whole-proof run of `unb-AryelKathleenDeAraujoSilva_lem_2_4_2` stopped by the API's insufficient-balance error; the entity's counted run is in `proofs_wholeproof_deepseek.jsonl`).
 
@@ -36,11 +36,11 @@ Not rendered: `runs/budget_stop_wholeproof.jsonl` (1 row: the whole-proof run of
 | entity | type | depth | full | no_context | no_bundle | have-skeleton | whole-proof |
 |---|---|---|---|---|---|---|---|
 | [unb-BrunoZabanSilva_prop_1_2_5](unb-BrunoZabanSilva_prop_1_2_5.md) | proposition | 3 | ✔ ? ✔ | ✔ ✘ ✘ | ✔ ? ✘ | Partial Structural | Semantic-Type |
-| [unb-BrunoZabanSilva_prop_1_2_7](unb-BrunoZabanSilva_prop_1_2_7.md) | proposition | 4 | **✔ ✔ ✔** | ✔ ? ✘ | **✔ ✔ ✔** | Partial Structural | Semantic-Type |
+| [unb-BrunoZabanSilva_prop_1_2_7](unb-BrunoZabanSilva_prop_1_2_7.md) | proposition | 4 | **✔ ✔ ✔** | ✔ ? ✘ | **✔ ✔ ✔** | Partial Structural | Dependency-Compromised |
 | [unb-BrunoZabanSilva_lem_1_3_2](unb-BrunoZabanSilva_lem_1_3_2.md) | lemma | 3 | ✔ ✘ ✔ | ✔ ✔ ✘ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
 | [unb-BrunoZabanSilva_lem_1_4_1](unb-BrunoZabanSilva_lem_1_4_1.md) | lemma | 0 | — | — | — | Partial Structural | Semantic-Type |
-| [unb-BrunoZabanSilva_thm_A](unb-BrunoZabanSilva_thm_A.md) | theorem | 5 | **✔ ✔ ✔** | ✔ ✔ ✘ | ✔ ✔ ✘ | Partial Structural | Semantic-Type |
-| [unb-BrunoZabanSilva_thm_B](unb-BrunoZabanSilva_thm_B.md) | theorem | 5 | ✔ ✘ ✔ | ✔ ✘ ✔ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
+| [unb-BrunoZabanSilva_thm_A](unb-BrunoZabanSilva_thm_A.md) | theorem | 5 | **✔ ✔ ✔** | ✔ ✔ ✘ | ✔ ✔ ✘ | Partial Structural | Dependency-Compromised |
+| [unb-BrunoZabanSilva_thm_B](unb-BrunoZabanSilva_thm_B.md) | theorem | 5 | ✔ ✘ ✔ | ✔ ✘ ✔ | ✔ ✘ ✘ | Partial Structural | Dependency-Compromised |
 | [unb-BrunoZabanSilva_cor_3_1_1](unb-BrunoZabanSilva_cor_3_1_1.md) | corollary | 6 | ✔ ✘ ✘ | ✔ ? ✘ | ✔ ✘ ✔ | Partial Structural | Semantic-Type |
 | [unb-BrunoZabanSilva_cor_3_1_4](unb-BrunoZabanSilva_cor_3_1_4.md) | corollary | 6 | ✔ ✘ ✔ | ✔ ✘ ✘ | ✔ ✘ ✔ | Partial Structural | sorry left |
 | [unb-BrunoZabanSilva_lem_3_2_1](unb-BrunoZabanSilva_lem_3_2_1.md) | lemma | 0 | — | — | — | Partial Structural | Semantic-Type |
@@ -48,20 +48,20 @@ Not rendered: `runs/budget_stop_wholeproof.jsonl` (1 row: the whole-proof run of
 | [unb-BrunoZabanSilva_thm_D](unb-BrunoZabanSilva_thm_D.md) | theorem | 2 | ✔ ✘ ✔ | ✔ ✔ ✘ | ✔ ✘ ✔ | Partial Structural | sorry left |
 | [unb-BrunoZabanSilva_prop_3_2_2](unb-BrunoZabanSilva_prop_3_2_2.md) | proposition | 4 | ✔ ✘ ✔ | ✔ ? ✘ | ✔ ? ✔ | Partial Structural | sorry left |
 | [unb-BrunoZabanSilva_thm_E](unb-BrunoZabanSilva_thm_E.md) | theorem | 6 | ✔ ✘ ✘ | ✔ ✔ ✘ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
-| [unb-BrunoZabanSilva_thm_F](unb-BrunoZabanSilva_thm_F.md) | theorem | 6 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_thm_1_2_4](unb-AryelKathleenDeAraujoSilva_thm_1_2_4.md) | theorem | 2 | ✔ ✘ ✔ | ✔ ✘ ✘ | ✔ ? ✔ | Partial Structural | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_thm_1_2_7](unb-AryelKathleenDeAraujoSilva_thm_1_2_7.md) | theorem | 3 | ✔ ✘ ✔ | ✔ ✘ ✔ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_thm_1_2_9](unb-AryelKathleenDeAraujoSilva_thm_1_2_9.md) | theorem | 4 | ✔ ? ✘ | **✔ ✔ ✔** | ✔ ✘ ✔ | Dependency-Compromised | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_thm_1_3_3](unb-AryelKathleenDeAraujoSilva_thm_1_3_3.md) | theorem | 3 | ✔ ✘ ✔ | ✔ ✘ ✔ | ✔ ? ✔ | Partial Structural | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_cor_1_3_6](unb-AryelKathleenDeAraujoSilva_cor_1_3_6.md) | corollary | 4 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
+| [unb-BrunoZabanSilva_thm_F](unb-BrunoZabanSilva_thm_F.md) | theorem | 6 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✘ | Partial Structural | Dependency-Compromised |
+| [unb-AryelKathleenDeAraujoSilva_thm_1_2_4](unb-AryelKathleenDeAraujoSilva_thm_1_2_4.md) | theorem | 2 | ✔ ✘ ✔ | ✔ ✘ ✘ | ✔ ? ✔ | Partial Structural | Full Success |
+| [unb-AryelKathleenDeAraujoSilva_thm_1_2_7](unb-AryelKathleenDeAraujoSilva_thm_1_2_7.md) | theorem | 3 | ✔ ✘ ✔ | ✔ ✘ ✔ | ✔ ✘ ✘ | Partial Structural | Dependency-Compromised |
+| [unb-AryelKathleenDeAraujoSilva_thm_1_2_9](unb-AryelKathleenDeAraujoSilva_thm_1_2_9.md) | theorem | 4 | ✔ ? ✘ | **✔ ✔ ✔** | ✔ ✘ ✔ | Dependency-Compromised | Dependency-Compromised |
+| [unb-AryelKathleenDeAraujoSilva_thm_1_3_3](unb-AryelKathleenDeAraujoSilva_thm_1_3_3.md) | theorem | 3 | ✔ ✘ ✔ | ✔ ✘ ✔ | ✔ ? ✔ | Partial Structural | Full Success |
+| [unb-AryelKathleenDeAraujoSilva_cor_1_3_6](unb-AryelKathleenDeAraujoSilva_cor_1_3_6.md) | corollary | 4 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✘ | Partial Structural | Dependency-Compromised |
 | [unb-AryelKathleenDeAraujoSilva_thm_1_3_10](unb-AryelKathleenDeAraujoSilva_thm_1_3_10.md) | theorem | 5 | ✔ ✔ ✘ | ✔ ? ✘ | ✔ ✘ ✘ | Partial Structural | sorry left |
-| [unb-AryelKathleenDeAraujoSilva_thm_1_3_11](unb-AryelKathleenDeAraujoSilva_thm_1_3_11.md) | theorem | 6 | ✔ ✘ ✔ | **✔ ✔ ✔** | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_thm_1_3_12](unb-AryelKathleenDeAraujoSilva_thm_1_3_12.md) | theorem | 5 | ✔ ✘ ✔ | **✔ ✔ ✔** | **✔ ✔ ✔** | Partial Structural | Semantic-Type |
+| [unb-AryelKathleenDeAraujoSilva_thm_1_3_11](unb-AryelKathleenDeAraujoSilva_thm_1_3_11.md) | theorem | 6 | ✔ ✘ ✔ | **✔ ✔ ✔** | ✔ ✘ ✘ | Partial Structural | Dependency-Compromised |
+| [unb-AryelKathleenDeAraujoSilva_thm_1_3_12](unb-AryelKathleenDeAraujoSilva_thm_1_3_12.md) | theorem | 5 | ✔ ✘ ✔ | **✔ ✔ ✔** | **✔ ✔ ✔** | Partial Structural | Dependency-Compromised |
 | [unb-AryelKathleenDeAraujoSilva_thm_1_3_13](unb-AryelKathleenDeAraujoSilva_thm_1_3_13.md) | theorem | 6 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_thm_1_3_14](unb-AryelKathleenDeAraujoSilva_thm_1_3_14.md) | theorem | 7 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✔ | Partial Structural | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_thm_1_4_2](unb-AryelKathleenDeAraujoSilva_thm_1_4_2.md) | theorem | 4 | ✔ ✘ ✘ | ✔ ✔ ✘ | ✔ ✔ ✘ | Partial Structural | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_thm_1_4_4](unb-AryelKathleenDeAraujoSilva_thm_1_4_4.md) | theorem | 2 | ✔ ✘ ✔ | ✔ ✘ ✔ | **✔ ✔ ✔** | Partial Structural | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_thm_1_4_6](unb-AryelKathleenDeAraujoSilva_thm_1_4_6.md) | theorem | 2 | ✔ ✘ ✔ | ✔ ✘ ✘ | **✔ ✔ ✔** | Partial Structural | Semantic-Type |
+| [unb-AryelKathleenDeAraujoSilva_thm_1_3_14](unb-AryelKathleenDeAraujoSilva_thm_1_3_14.md) | theorem | 7 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✔ | Partial Structural | Dependency-Compromised |
+| [unb-AryelKathleenDeAraujoSilva_thm_1_4_2](unb-AryelKathleenDeAraujoSilva_thm_1_4_2.md) | theorem | 4 | ✔ ✘ ✘ | ✔ ✔ ✘ | ✔ ✔ ✘ | Partial Structural | Dependency-Compromised |
+| [unb-AryelKathleenDeAraujoSilva_thm_1_4_4](unb-AryelKathleenDeAraujoSilva_thm_1_4_4.md) | theorem | 2 | ✔ ✘ ✔ | ✔ ✘ ✔ | **✔ ✔ ✔** | Partial Structural | Dependency-Compromised |
+| [unb-AryelKathleenDeAraujoSilva_thm_1_4_6](unb-AryelKathleenDeAraujoSilva_thm_1_4_6.md) | theorem | 2 | ✔ ✘ ✔ | ✔ ✘ ✘ | **✔ ✔ ✔** | Partial Structural | Dependency-Compromised |
 | [unb-AryelKathleenDeAraujoSilva_thm_1_4_9](unb-AryelKathleenDeAraujoSilva_thm_1_4_9.md) | theorem | 7 | ✔ ✘ ✔ | ✔ ✔ ✘ | ✔ ✘ ✔ | Partial Structural | Semantic-Type |
 | [unb-AryelKathleenDeAraujoSilva_thm_1_5_3](unb-AryelKathleenDeAraujoSilva_thm_1_5_3.md) | theorem | 5 | ✔ ✘ ✔ | ✔ ✔ ✘ | ✔ ? ✔ | Partial Structural | Semantic-Type |
 | [unb-AryelKathleenDeAraujoSilva_thm_1_5_9](unb-AryelKathleenDeAraujoSilva_thm_1_5_9.md) | theorem | 7 | ✔ ✘ ✔ | ✔ ✔ ✘ | ✔ ✘ ✔ | Partial Structural | Semantic-Type |
@@ -69,14 +69,14 @@ Not rendered: `runs/budget_stop_wholeproof.jsonl` (1 row: the whole-proof run of
 | [unb-AryelKathleenDeAraujoSilva_thm_1_5_12](unb-AryelKathleenDeAraujoSilva_thm_1_5_12.md) | theorem | 8 | ✔ ✘ ✘ | ✔ ✔ ✘ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
 | [unb-AryelKathleenDeAraujoSilva_lem_2_1_3](unb-AryelKathleenDeAraujoSilva_lem_2_1_3.md) | lemma | 5 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
 | [unb-AryelKathleenDeAraujoSilva_lem_2_1_4](unb-AryelKathleenDeAraujoSilva_lem_2_1_4.md) | lemma | 6 | ✔ ✘ ✘ | ✔ ? ✘ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_lem_2_1_5](unb-AryelKathleenDeAraujoSilva_lem_2_1_5.md) | lemma | 7 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✔ | Partial Structural | Semantic-Type |
+| [unb-AryelKathleenDeAraujoSilva_lem_2_1_5](unb-AryelKathleenDeAraujoSilva_lem_2_1_5.md) | lemma | 7 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✔ | Partial Structural | Dependency-Compromised |
 | [unb-AryelKathleenDeAraujoSilva_lem_2_1_10](unb-AryelKathleenDeAraujoSilva_lem_2_1_10.md) | lemma | 7 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
 | [unb-AryelKathleenDeAraujoSilva_lem_2_1_11](unb-AryelKathleenDeAraujoSilva_lem_2_1_11.md) | lemma | 7 | ✔ ✘ ✔ | ✔ ✘ ✘ | ✔ ✘ ✔ | Partial Structural | sorry left |
-| [unb-AryelKathleenDeAraujoSilva_lem_2_1_12](unb-AryelKathleenDeAraujoSilva_lem_2_1_12.md) | lemma | 8 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✔ | Dependency-Compromised | Semantic-Type |
+| [unb-AryelKathleenDeAraujoSilva_lem_2_1_12](unb-AryelKathleenDeAraujoSilva_lem_2_1_12.md) | lemma | 8 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✔ | Dependency-Compromised | Dependency-Compromised |
 | [unb-AryelKathleenDeAraujoSilva_lem_2_2_5](unb-AryelKathleenDeAraujoSilva_lem_2_2_5.md) | lemma | 7 | ✔ ✘ ✘ | **✔ ✔ ✔** | ✔ ✘ ✔ | Partial Structural | Semantic-Type |
 | [unb-AryelKathleenDeAraujoSilva_thm_2_2_6](unb-AryelKathleenDeAraujoSilva_thm_2_2_6.md) | theorem | 8 | ✔ ✘ ✘ | ✔ ✘ ✘ | ✔ ✘ ✔ | Partial Structural | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_thm_2_2_7](unb-AryelKathleenDeAraujoSilva_thm_2_2_7.md) | theorem | 9 | ✔ ✘ ✔ | ✔ ✘ ✘ | ✔ ✘ ✘ | Dependency-Compromised | Semantic-Type |
-| [unb-AryelKathleenDeAraujoSilva_thm_2_2_8](unb-AryelKathleenDeAraujoSilva_thm_2_2_8.md) | theorem | 9 | **✔ ✔ ✔** | ✔ ✘ ✘ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
+| [unb-AryelKathleenDeAraujoSilva_thm_2_2_7](unb-AryelKathleenDeAraujoSilva_thm_2_2_7.md) | theorem | 9 | ✔ ✘ ✔ | ✔ ✘ ✘ | ✔ ✘ ✘ | Dependency-Compromised | Dependency-Compromised |
+| [unb-AryelKathleenDeAraujoSilva_thm_2_2_8](unb-AryelKathleenDeAraujoSilva_thm_2_2_8.md) | theorem | 9 | **✔ ✔ ✔** | ✔ ✘ ✘ | ✔ ✘ ✘ | Partial Structural | Dependency-Compromised |
 | [unb-AryelKathleenDeAraujoSilva_thm_2_3_1](unb-AryelKathleenDeAraujoSilva_thm_2_3_1.md) | theorem | 6 | ✔ ✔ ✘ | ✔ ✘ ✘ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |
 | [unb-AryelKathleenDeAraujoSilva_thm_2_3_5](unb-AryelKathleenDeAraujoSilva_thm_2_3_5.md) | theorem | 6 | ✔ ✘ ✔ | ✔ ✘ ✘ | ✔ ✘ ✘ | Full Success | Full Success |
 | [unb-AryelKathleenDeAraujoSilva_cor_2_3_7](unb-AryelKathleenDeAraujoSilva_cor_2_3_7.md) | corollary | 7 | ✔ ✘ ✔ | ✔ ✘ ✘ | ✔ ✘ ✘ | Partial Structural | Semantic-Type |

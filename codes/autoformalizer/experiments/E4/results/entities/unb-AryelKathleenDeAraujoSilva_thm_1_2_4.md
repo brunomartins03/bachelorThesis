@@ -953,8 +953,8 @@ declaration uses `sorry`
 
 | | have-skeleton (E3) | whole-proof |
 |---|---|---|
-| **outcome** | **Partial Structural** | **Semantic-Type** |
-| outcome as logged | Partial Structural | semantic_type |
+| **outcome** | **Partial Structural** | **Full Success** |
+| outcome as logged | Partial Structural | proved |
 | status / stop reason | success / success | success / success |
 | attempts | skeleton 1, goals 1 (1 solved) | 3 |
 | cost | $0.14053 | $0.15364 |
@@ -965,10 +965,10 @@ Final check (the accepted file with `#print axioms`):
 
 | field | value |
 |---|---|
-| compiles | ✘ |
+| compiles | ✔ |
 | uses sorry | ✘ |
-| axioms | — |
-| errors (distinct) | Unknown constant `delta_differentiable_properties` |
+| axioms | propext, Classical.choice, Quot.sound |
+| errors (distinct) | — |
 
 ```lean
 namespace TimeScale

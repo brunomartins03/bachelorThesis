@@ -688,8 +688,8 @@ declaration uses `sorry`
 
 | | have-skeleton (E3) | whole-proof |
 |---|---|---|
-| **outcome** | **Partial Structural** | **Semantic-Type** |
-| outcome as logged | Partial Structural | semantic_type |
+| **outcome** | **Partial Structural** | **Dependency-Compromised** |
+| outcome as logged | Partial Structural | proved |
 | status / stop reason | success / success | success / success |
 | attempts | skeleton 1, goals 2 (2 solved) | 2 |
 | cost | $0.08548 | $0.11348 |
@@ -700,10 +700,10 @@ Final check (the accepted file with `#print axioms`):
 
 | field | value |
 |---|---|
-| compiles | ✘ |
+| compiles | ✔ |
 | uses sorry | ✘ |
-| axioms | — |
-| errors (distinct) | Unknown constant `chain_rule_integral_form` |
+| axioms | propext, sorryAx, Classical.choice, Quot.sound |
+| errors (distinct) | — |
 
 ```lean
 namespace TimeScale

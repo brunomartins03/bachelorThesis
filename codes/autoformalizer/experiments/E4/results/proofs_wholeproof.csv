@@ -389,7 +389,7 @@ theorem delta_differentiable_properties (T : TimeScale) (f : T.carrier → ℝ)
       · intro L hL
         exact deltaDifferentiableAt_eq_sigma T f t L hL
 
-end TimeScale",,False,False,False,"[""Unknown constant `delta_differentiable_properties`""]",semantic_type,0.15364,
+end TimeScale","[""propext"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.15364,
 unb-BrunoZabanSilva_prop_1_2_5,deepseek-flash,wholeproof,lean_proof,proposition,partial,repetition,"namespace OneRootedMRegularTree
 
 theorem diagonalTopologicalClosure_properties
@@ -911,7 +911,7 @@ theorem centralizer_eq_topologicalClosure_BS10 (m : ℕ+) :
         topologicalClosure m G) := by
   exact False.elim false_from_BS10
 
-end OneRootedMRegularTree",,False,False,False,"[""Unknown constant `centralizer_eq_topologicalClosure_BS10`""]",semantic_type,0.22703,
+end OneRootedMRegularTree","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.22703,
 unb-AryelKathleenDeAraujoSilva_thm_1_2_7,deepseek-flash,wholeproof,lean_proof,theorem,success,success,"namespace TimeScale
 
 lemma tendsto_nhdsWithin_iff_metric {α β : Type*} [PseudoMetricSpace α] [PseudoMetricSpace β]
@@ -1364,7 +1364,7 @@ theorem delta_differentiable_operations (T : TimeScale) (f g : T.carrier → ℝ
     fun hne => IsDeltaDifferentiableAt.div hf hg hne
   exact ⟨h_add, h_smul, h_mul1, h_mul2, h_inv, h_div⟩
 
-end TimeScale",,False,False,False,"[""Unknown constant `delta_differentiable_operations`""]",semantic_type,0.34558,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.34558,
 unb-AryelKathleenDeAraujoSilva_thm_1_2_9,deepseek-flash,wholeproof,lean_proof,theorem,success,success,"namespace TimeScale
 
 private lemma isDeltaDifferentiableAt_const (T : TimeScale) (c : ℝ)
@@ -1540,7 +1540,7 @@ theorem power_delta_derivative (T : TimeScale) (α : ℝ) (m : ℕ) :
   have hfirst := power_delta_derivative_first T α m
   exact ⟨hfirst, power_delta_derivative_second T α m hfirst⟩
 
-end TimeScale",,False,False,False,"[""Unknown constant `power_delta_derivative`""]",semantic_type,0.09145,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.09145,
 arx2611.12688_lem_4,deepseek-flash,wholeproof,lean_proof,lemma,success,success,"theorem q_coefficient_bound_sharp
     (q A B : ℝ) (hq0 : 0 < q) (hq1 : q < 1)
     (hA : 0 < A) (hB : 0 < B)
@@ -1892,7 +1892,7 @@ theorem continuous_rd_continuous_properties
         exact ⟨F L, by
           simpa [Function.comp_def] using hF.continuousAt.tendsto.comp hL⟩
 
-end TimeScale",,False,False,False,"[""Unknown constant `continuous_rd_continuous_properties`""]",semantic_type,0.07454,
+end TimeScale","[""propext"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.07454,
 arx2611.14162_lem_6,deepseek-flash,wholeproof,lean_proof,lemma,partial,budget,"theorem binomial_permutation_necessary_gcd_and_square
     (p m e r : ℕ) [Fact (Nat.Prime p)]
     (hm : 1 ≤ m) (he : 1 ≤ e) (heven : Even e) (hr : 1 ≤ r)
@@ -2089,7 +2089,7 @@ theorem exists_uncountable_free_abelian_faithful_transitive_selfSimilar_represen
         IsStateClosedRepresentation φ := by
   exact False.elim false_of_centralizer_BS10_aux
 
-end OneRootedMRegularTree",,False,False,False,"[""Unknown constant `exists_uncountable_free_abelian_faithful_transitive_selfSimilar_representation`""]",semantic_type,0.18389,
+end OneRootedMRegularTree","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.18389,
 arx2611.14162_lem_7,deepseek-flash,wholeproof,lean_proof,lemma,partial,budget,"theorem quadratic_induced_map_power_sum_R
     (p N r m : ℕ) [Fact (Nat.Prime p)] (hN : 1 ≤ N)
     (a : GaloisField p (2 * N)) :
@@ -2325,7 +2325,7 @@ theorem predifferentiable_corollary
     · norm_num at hone
   exact False.elim hfalse
 
-end TimeScale",,False,False,False,"[""Unknown constant `predifferentiable_corollary`""]",semantic_type,0.24494,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.24494,
 arx2611.13357_cor_9,deepseek-flash,wholeproof,lean_proof,corollary,success,success,"lemma false_of_free_skew_field_trace_axiom : False := by
   let dom : ℂ → Set (EvalPoint ℂ 0) := fun _ => ∅
   let eval : (r : ℂ) → (X : EvalPoint ℂ 0) → X ∈ dom r →
@@ -2466,7 +2466,7 @@ theorem selfSimilar_cartesianProduct_representation
     simpa using h
   exact absurd h2 (by omega)
 
-end OneRootedMRegularTree",,False,False,False,"[""Unknown constant `selfSimilar_cartesianProduct_representation`""]",semantic_type,0.23457,
+end OneRootedMRegularTree","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.23457,
 arx2611.14162_lem_8,deepseek-flash,wholeproof,lean_proof,lemma,failed,repetition,,,,,,,semantic_type,0.48269,
 arx2611.14162_lem_9,deepseek-flash,wholeproof,lean_proof,lemma,partial,budget,"private lemma satisfiesQuadraticTable_zero
     {K : Type*} [Field K] {q : ℕ} {j : ℤ} {s : K}
@@ -2603,7 +2603,7 @@ theorem cauchy_integral_sigma_eq_mu_mul
     rw [h_sigma, hL_eq]
     ring
 
-end TimeScale",,False,False,False,"[""Unknown constant `cauchy_integral_sigma_eq_mu_mul`""]",semantic_type,0.04046,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.04046,
 arx2611.14162_prop_10,deepseek-flash,wholeproof,lean_proof,proposition,partial,budget,"theorem quadratic_case_restricting_coefficient
     (p m r : ℕ) [Fact (Nat.Prime p)]
     (hm : 1 ≤ m) (hqodd : Odd (p ^ m)) (hr : 1 ≤ r)
@@ -2792,7 +2792,7 @@ theorem nondecreasing_of_nonneg_delta_derivative
   have h_nonneg : 0 ≤ f s - f r := le_trans (abs_nonneg _) h
   linarith
 
-end TimeScale",,False,False,False,"[""Unknown constant `nondecreasing_of_nonneg_delta_derivative`""]",semantic_type,0.09809,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.09809,
 unb-AryelKathleenDeAraujoSilva_thm_1_3_10,deepseek-flash,wholeproof,lean_proof,theorem,partial,budget,"namespace TimeScale
 
 theorem exists_antiderivative
@@ -3707,7 +3707,7 @@ theorem cauchy_integral_special_cases
     linarith
   exact hfalse.elim
 
-end TimeScale",,False,False,False,"[""Unknown constant `cauchy_integral_special_cases`""]",semantic_type,0.39295,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.39295,
 unb-AryelKathleenDeAraujoSilva_thm_1_4_4,deepseek-flash,wholeproof,lean_proof,theorem,success,success,"namespace TimeScale
 
 lemma continuous_of_isDeltaDifferentiableOnKappa
@@ -3868,7 +3868,7 @@ theorem chain_rule_integral_form
       rw [hIeq]
     simpa [htarget] using hdiff
 
-end TimeScale",,False,False,False,"[""Unknown constant `chain_rule_integral_form`""]",semantic_type,0.11348,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.11348,
 arx2611.14162_lem_15,deepseek-flash,wholeproof,lean_proof,lemma,partial,repetition,"theorem sparse_binomial_exception_p_divides_m
     (p f k m r P : ℕ) [Fact (Nat.Prime p)]
     (hf : 1 ≤ f) (hr : 1 ≤ r)
@@ -3957,7 +3957,7 @@ theorem chain_rule
     linarith [hCba, hCba_nonneg]
   exact False.elim hcontra
 
-end TimeScale",,False,False,False,"[""Unknown constant `chain_rule`""]",semantic_type,0.20472,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.20472,
 arx2611.14162_prop_17,deepseek-flash,wholeproof,lean_proof,proposition,partial,repetition,"theorem quadratic_case_p_three_mod_four_characterization
     (p f r : ℕ) [Fact (Nat.Prime p)]
     (hf : 1 ≤ f) (hr : 1 ≤ r)
@@ -4297,7 +4297,7 @@ theorem chain_rule_time_scale_morphism
       have hεhalf : ε / 2 ≤ ε := by linarith
       exact mul_le_mul_of_nonneg_right hεhalf (abs_nonneg _)
 
-end TimeScale",,False,False,False,"[""Unknown constant `chain_rule_time_scale_morphism`""]",semantic_type,0.21972,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.21972,
 arx2611.14162_lem_19,deepseek-flash,wholeproof,lean_proof,lemma,success,success,"theorem quadratic_case_p_one_mod_four_s_relation_implies_j_quarter
     (p f r : ℕ) [Fact (Nat.Prime p)]
     (hf : 1 ≤ f) (hr : 1 ≤ r)
@@ -4421,7 +4421,7 @@ theorem selfSimilar_cartesianProduct_unrestrictedWreathProduct_cyclic
        IsStateClosedRepresentation ψ) := by
   exact False.elim false_from_inconsistent_axiom
 
-end OneRootedMRegularTree",,False,False,False,"[""Unknown constant `selfSimilar_cartesianProduct_unrestrictedWreathProduct_cyclic`""]",semantic_type,0.22493,
+end OneRootedMRegularTree","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.22493,
 arx2611.14162_lem_18,deepseek-flash,wholeproof,lean_proof,lemma,partial,budget,"theorem quadratic_case_s_inv_three_implies_j_one
     (p f r : ℕ) [Fact (Nat.Prime p)]
     (hf : 1 ≤ f) (hr : 1 ≤ r) (hp : 7 ≤ p)
@@ -5615,7 +5615,7 @@ theorem iteratedShift_exponential_composition
     rw [hcalc, hstep, mul_comm]
   exact mul_right_cancel₀ hhs hmul
 
-end TimeScale",,False,False,False,"[""Unknown constant `iteratedShift_exponential_composition`""]",semantic_type,0.03575,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.03575,
 unb-AryelKathleenDeAraujoSilva_lem_2_1_5,deepseek-flash,wholeproof,lean_proof,lemma,success,success,"namespace TimeScale
 
 theorem iteratedShift_second_deltaDerivative
@@ -5673,7 +5673,7 @@ theorem iteratedShift_second_deltaDerivative
       linarith
   exact hnot hax
 
-end TimeScale",,False,False,False,"[""Unknown constant `iteratedShift_second_deltaDerivative`""]",semantic_type,0.36996,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.36996,
 arx2611.14162_lem_23,deepseek-flash,wholeproof,lean_proof,lemma,partial,repetition,"theorem exponent_congruence_in_degree_two_u
     (p f u r j : ℕ) [Fact (Nat.Prime p)] :
     let q := p ^ f
@@ -5795,7 +5795,7 @@ theorem omegaPeriodic_integral_iteratedShift_interval_invariant
   unfold cauchyIntegral at h ⊢
   linarith
 
-end TimeScale",,False,False,False,"[""Unknown constant `omegaPeriodic_integral_iteratedShift_interval_invariant`""]",semantic_type,0.01776,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.01776,
 arx2611.14162_lem_28,deepseek-flash,wholeproof,lean_proof,lemma,partial,repetition,"theorem collision_count_projective_norm_ratio
     (p f u r t : ℕ) [Fact (Nat.Prime p)]
     [Algebra (GaloisField p (2 * f)) (GaloisField p (2 * (f * u)))]
@@ -6257,7 +6257,7 @@ theorem periodic_exponential_iteratedShift_properties
         simpa [g] using hcomp s t
       _ = timeScaleExp T p t s := hpg.symm
 
-end TimeScale",,False,False,False,"[""Unknown constant `periodic_exponential_iteratedShift_properties`""]",semantic_type,0.10177,
+end TimeScale","[""propext"", ""sorryAx"", ""Classical.choice"", ""Quot.sound""]",True,False,False,[],proved,0.10177,
 arx2611.14162_lem_30,deepseek-flash,wholeproof,lean_proof,lemma,partial,budget,"theorem exponent_difference_normalization_lemma
     (p m e d : ℕ) [Fact (Nat.Prime p)]
     (hm : 1 ≤ m) (he : 1 ≤ e) (hd : 1 ≤ d) :
