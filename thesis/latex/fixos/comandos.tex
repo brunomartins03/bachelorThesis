@@ -10,3 +10,82 @@
 	\fi}%
 % ---
 
+
+% ---
+% Mermaid diagrams, written inline:
+%   \begin{mermaid}[includegraphics options]{name}
+%   ...mermaid source...
+%   \end{mermaid}
+% LaTeX skips the source and includes figuras/mermaid/<name>.eps, which the `mermaid`
+% service of docker-compose.yml renders (../mermaid/render.sh) and the Makefile converts.
+% The PDFs are rendered with 16px (12pt) text: pass a scale (e.g. [scale=0.65], about 8pt
+% text) so that a tall diagram does not fill the page. A diagram that is still wider than the line or taller
+% than 0.7\textheight is scaled down to fit.
+% Keep \begin and \end on lines of their own, and no blank line inside the source.
+% ---
+\makeatletter
+\newsavebox{\mermaid@box}
+\newenvironment{mermaid}[2][]{%
+	\gdef\mermaid@opts{#1}\gdef\mermaid@file{figuras/mermaid/#2.eps}\comment}%
+	{\endcomment\mermaid@include}
+\newcommand{\mermaid@include}{%
+	\IfFileExists{\mermaid@file}{%
+		\sbox\mermaid@box{\expandafter\includegraphics\expandafter[\mermaid@opts]{\mermaid@file}}%
+		\ifdim\wd\mermaid@box>\linewidth
+			\sbox\mermaid@box{\resizebox{\linewidth}{!}{\usebox\mermaid@box}}%
+		\fi
+		\ifdim\ht\mermaid@box>0.7\textheight
+			\sbox\mermaid@box{\resizebox{!}{0.7\textheight}{\usebox\mermaid@box}}%
+		\fi
+		\usebox\mermaid@box}%
+	{\fbox{\texttt{\detokenize\expandafter{\mermaid@file}} not rendered: run docker compose up --build}}}
+\makeatother
+
+% ---
+% Notes under the generated result tables (editaveis/results_tables/*.tex):
+% \tablelegend{...} explains the abbreviations of the table and is printed; \tablenote{...}
+% holds the other notes and is disabled (the command drops its argument). To print the other
+% notes again, define \tablenote as \tablelegend is.
+% ---
+\newcommand{\tablelegend}[1]{\par\smallskip{\footnotesize #1}}
+\newcommand{\tablenote}[1]{}
+
+
+% ---
+% Lean 4 code excerpts: \begin{lstlisting}[style=lean, caption=..., label=lst:...]
+% The Unicode symbols that occur in the excerpts are mapped to LaTeX symbols (the document is
+% compiled with latex + inputenc, which cannot typeset them directly). Add a mapping below
+% before using a new symbol.
+% ---
+\renewcommand{\lstlistingname}{Listing}
+\lstset{numberbychapter=false}	% numbered through the document, like tables and figures
+\lstdefinelanguage{Lean}{
+	morekeywords={theorem,lemma,def,abbrev,structure,where,fun,let,have,show,by,from,calc,
+		obtain,namespace,end,universe,open,sorry,change,intro,exact,simp,only,at,ring,rw,
+		Type,Prop},
+	sensitive=true,
+	morecomment=[l]{--},
+	morecomment=[s]{/-}{-/},
+	morestring=[b]",
+}
+\lstdefinestyle{lean}{
+	language=Lean,
+	basicstyle=\ttfamily\footnotesize,
+	keywordstyle=\bfseries,
+	commentstyle=\itshape,
+	columns=fullflexible,
+	keepspaces=true,
+	breaklines=true,
+	frame=tb,
+	captionpos=t,
+	extendedchars=true,
+	inputencoding=utf8,
+	literate=
+		{ℕ}{{$\mathbb{N}$}}1 {ℤ}{{$\mathbb{Z}$}}1 {ℂ}{{$\mathbb{C}$}}1 {ℝ}{{$\mathbb{R}$}}1
+		{→}{{$\to$}}1 {↔}{{$\leftrightarrow$}}1 {¬}{{$\neg$}}1 {∀}{{$\forall$}}1
+		{∃}{{$\exists$}}1 {∧}{{$\wedge$}}1 {∨}{{$\vee$}}1 {∈}{{$\in$}}1 {≠}{{$\neq$}}1
+		{≤}{{$\leq$}}1 {≥}{{$\geq$}}1 {≃}{{$\simeq$}}1 {⟨}{{$\langle$}}1 {⟩}{{$\rangle$}}1
+		{↑}{{$\uparrow$}}1 {↥}{{$\upharpoonleft$}}1 {ˣ}{{$^{\times}$}}1 {⁻¹}{{$^{-1}$}}2
+		{α}{{$\alpha$}}1 {β}{{$\beta$}}1 {μ}{{$\mu$}}1 {ω}{{$\omega$}}1 {φ}{{$\varphi$}}1
+		{ψ}{{$\psi$}}1 {σ}{{$\sigma$}}1 {τ}{{$\tau$}}1 {∑}{{$\sum$}}1,
+}

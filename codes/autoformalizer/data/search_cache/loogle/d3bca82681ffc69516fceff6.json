@@ -1,0 +1,1 @@
+{"query": "\"base\" \"locus\"", "n": 16, "response": {"error": "Function expected at\n  \"base\"\nbut this term has type\n  String\n\nNote: Expected a function because this term is being applied to the argument\n  \"locus\"", "heartbeats": 6}}

@@ -1,0 +1,1 @@
+{"query": "FiniteDimensional ULift", "n": 16, "response": {"error": "Application type mismatch: The argument\n  ULift.{?u.4, ?u.3}\nhas type\n  Type ?u.3 → Type (max ?u.3 ?u.4)\nbut is expected to have type\n  Type (max ?u.3 ?u.4)\nin the application\n  FiniteDimensional ULift.{?u.4, ?u.3}", "heartbeats": 62}}

@@ -1,0 +1,1 @@
+{"query": "ZMod.unitsMap_surjective", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning ZMod.unitsMap_surjective.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.ZMod.Units", "name": "ZMod.unitsMap_surjective", "type": " {n m : ℕ} [hm : NeZero m] (h : n ∣ m) : Function.Surjective ⇑(ZMod.unitsMap h)"}]}}

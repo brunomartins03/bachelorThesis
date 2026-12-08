@@ -1,0 +1,1 @@
+{"query": "le_csSup", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning le_csSup.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Order.ConditionallyCompleteLattice.Basic", "name": "le_csSup", "type": " {α : Type u_1} [ConditionallyCompleteLattice α] {s : Set α} {a : α} (h₁ : BddAbove s) (h₂ : a ∈ s) : a ≤ sSup s"}]}}

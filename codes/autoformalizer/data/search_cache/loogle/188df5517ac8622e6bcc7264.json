@@ -1,0 +1,1 @@
+{"query": "Ring.choose ℤ", "n": 16, "response": {"count": 0, "header": "Found 7 declarations mentioning Int and Ring.choose.\nOf these, 0 match your pattern(s).\n", "heartbeats": 302, "hits": [], "suggestions": ["Int, Ring.choose"]}}

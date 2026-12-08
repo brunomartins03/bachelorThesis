@@ -1,0 +1,1 @@
+{"query": "orderOf_eq_iff", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning orderOf_eq_iff.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.GroupTheory.OrderOfElement", "name": "orderOf_eq_iff", "type": " {G : Type u_1} [Monoid G] {x : G} {n : ℕ} (h : 0 < n) : orderOf x = n ↔ x ^ n = 1 ∧ ∀ m < n, 0 < m → x ^ m ≠ 1"}]}}

@@ -1,0 +1,569 @@
+%% =====================================================================
+%%  Preamble.tex
+%%  Use:     \documentclass[oneside]{amsart}  \input{Preamble}
+%%  Engine:  pdfLaTeX, bibliography with biber (or BibTeX, see Section 2).
+%%           Main language: English.
+%%
+%%  The file is grouped by the FORM of the commands; within a section,
+%%  lines are grouped by topic ("% -- topic --").  Every macro is defined
+%%  exactly once, with \newcommand-type commands that raise an error on a
+%%  name clash.  Intentional overrides are collected in Section 6.
+%%
+%%   1  Packages                         8  Letter macros
+%%   2  Settings                         9  Operator names
+%%   3  Theorem-like environments       10  Upright labels
+%%   4  Cross-reference names           11  Delimiters
+%%   5  Other environments              12  Constructed symbols
+%%   6  Redefinitions of existing cmds  13  Equation numbering
+%%   7  Short names for existing cmds   14  Project-specific macros
+%% =====================================================================
+
+
+%% =====================================================================
+%%  1  PACKAGES  (\usepackage)
+%%     Order matters: babel -> csquotes -> biblatex;
+%%     amsthm (built into amsart) -> thm-restate -> hyperref -> cleveref
+%%     (-> theorem definitions, Section 3).
+%% =====================================================================
+% -- language, fonts --
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[ngerman,main=english]{babel}  % German document: main=ngerman
+\usepackage[autostyle]{csquotes}
+\usepackage{microtype}
+% -- mathematics (amsmath/amsfonts are loaded by amsart; equation numbers
+%    on the left are amsart's default option leqno) --
+\usepackage{amsmath}
+%    [orig] \usepackage[leqno]{amsmath}   (leqno is amsart's default)
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage[mathscr]{euscript}            % as in the paper ...
+\usepackage{mathrsfs}                     % ... \mathscr is then RSFS
+\usepackage{colonequals}
+\usepackage{centernot}
+\usepackage{wasysym}
+\usepackage[only,llbracket,rrbracket,mapsfrom,longmapsfrom]{stmaryrd}
+% -- graphics, tables, page layout, lists --
+\usepackage{graphicx}
+\usepackage{tikz-cd}
+\usetikzlibrary{babel}                    % fixes \arrow[r,"f"] under babel
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{pdfpages}
+\usepackage{appendix}
+\usepackage{enumitem}
+\usepackage{geometry}                     % no options: as in the paper
+%    [orig] \usepackage[a4paper,textwidth=15cm,textheight=22cm,top=3cm,
+%                       headheight=15.2pt]{geometry}
+% -- bibliography (BibTeX/plain.bst instead of biber: see Section 2) --
+\ifdefined\UseBibTeX\else
+  \usepackage[backend=biber,sorting=nyt,
+              maxbibnames=99]{biblatex}
+\fi
+%    [orig] \usepackage[backend=biber,style=alphabetic,maxbibnames=99]{biblatex}
+%           (labels [BPT11] instead of [1]: use style=alphabetic above)
+% -- theorems, hyperlinks, cross-references --
+%    [orig] \usepackage{amsthm}   (built into amsart)
+\usepackage{thm-restate}                  % restatable theorems
+\usepackage{hyperref}                     % default link boxes, as in the paper
+%    [orig] \usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue,
+%                       pdfusetitle]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\raggedbottom
+
+%% =====================================================================
+%%  2  SETTINGS  (package configuration, lengths, counters)
+%% =====================================================================
+% -- bibliography --
+%    Default: biblatex (biber), numeric labels, typeset like amsart's
+%    thebibliography.  Exact format of the paper (BibTeX, plain.bst):
+%    put \def\UseBibTeX{} in the main file BEFORE \input{Preamble}
+%    and run bibtex instead of biber; \printbibliography and \cite work
+%    in both modes.
+% \ifdefined\UseBibTeX
+%   \AtBeginDocument{\bibliographystyle{alpha}}  % amsart writes it to .aux
+%   \newcommand{\printbibliography}{\bibliography{Literatur}}
+% \else
+  \addbibresource{Literatur.bib}
+  \renewcommand*{\bibfont}{\footnotesize}
+  \setlength{\biblabelsep}{0.5em}
+  \defbibheading{bibliography}[\refname]{\section*{#1}}  % no running head
+%\fi
+% -- German hyphenation exceptions (active only in German text) --
+\babelhyphenation[ngerman]{oBdA reelle reeller reellen
+  galoissch galoissche galoisschen Galois Galois-gruppe Galois-gruppen
+  Galois-erwei-te-rung Galois-erwei-te-rungen
+  Kör-per-erwei-te-rung Kör-per-erwei-te-rungen
+  Koer-per-erwei-te-rung Koer-per-erwei-te-rungen}
+% -- layout of the former article preamble: DISABLED (amsart defaults are
+%    used); uncomment single lines to restore them --
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1ex plus0.3ex minus0.3ex}
+% \setlist{nolistsep}
+% \numberwithin{equation}{section}        % numbering within sections:
+% \numberwithin{thm}{section}             %   use both lines together
+% \hypersetup{colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue}
+% \makeatletter
+% \g@addto@macro\normalsize{%
+%   \setlength\abovedisplayskip{10pt}%
+%   \setlength\belowdisplayskip{8pt}%
+%   \setlength\abovedisplayshortskip{-5pt}%
+%   \setlength\belowdisplayshortskip{5pt}%
+% }
+% \renewcommand\thm@space@setup{%
+%   \thm@preskip=8pt plus 2pt minus 2pt%
+%   \thm@postskip=2pt plus 1pt minus 1pt%
+% }
+% \makeatother
+
+
+%% =====================================================================
+%%  3  THEOREM-LIKE ENVIRONMENTS  (\newtheorem)
+%%     lower-case name = numbered, capitalised name = unnumbered.
+%%     Styles as in the paper:
+%%       plain      bold head, italic body    -- statements
+%%       definition bold head, upright body   -- definitions, examples, ...
+%%       remark     italic head, upright body -- remarks, solutions
+%%     Numbering as in the paper: global, ONE shared counter thm
+%%     (Theorem 1, Lemma 2, Definition 3, ...); conj and Exc have their
+%%     own counters.
+%%
+%%     New theorem-like environments: one \newtheorem line, in this
+%%     section or in the main file (after \input{Preamble}), e.g.
+%%         \theoremstyle{plain} \newtheorem{claimthm}[thm]{Claim}
+%%         \crefname{claimthm}{Claim}{Claims}   % for \cref (Section 4)
+%%     Names of the paper source -> names here:
+%%         theorem -> thm,   corollary -> cor,   proposition -> prop,
+%%         conjecture -> conj,   remark* -> Rem;
+%%         lemma, definition, example: unchanged.
+%% =====================================================================
+% -- guard (active for ALL later \newtheorem, here and in the main file):
+%    a name that already exists -- defined EARLIER (e.g. the \newtheorem
+%    block of a paper source above \input{Preamble}) or LATER -- is
+%    skipped with a warning instead of stopping with "already defined".
+%    New names work as usual. --
+
+\makeatletter
+\NewCommandCopy\pre@newtheorem\newtheorem
+\NewDocumentCommand\pre@skipthm{o m o}{}
+\NewDocumentCommand\pre@skipthmstar{m}{}
+\newcommand*\pre@thmexists[1]{%  \pre@thmexists{name}{if exists}{if new}
+  \@ifundefined{#1}%
+    {\@ifundefined{c@#1}{\@secondoftwo}{\@firstoftwo}}%
+    {\@firstoftwo}}
+\RenewDocumentCommand\newtheorem{s m}{%
+  \pre@thmexists{#2}%
+    {\PackageWarning{Preamble}{Theorem environment `#2' is already
+       defined\MessageBreak (before the preamble or in it); this
+       \string\newtheorem\space is ignored}%
+     \IfBooleanTF{#1}{\pre@skipthmstar}{\pre@skipthm}}%
+    {\IfBooleanTF{#1}{\pre@newtheorem*{#2}}{\pre@newtheorem{#2}}}}
+\makeatother
+% -- numbered, plain --
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}
+%    [orig] \newtheorem{thm}{Theorem}[section]    (numbered within sections)
+\newtheorem{prop}{Proposition}[section]
+\newtheorem{lemma}[prop]{Lemma}
+\newtheorem{cor}[prop]{Corollary}
+\newtheorem{fct}[prop]{Fact}         % not "fact": \fact is an operator (Sec. 9)
+\newtheorem{question}[prop]{Question}
+\newtheorem{conj}{Conjecture}       % own counter, as in the paper
+%    [orig] \newtheorem{conj}[thm]{Conjecture}
+% -- numbered, definition --
+\theoremstyle{definition}
+\newtheorem{definition}[prop]{Definition}
+\newtheorem{notation}[prop]{Notation}
+\newtheorem{example}[prop]{Example}
+%    [orig] example, Ex: \theoremstyle{remark}; now definition, as in the paper
+\newtheorem{Exc}{Exercise}          % own counter
+% -- numbered, remark --
+\theoremstyle{remark}
+\newtheorem{rem}[prop]{Remark}
+% -- unnumbered, plain --
+\theoremstyle{plain}
+\newtheorem*{Thm}{Theorem}
+\newtheorem*{Thm*}{Theorem}
+\newtheorem*{Lem}{Lemma}
+\newtheorem*{Prop}{Proposition}
+\newtheorem*{Cor}{Corollary}
+\newtheorem*{PropDef}{Proposition-Definition}
+\newtheorem*{Conj}{Conjecture}
+\newtheorem*{Ques}{Open Question}
+\newtheorem*{Hauptsatz}{Hauptsatz}
+\newtheorem*{Satz}{Satz}
+\newtheorem*{Kor}{Korollar}
+\newtheorem*{Char}{Charakterisierung}
+\newtheorem*{Par}{Paradoxon}
+\newtheorem*{Hyp}{Hypothese}
+% -- unnumbered, definition --
+\theoremstyle{definition}
+\newtheorem*{Def}{Definition}
+\newtheorem*{Ex}{Example}
+\newtheorem*{BemFett}{Bemerkung}
+% -- unnumbered, remark --
+\theoremstyle{remark}
+\newtheorem*{Rem}{Remark}
+\newtheorem*{sol}{Solution}
+\newtheorem*{Bem}{Bemerkung}
+\theoremstyle{plain}                % default style for later \newtheorem
+% -- if the main file defined its own \newtheorem{theorem} BEFORE this
+%    preamble, thm continues THAT counter: theorem, thm, lemma, prop, ...
+%    are then numbered in one sequence --
+\makeatletter
+\@ifundefined{c@theorem}{}{\let\c@thm\c@theorem}
+\makeatother
+
+
+%% =====================================================================
+%%  4  CROSS-REFERENCE NAMES  (\crefname; one per numbered environment)
+%% =====================================================================
+\crefname{thm}{Theorem}{Theorems}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{prop}{Proposition}{Propositions}
+\crefname{cor}{Corollary}{Corollaries}
+\crefname{fct}{Fact}{Facts}
+\crefname{conj}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{notation}{Notation}{Notation}
+\crefname{Exc}{Exercise}{Exercises}
+\crefname{rem}{Remark}{Remarks}
+\crefname{example}{Example}{Examples}
+
+
+%% =====================================================================
+%%  5  OTHER ENVIRONMENTS  (\newenvironment)
+%% =====================================================================
+% -- proofs: all built on amsthm's proof, so \qedhere works everywhere;
+%    standard proofs: plain \begin{proof} ... \end{proof} --
+\newenvironment{myproof}{\begin{proof}}{\end{proof}}
+\newenvironment{skproof}{\begin{proof}[Sketch of a proof]}{\end{proof}}
+\newenvironment{myproofof}[1]{\begin{proof}[Proof of #1]}{\end{proof}}
+\newenvironment{Proofof}[1]%
+  {\begin{proof}[\normalfont\bfseries Proof of #1]}{\end{proof}}
+\newenvironment{littleproof}%                       sub-proof, ends with ⊣
+  {\renewcommand\qedsymbol{$\dashv$}\begin{proof}}{\end{proof}}
+\newenvironment{Bew}{\begin{proof}[Beweis]}{\end{proof}}
+\newenvironment{Bewidee}%
+  {\renewcommand\qedsymbol{$\dashv$}\begin{proof}[Beweisidee]}{\end{proof}}
+% -- claims: \begin{claim} ... or \begin{claim}[1] ... --
+\newenvironment{claim}[1][]%
+  {\par\medskip\noindent
+   \textit{Claim\if\relax\detokenize{#1}\relax\else\ #1\fi.}\ \ignorespaces}%
+  {\par}
+% -- lists --
+\newenvironment{myenumerate}%
+  {\begin{enumerate}[label=(\alph*),topsep=0pt,partopsep=10pt,itemsep=1ex]}%
+  {\end{enumerate}}
+\newenvironment{myenumerate2}%
+  {\begin{enumerate}[label=(\roman*),topsep=0pt,partopsep=5pt,itemsep=0.5ex]}%
+  {\end{enumerate}}
+\newenvironment{myitemize}{\begin{itemize}[label=-]}{\end{itemize}}
+
+
+%% =====================================================================
+%%  6  REDEFINITIONS OF EXISTING COMMANDS  (\let, \renewcommand)
+%%     These intentionally change standard LaTeX/AMS commands.
+%% =====================================================================
+% -- symbol variants --
+\let\phi\varphi
+\let\theta\vartheta
+\let\epsilon\varepsilon
+\let\setminus\smallsetminus
+\let\emptyset\varnothing
+\let\ndiv\nmid
+\let\le\leqslant
+\let\ge\geqslant
+\let\leq\leqslant
+\let\geq\geqslant
+\let\triangleleft\vartriangleleft
+\let\triangleright\vartriangleright
+% -- operators --
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\renewcommand{\mod}{\mathop{\mathrm{mod}}\nolimits}  % congruences: \pmod, \bmod
+% -- text/math dual meaning: in text Ø and SS as before; in math the
+%    orthogonal group O and \scriptstyle --
+\NewCommandCopy{\textOslash}{\O}
+\NewCommandCopy{\textSS}{\SS}
+\DeclareRobustCommand{\O}{\TextOrMath{\textOslash}{\mathrm{O}}}
+\DeclareRobustCommand{\SS}{\TextOrMath{\textSS}{\scriptstyle}}
+
+
+%% =====================================================================
+%%  7  SHORT NAMES FOR EXISTING COMMANDS  (\newcommand, resolved at use time)
+%% =====================================================================
+% -- relations --
+\newcommand{\df}{\coloneq}                  % a \df b  :  a := b
+\newcommand{\dfr}{\equalscolon}             % b \dfr a :  b =: a
+\newcommand{\subgroup}{\leq}
+\newcommand{\normalsubgroup}{\trianglelefteq}
+\newcommand{\actson}{\curvearrowright}
+\newcommand{\ideal}{\trianglelefteq}
+% -- arrows --
+\newcommand{\impl}{\rightarrow}
+\newcommand{\longto}{\longrightarrow}
+\newcommand{\longleftto}{\longleftarrow}
+\newcommand{\into}{\hookrightarrow}
+\newcommand{\onto}{\twoheadrightarrow}
+\newcommand{\leftmapsto}{\mapsfrom}
+\newcommand{\longleftmapsto}{\longmapsfrom}
+% -- accents --
+\newcommand{\ol}{\overline}
+
+
+%% =====================================================================
+%%  8  LETTER MACROS  (\newcommand, one letter in a fixed font)
+%%       \BX = \mathbb{X}    \CX = \mathcal{X}   \FX = \mathfrak{X}
+%%       \Fx = \mathfrak{x}  \bX = \mathbf{X}    \sX = \mathscr{X}
+%%       \Ux = \underline{x}
+%% =====================================================================
+% -- blackboard bold --
+\newcommand{\BA}{\mathbb{A}} \newcommand{\BB}{\mathbb{B}} \newcommand{\BC}{\mathbb{C}} \newcommand{\BD}{\mathbb{D}}
+\newcommand{\BE}{\mathbb{E}} \newcommand{\BF}{\mathbb{F}} \newcommand{\BG}{\mathbb{G}} \newcommand{\BH}{\mathbb{H}}
+\newcommand{\BI}{\mathbb{I}} \newcommand{\BJ}{\mathbb{J}} \newcommand{\BK}{\mathbb{K}} \newcommand{\BL}{\mathbb{L}}
+\newcommand{\BM}{\mathbb{M}} \newcommand{\BN}{\mathbb{N}} \newcommand{\BO}{\mathbb{O}} \newcommand{\BP}{\mathbb{P}}
+\newcommand{\BQ}{\mathbb{Q}} \newcommand{\BR}{\mathbb{R}} \newcommand{\BS}{\mathbb{S}} \newcommand{\BT}{\mathbb{T}}
+\newcommand{\BU}{\mathbb{U}} \newcommand{\BV}{\mathbb{V}} \newcommand{\BW}{\mathbb{W}} \newcommand{\BX}{\mathbb{X}}
+\newcommand{\BY}{\mathbb{Y}} \newcommand{\BZ}{\mathbb{Z}}
+% -- calligraphic --
+\newcommand{\CA}{\mathcal{A}} \newcommand{\CB}{\mathcal{B}} \newcommand{\CC}{\mathcal{C}} \newcommand{\CD}{\mathcal{D}}
+\newcommand{\CE}{\mathcal{E}} \newcommand{\CF}{\mathcal{F}} \newcommand{\CG}{\mathcal{G}} \newcommand{\CH}{\mathcal{H}}
+\newcommand{\CI}{\mathcal{I}} \newcommand{\CJ}{\mathcal{J}} \newcommand{\CK}{\mathcal{K}} \newcommand{\CL}{\mathcal{L}}
+\newcommand{\CM}{\mathcal{M}} \newcommand{\CN}{\mathcal{N}} \newcommand{\CO}{\mathcal{O}} \newcommand{\CP}{\mathcal{P}}
+\newcommand{\CQ}{\mathcal{Q}} \newcommand{\CR}{\mathcal{R}} \newcommand{\CS}{\mathcal{S}} \newcommand{\CT}{\mathcal{T}}
+\newcommand{\CU}{\mathcal{U}} \newcommand{\CV}{\mathcal{V}} \newcommand{\CW}{\mathcal{W}} \newcommand{\CX}{\mathcal{X}}
+\newcommand{\CY}{\mathcal{Y}} \newcommand{\CZ}{\mathcal{Z}}
+% -- Fraktur, upper case --
+\newcommand{\FA}{\mathfrak{A}} \newcommand{\FB}{\mathfrak{B}} \newcommand{\FC}{\mathfrak{C}} \newcommand{\FD}{\mathfrak{D}}
+\newcommand{\FE}{\mathfrak{E}} \newcommand{\FF}{\mathfrak{F}} \newcommand{\FG}{\mathfrak{G}} \newcommand{\FH}{\mathfrak{H}}
+\newcommand{\FI}{\mathfrak{I}} \newcommand{\FJ}{\mathfrak{J}} \newcommand{\FK}{\mathfrak{K}} \newcommand{\FL}{\mathfrak{L}}
+\newcommand{\FM}{\mathfrak{M}} \newcommand{\FN}{\mathfrak{N}} \newcommand{\FO}{\mathfrak{O}} \newcommand{\FP}{\mathfrak{P}}
+\newcommand{\FQ}{\mathfrak{Q}} \newcommand{\FR}{\mathfrak{R}} \newcommand{\FS}{\mathfrak{S}} \newcommand{\FT}{\mathfrak{T}}
+\newcommand{\FU}{\mathfrak{U}} \newcommand{\FV}{\mathfrak{V}} \newcommand{\FW}{\mathfrak{W}} \newcommand{\FX}{\mathfrak{X}}
+\newcommand{\FY}{\mathfrak{Y}} \newcommand{\FZ}{\mathfrak{Z}}
+% -- Fraktur, lower case --
+\newcommand{\Fa}{\mathfrak{a}} \newcommand{\Fb}{\mathfrak{b}} \newcommand{\Fc}{\mathfrak{c}} \newcommand{\Fd}{\mathfrak{d}}
+\newcommand{\Fe}{\mathfrak{e}} \newcommand{\Ff}{\mathfrak{f}} \newcommand{\Fg}{\mathfrak{g}} \newcommand{\Fh}{\mathfrak{h}}
+\newcommand{\Fi}{\mathfrak{i}} \newcommand{\Fj}{\mathfrak{j}} \newcommand{\Fk}{\mathfrak{k}} \newcommand{\Fl}{\mathfrak{l}}
+\newcommand{\Fm}{\mathfrak{m}} \newcommand{\Fn}{\mathfrak{n}} \newcommand{\Fo}{\mathfrak{o}} \newcommand{\Fp}{\mathfrak{p}}
+\newcommand{\Fq}{\mathfrak{q}} \newcommand{\Fr}{\mathfrak{r}} \newcommand{\Fs}{\mathfrak{s}} \newcommand{\Ft}{\mathfrak{t}}
+\newcommand{\Fu}{\mathfrak{u}} \newcommand{\Fv}{\mathfrak{v}} \newcommand{\Fw}{\mathfrak{w}} \newcommand{\Fx}{\mathfrak{x}}
+\newcommand{\Fy}{\mathfrak{y}} \newcommand{\Fz}{\mathfrak{z}}
+% -- bold --
+\newcommand{\bA}{\mathbf{A}} \newcommand{\bB}{\mathbf{B}} \newcommand{\bC}{\mathbf{C}} \newcommand{\bD}{\mathbf{D}}
+\newcommand{\bE}{\mathbf{E}} \newcommand{\bF}{\mathbf{F}} \newcommand{\bG}{\mathbf{G}} \newcommand{\bH}{\mathbf{H}}
+\newcommand{\bI}{\mathbf{I}} \newcommand{\bJ}{\mathbf{J}} \newcommand{\bK}{\mathbf{K}} \newcommand{\bL}{\mathbf{L}}
+\newcommand{\bM}{\mathbf{M}} \newcommand{\bN}{\mathbf{N}} \newcommand{\bO}{\mathbf{O}} \newcommand{\bP}{\mathbf{P}}
+\newcommand{\bQ}{\mathbf{Q}} \newcommand{\bR}{\mathbf{R}} \newcommand{\bS}{\mathbf{S}} \newcommand{\bT}{\mathbf{T}}
+\newcommand{\bU}{\mathbf{U}} \newcommand{\bV}{\mathbf{V}} \newcommand{\bW}{\mathbf{W}} \newcommand{\bX}{\mathbf{X}}
+\newcommand{\bY}{\mathbf{Y}} \newcommand{\bZ}{\mathbf{Z}}
+% -- script --
+\newcommand{\sA}{\mathscr{A}} \newcommand{\sB}{\mathscr{B}} \newcommand{\sC}{\mathscr{C}} \newcommand{\sD}{\mathscr{D}}
+\newcommand{\sE}{\mathscr{E}} \newcommand{\sF}{\mathscr{F}} \newcommand{\sG}{\mathscr{G}} \newcommand{\sH}{\mathscr{H}}
+\newcommand{\sI}{\mathscr{I}} \newcommand{\sJ}{\mathscr{J}} \newcommand{\sK}{\mathscr{K}} \newcommand{\sL}{\mathscr{L}}
+\newcommand{\sM}{\mathscr{M}} \newcommand{\sN}{\mathscr{N}} \newcommand{\sO}{\mathscr{O}} \newcommand{\sP}{\mathscr{P}}
+\newcommand{\sQ}{\mathscr{Q}} \newcommand{\sR}{\mathscr{R}} \newcommand{\sS}{\mathscr{S}} \newcommand{\sT}{\mathscr{T}}
+\newcommand{\sU}{\mathscr{U}} \newcommand{\sV}{\mathscr{V}} \newcommand{\sW}{\mathscr{W}} \newcommand{\sX}{\mathscr{X}}
+\newcommand{\sY}{\mathscr{Y}} \newcommand{\sZ}{\mathscr{Z}}
+% -- underlined --
+\newcommand{\Ua}{\underline{a}} \newcommand{\Ub}{\underline{b}} \newcommand{\Uc}{\underline{c}} \newcommand{\Ud}{\underline{d}}
+\newcommand{\Ue}{\underline{e}} \newcommand{\Uf}{\underline{f}} \newcommand{\Ug}{\underline{g}} \newcommand{\Uh}{\underline{h}}
+\newcommand{\Ui}{\underline{i}} \newcommand{\Uj}{\underline{j}} \newcommand{\Uk}{\underline{k}} \newcommand{\Ul}{\underline{l}}
+\newcommand{\Um}{\underline{m}} \newcommand{\Un}{\underline{n}} \newcommand{\Uo}{\underline{o}} \newcommand{\Up}{\underline{p}}
+\newcommand{\Uq}{\underline{q}} \newcommand{\Ur}{\underline{r}} \newcommand{\Us}{\underline{s}} \newcommand{\Ut}{\underline{t}}
+\newcommand{\Uu}{\underline{u}} \newcommand{\Uv}{\underline{v}} \newcommand{\Uw}{\underline{w}} \newcommand{\Ux}{\underline{x}}
+\newcommand{\Uy}{\underline{y}} \newcommand{\Uz}{\underline{z}}
+% -- short names (same output as the macro on the right) --
+\newcommand{\N}{\mathbb{N}}       \newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}       \newcommand{\C}{\mathbb{C}}
+\newcommand{\A}{\mathbb{A}}       \newcommand{\B}{\mathbb{B}}
+\newcommand{\M}{\mathbb{M}}       \newcommand{\Sbb}{\mathbb{S}}
+\newcommand{\cF}{\mathcal{F}}     \newcommand{\cM}{\mathcal{M}}
+\newcommand{\Orb}{\mathcal{O}}
+% -- single decorated letters --
+\newcommand{\UO}{\underline{0}}
+\newcommand{\UX}{\underline{X}}
+\newcommand{\oK}{\overline{K}}
+\newcommand{\oL}{\overline{L}}
+\newcommand{\xbar}{\bar{x}}
+
+
+%% =====================================================================
+%%  9  OPERATOR NAMES  (\DeclareMathOperator: upright, operator spacing;
+%%     starred = limits below in displays)
+%% =====================================================================
+% -- groups --
+\DeclareMathOperator{\Aut}{Aut}         \DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}         \DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Frob}{Frob}       \DeclareMathOperator{\Stab}{Stab}
+\DeclareMathOperator{\Cent}{Cent}       \DeclareMathOperator{\Norm}{Norm}
+\DeclareMathOperator{\Syl}{Syl}         \DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Alt}{Alt}         \DeclareMathOperator{\Transp}{Transp}
+\DeclareMathOperator{\Comm}{Com}        \DeclareMathOperator{\Coclo}{CoCl}
+\DeclareMathOperator{\intaut}{int}      \DeclareMathOperator{\core}{core}
+% -- matrix and Lie groups --
+\DeclareMathOperator{\Mat}{Mat}         \DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}           \DeclareMathOperator{\PGL}{PGL}
+\DeclareMathOperator{\PSL}{PSL}         \DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\U}{U}             \DeclareMathOperator{\Lie}{Lie}
+\DeclareMathOperator{\Ad}{Ad}           \DeclareMathOperator{\barAd}{\overline{Ad}}
+\DeclareMathOperator{\Grass}{Grass}
+% -- rings, fields, polynomials --
+\DeclareMathOperator{\Quot}{Quot}       \DeclareMathOperator{\charact}{char}
+\DeclareMathOperator{\trdeg}{trdeg}     \DeclareMathOperator{\Sylv}{Sylv}
+\DeclareMathOperator{\Res}{Res}         \DeclareMathOperator{\res}{res}
+\DeclareMathOperator{\Disc}{Disc}       \DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\ggT}{ggT}         \DeclareMathOperator{\kgV}{kgV}
+\DeclareMathOperator{\lcm}{lcm}         \DeclareMathOperator{\gcrd}{gcrd}
+\DeclareMathOperator{\lclm}{lclm}       \DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\height}{height}   \DeclareMathOperator{\Tor}{Tor}
+% -- linear algebra --
+\DeclareMathOperator{\Kern}{Kern}       \DeclareMathOperator{\Kernel}{Ker}
+\DeclareMathOperator{\Coker}{Coker}     \DeclareMathOperator{\Bild}{Bild}
+\DeclareMathOperator{\image}{image}     \DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Rang}{Rang}       \DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\rk}{rk}           \DeclareMathOperator{\Spur}{Spur}
+\DeclareMathOperator{\Tr}{Tr}           \DeclareMathOperator{\trace}{tr}
+\DeclareMathOperator{\Det}{Det}         \DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Eig}{Eig}         \DeclareMathOperator{\Hau}{Hau}
+\DeclareMathOperator{\Mult}{Mult}       \DeclareMathOperator{\codim}{codim}
+% -- geometry --
+\DeclareMathOperator{\Spec}{Spec}       \DeclareMathOperator{\Spf}{\mathbf{Spf}}
+\DeclareMathOperator{\Proj}{Proj}       \DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\Div}{Div}         \DeclareMathOperator{\Deg}{Deg}
+\DeclareMathOperator{\Supp}{Supp}       \DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\dist}{dist}
+% -- analysis --
+\DeclareMathOperator{\sgn}{sgn}         \DeclareMathOperator{\cis}{cis}
+\DeclareMathOperator{\cosec}{cosec}     \DeclareMathOperator{\arcosh}{arcosh}
+\DeclareMathOperator{\arsinh}{arsinh}   \DeclareMathOperator{\artanh}{artanh}
+\DeclareMathOperator*{\argmin}{argmin}  \DeclareMathOperator*{\argmax}{argmax}
+\DeclareMathOperator{\sgnbar}{\overline{sgn}}
+% -- sets, functions, set theory --
+\DeclareMathOperator{\Abb}{Abb}         \DeclareMathOperator{\graph}{graph}
+\DeclareMathOperator{\dom}{dom}         \DeclareMathOperator{\domain}{domain}
+\DeclareMathOperator{\ran}{ran}         \DeclareMathOperator{\range}{range}
+\DeclareMathOperator{\incl}{incl}       \DeclareMathOperator{\proj}{proj}
+\DeclareMathOperator{\eval}{eval}       \DeclareMathOperator{\Kons}{Kons}
+\DeclareMathOperator{\card}{card}       \DeclareMathOperator{\Card}{Card}
+\DeclareMathOperator{\WOCard}{WOCard}   \DeclareMathOperator{\cof}{cof}
+\DeclareMathOperator{\Ord}{Ord}         \DeclareMathOperator{\pred}{pred}
+% -- computability: basic functions --
+\DeclareMathOperator{\const}{const}     \DeclareMathOperator{\add}{add}
+\DeclareMathOperator{\mult}{mult}       \DeclareMathOperator{\power}{power}
+\DeclareMathOperator{\fact}{fact}       \DeclareMathOperator{\minus}{minus}
+\DeclareMathOperator{\abs}{abs}
+% -- universal algebra, CSP --
+\DeclareMathOperator{\Pol}{Pol}         \DeclareMathOperator{\Inv}{Inv}
+\DeclareMathOperator{\Clo}{Clo}         \DeclareMathOperator{\Con}{Con}
+\DeclareMathOperator{\Sg}{Sg}           \DeclareMathOperator{\Cg}{Cg}
+\DeclareMathOperator{\CSP}{CSP}         \DeclareMathOperator{\Sol}{Sol}
+\DeclareMathOperator{\arity}{ar}        \DeclareMathOperator{\ar}{ar}
+\DeclareMathOperator{\maj}{maj}
+\DeclareMathOperator{\med}{med}
+% -- model theory --
+\DeclareMathOperator{\Th}{Th}           \DeclareMathOperator{\Mod}{Mod}
+\DeclareMathOperator{\tp}{tp}           \DeclareMathOperator{\qftp}{qftp}
+\DeclareMathOperator{\acl}{acl}         \DeclareMathOperator{\dcl}{dcl}
+\DeclareMathOperator{\Age}{Age}         \DeclareMathOperator{\Forb}{Forb}
+
+
+%% =====================================================================
+%%  10  UPRIGHT LABELS  (\newcommand -> \mathrm / \textnormal;
+%%      no operator spacing; mainly for sub- and superscripts)
+%% =====================================================================
+% -- math labels --
+\newcommand{\ab}{\mathrm{ab}}       \newcommand{\ad}{\mathrm{ad}}
+\newcommand{\alg}{\mathrm{alg}}     \newcommand{\ch}{\mathrm{ch}}
+\newcommand{\chad}{\mathrm{chad}}   \newcommand{\cl}{\mathrm{cl}}
+\newcommand{\conn}{\mathrm{conn}}   \newcommand{\der}{\mathrm{der}}
+\newcommand{\et}{\mathrm{et}}       \newcommand{\ev}{\mathrm{ev}}
+\newcommand{\geom}{\mathrm{geom}}   \newcommand{\id}{\mathrm{id}}
+\newcommand{\Id}{\mathrm{Id}}       \newcommand{\inert}{\mathrm{inert}}
+\newcommand{\lin}{\mathrm{lin}}     \newcommand{\nr}{\mathrm{nr}}
+\newcommand{\ns}{\mathrm{ns}}       \newcommand{\opp}{\mathrm{opp}}
+\newcommand{\ppi}{\mathrm{ppi}}     \newcommand{\red}{\mathrm{red}}
+\newcommand{\reg}{\mathrm{reg}}     \newcommand{\sep}{\mathrm{sep}}
+\newcommand{\tor}{\mathrm{tor}}     \newcommand{\tr}{\mathrm{tr}}
+\newcommand{\trad}{\mathrm{trad}}   \newcommand{\ZFC}{\mathrm{ZFC}}
+% -- labels containing text --
+\newcommand{\notp}{\textnormal{not-}p}
+\newcommand{\notpi}{\textnormal{not-}p_i}
+\newcommand{\pab}{p\textnormal{-}\mathrm{ab}}
+\newcommand{\wahr}{\textnormal{wahr}}
+\newcommand{\falsch}{\textnormal{falsch}}
+
+
+%% =====================================================================
+%%  11  DELIMITERS  (\DeclarePairedDelimiter; usage: \norm{x} fixed size,
+%%      \norm*{x} auto-sized, \norm[\big]{x} manual size)
+%% =====================================================================
+\DeclarePairedDelimiter{\absval}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\gen}{\langle}{\rangle}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\DeclarePairedDelimiter{\set}{\{}{\}}
+\DeclarePairedDelimiterX{\setof}[2]{\{}{\}}{#1 \;\delimsize\vert\; #2}
+
+
+%% =====================================================================
+%%  12  CONSTRUCTED SYMBOLS  (\newcommand built from several symbols)
+%% =====================================================================
+% -- arrows --
+\newcommand{\longinto}{\lhook\joinrel\longrightarrow}
+\newcommand{\isoto}{\overset{\sim}{\to}}
+\newcommand{\longisoto}{\overset{\sim}{\longrightarrow}}
+\newcommand{\longtoover}[1]{\mathrel{\smash{\overset{#1}{\longrightarrow}}}}
+\newcommand{\longlefttoover}[1]{\mathrel{\smash{\overset{#1}{\longleftarrow}}}}
+% -- big operators --
+\newcommand{\bigtimes}{\mathop{\raisebox{-2pt}{\huge$\times$\kern-1pt}}}
+\newcommand{\bigboxplus}{\mathop{\raisebox{-2pt}{\scalebox{1.6}{$\kern1pt\boxplus\kern1pt$}}}}
+% -- sums and products with fixed range --
+\newcommand{\sumn}{\sum\limits_{i=1}^{n}}
+\newcommand{\summ}{\sum\limits_{i=1}^{m}}
+\newcommand{\prodn}{\prod\limits_{i=1}^{n}}
+\newcommand{\prodm}{\prod\limits_{i=1}^{m}}
+\newcommand{\prodr}{\prod\limits_{i=1}^{r}}
+\newcommand{\prods}{\prod\limits_{i=1}^{s}}
+% -- primed sums and products (after qmass.sty) --
+\newcommand{\sumprime}{\mathop{\sum\nolimits'}}
+\newcommand{\prodprime}{\mathop{\prod\nolimits'}}
+\newcommand{\sumpr}[1]{\sumprime\limits_{#1}}
+\newcommand{\dsumprime}[2]{\sum_{#1}^{#2}\!\vphantom{\bigg|}^{\textstyle{}'}}
+\newcommand{\dprodprime}[2]{\prod_{#1}^{#2}\!\vphantom{\bigg|}^{\textstyle{}'}}
+\newcommand{\tsumprime}[2]{{\sum'}_{\!\!#1}^{#2}}
+\newcommand{\tprodprime}[2]{{\prod'}_{\!\!\!#1}^{#2}}
+\newcommand{\sumprimed}[2]{\mathchoice{\dsumprime{#1}{#2}}{\tsumprime{#1}{#2}}%
+  {\scriptstyle\tsumprime{#1}{#2}}{\scriptscriptstyle\tsumprime{#1}{#2}}}
+\newcommand{\prodprimed}[2]{\mathchoice{\dprodprime{#1}{#2}}{\tprodprime{#1}{#2}}%
+  {\scriptstyle\tprodprime{#1}{#2}}{\scriptscriptstyle\tprodprime{#1}{#2}}}
+% -- end-of-proof mark \dashv, flush right (\qed gives the box) --
+\newcommand{\qedsoft}{{\renewcommand\qedsymbol{$\dashv$}\qed}}
+% -- miscellaneous --
+\newcommand{\legendre}[2]{\ensuremath{\left(\frac{#1}{#2}\right)}}
+\newcommand{\scalprod}{\langle\ \, ,\ \rangle}
+\newcommand{\slp}{\scriptstyle\left(\displaystyle}
+\newcommand{\srp}{\scriptstyle\right)\displaystyle}
+\newcommand{\beh}{\text{beh}}
+
+%% =====================================================================
+%%  13  EQUATION NUMBERING  (\newcommand acting on counters)
+%% =====================================================================
+% -- number a single line of align*: ... \numberthis \label{...} --
+\newcommand{\numberthis}{\addtocounter{equation}{1}\tag{\theequation}}
+% -- give the next equation the next theorem number (and consume it) --
+\newcommand{\UseTheoremCounterForNextEquation}{%
+  \setcounter{equation}{\value{thm}}\addtocounter{thm}{1}}
+
+
+%% =====================================================================
+%%  14  PROJECT-SPECIFIC MACROS  (eta quotients, modular forms)
+%% =====================================================================
+\newcommand{\eqG}{\approx_G}
+\newcommand{\clG}{\overline{G}}
+\newcommand{\Pcl}{\mathcal P}

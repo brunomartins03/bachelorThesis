@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# local output of the CLI and of scripts/serve_vllm.sh
+/runs/
+
+# the experiments' run logs are data: keep them despite the repository-wide *.log rule
+!experiments/*/runs/**/*.log

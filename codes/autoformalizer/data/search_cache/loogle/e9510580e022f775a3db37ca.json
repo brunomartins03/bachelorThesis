@@ -1,0 +1,1 @@
+{"query": "IsDeltaDifferentiableAt, Finset.sum", "n": 16, "response": {"error": "unknown identifier 'IsDeltaDifferentiableAt'", "heartbeats": 0, "suggestions": ["\"IsDeltaDifferentiableAt\", Finset.sum"]}}

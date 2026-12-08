@@ -1,0 +1,10 @@
+2611.14502  # 2026-11-10T18:51:53Z Zeros of Katz's p-adic Eisenstein series E2
+2611.14486  # 2026-11-10T18:46:37Z The distribution of small gaps between zeros of the Riemann zeta funct
+2611.14481  # 2026-11-10T18:44:38Z Divisor Folding and Finite-Group Trace Obstructions
+2611.14226  # 2026-11-10T15:41:23Z Counting Rational Points on Cayley's Cubic Surface
+2611.14198  # 2026-11-10T15:21:08Z A Complete Classification of Maximal Hyperelliptic Curves Related to C
+2611.14167  # 2026-11-10T14:53:35Z The exponent $3/4$ for the exceptional sets of the equations $K/n=1/x+
+2611.14162  # 2026-11-10T14:46:45Z A complete classification of permutation binomials of the form $X^r(X^
+2611.14161  # 2026-11-10T14:46:16Z Sun's conjecture on a certain ternary quadratic form
+2611.14125  # 2026-11-10T14:13:27Z Asymptotically good codes from Siegel modular varieties
+2611.14123  # 2026-11-10T14:10:29Z A generalized Vojta-Rémond inequality over adelic curves

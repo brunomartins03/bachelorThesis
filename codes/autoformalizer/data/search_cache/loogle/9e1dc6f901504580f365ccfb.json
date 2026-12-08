@@ -1,0 +1,1 @@
+{"query": "Nat.pow_dvd_pow", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.pow_dvd_pow.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Lemmas", "name": "Nat.pow_dvd_pow", "type": " {m n : ℕ} (a : ℕ) (h : m ≤ n) : a ^ m ∣ a ^ n"}]}}

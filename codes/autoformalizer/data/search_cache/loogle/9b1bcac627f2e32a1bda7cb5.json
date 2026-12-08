@@ -1,0 +1,1 @@
+{"query": "IsClosed.union", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning IsClosed.union.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Topology.Basic", "name": "IsClosed.union", "type": " {X : Type u} {s₁ s₂ : Set X} [TopologicalSpace X] : IsClosed s₁ → IsClosed s₂ → IsClosed (s₁ ∪ s₂)"}]}}

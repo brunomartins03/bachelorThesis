@@ -1,0 +1,1 @@
+{"query": "intervalIntegral ∫ _ in _.._, _", "n": 16, "response": {"error": "<input>:1:17: expected end of input", "heartbeats": 0}}

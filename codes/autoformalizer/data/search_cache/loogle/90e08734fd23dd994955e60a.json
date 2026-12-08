@@ -1,0 +1,1 @@
+{"query": "\"log\" NormedSpace", "n": 16, "response": {"error": "Function expected at\n  \"log\"\nbut this term has type\n  String\n\nNote: Expected a function because this term is being applied to the argument\n  NormedSpace", "heartbeats": 6}}

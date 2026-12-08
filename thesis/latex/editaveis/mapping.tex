@@ -1,0 +1,358 @@
+\chapter[Systematic Mapping Review Results]{Systematic Mapping Review Results}
+\label{chapter:mapping}
+
+This chapter reports the execution and the results of the Systematic Mapping Review (SMR) planned in the \nameref{sec:investigative_method} intended to answer its five mapping questions. Section~\ref{sec:mapping_conduct} reports how the review was conducted. Section~\ref{sec:mapping_selection} reports the selection of studies, Section~\ref{sec:mapping_characteristics} the characteristics of the included studies, and Section~\ref{sec:mapping_results} the results for each mapping question. Section~\ref{sec:mapping_discussion} discusses them, and finally, Section~\ref{sec:mapping_summary} summarizes the chapter.
+
+% ---------------------------------------------------------------------------
+\section{Conduct of the Review}
+\label{sec:mapping_conduct}
+
+% \subsection{Deviations from the Planned Protocol}
+% \label{subsec:mapping_deviations}
+
+% The review was conducted as planned in Section~\ref{sec:investigative_method}, with the following deviations:
+
+% \begin{enumerate}
+%     \item \textbf{No test-set validation of the search.} No established set of known studies exists for AI-based autoformalization of mathematics, so the completeness of the search strings could not be checked against one. The 20 studies included in this review can serve as such a set for future reviews of the field.
+%     \item \textbf{No snowballing.} Backward snowballing over the reference lists of the included studies has not been performed. The selection therefore rests on the database search alone (Subsection~\ref{subsec:mapping_search}). Candidate studies for snowballing were nevertheless noted during data extraction.
+%     \item \textbf{Categories added during extraction.} Three values were added to the AI-strategy facet during keywording \cite{petersen_mapping_2015}, because recurring strategies fitted none of the planned categories: \textit{fixed pipeline with feedback}, a loop whose control flow is fixed by the authors (for example, generate, compile, and repair); \textit{pre-LLM neural}, a neural model that is not a large language model; and \textit{training-data synthesis}, the use of autoformalized output as training data for a model. After these additions, no study remained in the category \textit{Other} of this facet.
+%     \item \textbf{Model openness from public release status.} Data extraction uses only the full text of a study (Subsection~\ref{subsec:data_extraction}), but most studies do not state whether the weights of the models they use are released. The openness of a model is therefore taken from its public release status; for example, GPT-4 is recorded as closed and Llama as open, unless the study states otherwise. Unnamed or unreleased custom models are recorded as not determinable.
+% \end{enumerate}
+% NOTE (author): subsection under review, omitted for now.
+
+\subsection{Search Execution}
+\label{subsec:mapping_search}
+
+The search was executed in the four primary databases, Scopus, Web of Science, ACM Digital Library, and IEEE Xplore. Table~\ref{tb:search_strings} gives the strings, the search dates, and the records identified in each database.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Search strings and identified records. Source: Author.}
+    \label{tb:search_strings}
+    \small
+    \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X l r r r}
+        \toprule
+        \textbf{Database} & \textbf{Search string} & \textbf{Date} & \textbf{-ization} & \textbf{-isation} & \textbf{Total} \\
+        \midrule
+        Scopus & autoformalization AND math* & June 6, 2026 & 30 & 2 & 32 \\
+        Web of Science & autoformalization AND math* & June 6, 2026 & 16 & 1 & 17 \\
+        ACM DL & autoformalization AND (math OR mathematics OR mathematical) & June 6, 2026 & 8 & 4 & 12 \\
+        IEEE Xplore & autoformalization & June 6, 2026 & 3 & --- & 3 \\
+        \midrule
+        \multicolumn{3}{l}{\textit{Total identified (primary databases)}} & 57 & 7 & 64 \\
+        \midrule
+        \multicolumn{6}{l}{\textit{Searched but not a source of studies:}} \\
+        \midrule
+        Google Scholar & autoformalization AND math* AND llm AND agent* & Aug. 13, 2026 & 258 & 20 & 278 \\
+        arXiv & autoformalization AND (math OR mathematics OR mathematical) & June 6, 2026 & 96 & 8 & 104 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Google Scholar and arXiv were also searched, but, as stated in Subsection~\ref{subsec:search_strings}, neither is a source of studies: arXiv holds preprints, which are excluded (E8), and Google Scholar was intended only for cross-checking and snowballing. Their records are therefore not counted in the selection flow.
+
+The records were exported to a spreadsheet, in which duplicates were removed and every screening decision was logged with its exclusion code. Appendix~\ref{ap:mapping_search} lists the 40 records that remained after the removal of duplicates, with the databases that returned each one and the outcome of its selection. The full texts were managed in Zotero\footnote{Available at: \url{https://www.zotero.org/groups/6582437/capstone_project_swe/library}.}.
+
+% TODO(TODO.md, "Search strings and dates"): confirm the executed strings, the dates and the
+% IEEE Xplore British-spelling search.
+
+
+% \subsection{Study Selection}
+% \label{subsec:mapping_study_selection}
+
+% Both selection stages (Subsection~\ref{subsec:selection_criteria}) were carried out by a single reviewer, the author. The advisor independently reviewed a sample of the decisions, and disagreements were resolved by discussion; agreement was \textbf{$\kappa = $}.
+
+% \subsection{Quality Assessment and Synthesis}
+% \label{subsec:mapping_quality_synthesis}
+
+% Quality assessment and synthesis followed Subsections~\ref{subsec:quality_assessment} and~\ref{subsec:mapping_synthesis}. Besides the planned plots, the synthesis includes a heatmap of AI strategy against evaluation type, a two-sided bubble plot of granularity level against AI strategy and evaluation type, and tables of the datasets and models used. For MQ5, the free-text fields on context handling, stated limitations, stated future work, and relevance to document-level autoformalization were read qualitatively.
+
+% ---------------------------------------------------------------------------
+\section{Selection Results}
+\label{sec:mapping_selection}
+
+Figure~\ref{fig:mapping_prisma_flow} shows the selection flow, from the 64 records identified to the 20 studies included, and Table~\ref{tab:mapping_search_records} in Appendix~\ref{ap:mapping_search} gives the outcome of each screened record. Four of the 13 records excluded under E1 at screening were conference front matter rather than papers. Of the three reports that could not be accessed at first, two were later obtained through ResearchGate.
+
+Of the 24 full texts assessed, three were secondary studies (E4), kept as related work (Subsection~\ref{subsec:mapping_secondary}). One, on conjecture extraction for proof autoformalization \cite{sorg_conjecture_2026}, was excluded under E7: its published version could not be accessed, and the only available copy was an incomplete author version that omits, among other details, the names of the models used. Table~\ref{tab:mapping_fulltext_exclusions} lists these exclusions. Study identifiers (S1, S2, \dots) were assigned when the reports were retrieved and were kept afterwards, so the gaps in the numbering correspond to excluded reports.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{figuras/mapping/mapping_prisma_flow.eps}
+    \caption{PRISMA flow diagram of the study selection. Source: Author.}
+    \label{fig:mapping_prisma_flow}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Reports excluded at full-text assessment. Source: Author.}
+    \label{tab:mapping_fulltext_exclusions}
+    \input{editaveis/mapping_tables/fulltext_exclusions}
+\end{table}
+\FloatBarrier
+
+% ---------------------------------------------------------------------------
+\section{Characteristics of the Included Studies}
+\label{sec:mapping_characteristics}
+
+Table~\ref{tab:mapping_studies_overview} lists the 20 included studies with their year, venue, and paper type. The full classification of each study is given in Appendix~\ref{ap:mapping_classification}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Included studies. Source: Author.}
+    \label{tab:mapping_studies_overview}
+    \input{editaveis/mapping_tables/studies_overview}
+\end{table}
+
+Most studies contribute both a method and a resource: 12 of the 20 introduce a named dataset or benchmark together with their method, 6 contribute a method only, and 2 are pure resource papers, the Lean 4 benchmark of S2 \cite{gulati_evaluation_2024} and RLMEval (S13). No study is a pure evaluation of existing approaches. No study is evaluation research: no approach has been evaluated in real use, for example by mathematicians formalizing their own work. All 20 studies use the same research method, a controlled experiment on benchmark data.
+
+Table~\ref{tab:mapping_quality} gives the quality assessment. All 20 studies report empirical evidence (Q2). The method is described clearly enough to be reproduced in principle (Q1) in 6 studies, and only partially in the other 14. The details most often missing are the prompts, the decoding settings, the exact model versions, and the sizes of the evaluation splits; in several studies, the prompts are in appendices that are not part of the published version.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Quality assessment of the included studies (Q1: method clearly described; Q2: empirical evidence). Source: Author.}
+    \label{tab:mapping_quality}
+    \input{editaveis/mapping_tables/quality}
+\end{table}
+\FloatBarrier
+
+% ---------------------------------------------------------------------------
+\section{Results per Mapping Question}
+\label{sec:mapping_results}
+
+\subsection{MQ1: AI Strategies}
+\label{subsec:mapping_mq1}
+
+\textit{Which AI-based strategies are used for mathematical autoformalization?} Prompting of general-purpose LLMs dominates, usually combined with other strategies in fixed pipelines, and no study uses an agentic strategy.
+
+Figure~\ref{fig:mapping_ai_strategy} shows the distribution. Prompting is used by 14 of the 20 studies, a fixed pipeline with feedback by 7, fine-tuning by 6, retrieval augmentation, neuro-symbolic methods, and training-data synthesis by 4 each, and reinforcement learning, multi-agent systems, and a pre-LLM neural model by one each. Fifteen studies (75\%) are hybrid. Typical combinations are prompting with a compile-and-repair loop, as in S1 and S3 \cite{zhang_autoformalization_2025}, and prompting with a symbolic checker, as in S5 \cite{murphy_autoformalizing_nodate}, S6 \cite{li_autoformalizing_nodate}, and S9 \cite{zhou_dont_2024}. The only reinforcement-learning study, StepFun-Formalizer (S17) \cite{wu_stepfun-formalizer_2025}, fine-tunes a model and then trains it with a verifiable reward given by a symbolic equivalence check. The earliest study with an LLM, S23 \cite{wu_autoformalization_2022}, prompts Codex and PaLM and uses the formalized statements to train a theorem prover; S11 \cite{jiang_multi-language_2024}, S17, and S18 \cite{leang_theorem_2025} also synthesize training data.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/mapping/mapping_ai_strategy.eps}
+    \caption{AI strategies of the included studies. Source: Author.}
+    \label{fig:mapping_ai_strategy}
+\end{figure}
+
+\textbf{Fixed pipelines, no agents.} No study is agentic in the sense of this review, that is, none lets the model decide its own next action, such as which tool to call or when to stop. Every loop in the corpus has a control flow fixed by its authors: generate, check, and repair in S1, S3, S4 \cite{zhang_consistent_2024}, S10 \cite{zhang_masa_2025}, S16 \cite{li_sita_2025}, and S18, and translate, solve, and retry in S20. The only multi-agent system, MASA (S10), assigns roles to several LLM agents, but they too follow a fixed sequence, and its authors name the lack of a central agent that coordinates the others as a limitation.
+
+\textbf{Feedback signals.} Figure~\ref{fig:mapping_feedback_signals} shows which signals drive these loops. The most common is the error output of the compiler or type checker (8 studies), followed by an LLM critic or judge (5), a semantic equivalence check (3), the result of a prover (3), and back-translation consistency (2). Nine studies use no feedback at all and formalize in a single pass; no study uses human feedback.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/mapping/mapping_feedback_signals.eps}
+    \caption{Feedback signals used during generation. Source: Author.}
+    \label{fig:mapping_feedback_signals}
+\end{figure}
+\FloatBarrier
+
+\textbf{Context handling.} Most studies formalize each item in isolation, with a few fixed examples in the prompt. Only a few give the model formal context beyond the item itself. S4 retrieves similar items of the target library as examples, so that the output follows the library's notation. Rethinking Autoformalization (S14) \cite{liu_rethinking_2025} parses the dependency graph of Mathlib and retrieves the definitions and theorems that the target statement probably depends on. SITA (S16) conditions generation on a formal template of an abstract structure and retrieves library lemmas when errors occur. S15 \cite{poiroux_reliable_2024} gives the model the content of the Lean file that precedes the target statement. S3 supplies hand-picked library definitions, and S5 gives the proof of each proposition of Euclid's \textit{Elements} the statements of all preceding propositions. These studies are discussed further under MQ5.
+
+\textbf{Models.} Table~\ref{tab:mapping_models} lists the model families used. OpenAI GPT and o-series models appear in 16 of the 20 studies, followed by DeepSeek (10), Mistral (6), Llama (5), and Llemma (4). Ten studies use both open-weight and closed models, 6 use only closed models, 3 use only open-weight models, and for one, the pre-LLM study S19 \cite{cunningham_towards_2022}, the openness cannot be determined. Comparisons in the field thus depend largely on versioned, closed APIs, which limits their reproducibility.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Model families used by the included studies. Source: Author.}
+    \label{tab:mapping_models}
+    \input{editaveis/mapping_tables/models}
+\end{table}
+\FloatBarrier
+
+\subsection{MQ2: Granularity of the Formalized Content}
+\label{subsec:mapping_mq2}
+
+\textit{What granularity levels of mathematical content are autoformalized?} Almost all studies formalize isolated theorem statements; none formalizes a whole document.
+
+Figure~\ref{fig:mapping_granularity} shows the derived granularity levels. Statements are formalized in 16 studies, definitions in 6, proofs in 5, and a single expression in one (S8 \cite{zhu_fgeo-parser_2025}, which parses geometry problems). One study works at the level of a section, and none at the level of a whole document. Four studies formalize other kinds of content: geometry problem specifications (S8), the reasoning steps of a solution (S18), Hoare-logic correctness proofs of small programs (S19), and claims extracted from game-theoretic reasoning (S20).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/mapping/mapping_granularity.eps}
+    \caption{Granularity levels of the formalized content. Source: Author.}
+    \label{fig:mapping_granularity}
+\end{figure}
+
+The scope facet sharpens this picture. Nineteen studies work on sets of independent problems, which are formalized one by one and evaluated separately. Only SITA (S16) generates the definitions, instances, and theorems of a problem together as one interdependent Lean file, and only that study reaches the section level. No study reads PDF files: the inputs are natural-language or \LaTeX{} statements, sometimes accompanied by a diagram (S5, S8) or by formal Lean context (S13, S15, S16).
+
+The input domains point the same way (Figure~\ref{fig:mapping_input_domain}). Ten studies use mixed benchmarks that combine competition, textbook, and undergraduate mathematics; three use textbook or undergraduate material, two competition problems, and four other content, such as library entries (S4) or synthetic problems (S18, S19). Research-level mathematics is the primary domain of only one study, RLMEval (S13), which draws its theorems from Lean formalization projects of recent research results. Research-level material otherwise appears only as subsets: the definitions taken from arXiv papers in S3 and the research-project statements of RLM25 in S15.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/mapping/mapping_input_domain.eps}
+    \caption{Input domains of the included studies. Source: Author.}
+    \label{fig:mapping_input_domain}
+\end{figure}
+
+Figure~\ref{fig:mapping_bubble_granularity_strategy} crosses granularity with AI strategy. The strategies concentrate on statements and definitions. The Proof row holds only five studies, and above it there is only one study (S16). The Document row is empty for every strategy.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figuras/mapping/mapping_bubble_granularity_strategy.eps}
+    \caption{Granularity level against AI strategy. Source: Author.}
+    \label{fig:mapping_bubble_granularity_strategy}
+\end{figure}
+\FloatBarrier
+
+\subsection{MQ3: Publication Trend and Venues}
+\label{subsec:mapping_mq3}
+
+\textit{Where and when are these studies published, and in which venue types?} Peer-reviewed work on the topic is recent, concentrated in 2024 and 2025, and published almost entirely at machine learning and natural language processing conferences.
+
+Figure~\ref{fig:mapping_years} shows the studies by year of first version. Two are from 2022, none from 2023, 8 from 2024, 9 from 2025, and one from 2026. The year 2026 covers only the months before the search.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figuras/mapping/mapping_years.eps}
+    \caption{Included studies by year of first version and venue type. Source: Author.}
+    \label{fig:mapping_years}
+\end{figure}
+
+Eighteen studies are conference papers, one is a journal article (S8, in \textit{Symmetry}), and one is a workshop paper (S19, at MathNLP). As Table~\ref{tab:mapping_venues} shows, 16 studies appeared at general machine learning and natural language processing conferences, counting the tracks of EMNLP and ICLR together; the other conference papers appeared at a software engineering venue (ICSE-NIER, S1) and an AI tools conference (ICTAI, S20). None appeared at a venue of the formal methods or interactive theorem proving communities. Autoformalization research is therefore driven by the language-model community, and its results reach the communities that build formal libraries only indirectly.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Publication venues of the included studies. Source: Author.}
+    \label{tab:mapping_venues}
+    \input{editaveis/mapping_tables/venues}
+\end{table}
+\FloatBarrier
+
+\subsection{MQ4: Evaluation}
+\label{subsec:mapping_mq4}
+
+\textit{How is autoformalization evaluated?} Mostly on Lean 4, on a few reused competition benchmarks, by a mix of compilation, automatic semantic metrics, and small human samples, with no metric shared across the field.
+
+\textbf{Target formal systems.} Lean 4 is the target of 13 studies and Isabelle/HOL of 6 (Figure~\ref{fig:mapping_formal_system}). Coq is the target of one study (S19), and three studies target other formal languages: Isabelle/ZF (S4), the geometry language of FormalGeo (S8), and Prolog (S20). Three studies target both Lean 4 and Isabelle/HOL (S3, S10, S11). No study targets Lean 3, Metamath, or HOL Light. Lean 4, with its library Mathlib, has thus become the reference target of the field.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figuras/mapping/mapping_formal_system.eps}
+    \caption{Target formal systems. Source: Author.}
+    \label{fig:mapping_formal_system}
+\end{figure}
+
+\textbf{Evaluation types.} Figure~\ref{fig:mapping_evaluation_types} shows how the outputs are evaluated. Syntactic evaluation, that is, whether the output compiles or type-checks, is used by 13 studies; automatic semantic evaluation, which compares the output with a reference or checks its faithfulness automatically, also by 13; human semantic evaluation by 12; and downstream evaluation, which measures the output's usefulness for another task such as proving, by 7. Two studies rely on syntactic evaluation only (S3, S13), two on downstream evaluation only (S9, S20), and one on human evaluation only (S2). Eight studies have no human check of faithfulness at all. Only S23 uses all four types.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/mapping/mapping_evaluation_types.eps}
+    \caption{Evaluation types. Source: Author.}
+    \label{fig:mapping_evaluation_types}
+\end{figure}
+
+\textbf{Faithfulness metrics.} The automatic semantic metrics vary from study to study: string similarity to a reference formalization, such as BLEU (S4, S8, S10, S23), exact match with the reference (S19), alignment scores of a trained model (S7), symbolic equivalence proved by an automated prover (S5, S6), and LLM judges (S1, S10, S16). One line of metrics is reused: the equivalence check BEq of S14, which tries to prove that a generated statement and its reference imply each other, was refined as BEq+ in S15 and used as the reinforcement-learning reward of S17. Faithfulness is the central difficulty of evaluation.
+
+\textbf{Datasets and benchmarks.} The 20 studies name 60 distinct datasets or benchmarks, of which 51 are used by a single study; 17 studies introduce at least one. Table~\ref{tab:mapping_datasets} lists those used by more than one study. miniF2F, a set of competition problems, is used by 8 studies, ProofNet, of undergraduate textbook statements, by 5, and MATH and MMA by 4 each. The field thus relies on a few competition and textbook benchmarks, whose public availability creates a risk of contamination of the models' training data, a risk several studies acknowledge.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Datasets and benchmarks used by more than one included study. Source: Author.}
+    \label{tab:mapping_datasets}
+    \input{editaveis/mapping_tables/datasets}
+\end{table}
+
+\textbf{Human involvement.} In 13 studies, humans take part only in the evaluation, 6 studies are fully automatic, and in one, S3, a human assists generation by assigning the relevant library definitions to each item.
+
+Figure~\ref{fig:mapping_heatmap_strategy_evaluation} shows how each strategy is evaluated. Prompting and fixed pipelines are evaluated mostly by compilation, whereas fine-tuning studies rely more on automatic and human semantic evaluation. Retrieval-augmented studies are evaluated by compilation and automatic metrics, and only one of them has a human semantic check.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figuras/mapping/mapping_heatmap_strategy_evaluation.eps}
+    \caption{AI strategy against evaluation type. Source: Author.}
+    \label{fig:mapping_heatmap_strategy_evaluation}
+\end{figure}
+\FloatBarrier
+
+\subsection{MQ5: Research Gaps}
+\label{subsec:mapping_mq5}
+
+\textit{What research gaps exist, particularly regarding document-level autoformalization?} Figure~\ref{fig:mapping_bubble_two_sided} combines the previous results: granularity level against AI strategy on the left and against evaluation type on the right. Its empty regions, the Document row and the Agentic column, are the main gaps. Together with the qualitative reading of the studies, they lead to six gaps.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figuras/mapping/mapping_bubble_two_sided.eps}
+    \caption{Granularity level against AI strategy (left) and evaluation type (right). Source: Author.}
+    \label{fig:mapping_bubble_two_sided}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{No document-level autoformalization.} No study formalizes a whole paper, thesis, or chapter. The closest is SITA (S16), which generates an interdependent Lean file for a problem in optimization, built around a formal template written in advance and processed by a fixed pipeline.
+    \item \textbf{No agentic strategies.} Every loop in the corpus has a control flow fixed by its authors (Subsection~\ref{subsec:mapping_mq1}).
+    \item \textbf{Dependencies between items are rarely handled.} Most studies formalize each statement in isolation, whereas the statements of a document depend on earlier definitions and results. The few exceptions show that context matters. In S14, giving the model the true dependencies of each statement raises the BEq success rate from 18.18\% to 31.28\% on ProofNet and from 16.86\% to 55.36\% on Con-NF, compared with retrieved dependencies. In S15, the research-level statements of RLM25 are formalized correctly at most 2.78\% of the time without context and up to 33.4\% with the preceding content of the Lean file.
+    \item \textbf{Research-level and heterogeneous input is scarce.} Only RLMEval (S13) uses research-level mathematics as its primary domain, and the best model it evaluates autoformalizes only 10.3\% of the proofs in its normal mode.
+    \item \textbf{Faithfulness evaluation is fragmented.} Many metrics are proposed, few are reused, and human checks rest on small samples. Most equivalence metrics need a reference formalization, which does not exist for new mathematics.
+    \item \textbf{Low reuse and closed models.} Most datasets are used once, and most comparisons involve closed models, which limits the comparability and reproducibility of results.
+\end{enumerate}
+
+% The authors of the studies point to the same gaps. As early as S23, the authors state that formalizing whole theories would require keeping the newly introduced notions in the model's context, which exceeds what current models can do, and they propose retrieval-augmented models as one way forward. S13 calls for better retrieval of context from the whole formalization project and its dependencies, S15 for context-aware datasets of research-level projects, and S14 for extending dependency retrieval to proofs and whole theories. S10 proposes a central agent that coordinates the others, and S16 reports that its remaining proof failures involve subtle dependencies.
+
+These gaps confirm the motivation of the pipeline proposed in Chapter~\ref{chapter:thesis_proposal}. The pipeline formalizes whole research documents (gaps 1 and 4), and it extracts each entity together with a bundle of the statements it depends on and keeps a context file of the declarations already formalized (gap 3; hypotheses H2 and H4 of Subsection~\ref{subsec:research_hypotheses}). It lets the model search Mathlib through tools that the model calls itself (gap 2; H5), and it compares this agentic search with the fixed compile-repair loop that dominates the corpus (H1). It judges faithfulness with two independent automated judges, and it uses open-weight models for statement formalization and for one of the judges (gaps 5 and 6).
+
+% Its evaluation on research documents posted after the models' training cut-off also addresses the contamination risk noted under MQ4, and the expected drop from benchmarks to research documents is stated as hypothesis H3.
+
+% ---------------------------------------------------------------------------
+\section{Discussion}
+\label{sec:mapping_discussion}
+
+\subsection{Summary of Evidence}
+\label{subsec:mapping_evidence}
+
+\textbf{MQ1.} The agentic condition of the proposed pipeline is compared with a baseline, the fixed compile-repair loop, that represents the state of the practice, not with a straw man. Fine-tuning and reinforcement learning are used mainly to build specialized open models.
+
+\textbf{MQ2.} Results reported for isolated statements cannot be assumed to hold for documents, in which each statement depends on earlier ones.
+
+\textbf{MQ3.} The growth of peer-reviewed work since 2024 is visible in the corpus, while the earlier activity of the field, published mainly as preprints, is not.
+
+\textbf{MQ4.} The field does not yet agree on how to measure faithfulness, and compilation alone is a weak proxy for correctness. This supports evaluating faithfulness separately from compilation, as this thesis does.
+
+\textbf{MQ5.} The six gaps converge on one point: no peer-reviewed study formalizes a research document as a whole, with its internal dependencies, using an agent that can search the library. This is the gap addressed by this thesis.
+
+\subsection{Relation to Secondary Studies}
+\label{subsec:mapping_secondary}
+
+Three secondary studies were found by the search and kept as related work (Table~\ref{tab:mapping_related_work}). The study of \citeonline{mensfelt_towards_2025} (S21) proposes a common framework for autoformalization across several fields, of which mathematics is only one, and does not follow a systematic protocol. The surveys of \citeonline{liu_mathematical_2026} (S12) on mathematical language models and of \citeonline{asperti_thinking_2026} (S22) cover autoformalization only as part of broader topics and are not systematic.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Secondary studies kept as related work. Source: Author.}
+    \label{tab:mapping_related_work}
+    \input{editaveis/mapping_tables/related_work}
+\end{table}
+\FloatBarrier
+
+% The secondary study closest in scope is the survey of \citeonline{weng_autoformalization_2025}, which reviews autoformalization in the era of LLMs from mathematical and LLM-centric perspectives. It analyses the field by mathematical domain and level of difficulty and follows the workflow from data preparation through model design to evaluation. It is available only on arXiv and is therefore outside the corpus (E8). This review differs from it in two ways: it is restricted to peer-reviewed studies selected by a documented, repeatable protocol; and it classifies every study by explicit facets, among which the granularity and the scope of the formalized content, so that the absence of document-level work appears as empty cells of the map rather than as a qualitative remark.
+
+% \subsection{Implications}
+% \label{subsec:mapping_implications}
+
+% \textbf{For this thesis.} Besides supporting the design choices of Chapter~\ref{chapter:thesis_proposal} (Subsection~\ref{subsec:mapping_mq5}), the map shows which results of the corpus the experiments can be compared with, notably the effect of context reported by S14 and S15 and the low success rate at the research level reported by S13.
+
+% \textbf{For the field.} The map suggests four directions: benchmarks built from whole documents, with their internal dependencies; a shared faithfulness metric that does not require a reference formalization; baselines with open-weight models, so that results can be reproduced; and the publication of autoformalization results at venues of the formal-methods community. The 20 included studies can also serve as a test set for the search strings of future reviews.
+
+% ---------------------------------------------------------------------------
+% \section{Threats to Validity}
+% \label{sec:mapping_validity}
+
+% The threats are organized by the validity types used by \citeonline{petersen_mapping_2015}.
+
+% \textbf{Descriptive validity.} The risk is that the extracted data do not describe the studies accurately. It is reduced by the extraction form, which records each value together with a verbatim excerpt and its location, and by the verification of every extraction against its full text. A residual risk remains for values read from tables whose text was garbled in the PDF and from figures available only as images; such values are flagged in the extraction files.
+
+% \textbf{Theoretical validity.} The risk is that the sample does not represent the field.
+% \begin{itemize}
+%     \item The search used narrow strings centered on the term \textit{autoformalization} and returned 64 records from four databases. Studies that describe the same task in other words, such as \textit{translation into Lean} or \textit{statement formalization}, may have been missed.
+%     \item The search strings were not validated against a test set, and backward snowballing was not performed. One report could not be retrieved, and one was excluded because only an incomplete version was available (E7).
+%     \item Excluding preprints (E8) leaves out a large part of a field that publishes first, and sometimes only, on arXiv. Together with the delay with which the databases index conference proceedings, this makes the map lag the most recent work and under-represent 2023. In exchange, every included result has been peer-reviewed.
+%     \item Selection and extraction were done by a single reviewer, mitigated by the advisor's review of a sample of the selection decisions. Two borderline studies (S13 and S20) were included after discussion.
+%     \item Model openness was taken from the public release status of the models, which is information from outside the studies.
+% \end{itemize}
+
+% \textbf{Generalizability.} The results describe AI-based autoformalization of mathematics. Autoformalization into other targets, such as logic programs for general reasoning or specifications of software, is outside the scope, except where a study falls inside the inclusive criteria, as S20 does.
+
+% \textbf{Interpretive validity.} The author of this review also builds a pipeline for the gap the review reports, so the reading of the results could be biased towards confirming that gap. This is mitigated by the fixed codebook, by deriving the granularity level and the hybrid count with fixed rules, and by basing the main gaps on empty cells of the map rather than on judgement.
+
+% \textbf{Repeatability.} The extraction files and the analysis scripts are kept in the repository of this thesis. Every figure and table of this chapter is regenerated from them by a single command, so the map can be updated, for example after snowballing, without manual recounting.
+
+% ---------------------------------------------------------------------------
+\section{Chapter Summary}
+\label{sec:mapping_summary}
+
+The SMR selected 20 peer-reviewed studies from 64 database records. Mathematical autoformalization is done mainly by prompting LLMs in fixed pipelines, on isolated statements, and is evaluated mostly on Lean 4 competition benchmarks without a shared faithfulness metric. No study formalizes a whole research document with its dependencies or uses an agent that searches the formal library, which confirms the motivation of the pipeline proposed in Chapter~\ref{chapter:thesis_proposal}.

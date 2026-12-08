@@ -1,0 +1,1 @@
+{"query": "RelIso.mul_apply", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning RelIso.mul_apply.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.Group.End", "name": "RelIso.mul_apply", "type": " {α : Type u_1} {r : α → α → Prop} (e₁ e₂ : r ≃r r) (x : α) : (e₁ * e₂) x = e₁ (e₂ x)"}]}}

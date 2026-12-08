@@ -1,0 +1,1 @@
+{"query": "one_le_inv₀", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning one_le_inv₀.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.GroupWithZero.Basic", "name": "one_le_inv₀", "type": " {G₀ : Type u_3} [GroupWithZero G₀] [PartialOrder G₀] [PosMulReflectLT G₀] {a : G₀} (ha : 0 < a) : 1 ≤ a⁻¹ ↔ a ≤ 1"}]}}

@@ -1,0 +1,1 @@
+{"query": "Subfield ℝ", "n": 16, "response": {"count": 1, "header": "Found 3 declarations mentioning Real, Real.instDivisionRing, and Subfield.\nOf these, one matches your pattern(s).\n", "heartbeats": 49, "hits": [{"doc": null, "module": "Mathlib.Topology.Instances.Real.Lemmas", "name": "Real.subfield_eq_of_closed", "type": " {K : Subfield ℝ} (hc : IsClosed ↑K) : K = ⊤"}]}}

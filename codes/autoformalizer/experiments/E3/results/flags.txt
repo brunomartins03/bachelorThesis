@@ -1,0 +1,7 @@
+doc n trivial vacuous(plan) vacuous(any) proofs axiom_flag stmt_dep_ref dep_ref
+unb-BrunoZabanSilva 32 0 0 0 14 14 0.72 (n=21) 0.50 (n=12)
+unb-AryelKathleenDeAraujoSilva 80 0 0 0 40 39 0.85 (n=77) 0.68 (n=40)
+arx2611.14162 30 0 0 0 25 25 0.09 (n=16) 0.15 (n=20)
+arx2611.13357 16 0 0 0 11 11 - 0.14 (n=7)
+arx2611.12688 4 0 0 0 3 3 - -
+TOTAL 162 0 0 0 93 92 0.72 (n=114) 0.47 (n=79)

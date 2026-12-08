@@ -1,7 +1,18 @@
 services:
+    mermaid:
+      build:
+        context: ./mermaid
+      user: "${UID:-1000}:${GID:-1000}"
+      environment:
+          - HOME=/tmp
+      volumes:
+          - ./latex:/data
     latex:
       build:
         context: .
       volumes:
           - ./latex:/home/latex
       command: bash -c 'make clean && make'
+      depends_on:
+        mermaid:
+          condition: service_completed_successfully

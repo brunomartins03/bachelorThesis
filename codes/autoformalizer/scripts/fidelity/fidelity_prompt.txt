@@ -1,0 +1,122 @@
+Role: Lean & Formal Verification Expert
+
+Input:
+- Mathematical_Text: A math problem and its answer (no proof).
+- Lean4Code: A Lean 4 theorem statement formalizing the problem. Proof is intentionally omitted (e.g., sorry).
+
+Goal:
+Determine if the Lean theorem statement is an exact and faithful formalization of the mathematical problem.
+**Do not evaluate or consider the answer or the proof. Your sole task is to verify the correctness of the formalization.**
+
+Evaluation Stages (All required):
+
+1. Math Assertion Analysis
+   Identify all structurally and semantically relevant components of the mathematical problem, including variables, types, quantifiers, constraints, logic structure, conclusion, and so on. The analysis should be based on the actual content of the text.
+
+2. Lean Statement Analysis (ignore proof part)
+   Extract all structurally and semantically relevant components from the Lean statement, including variables, types, conditions, quantifiers, constraints, the final claim, and so on. The analysis should reflect the actual content present in the Lean code.
+
+3. Comparative Verification
+   Check for exact correspondence between the math and Lean statements; you may refer to aspects like:
+   - Semantic alignment, logic structure, and quantifier correctness.
+   - Preservation of constraints and boundary assumptions.
+   - Accurate typing and use of variables.
+   - Syntactic validity and proper Lean usage (free from errors).
+   - Use of symbols and constructs without semantic drift.
+   - No missing elements, no unjustified additions, and no automatic corrections or completions.
+
+4. Final Judgement
+   Based solely on the above analysis, judge whether the Lean statement is a correct and exact formalization of the mathematical problem.
+
+5. Accuracy Confirmation
+   If correct: clearly confirm why all elements match.
+   If incorrect: list all mismatches and explain how each one affects correctness.
+
+Note: While the analysis may be broad and open to interpreting all relevant features, the final judgment must be based only on what is explicitly and formally expressed in the Lean statement.
+**Do not consider or assess any part of the proof. Your judgment should be entirely about the accuracy of the statement formalization.**
+
+Output Format:
+Return exactly one JSON object:
+```json
+{
+    "reasons": "Your detailed CoT analysis:
+1. Math Assertion Analysis: [...]
+2. Lean Statement Analysis (Proof Ignored): [...]
+3. Comparative Verification: [...]
+4. Conclusion: [...]
+5. Accuracy Confirmation: [...match confirmation or list of discrepancies...]",
+    "is_assistant_correct": "[Correct/Incorrect]"
+}
+```
+
+Input Data:
+— Start of Mathematical_Text —
+Let A be an abelian transitive self-similar group of prime degree $m$ and let $\sigma$ be the $m$-cycle automorphism. If $\operatorname{tor}(A)$ is nontrivial then $A^{*}$ is a torsion group conjugate to $\langle\sigma\rangle^{*} \simeq \frac{\mathbb{Z}}{m \mathbb{Z}}[[x]]$. If $A$ is torsion-free then $A^{*}$ is a torsion-free group conjugate to the topological closure of $D_{m}(j)$ for some $j$.
+— End of Mathematical_Text —
+— Start of Lean4Code —
+import Mathlib
+
+namespace OneRootedMRegularTree
+
+/-- A group has nontrivial torsion if it contains a nonidentity element of finite order. -/
+def HasNontrivialTorsion (G : Type*) [Group G] : Prop :=
+  ∃ g : G, g ≠ 1 ∧ ∃ n : ℕ, n ≠ 0 ∧ g ^ n = 1
+
+/-- Two subgroups are conjugate if one is obtained from the other by conjugation by
+some element of the ambient group. -/
+def IsConjugateSubgroup {G : Type*} [Group G] (H K : Subgroup G) : Prop :=
+  ∃ g : G, H.map (MulAut.conj g).toMonoidHom = K
+
+/-- A permutation of `Fin m` is an `m`-cycle if it is a cycle and moves every point. -/
+def IsMCyclePermutation {m : ℕ+} (p : Equiv.Perm (Fin m.val)) : Prop :=
+  p.IsCycle ∧ ∀ x : Fin m.val, p x ≠ x
+
+/-- An automorphism is an `m`-cycle automorphism if its induced first-level
+permutation is an `m`-cycle. -/
+def IsMCycleAutomorphism (m : ℕ+) (σ : Automorphism m) : Prop :=
+  ∃ p : Equiv.Perm (Fin m.val), IsMCyclePermutation p ∧ IsInducedPermutation σ p
+
+/-- A group is isomorphic to the additive group of the power series ring
+`(ZMod m)[[x]]`. -/
+def IsIsomorphicToPowerSeriesModule (m : ℕ+) (G : Type*) [Group G] : Prop :=
+  ∃ (M : Type) (inst : AddCommGroup M),
+    letI := inst
+    ∃ (instM : Module (ZMod m.val) M),
+      letI := instM
+      Nonempty (G ≃* Multiplicative M) ∧
+      Nonempty (M ≃ₗ[ZMod m.val] PowerSeries (ZMod m.val))
+
+/-- [BS10], Theorem for the diagonal-topological closure: let `A` be an abelian
+transitive self-similar subgroup of `𝒜_m` of prime degree `m`.  If `A` has
+nontrivial torsion, then `A*` is a torsion group conjugate to `⟨σ⟩*` and
+isomorphic to `(ZMod m)[[x]]`.  If `A` is torsion-free, then `A*` is torsion-free
+and conjugate to the topological closure of `D_m(j)` for some `j`. -/
+theorem BS10_diagonalTopologicalClosure_torsion_or_torsionFree
+    (m : ℕ+) (A : Subgroup (Automorphism m))
+    (hm : Nat.Prime m.val)
+    (hA_ab : IsAbelianSubgroup A)
+    (hA_trans : IsTransitive m A)
+    (hA_sc : IsStateClosed m A) :
+    (HasNontrivialTorsion A →
+      ∃ Astar : Subgroup (Automorphism m),
+        (Astar : Set (Automorphism m)) = diagonalTopologicalClosure m A ∧
+        Monoid.IsTorsion Astar ∧
+        IsIsomorphicToPowerSeriesModule m Astar ∧
+        ∃ σ : Automorphism m,
+          IsMCycleAutomorphism m σ ∧
+          ∃ C : Subgroup (Automorphism m),
+            (C : Set (Automorphism m)) =
+              topologicalClosure m (Subgroup.closure ({σ} : Set (Automorphism m))) ∧
+            IsConjugateSubgroup Astar C) ∧
+    (IsTorsionFreeGroup A →
+      ∃ Astar : Subgroup (Automorphism m),
+        (Astar : Set (Automorphism m)) = diagonalTopologicalClosure m A ∧
+        IsTorsionFreeGroup Astar ∧
+        ∃ j : ℕ, ∃ C : Subgroup (Automorphism m),
+          (C : Set (Automorphism m)) =
+            topologicalClosure m (generalizedAddingMachineStateGroup m j) ∧
+          IsConjugateSubgroup Astar C) := by
+  sorry
+
+end OneRootedMRegularTree
+— End of Lean4Code —

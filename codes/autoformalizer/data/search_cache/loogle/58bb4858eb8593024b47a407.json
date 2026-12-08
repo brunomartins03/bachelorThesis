@@ -1,0 +1,1 @@
+{"query": "FiniteField.isSquare_iff, _ ^ ((Fintype.card _ - 1) / 2) = 1", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning instHDiv, HSub.hSub, Fintype.card, HDiv.hDiv, instSubNat, instOfNatNat, instHSub, HPow.hPow, FiniteField.isSquare_iff, Nat, Nat.instDiv, OfNat.ofNat, and Eq.\nOf these, 0 match your pattern(s).\n", "heartbeats": 686, "hits": []}}

@@ -1,0 +1,1 @@
+{"query": "Nat.pow_sub_one", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.pow_sub_one.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.Nat.Basic", "name": "Nat.pow_sub_one", "type": " {x a : ℕ} (hx : x ≠ 0) (ha : a ≠ 0) : x ^ (a - 1) = x ^ a / x"}]}}

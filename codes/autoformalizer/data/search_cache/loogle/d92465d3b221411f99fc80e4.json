@@ -1,0 +1,1 @@
+{"query": "RelIso.one_apply", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning RelIso.one_apply.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Order.Group.End", "name": "RelIso.one_apply", "type": " {α : Type u_1} {r : α → α → Prop} (x : α) : 1 x = x"}]}}

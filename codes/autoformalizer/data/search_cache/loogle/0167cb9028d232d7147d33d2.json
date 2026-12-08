@@ -1,0 +1,1 @@
+{"query": "IsAlgClosed AlgebraicClosure", "n": 16, "response": {"error": "Application type mismatch: The argument\n  AlgebraicClosure\nhas type\n  (k : Type ?u.1) → [Field k] → Type ?u.1\nbut is expected to have type\n  Type ?u.1\nin the application\n  @IsAlgClosed AlgebraicClosure", "heartbeats": 61}}

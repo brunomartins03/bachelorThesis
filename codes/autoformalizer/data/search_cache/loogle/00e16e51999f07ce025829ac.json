@@ -1,0 +1,1 @@
+{"query": "Complex.sin, Complex.log, Complex.abs", "n": 16, "response": {"error": "unknown identifier 'Complex.abs'", "heartbeats": 0, "suggestions": ["Complex.sin, Complex.log, \"Complex.abs\""]}}

@@ -1,0 +1,1 @@
+{"query": "orderOf_pos_iff", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning orderOf_pos_iff.\n", "heartbeats": 0, "hits": [{"doc": "A group element has finite order iff its order is positive. ", "module": "Mathlib.GroupTheory.OrderOfElement", "name": "orderOf_pos_iff", "type": " {G : Type u_1} [Monoid G] {x : G} : 0 < orderOf x ↔ IsOfFinOrder x"}]}}

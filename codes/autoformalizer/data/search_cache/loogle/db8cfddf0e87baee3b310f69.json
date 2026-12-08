@@ -1,0 +1,1 @@
+{"query": "Int.emod_lt_of_pos", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Int.emod_lt_of_pos.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Int.DivMod.Bootstrap", "name": "Int.emod_lt_of_pos", "type": " (a : ℤ) {b : ℤ} (H : 0 < b) : a % b < b"}]}}

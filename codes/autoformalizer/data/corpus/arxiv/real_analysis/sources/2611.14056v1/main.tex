@@ -1,0 +1,427 @@
+\documentclass[12pt,reqno]{amsart}
+\usepackage{fullpage}
+\usepackage{times}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[mathscr]{euscript}
+\usepackage{amsmath,amssymb,amsthm, graphicx, enumitem, xcolor}
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{claim}[theorem]{Claim}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}} 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb T}
+\DeclareMathOperator{\dist}{dist}
+\title{A resolution of the Erd\H{o}s similarity problem in the large}
+\author{Chi Hoi Yip}
+\address{Department of Mathematics, Hong Kong University of Science and Technology, Clear Water Bay, Hong Kong}
+\email{machyip@ust.hk}
+\subjclass[2020]{28A80, 28A75, 05D40}
+\keywords{Erd\H{o}s similarity problem, probabilistic method}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We show that for every unbounded set $A\subset\mathbb R$ and every $0<\varepsilon<1$, there exists a closed set $S\subset\mathbb R$ that has measure at least $1-\varepsilon$ in every unit interval and contains no nontrivial affine copy of $A$. This resolves the Erd\H{o}s similarity problem in the large. 
+\end{abstract}
+
+\section{Introduction}
+A standard application of the Lebesgue density theorem shows that for every finite set $A \subset \mathbb{R}$ and a set $S \subset \mathbb{R}$ with positive (Lebesgue) measure, $S$ contains a nontrivial affine copy of $A$; that is, there exist $\lambda \in \R\setminus \{0\}$ and $t \in \R$ such that \[\lambda A+t=\{\lambda a +t: a\in A\} \subseteq S.\] This was first proved by Steinhaus \cite{S20}. In 1974, motivated by this observation, Erd\H{o}s \cite{Erdos74} conjectured that all infinite sets fail to satisfy this property, that is, for each infinite set $A \subset \mathbb{R}$, there is a set $S \subset \mathbb{R}$ with positive measure such that $S$ contains no nontrivial affine copy of $A$. This is known as the \emph{Erd\H{o}s similarity problem} or the \emph{Erd\H{o}s similarity conjecture}. 
+
+As Bourgain \cite{Bourgain87} pointed out, Erd\H{o}s' question was presumably motivated by the search for an infinite analogue of the finite-pattern phenomenon guaranteed by Szemer\'edi's theorem~\cite{Szemeredi75} and its extension by Furstenberg and Katznelson~\cite{FK78}. Indeed, Szemer\'edi's theorem asserts that a set of integers with positive upper density contains arbitrarily long finite arithmetic progressions, while Steinhaus' theorem gives the continuous analogue that every measurable set of positive Lebesgue measure contains affine copies of every finite configuration.  The Erd\H{o}s similarity conjecture asks whether this phenomenon must fail for infinite configurations.
+
+It is known that to prove the Erd\H{o}s similarity conjecture, it suffices to consider infinite sequences decreasing to 0 \cite{Sve01}. The conjecture has been proved for several families of sequences; see for example Falconer~\cite{Falconer84}, Eigen \cite{Eigen85}, Bourgain~\cite{Bourgain87},  Kolountzakis~\cite{Kolountzakis97}, Humke and Laczkovich~\cite{HL98}. We refer the reader to \cite{Sve01, JLM} for comprehensive surveys of the conjecture. Very recently, OpenAI~\cite{OpenAI26} claimed a proof of the conjecture for geometric progressions. See Iosevich and Yavicoli~\cite{IY26} for an exposition of the proof, and Jiang and Xi~\cite{JX26} for an extension to null sequences whose successive ratios are bounded away from zero. Nevertheless, The Erd\H{o}s similarity conjecture remains open in general.
+
+In this paper, we study the Erd\H{o}s similarity problem in the large. Following~\cite{GMY, IKMRY}, we say that a Lebesgue measurable set $S\subset\R$ is \emph{$(1-\varepsilon)$-large}, for $0<\varepsilon<1$, if
+\begin{equation}\label{eq:large}
+ |S\cap I|\ge1-\varepsilon
+ \qquad\text{for every unit interval $I\subset\R$.}
+\end{equation}
+Motivated by \cite{BKM}, Kolountzakis and
+Papageorgiou~\cite[Question~1]{KP} (see also \cite[Question 1.2]{GMY}) asked the following question:
+\begin{question}\label{q}
+Does there exist an increasing sequence $A=\{a_n:n\ge1\}$ with $a_n\to\infty$ and some $0<\varepsilon<1$ such that every
+$(1-\varepsilon)$-large set $S\subset\R$ contains a nontrivial affine copy of $A$?
+\end{question}
+
+This question is known as the \emph{Erd\H{o}s similarity problem in the large}. Question~\ref{q} can also be viewed as a continuous, infinite counterpart of Szemer\'edi's theorem,
+asking whether ``sufficiently large'' sets must contain affine copies of some infinite configuration.
+
+Question~\ref{q} has been studied in several recent works; see \cite{BKM, BGKMW,GMY,IKMRY,JLM,KP}. For each $\varepsilon>0$, Bradford, Kohut, and Mooroogen~\cite{BKM} explicitly constructed $(1-\varepsilon)$-large sets containing no infinite arithmetic progression.  Using the probabilistic method, Kolountzakis and Papageorgiou~\cite{KP} answered Question~\ref{q} in the negative for separated sequences of subexponential growth. Using tools from metric number theory, Gao, Mooroogen, and Yip~\cite{GMY} answered the question in the negative for certain sequences of arbitrarily rapid growth. More recently, Iosevich, Kulkarni, Mora Cu\'ellar,
+Rojas Aravena, and Yavicoli~\cite{IKMRY} constructed
+periodic $(1-\varepsilon)$-large sets avoiding affine
+copies of sets supporting Rajchman measures.
+However, these results did not address arbitrary
+unbounded sets.
+
+
+In this paper, we answer Question~\ref{q} negatively for every unbounded subset of $\R$.
+\begin{theorem}\label{thm:main}
+Let $A\subset\R$ be unbounded, $0<\varepsilon<1$, and $R_0>0$.
+There exists a closed, symmetric, $(1-\varepsilon)$-large set
+$S\subset\R$ containing $[-R_0,R_0]$ such that
+\begin{equation}\label{eq:limit-density}
+ \lim_{|x|\to\infty}|S\cap[x,x+1]|=1,
+\end{equation}
+and
+\begin{equation}\label{eq:infinite-omissions}
+ \#\bigl((\lambda A+t)\setminus S\bigr)=\infty
+ \qquad(\lambda\ne0,\ t\in\R).
+\end{equation}
+\end{theorem}
+We remark that the rate of convergence in condition~\eqref{eq:limit-density} cannot, in general, be prescribed independently of \(A\). See Section~\ref{sec3}.
+
+
+\section{Proof of the main theorem}
+Let $\T=\R/\Z$. For $u\in \R$, let $\|u\|$ be the distance from $u$ to the nearest integer.
+
+We first establish a local construction using the probabilistic method. The proof is inspired by \cite{GMY, Kolountzakis97}.
+
+\begin{lemma}\label{lem:finite}
+Let $A\subset(0,\infty)$ be unbounded. Given $0<c<C$,
+$T,R>0$, and $0<\delta<1$, there exist a finite set $F\subset A$
+and a bounded open set $U\subset(R,\infty)$ such that
+$\R\setminus U$ is $(1-\delta)$-large and
+\begin{equation}\label{eq:finite-hit}
+ (\lambda F+t)\cap U\ne\varnothing
+ \qquad(c\le\lambda\le C,\ |t|\le T).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $a\in A$, set
+\[
+I(a)=(ca-T-1,\,Ca+T+1).
+\]
+Note that for every $c\le\lambda\le C$ and $|t|\le T$, the point
+$\lambda a+t$ lies in the interval $I(a)$.
+
+Set $h=\delta/16$ and choose an integer $J\ge1/h$. Choose $a_0\in A$ with $I(a_0)\subset(R,\infty)$,
+and then choose an integer $k$ so large that
+\begin{equation}\label{eq:J}
+ J|I(a_0)|(1-2h)^k<\frac{\delta}{4}.
+\end{equation}
+Since $A$ is unbounded, we can choose
+$a_0<a_1<\cdots<a_k$ from $A$ so that the intervals
+$I(a_i)$, $0\le i\le k$, have pairwise distances greater
+than $2$. 
+
+For $1\le i\le k$, define
+\[
+ r_i=\frac{a_i}{a_i-a_0}>1.
+\]
+Choose $L>0$ sufficiently large that
+\begin{equation}\label{eq:L}
+ L(r_i-1)>\frac{8}{\delta}\qquad(1\le i\le k).
+\end{equation}
+
+Let $\theta_1,\ldots,\theta_k$ be independent random variables, each uniformly distributed on $\T$. For fixed $y\in I_0$ and $0\le j<J$, the events
+\[
+\left\|Lr_i y-\theta_i-\frac{j}{J}\right\|>h,\qquad 1\le i\le k,
+\]
+are independent and each has probability $1-2h$.
+Consequently, the set
+\begin{equation}\label{eq:U0}
+ U_0=\bigcup_{j=0}^{J-1}
+ \left\{y\in I_0:
+ \left\|Lr_i y-\theta_i-\frac{j}{J}\right\|>h
+ \text{ for all }1\le i\le k\right\}
+\end{equation}
+satisfies, by the union bound, Fubini's theorem, and estimate~\eqref{eq:J}, 
+\[
+ \mathbb E|U_0|
+ \le\sum_{j=0}^{J-1}\int_{I_0}(1-2h)^k\,dy
+ =J|I_0|(1-2h)^k<\delta/4.
+\]
+Thus, we can find $\theta_1,\ldots,\theta_k\in \T$ for which
+\begin{equation}\label{eq:center-small}
+ |U_0|<\delta/4.
+\end{equation}
+
+For $1\le i\le k$, define
+\begin{equation}\label{eq:Ui}
+ U_i=\left\{y\in I(a_i):
+ \|L(r_i-1)y-\theta_i\|<2h\right\}.
+\end{equation}
+Observe that for every $x\in\R$, estimate~\eqref{eq:L} implies that
+\begin{equation}\label{eq:measure}
+ |U_i\cap[x,x+1]|
+ \le4h+\frac{2}{L(r_i-1)}<\frac{\delta}{2}.
+\end{equation}
+Set
+\[
+ F=\{a_0,\ldots,a_k\},\qquad U=\bigcup_{i=0}^k U_i.
+\]
+The set $U$ is bounded and open. Since a unit interval can
+intersect at most one of the intervals $I(a_i)$, the bounds
+\eqref{eq:center-small} and \eqref{eq:measure} show that
+$\R\setminus U$ is $(1-\delta)$-large.
+
+It remains to verify that $U$ intersects every affine copy of $F$ under consideration. Fix $c\le\lambda\le C$ and $|t|\le T$, and set $y_i=\lambda a_i+t\in I(a_i)$ for $0\leq i\leq k$. If $y_0\in U_0$, then we are done. Next assume $y_0\notin U_0$. Choose $0\leq j\leq J-1$ so that \[\left\|Lt-\frac{j}{J}\right\|\leq \frac{1}{2J}\leq \le \frac{h}{2}.\] By the definition of $U_0$ in equation~\eqref{eq:U0}, there is $1\le i\le k$ with
+\begin{equation}\label{eq:center-near}
+ \left\|Lr_i y_0-\theta_i-\frac{j}{J}\right\|\le h.
+\end{equation}
+Since $y_0=\lambda a_0+t$ and $y_i=\lambda a_i+t$, we have
+\begin{equation}\label{eq:key-identity}
+ r_i y_0-(r_i-1)y_i=\frac{a_i}{a_i-a_0}(\lambda a_0+t)
+ -\frac{a_0}{a_i-a_0}(\lambda a_i+t)=t.
+\end{equation}
+Using estimates~\eqref{eq:center-near} and \eqref{eq:key-identity}, we get
+\[
+ \begin{aligned}
+ \|L(r_i-1)y_i-\theta_i\|
+ &=\|Lr_i y_0-\theta_i-Lt\|\\
+ &\le \left\|Lr_i y_0-\theta_i-\frac{j}{J}\right\|+\left\|Lt-\frac{j}{J}\right\|\\
+ &<2h.
+ \end{aligned}
+\]
+Thus $y_i\in U_i$ by the definition of $U_i$ in equation~\eqref{eq:Ui}, completing the proof.
+\end{proof}
+
+Next we present the proof of Theorem~\ref{thm:main}.
+
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By replacing $A$ with an unbounded subset of $A$ or $-A$,
+we may assume that $A\subset(0,\infty)$ is unbounded.
+
+We construct bounded open sets $U_s$ inductively.
+Set $R_2=R_0+3$. Suppose that $R_s$ has been chosen.
+Applying Lemma~\ref{lem:finite} with
+\[
+c=\frac{1}{s},\qquad C=s,\qquad T=s,\qquad
+R=R_s,\qquad \delta=\delta_s=\frac{\varepsilon}{2^{s+1}},
+\]
+we obtain a bounded open set $U_s\subset(R_s,\infty)$
+such that
+\[
+|U_s\cap[x,x+1]|\le\delta_s
+\qquad(x\in\R),
+\]
+and
+\[
+(\lambda A+t)\cap U_s\ne\varnothing
+\qquad(s^{-1}\le\lambda\le s,\ |t|\le s).
+\]
+We then set
+\[
+R_{s+1}=\sup U_s+3
+\]
+and continue the construction.
+
+Now define
+\[
+U=\bigcup_{s\ge2}\bigl(U_s\cup(-U_s)\bigr),
+\qquad S=\R\setminus U.
+\]
+Then $S$ is closed, symmetric, and contains
+$[-R_0,R_0]$. By construction, the sets $U_s$
+and their reflections are pairwise separated by
+a distance greater than $2$. Thus every unit
+interval intersects at most one of them, and
+\[
+|U\cap[x,x+1]|
+\le\sup_{s\ge2}\delta_s<\varepsilon
+\qquad(x\in\R).
+\]
+Hence $S$ is $(1-\varepsilon)$-large. Moreover, since $R_s \to \infty$ and $\delta_s \to 0$ as $s\to \infty$, we have
+\[
+\lim_{|x|\to\infty}|S\cap[x,x+1]|=1.
+\]
+
+Finally, we verify condition~\eqref{eq:infinite-omissions}. Fix $\lambda\ne0$ and $t\in\R$. By the symmetry of $U$, we may assume that $\lambda>0$. For all sufficiently large $s$, we have
+$s^{-1}\le\lambda\le s$ and $|t|\le s$. Thus, by construction,
+\[
+(\lambda A+t)\cap U_s\ne\varnothing.
+\]
+Since the sets $U_s$ are pairwise disjoint,
+$(\lambda A+t)\setminus S$ contains infinitely
+many points, as required.
+\end{proof}
+
+
+\section{A restriction on the rate of convergence}\label{sec3}
+By Theorem~\ref{thm:main}, we can choose $S$ so that
+\[
+|S\cap[x,x+1]|\to1
+\qquad\text{as }|x|\to\infty.
+\]
+However, the rate of convergence cannot, in general,
+be prescribed independently of $A$. This follows from a simple
+probabilistic argument.
+
+\begin{proposition}\label{prop:rate}
+Let $\eta:[1,\infty)\to(0,\infty)$ be decreasing, with
+$\eta(x)\to0$ as $x\to\infty$. Suppose that
+$1\le a_1<a_2<\cdots$ and
+\[
+ \sum_{n=1}^{\infty}\eta(a_n)<\infty.
+\]
+If a measurable set $S\subset\R$ satisfies
+\[
+ |[x,x+1]\setminus S|\le\eta(x)\qquad(x\ge1),
+\]
+then $S$ contains a positive dilate of $\{a_n:n\ge1\}$.
+\end{proposition}
+
+\begin{proof}
+Put $U=\R\setminus S$, and let $\lambda$ be uniformly
+distributed on $[B,2B]$, where $B\ge1$. For each $n$,
+\[
+ \mathbb P(\lambda a_n\in U)
+ =\frac{|U\cap[Ba_n,2Ba_n]|}{Ba_n}.
+\]
+By the assumption on $S$ and the monotonicity of $\eta$,
+\[
+ \mathbb P(\lambda a_n\in U)
+ \le\left(1+\frac1{Ba_n}\right)\eta(Ba_n)
+ \le 2\eta(Ba_n).
+\]
+For each fixed $n$, this bound tends to $0$ as $B\to\infty$. Since $\sum_{n=1}^{\infty}\eta(a_n)<\infty$, dominated convergence gives
+\[
+ \sum_{n=1}^{\infty}\mathbb P(\lambda a_n\in U)\longrightarrow0.
+\]
+as $B\to \infty$. In particular, for sufficiently large $B$, the sum is less than $1$. Therefore, there is then a $\lambda\in[B,2B]$ for which $\lambda a_n\notin U$ for every $n$, as claimed.
+\end{proof}
+
+A similar argument gives a restriction on the measure of the complement of a set containing
+no nontrivial affine copy of $A$. Indeed, suppose that $A=\{a_n:n\ge1\}$ satisfies $a_n\ge1$ and
+\[
+\sum_{n=1}^{\infty}\frac1{a_n}<\infty.
+\] 
+If $U\subset\R$ is measurable with $|U|<\infty$, then, choosing $\lambda$ uniformly from $[B,2B]$, we obtain
+\[
+\sum_{n=1}^{\infty}
+\mathbb P(\lambda a_n\in U)
+\le\frac{|U|}{B}
+\sum_{n=1}^{\infty}\frac1{a_n}<1
+\]
+for sufficiently large $B$. Thus $S=\R\setminus U$ contains a positive dilate of $A$. In particular, any set avoiding
+all nontrivial affine copies of $\{b^n:n\ge1\}$, where $b>1$, must have a complement of infinite measure.
+
+\section*{Acknowledgments}
+The authors thanks Alex Burgin, Xiang Gao, Yuveshen Mooroogen, Malabika Pramanik, and Joshua Zahl for helpful discussions. The author also acknowledges the use of ChatGPT by OpenAI to assist with the exposition of the manuscript. 
+
+\begin{thebibliography}{99}
+
+\bibitem{Bourgain87}
+J. Bourgain,
+\emph{Construction of sets of positive measure
+not containing an affine image of a given infinite structure},
+Israel J. Math. \textbf{60} (1987), no.~3, 333--344.
+
+\bibitem{BKM}
+L. Bradford, H. Kohut, and Y. Mooroogen,
+\emph{Large subsets of Euclidean space avoiding infinite arithmetic
+progressions},
+Proc. Amer. Math. Soc. \textbf{151} (2023), no.~8, 3535--3545.
+
+\bibitem{BGKMW}
+A. Burgin, S. Goldberg, T. Keleti, C. MacMahon, and X. Wang,
+\emph{Large sets avoiding infinite arithmetic / geometric progressions},
+Real Anal. Exchange \textbf{48} (2023), no.~2, 351--364.
+
+\bibitem{Eigen85}
+S. J. Eigen,
+\emph{Putting convergent sequences into measurable sets},
+Studia Sci. Math. Hungar. \textbf{20} (1985),
+no.~1--4, 411--412.
+
+\bibitem{Erdos74}
+P. Erd\H{o}s,
+\emph{Remarks on some problems in number theory},
+Math. Balkanica \textbf{4} (1974), 197--202.
+
+\bibitem{Falconer84}
+K. J. Falconer,
+\emph{On a problem of Erd\H{o}s on sequences and measurable sets},
+Proc. Amer. Math. Soc. \textbf{90} (1984), no.~1, 77--78.
+
+\bibitem{FK78}
+H. Furstenberg and Y. Katznelson,
+\emph{An ergodic Szemer\'edi theorem for commuting transformations},
+J. Analyse Math. \textbf{34} (1978), 275--291.
+
+\bibitem{GMY}
+X. Gao, Y. Mooroogen, and C. H. Yip,
+\emph{On an Erd\H{o}s similarity problem in the large},
+Bull. Lond. Math. Soc. \textbf{57} (2025), 1801--1818.
+
+\bibitem{HL98}
+P. D. Humke and M. Laczkovich,
+\emph{A visit to the Erd\H{o}s problem},
+Proc. Amer. Math. Soc. \textbf{126} (1998), no.~3, 819--822.
+
+\bibitem{IKMRY}
+A. Iosevich, N. Kulkarni, N. Mora Cu\'ellar, I. Rojas Aravena,
+and A. Yavicoli,
+\emph{The Erd\H{o}s similarity conjecture and Rajchman measures},
+preprint (2026), arXiv:2609.04456.
+
+\bibitem{IY26}
+A. Iosevich and A. Yavicoli,
+\emph{The geometric case of the Erd\H{o}s similarity conjecture:
+A human exposition of the OpenAI proof},
+preprint (2026), arXiv:2611.02454.
+
+\bibitem{JX26}
+K. Jiang and L. Xi,
+\emph{The Erd\H{o}s similarity problem for null sequences
+with adjacent ratios bounded below},
+preprint (2026), arXiv:2610.11449.
+
+\bibitem{JLM}
+Y. Jung, C.-K. Lai, and Y. Mooroogen,
+\emph{Fifty years of the Erd\H{o}s similarity conjecture},
+Res. Math. Sci. \textbf{12} (2025), Paper No.~9.
+
+\bibitem{Kolountzakis97}
+M. N. Kolountzakis,
+\emph{Infinite patterns that can be avoided by measure},
+Bull. London Math. Soc. \textbf{29} (1997), no.~4, 415--424.
+
+\bibitem{KP}
+M. N. Kolountzakis and E. Papageorgiou,
+\emph{Large sets containing no copies of a given infinite sequence},
+Anal. PDE \textbf{18} (2025), no.~1, 93--108.
+
+\bibitem{OpenAI26}
+OpenAI,
+\emph{The geometric case of the Erd\H{o}s similarity conjecture},
+preprint (2026),
+\href{https://github.com/openai/math/tree/main/preprints/The-geometric-case-of-the-Erdos-similarity-conjecture-October-5-2026}
+{available on GitHub}.
+
+
+\bibitem{S20}
+H. Steinhaus,
+\emph{Sur les distances des points dans les ensembles de mesure positive},
+Fund. Math. \textbf{1} (1920), no.~1, 93--104.
+
+\bibitem{Sve01}
+R. E. Svetic,
+\emph{The Erd\H{o}s similarity problem: a survey},
+Real Anal. Exchange \textbf{26} (2000/01), no.~2, 525--539.
+
+\bibitem{Szemeredi75}
+E. Szemer\'edi,
+\emph{On sets of integers containing no
+$k$ elements in arithmetic progression},
+Acta Arith. \textbf{27} (1975), 199--245.
+
+\end{thebibliography}
+
+\end{document}

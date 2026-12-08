@@ -1,0 +1,8 @@
+model/cond checked trivial vacuous(plan) vacuous(any) | among Correct: trivial vacuous
+deepseek/S1 58 4 0 0 | 1 0
+deepseek/S2a 57 5 0 0 | 1 0
+deepseek/S2b 57 5 0 0 | 1 0
+deepseek/S3b 57 3 0 0 | 1 0
+goedel/S1 9 1 0 0 | 0 0
+goedel/S2a 9 2 0 0 | 0 0
+goedel/S3a 9 0 0 0 | 0 0

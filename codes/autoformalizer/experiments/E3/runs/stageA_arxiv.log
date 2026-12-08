@@ -1,0 +1,56 @@
+arx2611.13357_thm_1 in=2461 cached=0 $0.0027
+arx2611.14162_thm_1 in=1422 cached=0 $0.0025
+arx2611.14162_thm_2 in=1649 cached=1152 $0.0024
+arx2611.12688_thm_1 in=10421 cached=128 $0.0078
+arx2611.13357_cor_2 in=3024 cached=2176 $0.0032
+arx2611.13357_thm_3 in=3170 cached=2560 $0.0014
+arx2611.14162_thm_3 in=2732 cached=1280 $0.0046
+arx2611.13357_lem_4 in=5553 cached=3072 $0.0032
+arx2611.12688_lem_2 in=21246 cached=9856 $0.0086
+arx2611.13357_lem_5 in=6204 cached=4224 $0.0018
+arx2611.14162_cor_4 in=3219 cached=2176 $0.0021
+arx2611.12688_lem_3 in=23128 cached=19840 $0.0036
+arx2611.14162_lem_5 in=5164 cached=2688 $0.0028
+arx2611.13357_prop_6 in=7333 cached=5760 $0.0032
+arx2611.12688_lem_4 in=23590 cached=22400 $0.0027
+arx2611.14162_lem_6 in=5667 cached=4608 $0.0021
+arx2611.13357_thm_7 in=8111 cached=6016 $0.0025
+arx2611.13357_lem_8 in=9014 cached=7168 $0.0020
+arx2611.13357_cor_9 in=10456 cached=8320 $0.0035
+arx2611.14162_lem_7 in=6935 cached=5120 $0.0068
+arx2611.13357_prop_10 in=11606 cached=8832 $0.0049
+arx2611.14162_lem_8 in=7203 cached=6016 $0.0050
+arx2611.13357_lem_11 in=11981 cached=11264 $0.0030
+arx2611.14162_lem_9 in=7909 cached=6784 $0.0032
+arx2611.13357_thm_12 in=12646 cached=11392 $0.0024
+arx2611.13357_cor_13 in=13425 cached=11904 $0.0017
+arx2611.14162_prop_10 in=10210 cached=7168 $0.0050
+arx2611.13357_lem_14 in=15171 cached=12544 $0.0033
+arx2611.13357_lem_15 in=16263 cached=14336 $0.0023
+arx2611.13357_cor_16 in=16493 cached=15360 $0.0025
+arx2611.14162_prop_11 in=11065 cached=7808 $0.0060
+arx2611.14162_lem_12 in=12417 cached=9984 $0.0074
+arx2611.14162_lem_13 in=12754 cached=11264 $0.0027
+arx2611.14162_lem_14 in=13270 cached=12288 $0.0048
+arx2611.14162_lem_15 in=14978 cached=12544 $0.0042
+arx2611.14162_lem_16 in=15474 cached=13056 $0.0042
+arx2611.14162_prop_17 in=18125 cached=14848 $0.0053
+arx2611.14162_lem_18 in=19624 cached=15488 $0.0052
+arx2611.14162_lem_19 in=21393 cached=17920 $0.0041
+arx2611.14162_lem_20 in=23266 cached=19456 $0.0052
+arx2611.14162_lem_21 in=24450 cached=21248 $0.0038
+arx2611.14162_prop_22 in=25111 cached=23936 $0.0031
+arx2611.14162_lem_23 in=27506 cached=24320 $0.0046
+arx2611.14162_prop_24 in=29535 cached=25216 $0.0048
+arx2611.14162_prop_25 in=31907 cached=27392 $0.0032
+arx2611.14162_cor_26 in=32184 cached=29568 $0.0032
+arx2611.14162_prop_27 in=32313 cached=31744 $0.0022
+arx2611.14162_lem_28 in=33150 cached=32000 $0.0042
+arx2611.14162_prop_29 in=33894 cached=32256 $0.0017
+arx2611.14162_lem_30 in=34692 cached=33280 $0.0022
+unb-BrunoZabanSilva 32 {'definition': 7, 'lemma': 4, 'proposition': 5, 'theorem': 14, 'corollary': 2} proofs=14 cut=32 page=32 deps/entity=2.2 max depth=6
+unb-AryelKathleenDeAraujoSilva 80 {'definition': 24, 'lemma': 11, 'proposition': 0, 'theorem': 43, 'corollary': 2} proofs=40 cut=79 page=80 deps/entity=3.9 max depth=11
+arx2611.14162 30 {'definition': 0, 'lemma': 17, 'proposition': 8, 'theorem': 3, 'corollary': 2} proofs=25 cut=0 page=28 deps/entity=1.9 max depth=5
+arx2611.13357 16 {'definition': 0, 'lemma': 6, 'proposition': 2, 'theorem': 4, 'corollary': 4} proofs=12 cut=0 page=14 deps/entity=0.7 max depth=3
+arx2611.12688 4 {'definition': 0, 'lemma': 3, 'proposition': 0, 'theorem': 1, 'corollary': 0} proofs=3 cut=0 page=3 deps/entity=0.0 max depth=0
+LLM calls 162, $0.601

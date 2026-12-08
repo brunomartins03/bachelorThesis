@@ -1,0 +1,1 @@
+{"query": "EnrichedFunctor, \"FunctorCategory\"", "n": 16, "response": {"error": "unknown identifier 'EnrichedFunctor'", "heartbeats": 0, "suggestions": ["\"EnrichedFunctor\", \"FunctorCategory\"", "CategoryTheory.EnrichedFunctor, \"FunctorCategory\""]}}

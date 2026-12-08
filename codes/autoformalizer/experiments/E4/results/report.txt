@@ -1,0 +1,16 @@
+statements on the E4 subset (79), judge critic_32b + backtrans (Haiku)
+cond        n  comp  comp@1  critic  backtr  correct  judged  wins/losses vs full  cost
+full        79    79      70       7      38        5      75                    -  $0.92
+no_context  79    79      56      16      19        7      72                  5/3  $1.34
+no_bundle   79    79      73      10      41        7      72                  4/2  $0.94
+
+E3 statements (full), retry budget N: compiles@N / correct@N (correct = both judges)
+  subset (79): N=1: 70/5  N=2: 77/5  N=4: 79/5  N=8: 79/5
+  all (162): N=1: 132/16  N=2: 155/16  N=4: 162/16  N=8: 162/16
+
+proofs: skeleton (E3 main run) vs whole-proof
+  subset         skeleton   n= 79 {'partial_structural': 75, 'dependency_compromised': 3, 'full_success': 1} $15.02
+  subset         wholeproof n= 79 {'full_success': 3, 'semantic_type': 27, 'dependency_compromised': 30, 'sorry_left': 17, 'unsolved_goals': 2} $19.54
+  all E3 proofs  skeleton   n= 94 {'partial_structural': 85, 'semantic_type': 1, 'dependency_compromised': 7, 'full_success': 1} $17.36
+  all E3 proofs  wholeproof n= 94 {'full_success': 3, 'semantic_type': 31, 'dependency_compromised': 38, 'sorry_left': 20, 'unsolved_goals': 2} $22.66
+  wholeproof proved@N: N=1: 12  N=2: 23  N=4: 34  N=8: 41

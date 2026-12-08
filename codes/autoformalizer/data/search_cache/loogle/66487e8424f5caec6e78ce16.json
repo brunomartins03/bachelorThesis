@@ -1,0 +1,1 @@
+{"query": "Finset.range_zero", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Finset.range_zero.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.Finset.Range", "name": "Finset.range_zero", "type": " : Finset.range 0 = ∅"}]}}

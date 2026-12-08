@@ -1,0 +1,1 @@
+{"query": "Nat.Coprime.dvd_of_dvd_mul_right", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.Coprime.dvd_of_dvd_mul_right.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Coprime", "name": "Nat.Coprime.dvd_of_dvd_mul_right", "type": " {k n m : ℕ} (H1 : k.Coprime n) (H2 : k ∣ m * n) : k ∣ m"}]}}

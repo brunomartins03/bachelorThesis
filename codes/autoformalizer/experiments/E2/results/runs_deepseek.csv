@@ -1,0 +1,319 @@
+problem_id,verdict,reason,cost_usd,level,kind,status,stop_reason,code
+diff_analysis_lemma_5_2,unsolved,,0.1817,lean_proof,Lean file,failed,repetition,"/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+This source code is licensed under the CC BY-NC 4.0 license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+
+namespace Submission
+
+theorem lemma_5_2 {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {C : Set H} (hC_closed : IsClosed C) (hC_convex : Convex ℝ C) (hC_nonempty : C.Nonempty) :
+    ∃! v ∈ C, ∀ w ∈ C, ‖v‖ ≤ ‖w‖ := by
+  haveI : InnerProductSpace ℝ H := InnerProductSpace.complexToReal
+  obtain ⟨c0, hc0⟩ := hC_nonempty
+  haveI : Nonempty C := ⟨⟨c0, hc0⟩⟩
+  have hC_complete : IsComplete C := hC_closed.isComplete
+  obtain ⟨v, hvC, hvmin⟩ :=
+    exists_norm_eq_iInf_of_complete_convex ⟨c0, hc0⟩ hC_complete hC_convex (0 : H)
+  have hbdd : BddBelow (Set.range (fun w : C => ‖(0 : H) - (w : H)‖)) :=
+    ⟨0, by rintro _ ⟨w, rfl⟩; exact norm_nonneg _⟩
+  refine ⟨v, ⟨hvC, ?_⟩, ?_⟩
+  · intro w hw
+    have hle : (⨅ w : C, ‖(0 : H) - (w : H)‖) ≤ ‖(0 : H) - w‖ :=
+      ciInf_le hbdd ⟨w, hw⟩
+    rw [← hvmin] at hle
+    simpa using hle
+  · intro y hy
+    rcases hy with ⟨hyC, hymin⟩
+    have hinner_v : ∀ w ∈ C, inner ℝ ((0 : H) - v) (w - v) ≤ 0 :=
+      (norm_eq_iInf_iff_real_inner_le_zero hC_convex hvC).mp hvmin
+    have hyinf : ‖(0 : H) - y‖ = ⨅ w : C, ‖(0 : H) - (w : H)‖ :=
+      le_antisymm
+        (le_ciInf (fun w => by have := hymin (w : H) w.2; simpa using this))
+        (ciInf_le hbdd ⟨y, hyC⟩)
+    have hinner_y : ∀ w ∈ C, inner ℝ ((0 : H) - y) (w - y) ≤ 0 :=
+      (norm_eq_iInf_iff_real_inner_le_zero hC_convex hyC).mp hyinf
+    have h1 : 0 ≤ inner ℝ v (y - v) := by
+      have h := hinner_v y hyC
+      have key : inner ℝ ((0 : H) - v) (y - v) = - inner ℝ v (y - v) := by
+        rw [zero_sub, inner_neg_left]
+      rw [key] at h
+      linarith
+    have h2 : inner ℝ y (y - v) ≤ 0 := by
+      have h := hinner_y v hvC
+      have key : inner ℝ ((0 : H) - y) (v - y) = inner ℝ y (y - v) := by
+        have e : v - y = -(y - v) := by abel
+        rw [zero_sub, inner_neg_left, e, inner_neg_right, neg_neg]
+      rw [key] at h
+      exact h
+    have hdiff : inner ℝ v (y - v) - inner ℝ y (y - v) = - ‖v - y‖ ^ 2 := by
+      rw [← inner_sub_left]
+      have e : y - v = -(v - y) := by abel
+      rw [e, inner_neg_right, real_inner_self_eq_norm_sq]
+    have hnonneg : 0 ≤ inner ℝ v (y - v) - inner ℝ y (y - v) := by linarith
+    have hsq_nonpos : ‖v - y‖ ^ 2 ≤ 0 := by
+      rw [hdiff] at hnonneg
+      linarith
+    have hnorm : ‖v - y‖ = 0 := by
+      nlinarith [hsq_nonpos, norm_nonneg (v - y)]
+    exact (sub_eq_zero.mp (norm_eq_zero.mp hnorm)).symm
+
+end Submission"
+number_theory_Theorem18_29,accepted,ACCEPTED — proof passed Comparator and independent-kernel replay,0.1353,lean_proof,Lean file,success,success,"/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+This source code is licensed under the CC BY-NC 4.0 license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+namespace Submission
+
+open Filter Asymptotics
+
+theorem Theorem18_29 :
+    (fun x : ℝ =>
+        (harmonic ⌊x⌋₊ : ℝ) -
+          (Real.log x + Real.eulerMascheroniConstant))
+      =O[Filter.atTop]
+    (fun x : ℝ => x⁻¹) := by
+  -- `log(k+1) - log k ≤ 1/k`
+  have hlog_bound : ∀ k : ℕ, 1 ≤ k →
+      Real.log ((k:ℝ) + 1) - Real.log (k:ℝ) ≤ 1/(k:ℝ) := by
+    intro k hk
+    have hk0 : (0:ℝ) < (k:ℝ) := by
+      have : (1:ℝ) ≤ (k:ℝ) := by exact_mod_cast hk
+      linarith
+    have h1 : Real.log ((k:ℝ)+1) - Real.log (k:ℝ) = Real.log (((k:ℝ)+1)/(k:ℝ)) := by
+      rw [Real.log_div (ne_of_gt (by positivity)) (ne_of_gt (by positivity))]
+    rw [h1]
+    calc Real.log (((k:ℝ)+1)/(k:ℝ)) ≤ ((k:ℝ)+1)/(k:ℝ) - 1 :=
+          Real.log_le_sub_one_of_pos (by positivity)
+      _ = 1/(k:ℝ) := by
+          have hk0' : (k:ℝ) ≠ 0 := ne_of_gt hk0
+          field_simp
+          ring
+  -- `1/(m+1) ≤ log(m+1) - log m`
+  have hlog_lower : ∀ m : ℕ, 1 ≤ m →
+      ((m:ℝ)+1)⁻¹ ≤ Real.log ((m:ℝ)+1) - Real.log (m:ℝ) := by
+    intro m hm
+    have hm0 : (0:ℝ) < (m:ℝ) := by
+      have : (1:ℝ) ≤ (m:ℝ) := by exact_mod_cast hm
+      linarith
+    have h1 : Real.log ((m:ℝ)+1) - Real.log (m:ℝ) = Real.log (((m:ℝ)+1)/(m:ℝ)) := by
+      rw [Real.log_div (ne_of_gt (by positivity)) (ne_of_gt (by positivity))]
+    have hx : (0:ℝ) < (m:ℝ)/((m:ℝ)+1) := by positivity
+    have h := Real.log_le_sub_one_of_pos hx
+    have h2 : Real.log ((m:ℝ)/((m:ℝ)+1)) = Real.log (m:ℝ) - Real.log ((m:ℝ)+1) := by
+      rw [Real.log_div (ne_of_gt (by positivity)) (ne_of_gt (by positivity))]
+    rw [h2] at h
+    have h3 : (m:ℝ)/((m:ℝ)+1) - 1 = -(((m:ℝ)+1)⁻¹) := by
+      have hm1 : ((m:ℝ)+1) ≠ 0 := by positivity
+      field_simp
+      ring
+    rw [h3] at h
+    have h4 : Real.log (((m:ℝ)+1)/(m:ℝ)) = Real.log ((m:ℝ)+1) - Real.log (m:ℝ) := by
+      rw [Real.log_div (ne_of_gt (by positivity)) (ne_of_gt (by positivity))]
+    rw [h1, h4]
+    linarith
+  -- `H_n - log(n+1)` is monotone
+  have hb_mono : Monotone (fun m : ℕ => (harmonic m : ℝ) - Real.log ((m:ℝ)+1)) := by
+    apply monotone_nat_of_le_succ
+    intro m
+    have hcast : (harmonic (m+1) : ℝ) = (harmonic m : ℝ) + ((m:ℝ)+1)⁻¹ := by
+      rw [harmonic_succ]; push_cast; ring
+    have hb' : Real.log (((m:ℝ)+1)+1) - Real.log ((m:ℝ)+1) ≤ ((m:ℝ)+1)⁻¹ := by
+      have h := hlog_bound (m+1) (by omega)
+      push_cast at h
+      simpa using h
+    rw [hcast]
+    push_cast
+    linarith [hb']
+  -- `H_n - log(n+1) ≤ γ`
+  have hb_le : ∀ n : ℕ,
+      (harmonic n : ℝ) - Real.log ((n:ℝ)+1) ≤ Real.eulerMascheroniConstant := by
+    intro n
+    exact le_of_tendsto_of_tendsto tendsto_const_nhds Real.tendsto_harmonic_sub_log_add_one
+      (eventually_ge_atTop n |>.mono (fun m hm => hb_mono hm))
+  -- `H_{m+1} - log(m+1) ≤ H_m - log m`
+  have hstep : ∀ m : ℕ, 1 ≤ m →
+      (harmonic (m+1) : ℝ) - Real.log ((m+1:ℕ):ℝ) ≤ (harmonic m : ℝ) - Real.log (m:ℝ) := by
+    intro m hm
+    have hcast : (harmonic (m+1) : ℝ) = (harmonic m : ℝ) + ((m:ℝ)+1)⁻¹ := by
+      rw [harmonic_succ]; push_cast; ring
+    have hlow := hlog_lower m hm
+    rw [hcast]
+    push_cast
+    linarith [hlow]
+  -- `γ ≤ H_n - log n` for `n ≥ 1`
+  have ha_ge : ∀ n : ℕ, 1 ≤ n →
+      Real.eulerMascheroniConstant ≤ (harmonic n : ℝ) - Real.log (n:ℝ) := by
+    intro n hn
+    have hchain : ∀ k : ℕ,
+        (harmonic (n+k) : ℝ) - Real.log ((n+k:ℕ):ℝ) ≤ (harmonic n : ℝ) - Real.log (n:ℝ) := by
+      intro k
+      induction k with
+      | zero => simp
+      | succ k ih =>
+          have hsucc : n + (k+1) = (n+k)+1 := by omega
+          rw [hsucc]
+          exact le_trans (hstep (n+k) (by omega)) ih
+    apply le_of_tendsto_of_tendsto Real.tendsto_harmonic_sub_log tendsto_const_nhds
+    filter_upwards [eventually_ge_atTop n] with m hm
+    have hm' : m = n + (m - n) := (Nat.add_sub_cancel' hm).symm
+    rw [hm']
+    exact hchain (m - n)
+  -- sequence bound `|H_n - log n - γ| ≤ 1/n`
+  have ha_bound : ∀ n : ℕ, 1 ≤ n →
+      |(harmonic n : ℝ) - Real.log (n:ℝ) - Real.eulerMascheroniConstant| ≤ 1/(n:ℝ) := by
+    intro n hn
+    have hge := ha_ge n hn
+    have hb := hb_le n
+    have hlogb := hlog_bound n hn
+    have hhigh :
+        (harmonic n : ℝ) - Real.log (n:ℝ) - Real.eulerMascheroniConstant ≤ 1/(n:ℝ) := by
+      have heq : (harmonic n : ℝ) - Real.log (n:ℝ) - Real.eulerMascheroniConstant
+          = ((harmonic n : ℝ) - Real.log ((n:ℝ)+1) - Real.eulerMascheroniConstant)
+            + (Real.log ((n:ℝ)+1) - Real.log (n:ℝ)) := by ring
+      rw [heq]
+      linarith [hb, hlogb]
+    have hlow : 0 ≤ (harmonic n : ℝ) - Real.log (n:ℝ) - Real.eulerMascheroniConstant := by
+      linarith
+    rw [abs_le]
+    refine ⟨?_, hhigh⟩
+    have hpos : (0:ℝ) ≤ 1/(n:ℝ) := by positivity
+    linarith
+  -- main bound
+  refine IsBigO.of_bound 4 ?_
+  filter_upwards [eventually_ge_atTop (2:ℝ)] with x hx
+  have hxpos : 0 < x := by linarith
+  set n := ⌊x⌋₊ with hn
+  have hn1 : 1 ≤ n := by
+    rw [hn]
+    apply Nat.le_floor
+    push_cast
+    linarith
+  have hfloor_le : (n:ℝ) ≤ x := by
+    rw [hn]; exact Nat.floor_le (by linarith : (0:ℝ) ≤ x)
+  have hlt : x < (n:ℝ) + 1 := by
+    rw [hn]; exact Nat.lt_floor_add_one x
+  have hnpos : (0:ℝ) < (n:ℝ) := by
+    have : (1:ℝ) ≤ (n:ℝ) := by exact_mod_cast hn1
+    linarith
+  have hseq := ha_bound n hn1
+  have hlog_le : Real.log x - Real.log (n:ℝ) ≤ 1/(n:ℝ) := by
+    have h1 : Real.log x ≤ Real.log ((n:ℝ)+1) := Real.log_le_log hxpos (le_of_lt hlt)
+    have h2 : Real.log ((n:ℝ)+1) - Real.log (n:ℝ) ≤ 1/(n:ℝ) := hlog_bound n hn1
+    linarith
+  have hlog_ge : 0 ≤ Real.log x - Real.log (n:ℝ) := by
+    have h1 : Real.log (n:ℝ) ≤ Real.log x := Real.log_le_log hnpos hfloor_le
+    linarith
+  have hx2 : x ≤ 2*(n:ℝ) := by linarith
+  have hfin : 2/(n:ℝ) ≤ 4 * x⁻¹ := by
+    rw [show (4:ℝ) * x⁻¹ = 4 / x from by rw [div_eq_mul_inv]]
+    rw [div_le_div_iff₀ hnpos hxpos]
+    linarith
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hxpos)]
+  have hseq_bounds := abs_le.mp hseq
+  have h1n : (0:ℝ) ≤ 1/(n:ℝ) := by positivity
+  have h2n : (2:ℝ)/(n:ℝ) = 1/(n:ℝ) + 1/(n:ℝ) := by
+    have hn0 : (n:ℝ) ≠ 0 := ne_of_gt hnpos
+    field_simp [hn0]
+    ring
+  have hgoal_eq : (harmonic n : ℝ) - (Real.log x + Real.eulerMascheroniConstant)
+      = ((harmonic n : ℝ) - Real.log (n:ℝ) - Real.eulerMascheroniConstant)
+        - (Real.log x - Real.log (n:ℝ)) := by ring
+  rw [hgoal_eq]
+  have hbound : |((harmonic n : ℝ) - Real.log (n:ℝ) - Real.eulerMascheroniConstant)
+        - (Real.log x - Real.log (n:ℝ))| ≤ 2/(n:ℝ) := by
+    rw [h2n, abs_le]
+    constructor
+    · linarith [hseq_bounds.1, hlog_le]
+    · linarith [hseq_bounds.2, hlog_ge, h1n]
+  linarith [hbound, hfin]
+
+end Submission"
+arith_geom_quadraticForm_equivalent_diagonal,accepted,ACCEPTED — proof passed Comparator and independent-kernel replay,0.0033,lean_proof,Lean file,success,success,"/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+This source code is licensed under the CC BY-NC 4.0 license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+
+namespace Submission
+
+theorem quadraticForm_equivalent_diagonal {K V : Type*} [Field K] [Invertible (2 : K)]
+    [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    (Q : QuadraticForm K V) :
+    ∃ w : Fin (Module.finrank K V) → K,
+      QuadraticMap.Equivalent Q (QuadraticMap.weightedSumSquares K w) := by
+  exact QuadraticForm.equivalent_weightedSumSquares Q
+
+end Submission"
+lie_proposition_12_4,unsolved,,1.5291,lean_proof,Lean file,failed,budget,"/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+This source code is licensed under the CC BY-NC 4.0 license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+
+open Autoform_Lie_groups_lie_algebras_lie_proposition_12_4
+open UniversalEnvelopingAlgebra
+
+universe u v
+
+variable (K : Type u) (L : Type v)
+variable [Field K] [LieRing L] [LieAlgebra K L]
+
+namespace Submission
+
+theorem proposition_12_4 :
+    Subalgebra.center K (UEA K L) = adInvariantSubalgebra K L := by
+  unfold adInvariantSubalgebra
+  apply le_antisymm
+  · exact Subalgebra.center_le_centralizer K (Set.range (ι K L))
+  · intro x hx
+    have hx' : ∀ z : L, ι K L z * x = x * ι K L z := by
+      intro z
+      exact (Subalgebra.mem_centralizer_iff.mp hx) (ι K L z) (Set.mem_range_self z)
+    rw [← Subalgebra.centralizer_univ K]
+    apply Subalgebra.mem_centralizer_iff.mpr
+    intro y _
+    refine UniversalEnvelopingAlgebra.induction
+      (C := fun y : UEA K L => y * x = x * y) ?_ ?_ ?_ ?_ ?_ y
+    · intro z; exact hx' z
+    · intro a b ha hb; rw [add_mul, mul_add, ha, hb]
+    · intro a b ha hb; rw [mul_assoc, hb, ← mul_assoc, ha, mul_assoc]
+    · intro r a ha; rw [Algebra.smul_mul_assoc, ha, ← Algebra.mul_smul_comm]
+    · rw [one_mul, mul_one]
+
+end Submission"
+noncomm_alg_proposition_6_5,accepted,ACCEPTED — proof passed Comparator and independent-kernel replay,0.0106,lean_proof,Lean file,success,success,"/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+This source code is licensed under the CC BY-NC 4.0 license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+
+open Autoform_Noncommutative_Algebra_noncomm_alg_proposition_6_5
+
+universe u v
+
+namespace Submission
+
+theorem proposition_6_5 (R : Type u) [Ring R]
+    (M : Type v) [AddCommGroup M] [Module R M] :
+    Nonempty (ProjectiveSurjection R M) := by
+  refine ⟨{
+    P := M →₀ R
+    P_projective := Module.Projective.of_basis Finsupp.basisSingleOne
+    quotientMap := Finsupp.linearCombination R id
+    quotientMap_surjective := Finsupp.linearCombination_id_surjective R M
+  }⟩
+
+end Submission"

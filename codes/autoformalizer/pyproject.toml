@@ -1,0 +1,51 @@
+[project]
+name = "autoformalizer"
+version = "0.1.0"
+description = "Agentic autoformalization of LaTeX mathematics into Lean 4 / Mathlib with LangGraph."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain>=1.4.8",
+    "langchain-core>=1.7.4",
+    "langchain-openai>=1.7.3",
+    "langgraph>=1.2.19",
+]
+
+[project.scripts]
+autoformalizer = "autoformalizer.cli:main"
+
+[project.optional-dependencies]
+anthropic = [
+    "langchain-anthropic>=1.7.9",
+]
+ollama = [
+    "langchain-ollama>=1.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/autoformalizer"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "ruff>=0.17.3",
+]
+experiments = [
+    "pyarrow>=26.0.1",
+]
+thesis = [
+    "matplotlib>=3.11.2",
+]

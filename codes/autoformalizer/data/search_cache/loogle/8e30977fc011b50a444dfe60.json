@@ -1,0 +1,1 @@
+{"query": "Int.emod, Int.toNat, \"%\"", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning Int.emod and Int.toNat.\nOf these, 0 have a name containing \"%\".\n", "heartbeats": 0, "hits": []}}

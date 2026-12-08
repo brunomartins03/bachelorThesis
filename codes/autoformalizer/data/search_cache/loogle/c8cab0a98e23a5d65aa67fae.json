@@ -1,0 +1,1 @@
+{"query": "Subgroup.range_subtype", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Subgroup.range_subtype.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Group.Subgroup.Ker", "name": "Subgroup.range_subtype", "type": " {G : Type u_1} [Group G] (H : Subgroup G) : H.subtype.range = H"}]}}

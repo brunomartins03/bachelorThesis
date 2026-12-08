@@ -1,0 +1,1 @@
+{"query": "FiniteField.pow_card", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning FiniteField.pow_card.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.FieldTheory.Finite.Basic", "name": "FiniteField.pow_card", "type": " {K : Type u_1} [GroupWithZero K] [Fintype K] (a : K) : a ^ Fintype.card K = a"}]}}

@@ -1,0 +1,82 @@
+\section{Equality modulo a Permutation Group}
+\label{sec:equalitymoduloG}
+
+This section provides a setting that unifies the various compactness arguments throughout the paper. The notion of equality modulo a permutation group goes back to \cite{BodirskyPinsker2015}, % CHECK: section number of [BP15]; BP21 says [BP15] treats the finer global version
+and we present it in the form of \cite[Sec.~2]{BodirskyPinsker2021}.
+
+\begin{definition}
+    \label{def:locEqModG}
+    Let $G \actson Y$ be a permutation group, and $f,g \in Y^X$ for some set $X$. We say that $f$ locally equals $g$ modulo $G$, and write $f \eqG g$, if for every finite $F \subseteq X$ there exist $\alpha_1,\alpha_2 \in G$ such that $\alpha_1 \circ f|_F = \alpha_2 \circ g|_F$.\newline
+    We say that $f$ equals $g$ globally modulo $\overline{G}$, where $\overline{G} \subseteq Y^Y$ denotes the closure of $G$ in the topology of pointwise convergence, if there exist $e_1, e_2 \in \overline{G}$ with $e_1 \circ f = e_2 \circ g$.
+\end{definition}
+
+\begin{Rem}
+    Since every element of $\overline{G}$ agrees with some element of $G$ on any given finite set, global equality modulo $\overline{G}$ implies local equality modulo $G$. Conversely, by Lemma~\ref{lem:lift} below, local equality modulo $G$ implies global equality modulo $\overline{G}$ whenever $G$ is oligomorphic and $X, Y$ are countable.\newline
+    Also, notice that local equality modulo $G$ is an equivalence relation, since $G$ is a group. For the same reason, $f \eqG g$ holds if and only if for every finite $F \subseteq X$ there exists some $\alpha \in G$ with $\alpha \circ f|_F = g|_F$, i.e.\ if and only if $g$ lies in the closure of $\{\alpha \circ f \mid \alpha \in G\}$. We will mostly use this reformulation.
+\end{Rem}
+
+Throughout, $Y$ carries the discrete topology, $Y^X$ the topology of pointwise convergence (i.e.\ the product topology), and $Y^X/_{\eqG}$ the corresponding quotient topology. For $f \in Y^X$ we write $[f] = [f]_{\eqG}$ for its equivalence class and $\pi_{\eqG}\colon Y^X \to Y^X/_{\eqG}$, $f \mapsto [f]$, for the quotient map. For finite $F \subseteq X$ we write $V_F(f) = \{g \in Y^X \mid g|_F = f|_F\}$; these sets form a base of the topology of $Y^X$. Notice that $f \eqG g$ implies $f|_F \eqG g|_F$ in $Y^F$ for every $F \subseteq X$.
+
+The following lemma is the main motivation for introducing the notion of local equality modulo $G$.
+
+\begin{lemma}[{\cite[Lem.~4]{BodirskyPinsker2021}}]
+    \label{lem:compactness}
+    If $G \actson Y$ is oligomorphic, and $X$ is countable, then the space $Y^X/_{\eqG}$ is compact and Hausdorff.
+\end{lemma}
+
+A proof can be found in \cite[Lem.~4]{BodirskyPinsker2021}. The idea is to show that the map $[f] \mapsto \bigl([f|_F]\bigr)_{F \in [X]^{<\omega}}$ is a homeomorphism of $Y^X/_{\eqG}$ onto a closed subspace of the compact Hausdorff space $\prod_{F \in [X]^{<\omega}} Y^F/_{\eqG}$, whose factors are finite and discrete as $G$ is oligomorphic.
+
+Local equality modulo $G$ only expresses agreement on finite sets. The following lemma is a consequence of the compactness of the spaces $Y^X/_{\eqG}$ (Lemma~\ref{lem:compactness}).
+
+\begin{lemma}[{\cite[Lem.~3]{BodirskyPinsker2021}}]
+    \label{lem:lift}
+    Let $G \actson Y$ be oligomorphic with $Y$ countable, let $X$ be countable and let $f,g \in Y^X$ with $f \eqG g$. Then $f$ equals $g$ globally modulo $\overline{G}$.
+\end{lemma}
+
+%Next, we collect some properties of the quotient map. Since every $\alpha \in G$ acts as a homeomorphism on $Y^X$, the quotient map is open; we omit the elementary proof.
+
+% \begin{lemma}
+%     \label{lem:quotmap}
+%     The quotient map $\pi_{\eqG}\colon Y^X \to Y^X/_{\eqG}$ is continuous and open.
+% \end{lemma}
+
+% Additionally, the quotient carries a natural uniformity. Here, $Y$ carries the discrete uniformity and $Y^X$ the corresponding product uniformity, whose basic entourages are the sets $U_F = \{(f,g) \mid f|_F = g|_F\}$ for finite $F \subseteq X$.
+
+% \begin{lemma}
+%     \label{lem:quotmapunif}
+%     For finite $F \subseteq X$ let
+%     \[
+%         W_F = \bigl\{([f],[g]) \in (Y^X/_{\eqG})^2 \mid \exists \alpha \in G \colon \alpha \circ f|_F = g|_F\bigr\}.
+%     \]
+%     Then the sets $W_F$ form a base of a uniformity $\mathfrak{W}_{\eqG}$ on $Y^X/_{\eqG}$ which induces the quotient topology, and $\pi_{\eqG}\colon Y^X \to (Y^X/_{\eqG}, \mathfrak{W}_{\eqG})$ is uniformly continuous.
+% \end{lemma}
+
+% \begin{proof}
+%     Notice that $W_F$ is well-defined, since $([f],[g]) \in W_F$ if and only if $f|_F \eqG g|_F$ in $Y^F$. Each $W_F$ contains the diagonal, and since $G$ is a group, each $W_F$ is an equivalence relation, so in particular symmetric with $W_F \circ W_F = W_F$. Moreover, $W_{F \cup F'} \subseteq W_F \cap W_{F'}$. Hence, the sets $W_F$ form a base of a uniformity.\newline
+%     For the induced topology, notice that $g|_F = \alpha \circ f|_F$ for some $\alpha \in G$ if and only if $\alpha^{-1} \circ g \in V_F(f)$, hence
+%     \[
+%         W_F\bigl[[f]\bigr] = \{[g] \mid \exists \alpha \in G \colon g|_F = \alpha \circ f|_F\} = \pi_{\eqG}(V_F(f)),
+%     \]
+%     which is open by Lemma~\ref{lem:quotmap}. Conversely, if $O$ is an open neighbourhood of $[f]$, then $\pi_{\eqG}^{-1}(O)$ is an open neighbourhood of $f$ and thus contains some $V_F(f)$, so $\pi_{\eqG}(V_F(f)) \subseteq O$. Hence, the sets $W_F[[f]]$ form a neighbourhood base of $[f]$ in the quotient topology.\newline
+%     Finally, if $(f,g) \in U_F$, then $([f],[g]) \in W_F$ with $\alpha = \mathrm{id}$. So $U_F \subseteq (\pi_{\eqG} \times \pi_{\eqG})^{-1}(W_F)$, and $\pi_{\eqG}$ is uniformly continuous.
+% \end{proof}
+
+% \begin{Rem}
+%     If $G$ is oligomorphic and $X$ countable, then $Y^X/_{\eqG}$ is compact and Hausdorff by Lemma~\ref{lem:compactness}, so $\mathfrak{W}_{\eqG}$ is its unique uniformity inducing the topology.
+% \end{Rem}
+
+Finally, the following lemma allows us to lift convergence of a sequence in $Y^X/_{\eqG}$ to the convergence of a sequence in $Y^X$. A proof (in the special case of Siggers operations) is found in \cite[Lemma~4.2]{BartoPinsker-algebraic-dichotomy}.
+
+\begin{lemma}
+\label{lem:liftconvergence}
+    Let $G \actson Y$ be a permutation group, $X$ countable, $(f_n)_{n \in \BN}$ a sequence in $Y^X$ and $f \in Y^X$. Then the following are equivalent:
+    \begin{myenumerate2}
+        \item The sequence $([f_n])_{n \in \BN}$ converges to $[f]$ in $Y^X/_{\eqG}$.
+        \item There exists a sequence $(\alpha_n)_{n \in \BN}$ in $G$ such that $(\alpha_n \circ f_n)_{n \in \BN}$ converges to $f$ in $Y^X$.
+    \end{myenumerate2}
+\end{lemma}
+
+% \begin{proof}
+%     The implication $(ii) \implies (i)$ is immediate by taking the quotient, since $\pi_{\eqG}$ is continuous.\newline
+%     Suppose $([f_n])_{n \in \BN}$ converges to $[f]$ and let $X_0 \subseteq X_1 \subseteq \dots$ be finite subsets of $X$ with $\bigcup_{k \in \BN} X_k = X$, e.g.\ initial segments of some enumeration of $X$. By Lemma~\ref{lem:quotmap}, $\pi_{\eqG}(V_{X_k}(f))$ is an open neighbourhood of $[f]$ for every $k \in \BN$. Hence, for every $k \in \BN$ there exists some $N_k$ such that for every $l \geq N_k$ we have $[f_l] \in \pi_{\eqG}(V_{X_k}(f))$, i.e.\ there exists some $\alpha_{l,k} \in G$ with $(\alpha_{l,k} \circ f_l)|_{X_k} = f|_{X_k}$. Without loss of generality, assume that $N_0 < N_1 < \dots$. Setting $\alpha_n = \mathrm{id}$ for $n < N_0$ and $\alpha_n = \alpha_{n,k}$ for the biggest $k$ such that $n \geq N_k$ otherwise, we obtain a sequence in $G$ such that $\alpha_n \circ f_n$ agrees with $f$ on $X_k$ whenever $n \geq N_k$. Since the $X_k$ exhaust $X$, we conclude $(\alpha_n \circ f_n) \underset{n \to \infty}{\to} f$.
+% \end{proof}

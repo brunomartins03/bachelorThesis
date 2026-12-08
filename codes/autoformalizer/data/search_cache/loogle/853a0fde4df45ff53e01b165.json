@@ -1,0 +1,1 @@
+{"query": "Metric.ball_mem_nhds", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Metric.ball_mem_nhds.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Topology.MetricSpace.Pseudo.Defs", "name": "Metric.ball_mem_nhds", "type": " {α : Type u} [PseudoMetricSpace α] (x : α) {ε : ℝ} (ε0 : 0 < ε) : Metric.ball x ε ∈ nhds x"}]}}

@@ -1,0 +1,1 @@
+{"query": "Finset.sum, Finset.range, if _ ≡ _ [ZMOD _] then _ else 0 = 0", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning Int.instDecidableModEq, Finset.range, Int.ModEq, OfNat.ofNat, Eq, Finset.sum, and ite.\nOf these, 0 match your pattern(s).\n", "heartbeats": 431, "hits": []}}

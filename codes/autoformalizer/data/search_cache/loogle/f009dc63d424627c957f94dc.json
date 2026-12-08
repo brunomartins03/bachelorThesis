@@ -1,0 +1,1 @@
+{"query": "Nat.cast_eq_zero CharP", "n": 16, "response": {"error": "Function expected at\n  Nat.cast_eq_zero\nbut this term has type\n  ↑?m.4 = 0 ↔ ?m.4 = 0\n\nNote: Expected a function because this term is being applied to the argument\n  CharP", "heartbeats": 10}}

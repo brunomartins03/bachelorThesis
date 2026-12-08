@@ -1,0 +1,1 @@
+{"query": "Nat.sub_dvd_pow_sub_pow", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.sub_dvd_pow_sub_pow.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Ring.GeomSum", "name": "Nat.sub_dvd_pow_sub_pow", "type": " (x y n : ℕ) : x - y ∣ x ^ n - y ^ n"}]}}

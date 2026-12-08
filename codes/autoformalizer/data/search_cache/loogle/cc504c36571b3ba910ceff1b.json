@@ -1,0 +1,1 @@
+{"query": "List.cons.inj", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning List.cons.inj.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Core", "name": "List.cons.inj", "type": " {α : Type u} {head : α} {tail : List α} {head✝ : α} {tail✝ : List α} : head :: tail = head✝ :: tail✝ → head = head✝ ∧ tail = tail✝"}]}}

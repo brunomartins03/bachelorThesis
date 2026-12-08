@@ -1,0 +1,35 @@
+[project]
+name = "mapping-analysis"
+version = "0.1.0"
+description = "Charts, LaTeX tables and PRISMA-ScR counts for the systematic mapping study."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.8",
+    "openpyxl>=3.1",
+]
+
+[project.scripts]
+mapping-analysis = "mapping_analysis.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.5",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mapping_analysis"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

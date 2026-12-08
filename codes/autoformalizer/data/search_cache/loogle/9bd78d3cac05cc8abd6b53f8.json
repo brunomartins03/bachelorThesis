@@ -1,0 +1,1 @@
+{"query": "Odd.add_one", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Odd.add_one.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Ring.Parity", "name": "Odd.add_one", "type": " {α : Type u_2} [Semiring α] {a : α} (h : Odd a) : Even (a + 1)"}]}}

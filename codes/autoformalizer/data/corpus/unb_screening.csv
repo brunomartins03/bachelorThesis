@@ -1,0 +1,37 @@
+drive_file,kind,year,area,topic,numbered_envs_est,decision,doc_id
+Theses/BrunoZabanSilva_TESE.pdf,PhD,2025,algebra,self-similar representations of abelian groups (Baer-Specker group),26,selected,unb-BrunoZabanSilva
+Theses/JuliaMitsunoKatoAizaAlvarez_TESE.pdf,PhD,2025,algebra,soluble groups of finite rank with finitely many automorphism orbits,56,selected,unb-JuliaMitsunoKatoAizaAlvarez
+Theses/2024_XiaofangGao_TESE.pdf,PhD,2024,algebra (finite groups; arithmetic flavour),pyramidal groups of prime power degree; number of cyclic subgroups,86,selected,unb-XiaofangGao
+Dissertations/RenanVanderleiFernandes_DISSERT.pdf,MSc,2024,algebra,residual properties of groups (LERF / LR),136,selected (local copy kept: 111-page edited version),unb-RenanVanderleiFernandes
+Dissertations/AryelKathleenDeAraujoSilva_DISSERT.pdf,MSc,2025,real analysis,Floquet theory on isolated time scales,84,selected,unb-AryelKathleenDeAraujoSilva
+Dissertations/RonaldoPereiraMurakamiFilho_DISSERT.pdf,MSc,2025,real analysis,almost periodic functions on isolated time scales,118,selected (local copy kept: 89-page edited version),unb-RonaldoPereiraMurakamiFilho
+Theses/JucileideDosSantos_TESE.pdf,PhD,2026,real analysis,Volterra-Stieltjes functional integral equations,168,selected,unb-JucileideDosSantos
+Dissertations/AlbertoTavaresDuarteNeto_DISSERT.pdf,MSc,2025,algebra / algebraic geometry,group schemes; Galois cohomology; Serre's conjecture I,140,excluded: algebraic-geometry prerequisites far beyond Mathlib,
+Theses/2024_JuliaAredesDeAlmeida_TESE.pdf,PhD,2024,algebra,covering number of primitive groups of wreath product type,,excluded: few numbered statements extractable,
+Theses/2023_JoãoPedroPapalardoAzevedo.pdf,PhD,2023,algebra + measure theory,commuting probability in compact groups,94,backup (2023),
+Theses/2023_MattheusPereiraDaSilvaAguiar_TESE.pdf,PhD,2023,algebra,splittings of profinite groups,115,backup (2023),
+ARTIGO_Self-SimilarAbelianGroups.pdf,paper,2023,algebra,self-similar abelian groups and their centralizers (Groups Geom. Dyn.),,backup (2023; overlaps unb-BrunoZabanSilva),
+Theses/2018_BrunodePaulaMiranda.pdf,PhD,2018,number theory,diagonal forms over the unramified quadratic extension of Q2,40,excluded: too old (only number-theory doc in the folder),
+Dissertations/GuilhermeBorgesBrandao_DISSERT.pdf,MSc,2024,logic / unification,bounded ACh-unification,,out of scope,
+Theses/AndresFelipeGonzalezBarragan_TESE.pdf,PhD,2025,logic / unification,anti-unification in absorptive theories,,out of scope,
+Dissertations/JorgeHenriqueOliveiraCorreiaValenca_DISSERT.pdf,MSc,2025,PDE,fractional-Laplacian logistic parabolic problem,,out of scope (PDE),
+Dissertations/JuanAlbertoHuamanSuasnabar_DISSERT.pdf,MSc,2025,PDE,elliptic problems via Rayleigh quotient,,out of scope (PDE),
+Dissertations/SantiagoAlexanderSumireBenites_DISSERT.pdf,MSc,2025,stochastic PDE,stochastic piezoelectric systems,,out of scope (PDE),
+Theses/2024_FlaviaElisandraMagalhaesFurtado_TESE.pdf,PhD,2024,PDE,degenerate logistic equation,,out of scope (PDE),
+Theses/2024_GeorgeDemetriosFernandesLeitaoKiametis_TESE.pdf,PhD,2024,PDE,Caffarelli-Kohn-Nirenberg type problems,,out of scope (PDE),
+Theses/2024_MaristelaBarbosaCardoso_TESE.pdf,PhD,2024,PDE,nonautonomous Schrödinger equation,,out of scope (PDE),
+Theses/2024_RomuloDiazCarlos_TESE.pdf,PhD,2024,PDE,Kirchhoff-Boussinesq elliptic problems,,out of scope (PDE),
+Theses/AyanaPinheiroDeCastroSantana_TESE.pdf,PhD,2024,PDE,Maxwell-Schrödinger systems regularity,,out of scope (PDE),
+Theses/LucasMenezesDeBrito_TESE.pdf,PhD,2024,PDE,Schrödinger operator with measure data,,out of scope (PDE),
+Theses/ThiagoGuimaraesMelo_TESE.pdf,PhD,2025,PDE,symmetric solutions of elliptic equations,,out of scope (PDE),
+Theses/ViniciusKobayashiRamos_TESE.pdf,PhD,2025,PDE,topological methods for population dynamics,,out of scope (PDE),
+Theses/IrvingJosephRamirezBarreto_TESE.pdf,PhD,2024,PDE,thermoelastic Bresse systems,,out of scope (PDE),
+Theses/2024_GeraldoHerbertBeltraoDeSouza_TESE.pdf,PhD,2024,geometry,gradient Ricci almost solitons,,out of scope (geometry),
+Theses/GuilhermeStroherSaboPaes_TESE.pdf,PhD,2026,geometry,electrostatic systems with boundary,,out of scope (geometry),
+Theses/TarciosAndreyFerreira_TESE.pdf,PhD,2025,geometry,translation surfaces in homogeneous 3-spaces,,out of scope (geometry),
+Theses/HectorAndresRoseroGarcia_TESE.pdf,PhD,2023,geometry,ends of gradient rho-Einstein solitons,,out of scope (geometry),
+Theses/JoaoBatistaMarquesDosSantos_TESE.pdf,PhD,2023,geometry,isoparametric hypersurfaces,,out of scope (geometry),
+Theses/RicardoJoseSandovalMatos_TESE.pdf,PhD,2023,Lie groups / topology,dynamics on maximal compact subgroups,,out of scope,
+Theses/SauloRodrigoMedrado_TESE.pdf,PhD,2025,numerical analysis,mixed FEM for granular flows,,out of scope (numerics),
+Theses/GabrielNobregaBufolo_TESE.pdf,PhD,2023,numerical analysis,DEM granular simulations,,out of scope (numerics),
+Dissertations/CaioTomasDePaula_DISSERT.pdf,MSc,2025,numerical simulation,granular bed of magnetic particles,,out of scope (numerics),

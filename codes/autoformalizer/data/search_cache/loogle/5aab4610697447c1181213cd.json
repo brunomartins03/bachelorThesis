@@ -1,0 +1,1 @@
+{"query": "\"Flat\" connection", "n": 16, "response": {"error": "Function expected at\n  \"Flat\"\nbut this term has type\n  String\n\nNote: Expected a function because this term is being applied to the argument\n  connection", "heartbeats": 6}}

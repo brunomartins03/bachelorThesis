@@ -1,0 +1,108 @@
+% Exact coordinate correspondence for omega=1, R=24, U=T=2.
+\begin{tikzpicture}[font=\normalsize,line join=round,line cap=round]
+\definecolor{diskblue}{RGB}{34,96,154}
+\definecolor{limitorange}{RGB}{184,104,38}
+\definecolor{windowgreen}{RGB}{30,125,91}
+\tikzset{diskedge/.style={diskblue,line width=.65pt},
+  limitedge/.style={limitorange,line width=.6pt,densely dashed},
+  windowedge/.style={windowgreen,line width=.7pt},
+  coordaxis/.style={black!55,line width=.35pt,->}}
+\node at (2.1,2.65) {$z$-plane};
+\node[font=\small] at (2.1,2.35) {$\omega=1,\quad r=R=24$};
+\node at (8.3,2.65) {$(\xi,\eta)$-coordinates};
+\node[font=\small] at (8.3,2.35) {$K_0=[-4,0]\times[-2,2]$};
+\node at (13.7,2.65) {$(u,\tau)$-coordinates};
+\node[font=\small] at (13.7,2.35) {$U=2,\quad T=2$};
+
+% The annular sector in the original z-plane; axis scales are equal.
+\begin{scope}[shift={(2.1,0)},x=.075cm,y=.075cm]
+  \fill[diskblue!6] (0,0) circle[radius=24];
+  \draw[diskedge] (0,0) circle[radius=24];
+  \draw[black!35,line width=.4pt,dashed] (0,0) circle[radius=22];
+  \fill[windowgreen!25]
+    plot[domain=-2:2,samples=100,variable=\tt]
+      ({24*cos(deg(\tt/sqrt(24)))},{24*sin(deg(\tt/sqrt(24)))})
+    --plot[domain=2:-2,samples=100,variable=\tt]
+      ({22*cos(deg(\tt/sqrt(24)))},{22*sin(deg(\tt/sqrt(24)))})--cycle;
+  \draw[windowedge]
+    plot[domain=-2:2,samples=100,variable=\tt]
+      ({24*cos(deg(\tt/sqrt(24)))},{24*sin(deg(\tt/sqrt(24)))})
+    --plot[domain=2:-2,samples=100,variable=\tt]
+      ({22*cos(deg(\tt/sqrt(24)))},{22*sin(deg(\tt/sqrt(24)))})--cycle;
+  \foreach \sgn in {-1,1}
+    \draw[black!35,densely dotted,line width=.35pt] (0,0)--
+      ({27*cos(deg(\sgn*2/sqrt(24)))},{27*sin(deg(\sgn*2/sqrt(24)))});
+  \draw[coordaxis] (-28,0)--(30,0) node[above right] {$\Re z$};
+  \draw[coordaxis] (0,-28)--(0,30) node[below right] {$\Im z$};
+  \fill (0,0) circle[radius=.65pt];
+  \node[below left] at (0,0) {$0$};
+  \node[below left] at (24,0) {$r$};
+  \node at (-7,-12) {$|z|\le r$};
+  \fill[windowgreen!70!black]
+    ({23*cos(deg(1/sqrt(24)))},{23*sin(deg(1/sqrt(24)))}) circle[radius=1.3pt];
+  \node[above left] at
+    ({23*cos(deg(1/sqrt(24)))},{23*sin(deg(1/sqrt(24)))}) {$P$};
+\end{scope}
+\node[font=\small,align=center] at (2.1,-2.35)
+  {$r-U\le|z|\le r$\\$|\arg z|\le T/\sqrt r$};
+
+% Rescaled coordinates: the exact curved image of the same region.
+\begin{scope}[shift={(9.1,0)},x=.55cm,y=.55cm]
+  \begin{scope}
+    \clip (-6.6,-3.2) rectangle (3.2,3.2);
+    \fill[diskblue!6] (-6.6,-3.2)
+      --plot[domain=-3.2:3.2,samples=120,variable=\yy]
+        ({-24+sqrt(576-24*\yy*\yy)},\yy)--(-6.6,3.2)--cycle;
+    \draw[limitedge] plot[domain=-3.2:3.2,samples=120,variable=\yy]
+      ({-\yy*\yy/2},\yy);
+    \draw[diskedge] plot[domain=-3.2:3.2,samples=120,variable=\yy]
+      ({-24+sqrt(576-24*\yy*\yy)},\yy);
+    \fill[windowgreen!25]
+      plot[domain=-2:2,samples=100,variable=\tt]
+        ({24*cos(deg(\tt/sqrt(24)))-24},{sqrt(24)*sin(deg(\tt/sqrt(24)))})
+      --plot[domain=2:-2,samples=100,variable=\tt]
+        ({22*cos(deg(\tt/sqrt(24)))-24},{22/sqrt(24)*sin(deg(\tt/sqrt(24)))})--cycle;
+    \draw[windowedge]
+      plot[domain=-2:2,samples=100,variable=\tt]
+        ({24*cos(deg(\tt/sqrt(24)))-24},{sqrt(24)*sin(deg(\tt/sqrt(24)))})
+      --plot[domain=2:-2,samples=100,variable=\tt]
+        ({22*cos(deg(\tt/sqrt(24)))-24},{22/sqrt(24)*sin(deg(\tt/sqrt(24)))})--cycle;
+  \end{scope}
+  \draw[coordaxis] (-6.6,0)--(3.4,0) node[above] {$\xi$};
+  \draw[coordaxis] (0,-3.2)--(0,3.3) node[below right] {$\eta$};
+  \draw[black!80,line width=.55pt] (-6,-2.8) rectangle (2.5,2.8);
+  \draw[black!75,line width=.55pt,densely dashed] (-4,-2) rectangle (0,2);
+  \node[above left=1pt] at (-6,2.8) {$K$};
+  \node[above left=1pt] at (-4,2) {$K_0$};
+  \node[above right=1pt] at (0,0) {$0$};
+  \fill[windowgreen!70!black]
+    ({23*cos(deg(1/sqrt(24)))-24},{23/sqrt(24)*sin(deg(1/sqrt(24)))}) circle[radius=1.3pt];
+  \node[above left] at
+    ({23*cos(deg(1/sqrt(24)))-24},{23/sqrt(24)*sin(deg(1/sqrt(24)))}) {$P$};
+  \draw[black!45,line width=.3pt] (-2.88,2.4)--(-1.65,2.4);
+  \node[anchor=west] at (-1.6,2.4) {$\partial A$};
+\end{scope}
+\node[font=\small] at (8.3,-2.35)
+  {curved region $\subset K_0\subset K$};
+
+% The fixed rectangle that bounds the support of g.
+\begin{scope}[shift={(13.0,0)},x=.70cm,y=.70cm]
+  \fill[windowgreen!25] (0,-2) rectangle (2,2);
+  \draw[windowedge] (0,-2) rectangle (2,2);
+  \draw[coordaxis] (-.45,0)--(2.65,0) node[right] {$u$};
+  \draw[coordaxis] (0,-2.7)--(0,2.7) node[above] {$\tau$};
+  \node[below left] at (0,0) {$0$};
+  \node[below=3pt] at (2,0) {$U$};
+  \node[left=3pt] at (0,2) {$T$};
+  \node[left=3pt] at (0,-2) {$-T$};
+  \fill[windowgreen!70!black] (1,1) circle[radius=1.3pt];
+  \node[above right] at (1,1) {$P$};
+\end{scope}
+\node[font=\small] at (13.7,-2.35)
+  {$[0,U]\times[-T,T]$};
+
+\draw[black!55,line width=.45pt,->] (4.70,1.95)--(5.20,1.95);
+\node[above,font=\small] at (4.95,1.95) {rescale};
+\draw[black!55,line width=.45pt,->] (11.20,1.95)--(12.40,1.95);
+\node[above,font=\small] at (11.80,1.95) {$(u_r,\tau_r)$};
+\end{tikzpicture}

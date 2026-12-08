@@ -1,0 +1,1 @@
+{"query": "Matrix.inv, Matrix.mulVec, Module.End.HasEigenvalue", "n": 16, "response": {"count": 0, "header": "Found 0 declarations mentioning Module.End.HasEigenvalue, Matrix.inv, and Matrix.mulVec.\n", "heartbeats": 0, "hits": []}}

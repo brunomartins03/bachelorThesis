@@ -1,0 +1,34 @@
+\section{Automatic Continuity}
+\label{sec:automaticcontinuity}
+
+We prove the main theorem and derive Corollary~\ref{cor:main}.
+
+\MainThm*
+
+\begin{proof}
+    Let $\xi: \CD \to \CP$ be a clone homomorphism. In \cite[Lem.~3.4]{BodirskyPinskerPongracz2021} it is shown that continuity of a projective clone homomorphism only depends on the continuity of the restriction to the binary fragment $\xi|_{\CD^{(2)}}$. Although the following argument applies to each $k$-ary fragment $\CD^{(k)}$ of the function clone $\CD$, we use this result and restrict attention to $k=2$ for readability.
+
+    \emph{Continuity.} Let $f \in \CD^{(2)}$ and %By Corollary~\ref{cor:cognatedtocanonical} there exists some $N_f \in \BN$ such that any canonical function which is $D_{N_f}$-cognate with $f$ is already cognate with $f$.
+    let $f' \in \CD^{(2)}$ agree with $f$ on $D_{N_f}^2$. By Lemma~\ref{lem:cognatedtosimilarcanonical}, the function $f'$ is cognate with some canonical function $g$ which is cognate with $f$. As the images of cognate operations under any projective clone homomorphism agree by Corollary~\ref{cor:xi}, we conclude that $$\xi(f') = \xi(g) = \xi(f).$$ So $\xi$ is constant on the open neighbourhood $V_{D_{N_f}^2}(f) = \bigl\{h \in \CD^{(2)}\mid h|_{D_{N_f}^2} = f|_{D_{N_f}^2}\bigr\}$ of $f$. Hence, $\xi|_{\CD^{(2)}}$ is locally constant, thus continuous, and we conclude that all of $\xi$ is continuous.
+
+    %\emph{Continuity.} Let $f \in \CD^{(2)}$. By Corollary~\ref{cor:cognatedbehaviours} there exists some $N_f \in \BN$ such that any behaviour $D_{N_f}$-cognate with $f$ is already cognate with $f$. Let $f' \in \CD^{(2)}$ agree with $f$ on $D_{N_f}^2$. By Corollary~\ref{cor:canonicalcognacy}, $f'$ is cognate with some behaviour $B$. In particular, $f'$ is $D_{N_f}$-cognate with $B$. Since $f$ agrees with $f'$ on $D_{N_f}^2$, the behaviour $B$ is $D_{N_f}$-cognate with $f$ as well, hence cognate with $f$ by our choice of $N_f$. As the images of cognate operations under any projective clone homomorphism agree by Corollary~\ref{cor:xi}, we conclude that $$\xi(f') = \nu_\xi(B) = \xi(f)$$ (where $\nu_{\xi}(B)$ is the value of all canonical operations with behaviour $B$ as defined in Section~\ref{sec:ramsey} above Def.~\ref{def:cognatebehaviour}). So $\xi$ is constant on the open neighbourhood $\bigl\{h \in \CD^{(2)}\mid h|_{D_{N_f}^2} = f|_{D_{N_f}^2}\bigr\}$ of $f$. Hence, $\xi|_{\CD^{(2)}}$ is locally constant, thus continuous, and we conclude that $\xi$ is continuous.
+
+    Uniform continuity follows from continuity by a result in \cite{BodirskyPinsker2015} as noted in \cite[Prop.~6.4]{BartoOprsalPinsker2018}.
+
+    %\emph{Uniform continuity.} The fact that continuity of clone homomorphisms from a closed oligomorphic function clone to any other function clone already implies uniform continuity follows from a result in \cite{BodirskyPinsker2015} as noted in \cite[Prop.~6.4]{BartoOprsalPinsker2018}. We give a brief argument for projective clone homomorphisms, which reduces the claim to Heine's Theorem (see e.g.\ \cite[\textsection 4.2, Thm.~2]{BourbakiTopology1}). % CHECK: section and theorem number in Bourbaki\newline
+    %Let $\xi:\CD \to \CP$ be a continuous projective clone homomorphism. Since $\xi$ preserves arities, it suffices to show uniform continuity in each arity $k$.\newline
+    %As $\eqG$-equivalent operations have the same image under clone homomorphisms, the map $\xi|_{\CD^{(k)}}$ factors through $\CD^{(k)}/_{\eqG}$ via $\xi|_{\CD^{(k)}} = \bar{\xi} \circ \pi_{\eqG}$. By Lemmas~\ref{lem:quotmap} and \ref{lem:quotmapunif} $\pi_{\eqG}$ is open and uniformly continuous. Thus, continuity of $\xi$ implies continuity of $\bar{\xi}$. Since $Q_k = \pi_{\eqG}(\CD^{(k)}) \subseteq D^{D^k}/_{\eqG}$ is closed in $D^{D^k}/_{\eqG}$ as the image of the open, surjective quotient map $\pi_{\eqG}$, the Compactness Lemma $\ref{lem:compactness}$ implies that $Q_k$ is compact and Hausdorff as a closed subset of a compact Hausdorff space. Heine's Theorem, stating that continuous maps with compact Hausdorff domain are uniformly continuous, now implies that $\bar{\xi}: Q_k \to \CP^{(k)}$ is uniformly continuous. Hence, $\xi$ is uniformly continuous as the composition of the uniformly continuous maps $\pi_{\eqG}$ and $\bar{\xi}$.
+\end{proof}
+
+\begin{Rem}
+    We remark that the result holds verbatim for clone homomorphisms to any idempotent clone (instead of $\CP$).
+\end{Rem}
+
+We conclude with the consequences for first-order reducts announced in Corollary~\ref{cor:main}.
+
+\MainCor*
+
+\begin{proof}
+    Theorem~\ref{thm:main} proves the equivalence of $(i)$ and $(i')$. The primed equivalences are shown in \cite{Birkhoff-abstract-algebras} and the non-prime equivalences in \cite{BodirskyPinsker2015}.
+\end{proof}
+

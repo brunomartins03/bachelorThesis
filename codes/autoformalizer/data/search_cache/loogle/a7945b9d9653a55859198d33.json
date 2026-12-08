@@ -1,0 +1,1 @@
+{"query": "sInf_mem", "n": 16, "response": {"error": "unknown identifier 'sInf_mem'", "heartbeats": 1, "suggestions": ["\"sInf_mem\"", "Nat.sInf_mem", "InfClosed.sInf_mem", "BooleanSubalgebra.sInf_mem", "IsClosed.sInf_mem", "IsCompact.sInf_mem", "CountableInfClosed.sInf_mem", "Sublocale.sInf_mem"]}}

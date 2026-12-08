@@ -1,0 +1,1 @@
+{"query": "PadicInt eq_zero iff forall k p^k ∣", "n": 16, "response": {"error": "<input>:1:21: expected end of input", "heartbeats": 0}}

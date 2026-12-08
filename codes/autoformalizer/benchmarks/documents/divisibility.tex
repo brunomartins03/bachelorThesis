@@ -1,0 +1,67 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\DeclareMathOperator{\rad}{rad}
+
+\title{A short note on divisibility}
+
+\begin{document}
+\maketitle
+
+\section{Perfect squares and parity}
+
+Throughout, $n$ denotes a natural number. % comments are ignored
+
+\begin{defn}\label{def:square}
+A natural number $n$ is a \emph{perfect square} if $n = m^2$ for some $m \in \N$.
+\end{defn}
+
+\begin{lem}\label{lem:square-mod-4}
+If $n$ is a perfect square, then $n \equiv 0$ or $n \equiv 1 \pmod 4$.
+\end{lem}
+\begin{proof}
+Write $n = m^2$. If $m = 2k$ then $n = 4k^2$; if $m = 2k+1$ then $n = 4(k^2+k) + 1$.
+\end{proof}
+
+\begin{cor}
+No natural number congruent to $3$ modulo $4$ is a perfect square.
+\end{cor}
+\begin{proof}
+Immediate from Lemma~\ref{lem:square-mod-4}.
+\end{proof}
+
+\section{Coprimality}
+
+\begin{defn}
+Two integers $a, b \in \Z$ are \emph{coprime} if their only common positive divisor is $1$.
+\end{defn}
+
+\begin{lem}[B\'ezout]
+If $a, b \in \Z$ are coprime, there exist $x, y \in \Z$ with $ax + by = 1$.
+\end{lem}
+
+\begin{thm}[Euclid's lemma]
+Let $p$ be a prime and $a, b \in \Z$. If $p \mid ab$, then $p \mid a$ or $p \mid b$.
+\end{thm}
+\begin{proof}
+Suppose $p \nmid a$. Then $a$ and $p$ are coprime, so $ax + py = 1$ for some $x,y$. Multiplying by
+$b$ gives $abx + pby = b$, and $p$ divides the left-hand side, hence $p \mid b$.
+\end{proof}
+
+\begin{defn}
+The \emph{radical} $\rad(n)$ of a positive integer $n$ is the product of the distinct primes dividing $n$.
+\end{defn}
+
+\begin{lem}
+For every positive integer $n$, $\rad(n)$ divides $n$.
+\end{lem}
+
+\end{document}

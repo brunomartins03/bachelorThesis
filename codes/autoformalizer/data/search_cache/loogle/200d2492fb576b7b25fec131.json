@@ -1,0 +1,1 @@
+{"query": "\"normal vector\" plane", "n": 16, "response": {"error": "Function expected at\n  \"normal vector\"\nbut this term has type\n  String\n\nNote: Expected a function because this term is being applied to the argument\n  plane", "heartbeats": 6}}

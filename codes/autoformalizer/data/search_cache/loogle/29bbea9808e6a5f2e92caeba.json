@@ -1,0 +1,1 @@
+{"query": "neg_pow", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning neg_pow.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Algebra.Ring.Commute", "name": "neg_pow", "type": " {R : Type u} [Monoid R] [HasDistribNeg R] (a : R) (n : ℕ) : (-a) ^ n = (-1) ^ n * a ^ n"}]}}

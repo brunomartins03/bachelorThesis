@@ -1,0 +1,1 @@
+{"query": "pow_le_pow_right", "n": 16, "response": {"error": "unknown identifier 'pow_le_pow_right'", "heartbeats": 0, "suggestions": ["\"pow_le_pow_right\"", "Nat.pow_le_pow_right", "Ideal.pow_le_pow_right"]}}

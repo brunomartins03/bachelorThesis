@@ -1,0 +1,1 @@
+{"query": "Matrix.trace_zero", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Matrix.trace_zero.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.LinearAlgebra.Matrix.Trace", "name": "Matrix.trace_zero", "type": " (n : Type u_3) (R : Type u_6) [Fintype n] [AddCommMonoid R] : Matrix.trace 0 = 0"}]}}

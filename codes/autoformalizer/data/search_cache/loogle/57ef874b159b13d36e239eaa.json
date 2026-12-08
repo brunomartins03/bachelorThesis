@@ -1,0 +1,1 @@
+{"query": "\"PadicInt\" \"Function.Injective\"", "n": 16, "response": {"error": "Function expected at\n  \"PadicInt\"\nbut this term has type\n  String\n\nNote: Expected a function because this term is being applied to the argument\n  \"Function.Injective\"", "heartbeats": 6}}

@@ -1,0 +1,6 @@
+unb-BrunoZabanSilva 32 {'definition': 7, 'lemma': 4, 'proposition': 5, 'theorem': 14, 'corollary': 2} proofs=14 cut=32 page=32 deps/entity=2.2 max depth=6
+unb-AryelKathleenDeAraujoSilva 80 {'definition': 24, 'lemma': 11, 'proposition': 0, 'theorem': 43, 'corollary': 2} proofs=40 cut=79 page=80 deps/entity=3.9 max depth=11
+arx2611.14162 30 {'definition': 0, 'lemma': 17, 'proposition': 8, 'theorem': 3, 'corollary': 2} proofs=25 cut=0 page=28 deps/entity=1.9 max depth=5
+arx2611.13357 16 {'definition': 0, 'lemma': 6, 'proposition': 2, 'theorem': 4, 'corollary': 4} proofs=12 cut=0 page=14 deps/entity=0.7 max depth=3
+arx2611.12688 4 {'definition': 0, 'lemma': 3, 'proposition': 0, 'theorem': 1, 'corollary': 0} proofs=3 cut=0 page=3 deps/entity=0.0 max depth=0
+LLM calls 162, $0.601

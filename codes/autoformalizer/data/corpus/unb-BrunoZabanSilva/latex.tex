@@ -1,0 +1,1310 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{bbold}
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
+\graphicspath{ {./images/} }
+\usepackage{caption}
+
+\title{Self-similar Representations of Abelian Groups }
+
+\author{Bruno Zaban Silva}
+\date{}
+
+
+\DeclareUnicodeCharacter{22EF}{\ifmmode\cdots\else{$\cdots$}\fi}
+
+\begin{document}
+\maketitle
+\captionsetup{singlelinecheck=false}
+Universidade de Brasília\\
+Instituto de Ciências Exatas\\
+Departamento de Matemática
+
+Brasília
+
+2025
+
+Universidade de Brasília\\
+Instituto de Ciências Exatas\\
+Departamento de Matemática
+
+\section*{Self-similar Representations of Abelian Groups }
+por
+
+Tese apresentada ao Departamento de Matemática da Universidade de Brasília como parte dos requisitos para obtenção do grau de
+
+DOUTOR EM MATEMÁTICA
+
+Brasília, 04 de dezembro de 2025
+
+Comissão Examinadora:\\
+Alex Carrazedo Dantas - UnB - Orientador
+
+Victor Petrogradsky - UnB
+
+Said Sidki - UnB
+
+Tulio Gentil dos Santos - UFRJ
+
+Luís Augusto de Mendonça - UFMG
+
+Severino, retirante, deixe agora que lhe diga: eu não sei bem a resposta da pergunta que fazia, se não vale mais saltar fora da ponte e da vida; nem conheço essa resposta, se quer mesmo que lhe diga é difícil defender, só com palavras, a vida, ainda mais quando ela é esta que vê, Severina mas se responder não pude à pergunta que fazia, ela, a vida, a respondeu com sua presença viva. E não há melhor resposta que o espetáculo da vida: vê-la desfiar seu fio, que também se chama vida, ver a fábrica que ela mesma, teimosamente, se fabrica, vê-la brotar como há pouco em nova vida explodida; mesmo quando é assim pequena a explosão, como a ocorrida; como a de há pouco, franzina; mesmo quando é a explosão de uma vida Severina.
+
+João Cabral de Melo Neto; Morte e Vida Severina
+
+À memória do meu pai, Silas Cardoso Silva
+
+\section*{Abstract}
+In this work we discuss results concerning faithful self-similar representations of abelian groups as automorphisms of one-rooted trees. In particular, we show the self-similarity of the free abelian group of uncountable rank and of the cartesian product of copies of the integers, the so-called Baer-Specker group. Furthermore, we prove that this group does not admit any transitive self-similar representation.
+
+\section*{Resumo}
+Título: Representações Autossimilares de Grupos Abelianos
+
+Neste trabalho discutimos resultados a respeito de representações fiéis autossimilares de grupos abelianos como grupos de automorfismos de árvores unirraiz. Em particular, mostramos a autossimilaridade do grupo abeliano livre de posto não-enumerável e do produto cartesiano de cópias dos inteiros, o chamado grupo de Baer-Specker. Ainda, mostramos que esse grupo não admite nenhuma representação autossimilar transitiva.
+
+\section*{Agradecimentos}
+Agradecimentos ao término de processos longos assim são sempre complicados. Em geral injustos e incompletos. Nem sempre é possível "sair da ilha para ver a ilha" e "sairmos de nós mesmos para vermos a nós mesmos", como diria Saramago. Se assim fizermos, conseguiremos enxergar a rede de pessoas e situações que contribuíram de alguma forma para a nossa caminhada pela invisível máquina do mundo.
+
+Minha mãe Maria Luiza e minha irmã Maria Eugênia me apoiaram constantemente. À minha filha Alyssa, pela doçura que tempera a vida.
+
+Meu orientador Alex Dantas, também grande amigo, teve enorme paciência e proporcionou uma convivência fraterna e orientações que me guiaram no caminho da Rainha das Ciências.
+
+Meus queridos amigos e companheiros de estudos que a Matemática me proporcionou são sensacionais e me deram a honra de sua convivência. Espero carregar essas amizades pela vida.
+
+Aos meus amigos de longa data Paulo Thirso, Lais, Pedro, Ana Paula, Matheus e Natalia. Vocês proporcionam leveza à minha vida. À Julia, pela amorosa caminhada e apoio incondicional.
+
+Aos queridos amigos do Vértice Café, pela amizade, pelo carinho e por esse lugar que se tornou refúgio e onde esta tese foi escrita.
+
+Aos professores e servidores do Sonho de Darcy Ribeiro, a Universidade de Brasília, que tornam a experiência e honra de estudar neste lugar ainda mais especial.
+
+À tudo e todos que perdi pelo caminho, mas que continuam na minha lembrança e nos meus afetos até o meu último suspiro.
+
+Milton e Lô, de fato os sonhos não envelhecem.
+
+\section*{Contents}
+Introduction ..... 13\\
+1 Automorphism Groups of Trees ..... 17\\
+1.1 Trees and their automorphisms ..... 17\\
+1.2 Some Important Subgroups ..... 21\\
+1.3 Representations of groups as automorphism groups of the tree ..... 27\\
+1.4 Some results on Abelian and Profinite groups ..... 33\\
+2 The self-similarity of the free abelian group of uncountable rank ..... 35\\
+2.1 Transitive self-similar representation of an uncountable free abelian group ..... 35\\
+2.2 Concrete transitive self-similar representation of the infinite countable free abelian group ..... 37\\
+3 The self-similarity of Cartesian Products and of the Baer-Specker group ..... 40\\
+3.1 Representation of Cartesian Products ..... 40\\
+3.2 The non-transitivity of the Baer-Specker Group ..... 45\\
+3.3 A torsion-free transitive self-similar overgroup of the Baer-Specker group ..... 51\\
+Final Comments ..... 53\\
+Bibliography ..... 55
+
+\section*{Introduction}
+The paper by Brunner and Sidki [BS10] initiated a systematic study of abelian self-similar groups. In that paper they proved that if $A$ is a transitive self-similar abelian group, then $\operatorname{tor}(A)$ is a direct summand of $A$; also, they explicit transitive self-similar representations for $\operatorname{tor}(A)$ and $A / \operatorname{tor}(A)$. Additionaly, studying the diagonal-topological closure $A^{*}$, they determined important properties when $A^{*}$ is torsion-free, in which case it can be seen as an $\mathbb{Z}_{m}$-module and as a pro- $m$ group.
+
+Subsequently, Dantas and Sidki [DS18], considering self-similar wreath products of abelian groups proved that if $A$ and $B$ are abelian, $G=A \zeta B, B$ is torsion-free, then $A$ is torsion of finite exponent. In particular, the group $\mathbb{Z} \backslash \mathbb{Z}$ cannot be transitive self-similar. Also, for a direct sum $G^{(\omega)}$ of an infinite countable number of copies of a self-similar abelian group, $\left.G^{(\omega)}\right\} C_{2}$ is also self-similar.
+
+In [BS20], it was investigated direct sums of self-similar groups, proving in particular that $\mathbb{Z}^{(\omega)}$ is transitive self-similar; however, there is not any finite-state such action. The authors asked if the Baer-Specker group $\mathbb{Z}^{\omega}$, which is the cartesian product of copies of the integers, is self-similar. This question was answered positively in our paper [DLZ24].
+
+It was defined in [DSS21] the notion of intransitive self-similar groups, where more than one virtual endomorphism is necessary to represent a given group in the group of automorphisms of a one-rooted tree $\mathcal{A}_{m}$, for some $m$; equivalently, this is the case when the induced group of permutations acting on the first level is not transitive. It was proved that, for a self-similar group $G$ of degree $m$ and orbit-type $\left(m_{1}, \ldots, m_{s}\right), G^{(\omega)}$ admits a self-similar representation of degree $m+1$ and orbit-type $\left(m_{1}, \ldots, m_{s}, 1\right)$; in particular, for $G=\mathbb{Z}$, the representation of $\mathbb{Z}^{(\omega)}$ is of orbit-type $(2,1)$ and is in addition finite-state.
+
+An important example of intransitive self-similar group in this paper is the group $\mathbb{Z} \geq \mathbb{Z}$, which happens to be a 3-state 3-letter automata group.
+
+The Baer-Specker group $\mathbb{Z}^{\omega}$ is of great interest to topology and to the theory of abelian groups. To underline its importance we cite some of its intriguing and unexpected properties:
+
+\begin{itemize}
+  \item[(i)] It has no basis, that is, it is not free abelian; [Bae37]
+  \item[(ii)] Every countable subgroup is free abelian (called $\aleph_{1}$-free); [Spe50]
+  \item[(iii)] It contains a pure subgroup isomorphic to the direct sum of $2^{\aleph_{0}}$ copies of itself; [BI05]
+  \item[(iv)] There are $2^{2^{\aleph_{0}}}$ basic subgroups in $\mathbb{Z}^{\omega}$; [BI01]
+  \item[(v)] The quotient $\mathbb{Z}^{\omega} / \mathbb{Z}^{(\omega)}$ is of the form
+$$
+\mathbb{Q}^{\left(2^{\aleph_{0}}\right)} \oplus \prod_{p} \widehat{\mathbb{Z}_{p}^{\left(2^{\aleph_{0}}\right)}},
+$$
+where $\widehat{\mathbb{Z}_{p}^{\left(2^{\aleph_{0}}\right)}}$ denotes the $p$-adic completion of $\mathbb{Z}_{p}^{\left(2^{\aleph_{0}}\right)}=\bigoplus_{2^{\aleph_{0}}} \mathbb{Z}_{p}$. Also, this quotient is algebraically compact. [GKW04]
+\end{itemize}
+
+Our first result is an answer to a question proposed in [DSS23], concerning the free abelian group of uncountable rank:
+
+Theorem A: The uncountable free abelian group admits a faithful transitive self-similar representation.
+
+We use for this proof the idea in [BS20] of choosing a proper transcendental number $\eta \in 2 \mathbb{Z}_{2}^{\times}$and write the elements of $\mathbb{Z}_{2}$ in $\eta$-basis. Taking a maximal set of algebraically independent elements in $\mathbb{Z}_{2} \backslash \overline{\mathbb{Q}}$, we obtain a basis for our uncountable free abelian group. Then we apply the so-called shift operator, here manifested as $a \mapsto a / \eta$, and obtain a trivial $f$-core. Also its important to notice that this group appears as a subgroup of the Baer-Specker group as the set of bounded integer sequences
+
+$$
+S=\left\{a=\left(a_{n}\right)_{n \in \mathbb{N}} \in \mathbb{Z}^{\omega}| | a_{n} \mid \leq N_{a}, N_{a} \in \mathbb{N}, \forall n \in \mathbb{N}\right\} .
+$$
+
+In Chapter 2 we cite references and make some comments about this fact. Also in Chapter 2 we present a concrete transitive representation of the infinite countable free abelian group using the so-called Thue-Morse sequence $\left(t_{n}\right)_{n \in \mathbb{N}}$ and the property that $\tau \in \mathbb{Z}_{2}$ such that $\tau=\sum_{n \in \mathbb{N}} t_{n} 2^{n}$ is transcendental.
+
+The next topic of our work are cartesian products of self-similar groups, obtaining as consequence the self-similarity of the Baer-Specker group:
+
+Theorem B: If $G$ is a self-similar group of degree $m$, then the unrestricted direct product $G^{\omega}=\prod_{n \in \mathbb{N}} G$ admits a faithful self-similar representation of degree $m+1$. For $G=\mathbb{Z}$, there is a faithful self-similar representation of the Baer-Specker group $\mathbb{Z}^{\omega}$ of degree 3.
+
+Using the ideas from [DSS21], we obtain that the degree of $G^{\omega}$ increases just by one; we use additionally the shift operator. A natural question to ask is if this group is transitive self-similar.
+
+However, we prove it negatively; $\mathbb{Z}^{\omega}$ does not admit any transitive self-similar representation, thus intransitive. Preceding the main proof, we prove two results of having its own interest:
+
+Theorem C: The Baer-Specker group $\mathbb{Z}^{\omega}$ does not embed in $\mathbb{Z}_{p}$, for any prime $p$.\\
+The proof of the above theorem has a number-theoretic flavor, whereas the next one is of topological nature:
+
+Theorem $D$ : There is no embedding of the Baer-Specker group in a finite direct product $\mathbb{Z}_{p_{1}} \times \mathbb{Z}_{p_{2}} \times \cdots \times \mathbb{Z}_{p_{n}}$, where $p_{i}, 1 \leq i \leq n$ are prime numbers.
+
+The idea involved here is, if such embedding exists, to induce a topology in $\mathbb{Z}^{\omega} \leq$ $\mathbb{Z}_{p_{1}} \times \mathbb{Z}_{p_{2}} \times \cdots \times \mathbb{Z}_{p_{n}}$ such that the kernel of the projection to $\mathbb{Z}_{p_{1}}$ restricted to $\mathbb{Z}^{\omega}$ is closed. Then, by considerations on the rank of the kernel, we deduce that such embedding can not exist.
+
+Using the previous results, we finally prove that:\\
+Theorem E: The Baer-Specker group $\mathbb{Z}^{\omega}$ does not afford a transitive self-similar representation in $\mathcal{A}_{m}$, for any positive integer $m$.
+
+As $\mathbb{Z}^{\omega}$ would be transitive, the Theorem 1.2.8 would be applied and thus $\mathbb{Z}^{\omega}$ (or its diagonal-topological closure) could be viewed as a $\mathbb{Z}_{m}$-module that is also a pro- $m$ group.
+
+But this would imply an embedding of the type
+
+$$
+\mathbb{Z}^{\omega} \hookrightarrow \bigoplus_{p \mid m}\left(\bigoplus_{s(p)} \mathbb{Z}_{p}\right),
+$$
+
+which, by the previous theorems, it is not possible.\\
+Our last result was a question that arose motivated by the intransitivity of $\mathbb{Z}^{\omega}$. In [DSS21] the authors prove the following theorem:
+
+Theorem. Let $G$ be a self-similar group of degree $m$ and orbit-type $\left(m_{1}, \ldots, m_{s}\right)$, also let $K$ be a regular subgroup of $\operatorname{Sym}(\{1, \ldots, s\})$. Then $G\{K$ admits a faithful transitive self-similar representation of degree $m_{1} . m_{2} \ldots \ldots m_{s} . s$.
+
+Then, there is a method of embedding possibly intransitive self-similar groups into transitive ones. A relevant question we asked was that if it is possible to embed $\mathbb{Z}^{\omega}$, or more generally, some self-similar torsion-free group $G^{\omega}$, possibly intransitive, into a transitive torsion-free self-similar group. Informally, what was asked is how "wide" a transitive self-similar representation can be. We obtained then:
+
+Theorem $\boldsymbol{F}$ : Let $G^{\omega}$ be a self-similar group of orbit-type $\left(m_{1}, \ldots, m_{s}\right)$. Then the group $G^{\omega}{ }_{Y} \mathbb{Z}$, where $Y=\{1, \ldots, s\}$, is transitive self-similar of degree $m_{1} \ldots \ldots m_{s} . s^{2}$. In particular, $\mathbb{Z}^{\omega}{ }_{\{1,2\}} \mathbb{Z}$ is a torsion-free transitive self-similar metabelian group of degree 8.
+
+For this result and for others along the text we produce concrete representations to clarify the theory.
+
+At the end, a Section called "Final Comments" lists some open problems we would like to answer in the short-term and present a possible technique to solve questions in the theory and also extend results that appeared in [BS10].
+
+\section*{Chapter 1}
+\section*{Automorphism Groups of Trees}
+In this chapter we define the group $\mathcal{A}_{m}$ of automorphisms of a tree, its main properties, important subgroups and give some examples that will prepare us for the main results of our work. Also, we define the virtual endomorphisms; they will provide us a method to investigate if a group can be represented as a subgroup of $\mathcal{A}_{m}$. Some key results on abelian and profinite groups are stated in the last section.
+
+\subsection*{1.1 Trees and their automorphisms}
+Let $m$ be a positive integer and $Y$ be the set $\{0, \ldots, m-1\}$. Define $\mathcal{M}=\mathcal{M}(Y)$ by the semigroup consisting of all finite words on the alphabet $Y$. The operation on $\mathcal{M}$ is the concatenation of words and the identity is the empty word $\emptyset$.
+
+Definition 1.1.1. The one-rooted m-regular tree is the graph $\mathcal{T}_{m}=\left(V\left(\mathcal{T}_{m}\right), E\left(\mathcal{T}_{m}\right)\right)$, where $V\left(\mathcal{T}_{m}\right)=\mathcal{M}$ and for an ordered pair $(u, v)$, we have that $(u, v) \in E\left(\mathcal{T}_{m}\right)$ if and only if $v=u y$, for some $y \in Y, u, v \in \mathcal{M}$.
+
+In this definition we have a tree where all vertices have the same number of incident vertices ( $m$-regular), with the exception of one vertex (one-rooted); this vertex is called the root of the tree.
+
+Thus, such tree has its vertices labeled by the words in $\mathcal{M}$ with increasing length $|u|, u \in \mathcal{M}$. As an example, with $Y=\{0,1\}$ :\\
+\includegraphics[max width=\textwidth, alt={}, center]{5064769b-b600-4c0e-a916-00d0b4b7936f-18_507_953_597_541}
+
+The set of all words of length $n$ is called the $n$-th level of the tree $\mathcal{T}_{m}$. In the above example we have on level 0 only the root $\emptyset$, on level 1 the words \{0, 1\}, on level 2 the words \{00, 01, 10, 11\} and so on; the $n$-th level is the set $\{u||u|=n, u \in \mathcal{M}\}$.
+
+Definition 1.1.2. An automorphism of the tree $\mathcal{T}_{m}$ is a graph bijection that preserves vertex incidence. The set of all such automorphisms is a group with respect to function composition, and will be denoted by $\mathcal{A}_{m}$.
+
+Example 1.1.3. Let $\gamma$ be a permutation of the alphabet $Y$. We can extend $\gamma$ to an automorphism $\sigma$ of the entire tree by setting:
+
+$$
+\begin{aligned}
+& (\emptyset) \sigma=\emptyset \\
+& (y u) \sigma=y^{\gamma} u, \text { for all } y \in Y, u \in \mathcal{M} .
+\end{aligned}
+$$
+
+On the other side, every automorphism $\alpha$ of $\mathcal{T}_{m}$ induces a permutation $\sigma(\alpha)$ on $Y$ just by considering $\sigma(\alpha)$ to be the restriction $\alpha_{\left.\right|_{Y}}: Y \rightarrow Y$.
+
+Now, considering $\sigma(\alpha)$ to be the restriction on the above example (that is, we can see the permutation as an automorphism of the tree), we have that the composition $\alpha \sigma(\alpha)^{-1}$ has trivial action on the first level of the tree, i.e.,
+
+$$
+(y) \alpha \sigma(\alpha)^{-1}=y, \text { for all } y \in Y .
+$$
+
+In this way, we can write the composition $\alpha \sigma(\alpha)^{-1}$ as
+
+
+\begin{equation*}
+\alpha \sigma(\alpha)^{-1}=\left(\alpha_{1}, \ldots, \alpha_{m}\right), \tag{*}
+\end{equation*}
+
+
+where each $\alpha_{y}, y=1, \ldots, m$, is an automorphism of the tree rooted on $y$, which is
+
+$$
+y \mathcal{T}_{m}=\left(y V\left(\mathcal{T}_{m}\right), y E\left(\mathcal{T}_{m}\right)\right),
+$$
+
+where $y V\left(\mathcal{T}_{m}\right)=\{y u \mid u \in \mathcal{M}\}$ and $y E\left(\mathcal{T}_{m}\right)=\left\{(y u, y v) \mid(u, v) \in E\left(\mathcal{T}_{m}\right)\right\}$.\\
+We can establish an isomorphism between $\mathcal{T}_{m}$ and $y \mathcal{T}_{m}$ by setting $y u \mapsto u$ (simply deleting the prefix $y$ ); so we can consider $\alpha_{y}$ itself an automorphism of $\mathcal{T}_{m}$. From this fact and $(*)$ we conclude that $\alpha$ can be expressed as
+
+$$
+\alpha=\left(\alpha_{1}, \alpha_{2}, \ldots, \alpha_{m}\right) \sigma(\alpha),
+$$
+
+where $\alpha_{i} \in \mathcal{A}_{m}, i=1, \ldots, m$. As the entries $\alpha_{i}$ run over $\mathcal{A}_{m}$, we can identify $\mathcal{A}_{m}$ as the semidirect product
+
+$$
+\mathcal{A}_{m}=\left(\mathcal{A}_{m} \times \ldots \times \mathcal{A}_{m}\right) \rtimes S_{m},
+$$
+
+where the action of $S_{m}$ on $\left(\mathcal{A}_{m} \times \ldots \times \mathcal{A}_{m}\right)$ is given by the permutation of the indexes. Then, given $\sigma \in S_{m}$ (again, $\sigma$ is seen as an automorphism of the tree, $\sigma=(e, e, \ldots, e) \sigma$ ) and $\left(\alpha_{1}, \alpha_{2}, \ldots, \alpha_{m}\right) \in\left(\mathcal{A}_{m} \times \ldots \times \mathcal{A}_{m}\right)$ it follows that
+
+$$
+\sigma\left(\alpha_{1}, \alpha_{2}, \ldots, \alpha_{m}\right)=\left(\alpha_{1^{\sigma}}, \alpha_{2^{\sigma}}, \ldots, \alpha_{m^{\sigma}}\right) \sigma
+$$
+
+thus, for $\alpha=\left(\alpha_{1}, \alpha_{2}, \ldots, \alpha_{m}\right) \sigma(\alpha)$ and $\beta=\left(\beta_{1}, \beta_{2}, \ldots, \beta_{m}\right) \sigma(\beta)$ in $\mathcal{A}_{m}$, the product and the inverses are given by
+
+$$
+\begin{gathered}
+\alpha \beta=\left(\alpha_{1} \beta_{1^{\sigma(\alpha)}}, \alpha_{2} \beta_{2^{\sigma(\alpha)}}, \ldots, \alpha_{m} \beta_{m^{\sigma(\alpha)}}\right) \sigma(\alpha) \sigma(\beta) \\
+\alpha^{-1}=\left(\alpha_{1^{\sigma(\alpha)^{-1}}}^{-1}, \alpha_{2^{\sigma(\alpha)^{-1}}}^{-1}, \ldots, \alpha_{m^{\sigma(\alpha)^{-1}}}^{-1}\right) \sigma(\alpha)^{-1} .
+\end{gathered}
+$$
+
+The previous semidirect product has great importance in the theory, so we make its definition precise.
+
+Let $\left\{G_{\lambda} \mid \lambda \in \Lambda\right\}$ be a family of groups, where $\Lambda$ is an index set. We denote the Cartesian Product (or Direct Product) of this family by
+
+$$
+\prod_{\lambda \in \Lambda} G_{\lambda}=\left\{\left(g_{\lambda}\right)_{\lambda \in \Lambda} \mid g_{\lambda} \in G_{\lambda}\right\},
+$$
+
+endowed with coordinatewise multiplication $\left(g_{\lambda}\right)_{\lambda \in \Lambda}\left(h_{\lambda}\right)_{\lambda \in \Lambda}=\left(g_{\lambda} h_{\lambda}\right)_{\lambda \in \Lambda}$. This is a group with identity denoted by $\left(e_{\lambda}\right)_{\lambda \in \Lambda}$, where $e_{\lambda}$ is the identity element in $G_{\lambda}$. Now, the Direct Sum $\bigoplus_{\lambda \in \Lambda} G_{\lambda}$ is the subgroup of $\prod_{\lambda \in \Lambda} G_{\lambda}$ given by all elements $\left(x_{\lambda}\right)_{\lambda \in \Lambda}$ where $x_{\lambda} \neq e_{\lambda}$ for a finite number of indexes $\lambda$. Notice that if $\Lambda$ is finite we have $\prod_{\lambda \in \Lambda} G_{\lambda}=\bigoplus_{\lambda \in \Lambda} G_{\lambda}$. In our text, when taking direct products (resp. sums) of the same group $G$, we will denote it by $G^{\mu}$ (resp. $G^{(\mu)}$ ), where $\mu$ is some cardinal.
+
+Consider a group $K, \Lambda$ an index set and $H$ a group acting on $\Lambda$. Denote by $\varphi: H \rightarrow S_{\Lambda}$ the action of $H$ on $\Lambda$, where $S_{\Lambda}$ is the set of all bijections of $\Lambda$. The Unrestricted Wreath Product of $K$ by $H$ with respect to $\varphi$ is defined by
+
+$$
+K w r_{\varphi} H=\left(\prod_{\lambda \in \Lambda} K\right) \rtimes_{\varphi} H,
+$$
+
+where $\left(k_{\lambda}\right)_{\lambda \in \Lambda}^{h}=\left(k_{\lambda^{h \varphi}}\right)_{\lambda \in \Lambda}$, for all $h \in H$ and $\lambda \in \Lambda$.\\
+Analogously, the Restricted Wreath Product of $K$ by $H$ with respect to $\varphi$ is defined by
+
+$$
+K \lambda_{\varphi} H=\left(\bigoplus_{\lambda \in \Lambda} K\right) \rtimes_{\varphi} H,
+$$
+
+where $\left(k_{\lambda}\right)_{\lambda \in \Lambda}^{h}=\left(k_{\lambda^{h \varphi}}\right)_{\lambda \in \Lambda}$, for all $h \in H$ and $\lambda \in \Lambda$.
+
+The following example is classic in the theory and is known as the binary adding machine:
+
+Example 1.1.4. (Binary Adding Machine) Let $\alpha=(e, \alpha) \sigma$ be an automorphism in $\mathcal{A}_{2}$, where $e$ is the identity automorphism in $\mathcal{A}_{2}$ and $\sigma=(01)$, the transposition in $S_{2}$. Let $010 \in \mathcal{M}(\{0,1\})$. Then
+
+$$
+(101)^{\alpha}=(101)^{(e, \alpha) \sigma}=1^{\sigma}(01)^{\alpha_{1}}=0(01)^{\alpha}=0(0)^{\sigma}(1)^{\alpha_{0}}=01(1)^{e}=011
+$$
+
+Definition 1.1.5. Given $\alpha=\left(\alpha_{1}, \alpha_{2}, \ldots, \alpha_{m}\right) \sigma(\alpha) \in \mathcal{A}_{m}$, the set of states of $\alpha$ is defined recursively by
+
+$$
+Q(\alpha)=\{\alpha\} \cup Q\left(\alpha_{1}\right) \cup \ldots \cup Q\left(\alpha_{m}\right) .
+$$
+
+In the previous example we can see that the set of states of $\alpha$ is $\{\alpha, e\}$.\\
+Additionally, a group $G \leq \mathcal{A}_{m}$ will be called finite-state if $Q(\alpha)$ is finite, for all $\alpha \in G$.
+
+\subsection*{1.2 Some Important Subgroups}
+There are some standard subgroups of automorphisms of one-rooted trees that are essential to the theory. No less important, some closure operations will be defined and will help us to study the groups under discussion.
+
+Definition 1.2.1. Let $G$ be a subgroup of $\mathcal{A}_{m}$. Then we define
+
+$$
+\begin{gathered}
+\operatorname{Stab}_{G}(n)=\left\{\alpha \in G\left|u^{\alpha}=u, \forall u \in \mathcal{M},|u|=n\right\} ;\right. \\
+\operatorname{Fix}_{G}(u)=\left\{\alpha \in G \mid u^{\alpha}=u, \text { for a fixed } u \in \mathcal{M}\right\} ; \\
+P(G)=\left\{\sigma(\alpha) \in S_{m} \mid \alpha \in G\right\} .
+\end{gathered}
+$$
+
+They are respectively the stabilizer of the level $n$, the fixator of the word $u$ and the subgroup of the permutations induced by the elements of $G$. We say that $G$ is transitive if $P(G)$ is a transitive subgroup of $S_{m}$.
+
+\section*{The topological closure}
+Given $\alpha \in \operatorname{Stab}_{\mathcal{A}_{m}}(1)$, it follows that $\sigma(\alpha)=e$ ( $\alpha$ acts trivially on the first level). Then,
+
+$$
+\alpha=\left(\alpha_{1}, \ldots, \alpha_{m}\right), \alpha_{i} \in \mathcal{A}_{m} .
+$$
+
+Thus, given $\beta=\left(\beta_{1}, \ldots, \beta_{m}\right) \sigma(\beta) \in \mathcal{A}_{m}$, we have
+
+$$
+\alpha^{\beta}=\left(\alpha_{1}^{\beta_{1}}, \ldots, \alpha_{m}^{\beta_{m}}\right)^{\sigma(\beta)} \in \operatorname{Stab}_{\mathcal{A}_{m}}(1),
+$$
+
+where we write $\left(\gamma_{1}, \ldots, \gamma_{m}\right)^{\sigma}=\left(\gamma_{1^{\sigma}}, \ldots, \gamma_{m^{\sigma}}\right)$ to ease the notation. Then, we have that $\operatorname{Stab}_{G}(1)=G \cap \operatorname{Stab}_{\mathcal{A}_{m}}(1)$ is a normal subgroup of $G$, for all $G \leq \mathcal{A}_{m}$. We can see that $\operatorname{Stab}_{G}(n)$ is a normal subgroup of $G$ in a similar way; also, we notice that $\operatorname{Stab}_{\mathcal{A}_{m}}(n)$ has finite index in $\mathcal{A}_{m}$. Thus $\mathcal{A}_{m}$ is the inverse limit of its quotients by the $i$-th level stabilizers, that is
+
+$$
+\mathcal{A}_{m} \simeq \lim _{\longleftarrow} \frac{\mathcal{A}_{m}}{\operatorname{Stab}_{\mathcal{A}_{m}(n)}},
+$$
+
+where each stabilizer is a closed and open subgroup.\\
+With the above observation, we take the topological closure of $G$, denoted by $\bar{G}$, as the closure of $G$ in the profinite topology of $\mathcal{A}_{m}$. It will coincide with the set of all infinite products of the form $\beta=\alpha_{0} \alpha_{1} \alpha_{2} \ldots$, where each $\alpha_{i}$ belongs to $\operatorname{Stab}_{\mathcal{A}_{m}}(i)$.
+
+\section*{The diagonal closure}
+Let $\alpha \in \mathcal{A}_{m}$ be an automorphism. We define recursively the diagonal map by
+
+$$
+\alpha^{(0)}=\alpha, \alpha^{(1)}=(\alpha, \alpha, \ldots, \alpha), \alpha^{(n+1)}=\left(\alpha^{(n)}\right)^{(1)}, \text { for } i \geq 0 .
+$$
+
+The diagonal closure, denoted by $\widetilde{G}$, will be the group $\widetilde{G}=\left\langle G^{(i)} \mid i \geq 0\right\rangle$, where $G^{(i)}=\left\{g^{(i)} \mid g \in G\right\}$, for a fixed positive integer $i$. Intuitively, we are taking an automorphism of the tree $\mathcal{T}_{m}$ and making it act on every subtree, in order to "exhaust all possibilities" for its actions.
+
+Now, writing the diagonal map as $x: \mathcal{A}_{m} \rightarrow \mathcal{A}_{m}, \alpha \mapsto(\alpha, \alpha, \ldots, \alpha)$ and $\alpha^{(i)}$ as $\alpha^{x^{i}}$ we can write
+
+$$
+\alpha^{a_{0}}\left(\alpha^{a_{1}}\right)^{(1)}\left(\alpha^{a_{2}}\right)^{(2)} \ldots\left(\alpha^{a_{n}}\right)^{(n)}=\alpha^{a_{0}+a_{1} x^{1}+a_{2} x^{2}+\ldots+a_{n} x^{n}},
+$$
+
+where $a_{i} \in \mathbb{Z}$.\\
+We remark that, despite the above identification, it is possible that these "powers" of a single element alpha do not commute; more precisely, the factors of the polynomial in the exponent, do not commute if the states of alpha also do not commute.
+
+\section*{The state closure}
+A group $G \leq \mathcal{A}_{m}$ is called state-closed, or self-similar, if $G$ contains all of its "possible states", i.e., $Q(\alpha)$ is a subset of $G$, for all $\alpha \in G$. The state closure of $G$, denoted by $\widehat{G}$, is the group generated by all states of all elements of $G$. We will call recurrent a transitive state-closed group such that the projection $\pi_{1}: \operatorname{Fix}_{G}(1) \rightarrow G$, defined by
+
+$$
+\alpha^{\pi_{1}}=\left(\left(\alpha_{1}, \ldots, \alpha_{m}\right) \sigma(\alpha)\right)^{\pi_{1}}=\alpha_{1}
+$$
+
+is surjective, where $\alpha \in G$ and $1^{\sigma(\alpha)}=1$.\\
+The set of states of an automorphisms can be "tricky", in the sense that a simple automorphism can have infinite states. To illustrate this we have the following
+
+Example 1.2.2. Let $\alpha=\left(\alpha, \alpha^{2}\right) \sigma$ be an automorphism in $\mathcal{A}_{2}$. Noticing that
+
+$$
+\alpha^{2}=\left(\alpha^{3}, \alpha^{3}\right), \alpha^{3}=\left(\alpha^{4}, \alpha^{5}\right) \sigma, \text { and so on },
+$$
+
+we have
+
+$$
+\alpha^{2 n}=\left(\alpha^{3 n}, \alpha^{3 n}\right) \text { and } \alpha^{2 n+1}=\left(\alpha^{3 n+1}, \alpha^{3 n+2}\right) \sigma,
+$$
+
+and thus $\alpha$ has infinite order and its set of states, $Q(\alpha)=\left\{\alpha^{n} \mid i \geq 1\right\}$ is also infinite.\\
+Another example that the state closure can get more complicated than the original group is the following:
+
+Example 1.2.3. Let $A$ be the group generated by $\alpha=(e,(e, \alpha)) \sigma$ in $\mathcal{A}_{2}$. Its state closure $\widehat{A}$ is the group $\langle\alpha, \beta\rangle$, where $\beta=(e, \alpha)$. This group is known as the Basilica Group and it has many interesting properties (see [GŻ02]).
+
+\section*{The Diagonal-Topological closure}
+Now we state important properties about the closures of abelian transitive state-closed groups.
+
+Definition 1.2.4. The diagonal-topological closure of $A$, denoted by $A^{*}$, is considered as the diagonal closure applied first and then the topological closure is taken, i.e., $A^{*}=\overline{\tilde{A}}$.
+
+Notice that these closure operations in general do not commute. For example, consider $\sigma=(12)=(e, e)(12) \in \mathcal{A}_{2}$. Applying the topological closure first there are no new elements different from $\sigma$; then the diagonal closure applied next gives us elements of the form $\sigma^{(n)}$ and their finite products $\sigma^{\left(i_{1}\right)} \sigma^{\left(i_{2}\right)} \ldots \sigma^{\left(i_{n}\right)}$. However when we apply the diagonal and then the topological closure, we obtain also infinite products of the terms $\sigma^{(n)}$.
+
+Proposition 1.2.5. [BS10] Let $A$ be an abelian transitive state-closed group of degree $m$. Then $\operatorname{Stab}_{A}(i) \leq A^{(i)}$ for all $i \geq 0$. The diagonal closure $\widetilde{A}$ is an abelian transitive stateclosed group and is a minimal recurrent group containing $A$. The diagonal-topological closure $A^{*}$ of $A$ is also an abelian transitive state-closed group.
+
+Proof. Let $\alpha=\left(\alpha_{1}, \ldots, \alpha_{m}\right) \sigma$ and $\beta=\left(\beta_{1}, \ldots, \beta_{m}\right) \in A$. The conjugate of $\beta$ by $\alpha$ is
+
+$$
+\beta^{\alpha}=\left(\beta_{1}^{\alpha_{1}}, \ldots, \beta_{m}^{\alpha_{m}}\right)^{\sigma} .
+$$
+
+As $\alpha_{i}, \beta_{i} \in A$, and $A$ is abelian, it follows that $\beta=\left(\beta_{1}, \ldots, \beta_{m}\right)^{\sigma}$. Furthermore, since $A$ is transitive, $\beta=\left(\beta_{1}, \ldots \beta_{1}\right)=\left(\beta_{1}\right)^{(1)}$. Thus, $\operatorname{Stab}_{A}(i) \leq A^{(i)}$, for all $i$. A similar verification shows that $\tilde{A}=\left\langle A^{(i)} \mid i \geq 0\right\rangle$ is abelian.
+
+Let $G$ be a recurrent group such that $A \leq G \leq \tilde{A}$. Given $\alpha \in G$, as $G$ is recurrent, there exists $\beta \in \operatorname{Stab}_{G}(1)$ such that $\beta=\left(\beta_{1}, \ldots, \beta_{m}\right)$ with $\beta_{1}=\alpha$. Since $G$ is transitive and abelian, we have $\beta_{1}=\ldots=\beta_{m}=\alpha$; that is, $\beta=\alpha^{(1)}$. Hence, $A^{(i)} \leq G$ and $G=\tilde{A}$ follows.
+
+Now, writing the elements of $A^{*}$ as products of elements of the form
+
+$$
+\alpha^{*}=\alpha^{a_{0}}\left(\alpha^{a_{1}}\right)^{(1)}\left(\alpha^{a_{2}}\right)^{(2)} \ldots=\alpha^{a_{0}+a_{1} x^{1}+a_{2} x^{2}+\ldots}
+$$
+
+the last assertion is proved. \(\square\)
+
+Definition 1.2.6. Let $G$ be a permutation group on an alphabet $X$. $G$ is said to be regular if it is transitive and $\operatorname{Stab}_{G}(x)$ is trivial, for all $x \in X$.
+
+Proposition 1.2.7. [BS10] i) Let $G$ be a recurrent abelian group of degree $m$ and let $C_{\mathcal{A}_{m}}(G)$ be the centralizer of $G$ in $\mathcal{A}_{m}$. Then $C_{\mathcal{A}_{m}}(G)=\bar{G}$.\\
+ii) Let $m$ be a prime number and $G$ be an infinite abelian transitive state-closed group. Then $C_{\mathcal{A}_{m}}(G)=\bar{G}$.
+
+Proof. i) Let $P=P(G)$ the permutation group on $Y$ induced by $G$. Since $P$ is an abelian transitive permutation group of degree $m$, we have that it is also regular; furthermore, the stabilizer in $G$ of any $y \in Y$ is the same as the stabilizer of the first level of the tree, say $H=\operatorname{Stab}_{G}(1)$. By hypothesis the representation of $G$ is recurrent, so the projection $\pi_{v}: \operatorname{Stab}_{G}(k) \rightarrow G$ on any of its coordinates is surjective and therefore produces the group $G$.
+
+For every $\sigma \in P$, choose $\alpha_{0}(\sigma)=\left(\alpha_{0}(\sigma)_{1}, \ldots, \alpha_{0}(\sigma)_{m}\right) \sigma \in G$ which induces $\sigma$ on $Y$. Let $h=\left(h_{1}, h_{2}, \ldots, h_{m}\right) \in H$. Then, since $h_{i}$ and $a_{0}(\sigma)_{i}$ are in G, which is abelian,
+
+$$
+h^{\alpha_{0}(\sigma)}=\left(\left(h_{1}\right)^{\alpha_{0}(\sigma)_{1}},\left(h_{2}\right)^{\alpha_{0}(\sigma)_{2}}, \ldots,\left(h_{m}\right)^{\alpha_{0}(\sigma)_{m}}\right)^{\sigma}=\left(h_{1}, h_{2}, \ldots, h_{m}\right)^{\sigma} .
+$$
+
+By varying $\sigma \in P$ we find that $h=\left(h_{1}, \ldots, h_{1}\right)$. Now, for every $\sigma \in P$, there exists $\alpha_{1}(\sigma)=\left(\alpha_{0}(\sigma), \ldots, \alpha_{0}(\sigma)\right) \in H$, which induces $\sigma^{(1)}$ modulo $\operatorname{Stab}_{G}(2)$. Thus, we produce a sequence $\alpha_{i}(\sigma) \in \operatorname{Stab}_{G}(i)$ of elements in $G$ such that $\alpha_{i}(\sigma)=\sigma^{(i)}$ modulo $\operatorname{Stab}_{G}(i+1)$. Let $\gamma \in C=C_{\mathcal{A}_{m}}(G)$. Then,
+
+$$
+\begin{gathered}
+\gamma=\left(\gamma_{1}, \ldots, \gamma_{m}\right) \sigma, \\
+\gamma^{\prime}=\gamma . \alpha_{0}(\sigma)^{-1}=\left(\gamma_{1}^{\prime}, \ldots, \gamma_{m}^{\prime}\right) \in \operatorname{Stab}_{C}(1),
+\end{gathered}
+$$
+
+and $\gamma_{1}^{\prime}=\ldots=\gamma_{m}^{\prime}$; say $\gamma_{1}^{\prime}$ induces a permutation $\sigma^{\prime}$ on $Y$. Thus,
+
+$$
+\gamma . \alpha_{0}(\sigma)^{-1} . \alpha_{1}\left(\sigma^{\prime}\right)^{-1} \in \operatorname{Stab}_{C}(2) .
+$$
+
+We produce in this manner a sequence
+
+$$
+\alpha_{0}(\sigma), \alpha_{1}\left(\sigma^{\prime}\right), \alpha_{2}\left(\sigma^{\prime \prime}\right), \ldots
+$$
+
+of elements of $G$ such that $\gamma$ is equal to the infinite product of these elements. Hence, $C_{\mathcal{A}_{m}}(G)=\widehat{G}$.\\
+ii) Let $m=p$ be a prime number. The permutation group $P$ induced on $Y=\{1, \ldots, p\}$ is cyclic, say generated by $\sigma$. Since $G$ is infinite, there exists an $h=\left(h_{1}, \ldots, h_{1}\right) \in H$ such that $h_{1} \notin H$ and therefore we may assume $h_{1}$ induces $\sigma$ on $Y$. We produce elements $a_{i} \in G$ such that $a_{i}=\sigma^{(i)}$ modulo $\operatorname{Stab}_{\mathcal{A}}(i+1)$ and the proof follows as in the first item. \(\square\)
+
+The following theorem is a key result to obtain the last theorem of this thesis.\\[0pt]
+Theorem 1.2.8. ([BS10], Theorem 1) Let $A$ be an abelian transitive self-similar group of degree $m$. Then
+
+\begin{itemize}
+  \item[i)] the group $A^{*}$ is isomorphic to a finitely presented $\mathbb{Z}[[x]]$-module;
+  \item[ii)] if $A^{*}$ is torsion-free then it is a finitely generated $\mathbb{Z}_{m}$-module that is also a pro-m group.
+\end{itemize}
+
+Now, we define the groups $D_{m}(j)$ to be the group generated by the states of the generalized adding machine $\alpha=\left(e, e, \ldots, \alpha^{x^{j-1}}\right) \sigma$, acting on the $m$-ary tree , where $\sigma=$ $(1 \ldots m)$.
+
+Proposition 1.2.9. [BS10] The topological closure of $D_{m}(j)$, seen as a $\mathbb{Z}_{m}$-module is isomorphic to the ring $\frac{\mathbb{Z}_{m}[[x]]}{(r)}, r=m-x^{j}$.
+
+The authors of the above paper make an interesting characterization of the diagonal-topological closure for abelian transitive self-similar groups:
+
+Theorem 1.2.10. [BS10] Let A be an abelian transitive self-similar group of prime degree $m$ and let $\sigma$ be the $m$-cycle automorphism. If $\operatorname{tor}(A)$ is nontrivial then $A^{*}$ is a torsion group conjugate to $\langle\sigma\rangle^{*} \simeq \frac{\mathbb{Z}}{m \mathbb{Z}}[[x]]$. If $A$ is torsion-free then $A^{*}$ is a torsion-free group conjugate to the topological closure of $D_{m}(j)$ for some $j$.
+
+In [DSS23], the authors generalized the notion of diagonal-topological closure for intransitive induced permutation groups as the following.
+
+Let $A \leq \mathcal{A}_{m}$ abelian group and $B(A)$ denote the projection of the actions of elements of $A$ in the orbits of $P(A)$. Let us define the partial diagonal monomorphisms from $\mathcal{A}_{m}$ to $\operatorname{Stab}_{\mathcal{A}_{m}}$ (1) as
+
+$$
+x_{i}: \alpha \mapsto(e, \ldots, e, \alpha, \ldots, \alpha, e, \ldots, e)
+$$
+
+with $\alpha$ ocurring in the coordinates of the orbit $O_{i}$ and the trivial automorphism occurring in the other positions. Let $\Delta$ be the free monoid generated by such monomorphisms; the closure of A under $\Delta$ is defined by
+
+$$
+\Delta(A)=\left\langle A^{\delta} \mid \delta \in \Delta\right\rangle .
+$$
+
+We define then the diagonal-topological closure as $A^{*}=\overline{\Delta(B(A))}$, where the bar represents topological closure.
+
+The authors prove that, given $A$ a self-similar abelian group, $\Delta(A), \overline{\Delta(A)}, \Delta(B(A))$ and $A^{*}$ are again self-similar abelian groups of the same permutation-type as $A$. Notice the resemblance of the construction on the transitive case; here we changed the monoid $\langle x\rangle$ for $\Delta$.
+
+\subsection*{1.3 Representations of groups as automorphism groups of the tree}
+One of the main goals of the theory of groups acting on trees is to investigate if a given group $G$ can be represented in $\mathcal{A}_{m}$, that is, if $G$ can be seen as a group of automorphisms of a tree. One of the central tools for this purpose is the notion of virtual endomorphism, that we will define in this section.
+
+Definition 1.3.1. We say that a group $G$ has a representation of degree $m$ if exists an homomorphism $\varphi: G \rightarrow \mathcal{A}_{m}$. If $\varphi$ is a monomorphism, then the representation is called faithful.
+
+We will call both $\varphi$ and $G^{\varphi}$ a representation of degree $m$ of $G$. So, if $G^{\varphi}$ is state-closed,\\
+finite-state or transitive, we say the same about the representation.
+
+\section*{The coset tree}
+Let $G$ be a group and a chain of subgroups such that
+
+$$
+G=G_{0} \geq G_{1} \geq G_{2} \geq \ldots \geq G_{n} \geq \ldots
+$$
+
+with $\bigcap G_{i}=\{1\}$. Now, we take each of these subgroups as partitions of next subgroup in the chain:
+
+$$
+G=\bigcup G_{1} h_{j, 1}, G_{1}=\bigcup G_{2} h_{j, 2}, \text { and so on. }
+$$
+
+So, for some $G_{s}$, we can write its cosets in $G$ as $G_{s} h_{j_{s}, s} h_{j_{s-1}, s-1} \ldots h_{j_{1}, s}$, which will be the vertices of the tree where the edges will be determined by set inclusion. Then $G$ acts (faithfully) on this resulting tree by right multiplication, say $h: G_{i} k \mapsto G_{i} k h$.
+
+In this action, the set of vertices fixed by $h$ is a subtree, although it can be irregular. But in the case $G_{i}$ is a normal subgroup of $G$ and $h$ fixes some coset $G_{i} k$, we have that $h$ fixes all such cosets of $G_{i}$ on $G$ (as in this case $h \in G_{i} k$ ), and then it fixes all the vertices of the tree down to the $i$-th level.
+
+If we require a bound $m$ for the indexes $\left|G_{i}: G_{i+1}\right|$, we can embed the coset tree into the $m$-ary tree $\mathcal{T}_{m}$; as the coset tree is possibly smaller than $\mathcal{T}_{m}$, we can extend the action of $G$ fixing pointwise all the extra subtrees that may appear. In particular, if the indexes $\left|G_{i}: G_{i+1}\right|$ are constant, the coset tree is regular.
+
+The following is an example with constant indexes $\left|G_{i}: G_{i+1}\right|=2$ :
+
+\begin{figure}[h]
+\begin{center}
+  \includegraphics[alt={},max width=\textwidth]{5064769b-b600-4c0e-a916-00d0b4b7936f-29_507_761_355_573}
+\captionsetup{labelformat=empty}
+\caption{Lemma 1.3.2. Let $G$ be a state-closed group of automorphisms of the tree $\mathcal{T}_{m}=\mathcal{T}(Y)$ and let $X$ be a $P(G)$-invariant subset of $Y$. Then $\mathcal{T}(X)$ is $G$-invariant and for the resulting representation $\mu: G \rightarrow \mathcal{A}(X)$ the group $G^{\mu}$ is state-closed. If $G$ is diagonally or topologically closed then so is $G^{\mu}$.}
+\end{center}
+\end{figure}
+
+Proof. Let $x u$ be a sequence in $\mathcal{M}(X)$ and let $\alpha \in G$. Then $(x u)^{\alpha}=x^{\sigma(\alpha)} u^{\alpha_{x}}$. As $x^{\sigma(\alpha)} \in X$ and $\alpha_{x} \in G$, it follows that $(x u)^{\alpha}$ is a sequence in $\mathcal{M}(X)$ and then $\mathcal{T}(X)$ is $G$-invariant. Also, for any sequence $u$ from $X$, we have $\left(\alpha^{\mu}\right)_{u}=\left(\alpha_{u}\right)^{\mu}$. Thus, $G^{\mu}$ is state-closed. \(\square\)
+
+\section*{Virtual Endomorphisms}
+A virtual endomorphism of an abstract group $G$ is a homomorphism $f: H \rightarrow G$ from a subgroup $H$ of finite index in $G$. Let $G$ be a group and consider
+
+$$
+\begin{gathered}
+\mathbf{H}=\left(H_{i} \leqslant G \mid\left[G: H_{i}\right]=m_{i}(1 \leq i \leq s)\right), \\
+\mathbf{m}=\left(m_{1}, \ldots, m_{s}\right), m=m_{1}+\cdots+m_{s}, \\
+\mathbf{F}=\left(f_{i}: H_{i} \rightarrow G \text { virtual endomorphisms } \mid 1 \leq i \leq s\right) ;
+\end{gathered}
+$$
+
+we will call $(\mathbf{m}, \mathbf{H}, \mathbf{F})$ a $G$-data or data for $G$. The $\mathbf{F}$-core $(\mathbf{H})$ is the largest subgroup of $\cap_{i=1}^{s} H_{i}$ which is normal in $G$ and $f_{i}$-invariant for all $i=1, \ldots, s$. In the case F-core(H) is trivial, we say that $\mathbf{F}$ is simple; if $\mathbf{F}=(f)$, the endomorphism $f$ is called simple.
+
+Let $(\mathbf{m}, \mathbf{H}, \mathbf{F})$ be a $G$-data and for each subgroup $H_{i}$ in H, choose a right transversal $T_{i}=\left\{t_{i 1}, t_{i 2}, \cdots, t_{i m_{i}}\right\}$ in $G$. Define the $i$-Schreier function $\theta_{i}: G \times T_{i} \rightarrow H_{i}$ by
+
+$$
+\theta_{i}\left(g, t_{i j}\right)=t_{i j} g\left(t_{i k}\right)^{-1}, \text { where } H_{i} t_{i k}=H_{i} t_{i j} g,
+$$
+
+and let $\sigma$ be the induced permutation representation of $G$ on $T=T_{1} \dot{\cup} T_{2} \dot{\cup} \cdots \dot{\cup} T_{s}$, which means that $j^{\sigma_{g}}=k$ if and only if $H_{i} t_{i k}=H_{i} t_{i j} g$ for some $i=1, \cdots, s$, where $\sigma: g \mapsto \sigma_{g}$.
+
+The maps in F extends to a homomorphism
+
+$$
+\varphi: G \rightarrow \mathcal{A}_{m}
+$$
+
+defined by
+
+$$
+g^{\varphi}=\left(\theta_{i}(g, t)^{f_{i} \varphi} \mid t \in T_{i}, 1 \leq i \leq s\right) \sigma_{g} ;
+$$
+
+this is essentially the contents of the Kaloujnine-Krasner Theorem.\\[0pt]
+Proposition 1.3.3. ([DSS21, Proposition 2.1]) A group $G$ has a faithful self-similar representation of degree $m$ if, and only if there exists a $G$-data $(\mathbf{m}, \mathbf{H}, \mathbf{F})$, such that the subgroup
+
+$$
+\mathbf{F} \text {-core }(\mathbf{H})=\left\langle K \leqslant \cap_{i=1}^{s} H_{i} \mid K \triangleleft G, K^{f_{i}} \leqslant K, \forall i=1, \ldots, s\right\rangle,
+$$
+
+is trivial.
+
+Example 1.3.4 (Transitive self-similar representations of free abelian groups of finite rank). a) Consider $\mathbb{Z}^{n}=\left\langle x_{1}, x_{2}, \ldots, x_{n}\right\rangle, H=\left\langle x_{1}^{2}, x_{2}, \ldots, x_{n}\right\rangle$, the endomorphism $f$ : $H \rightarrow \mathbb{Z}^{n}$ that extends the map $x_{1}^{2} \mapsto x_{2}, x_{i} \mapsto x_{i+1}, x_{n} \mapsto x_{1}, i=2, \ldots, n-1$, and the transversal $T=\left\{1, x_{1}\right\}$ of $H$ in $\mathbb{Z}^{n}$. Thus the triple $(2, H, f)$ and $T$ induce the following finite-state transitive self-similar representation
+
+$$
+\left(\mathbb{Z}^{n}\right)^{\varphi}=\left\langle\alpha_{1}, \alpha_{2}, \ldots, \alpha_{n}\right\rangle
+$$
+
+of $\mathbb{Z}^{n}$ of degree 2, where
+
+$$
+\begin{gathered}
+\alpha_{1}=x_{1}^{\varphi}=\left(\left(1 x_{1} x_{1}^{-1}\right)^{f \varphi},\left(x_{1} x_{1} 1\right)^{f \varphi}\right)(12)=\left(e, x_{2}^{\varphi}\right)(12)=\left(e, \alpha_{2}\right)(12), \\
+\alpha_{2}=x_{2}^{\varphi}=\left(\left(1 x_{2} 1^{-1}\right)^{f \varphi},\left(x_{1} x_{2} x_{1}^{-1}\right)^{\varphi}\right)=\left(x_{3}^{\varphi}, x_{3}^{f \varphi}\right)=\left(\alpha_{3}, \alpha_{3}\right),
+\end{gathered}
+$$
+
+⋯
+
+$$
+\begin{gathered}
+\alpha_{n-1}=x_{n-1}^{\varphi}=\left(\left(1 x_{n-1} 1^{-1}\right)^{f \varphi},\left(x_{1} x_{n-1} x_{1}^{-1}\right)^{f \varphi}\right)=\left(x_{n}^{\varphi}, x_{n}^{\varphi}\right)=\left(\alpha_{n}, \alpha_{n}\right), \\
+\alpha_{n}=x_{n}^{\varphi}=\left(\left(1 x_{n} 1^{-1}\right)^{f \varphi},\left(x_{1} x_{n} x_{1}^{-1}\right)^{f \varphi}\right)=\left(x_{1}^{\varphi}, x_{1}^{\varphi}\right)=\left(\alpha_{1}, \alpha_{1}\right) .
+\end{gathered}
+$$
+
+b) Let $\eta \in 2 \mathbb{Z}_{2}^{\times}$be a transcendental number (over $\mathbb{Q}$ ). By the proof of Theorem 1.2 in [BS20], the virtual endomorphism $f: 2 \mathbb{Z}_{2} \rightarrow \mathbb{Z}_{2}$ defined by $x \mapsto x / \eta$, where $x=$ $\sum_{n \in \mathbb{N}} x_{n} \eta^{n}$ and $x_{n} \in\{0,1\}$, is simple and
+
+$$
+f: H=\mathbb{Z}[1 / \eta] \cap 2 \mathbb{Z}_{2} \rightarrow G=\mathbb{Z}[1 / \eta] \cap \mathbb{Z}_{2}
+$$
+
+is a well defined endomorphism. Hence $(2, H, f)$ is a simple $G$-data; note that $G \simeq \mathbb{Z}^{(\omega)}$. Let $T=\{0,2 / \eta\}$ be a transversal for $H$ in $G$. The data $(2, H, f)$ and the transversal $T$ induce the following self-similar representation $\varphi: G \rightarrow \mathcal{A}_{2}$ of the free abelian group $G$ of countable infinite rank
+
+$$
+\left(\left\langle k / \eta^{n} \mid k \in \mathbb{Z}, n \in \mathbb{N}\right\rangle \cap \mathbb{Z}_{2}\right)^{\varphi} .
+$$
+
+For example,
+
+
+\begin{equation*}
+\left(\frac{2}{\eta}\right)^{\varphi}=\left(e,\left(\frac{4}{\eta^{2}}\right)^{\varphi}\right) \tag{12}
+\end{equation*}
+
+
+where if $\left(x_{2 u_{1} u_{2} \ldots u_{n}}\right)^{\varphi}$ is the state of $(2 / \eta)^{\varphi}$ in the word $u=2 u_{1} u_{2} \ldots u_{n}$, then
+
+
+\begin{equation*}
+\left(x_{u}\right)^{\varphi}=\left(\left(\frac{x_{u} \eta-2}{\eta^{2}}\right)^{\varphi},\left(\frac{x_{u} \eta+2}{\eta^{2}}\right)^{\varphi}\right) \tag{12}
+\end{equation*}
+
+
+if $x_{u} \in \mathbb{Z}_{2}^{\times}$, and
+
+$$
+\left(x_{u}\right)^{\varphi}=\left(\left(\frac{x_{u}}{\eta}\right)^{\varphi},\left(\frac{x_{u}}{\eta}\right)^{\varphi}\right),
+$$
+
+otherwise.
+
+An interesting feature in the previous examples is that, if we remove the restriction of transitivity, is possible to achieve finite-state non-transitive self-similar representations, as we will now see.
+
+Example 1.3.5 (Non-transitive finite-state self-similar representations of free abelian groups of countable rank). a) The $\mathbb{Z}^{(\omega)}$-data $\left((2,1),\left(H, \mathbb{Z}^{(\omega)}\right),\left(f_{1}, f_{2}\right)\right)$, where
+
+$$
+H=\left\{\left(a_{n}\right)_{n \in \mathbb{N}} \mid a_{1} \in 2 \mathbb{Z}, a_{n} \in \mathbb{Z}, n>1\right\},
+$$
+
+the endomorphisms $f_{1}$ and $f_{2}$ given by
+
+$$
+\begin{array}{rlrl}
+f_{1}: H & \longrightarrow \mathbb{Z}^{(\omega)} & & f_{2}: \mathbb{Z}^{(\omega)} \longrightarrow \mathbb{Z}^{(\omega)} \\
+\left(a_{n}\right)_{n \in \mathbb{N}} \longmapsto\left(\frac{a_{1}}{2}, 0,0,0, \ldots\right), & & \left(a_{n}\right)_{n \in \mathbb{N}} \longmapsto\left(a_{n+1}\right)_{n \in \mathbb{N}}
+\end{array}
+$$
+
+and the choice of transversals being $T_{1}=\{(0,0,0, \ldots),(1,0,0, \ldots)\}$ of $H$ in $\mathbb{Z}^{(\omega)}$ and $T_{2}=$ $\{(0,0,0, \ldots)\}$ of $\mathbb{Z}^{(\omega)}$ in $\mathbb{Z}^{(\omega)}$, induce the following finite-state self-similar representation of degree 3 of the free abelian group of countable rank $\mathbb{Z}^{(\omega)}$,
+
+$$
+\mathbb{Z}^{(\omega)} \simeq\left\langle\alpha_{1}=\left(e, \alpha_{1}, e\right)(12), \alpha_{n}=\left(e, e, \alpha_{n-1}\right) \mid n=2,3,4, \ldots\right\rangle .
+$$
+
+b) Note that
+
+$$
+\mathbb{Z}^{n} \simeq\left\langle\alpha_{1}=\left(e, \alpha_{1}, e\right)(12), \alpha_{n}=\left(e, e, \alpha_{n-1}\right) \mid i=2,3, \ldots, n\right\rangle
+$$
+
+is a non-transitive finite-state self-similar representation of $\mathbb{Z}^{n}$.
+
+\subsection*{1.4 Some results on Abelian and Profinite groups}
+Here, we collect important results that will be referred later in this work for proving our main theorems. Mainly, a result on the structure of finitely generated profinite abelian groups and theorems, proved by E.Specker, on finitely generated summands and on countable subgroups of the Baer-Specker group.
+
+Lemma 1.4.1. Suppose that a torsion-free abelian group $A$ embeds in $T \oplus B$, where $T$ is torsion and $B$ is torsion-free abelian groups. Then $A$ embeds in $B$.
+
+Proof. Notice that $B=\frac{T \oplus B}{T}$. Then
+
+$$
+\varphi: \frac{T \oplus B}{T} \longrightarrow B
+$$
+
+is an isomorphism and if
+
+$$
+\begin{aligned}
+\left(T a_{1}\right)^{\varphi} & =\left(T a_{2}\right)^{\varphi} \\
+\left(T a_{1} a_{2}^{-1}\right)^{\varphi} & =T^{\varphi}
+\end{aligned}
+$$
+
+then $a_{1} a_{2}^{-1} \in T$ and there exists $n$ such that $\left(a_{1} a_{2}^{-1}\right)^{n}=e$. Hence $a_{1} a_{2}^{-1}=e$ and then $a_{1}=a_{2}$, since $A$ is torsion-free. \(\square\)
+
+Theorem 1.4.2. ([RZ00], Theorem 4.3.5) Let $G$ be a finitely generated profinite abelian group with minimal number of generators $d(G)=d$. The $G$ is a direct sum of finitely many procyclic groups; more explicitly,
+
+$$
+G \simeq\left[\bigoplus_{p}\left(\bigoplus_{s(p)} \mathbb{Z}_{p}\right)\right] \oplus\left[\bigoplus_{p}\left(\bigoplus_{i \in I_{p}} L_{i}(p)\right)\right],
+$$
+
+where $p$ ranges over all primes, each $L_{i}(p)$ is a cyclic $p$-group, each $s(p)$ is a natural number with $s(p) \leq d$ and each $I_{p}$ is a finite set with $\left|I_{p}\right| \leq d$.
+
+Theorem 1.4.3. (Specker, [Rob12], 4.4.5) Let $G$ be a cartesian sum of infinite cyclic groups. Then every finite subset of $G$ is contained in a finitely generated summand of $G$ whose direct complement is also a cartesian sum of infinite cyclic groups.
+
+For the sake of completeness, we state\\[0pt]
+Theorem 1.4.4. (Specker, [Rob12], 4.4.6) If $G$ is a cartesian sum of infinite cyclic groups, every countable subgroup of $G$ is free abelian.
+
+In this text we will often refer to the product topology on $P=\mathbb{Z}^{\omega}$, where is given to $\mathbb{Z}$ the discrete topology. We can describe a basic system of neighborhoods of 0 as $U_{n}=\left\{x \in P \mid x_{m}=0\right.$ for all $\left.m<n\right\}$. For any subset $A$ of $P$, let $\bar{A}$ denote the closure of $A$ in $P$, that is, $\bar{A}$ equals the set of all $x \in P$ such that for every $n, x$ agrees with some element of $A$ in the first $n$ coordinates.
+
+The following lemma will be useful when we consider the product topology in the last part of our work:
+
+Lemma 1.4.5. ([EM02], Ch. IX, Lemma 2.1) For any subgroup $A$ of $P=\mathbb{Z}^{\omega}$ of infinite rank, $\bar{A}$ is isomorphic to $P$.
+
+\section*{Chapter 2}
+\section*{The self-similarity of the free abelian group of uncountable rank}
+In [DSS23], the authors asked if there is a self-similar free abelian group of uncountable (continuum) rank. In this section we answer positively this question, establishing also the transitivity of this representation. We use arguments of number-theoretic flavour, and in the second section we present a concrete computable representation of the free abelian group of countable rank.
+
+\subsection*{2.1 Transitive self-similar representation of an uncountable free abelian group}
+We now proceed to prove, using arguments based on [BS20], that the free abelian group of uncountable rank is transitive self-similar. First we state some definitions from Transcendental Number Theory, as in [Bak75].
+
+Let $L \mid K$ be a field extension. We say that $\beta \in L$ is algebraic over $K$ if there exists a nonzero $P \in K[x]$ such that $P(\beta)=0$. Otherwise $\beta$ is said to be transcendental over $K$. More generally, the elements $\beta_{1}, \ldots \beta_{n} \in L$ are said to be algebraically dependent over $K$ if there exists a nonzero $P \in K\left[x_{1}, \ldots, x_{n}\right]$ such that $P\left(\beta_{1}, \ldots, \beta_{n}\right)=0$. Otherwise $\beta_{1}, \ldots, \beta_{n}$ are said to be algebraically independent over $K$.
+
+Consider a transcendental field extension $L \mid K$, that is, $L \simeq K(X)$ for some non-empty set $X$ of algebraically independent variables over $K$. A set $\mathcal{B} \subset L$ is called a transcendence basis of $L \mid K$ if $\mathcal{B}$ is a maximal (with respect to set inclusion) algebraically independent set over $K$ and $L \mid K(\mathcal{B})$ is an algebraic extension, it means that for every $\alpha \in L$, the element $\alpha$ is algebraic over $K(\mathcal{B})$.
+
+Following the ideas of Bartholdi and Sidki [BS20], we prove:\\
+Theorem A. The uncountable free abelian group admits a faithful transitive self-similar representation.
+
+Proof. Let $\eta \in 2 \mathbb{Z}_{2}^{\times}$be a transcendental (over $\mathbb{Q}$ ) dyadic integer, where $\mathbb{Z}_{2}^{\times}$stands for the group of units in $\mathbb{Z}_{2}$, which is given by $1+2 \mathbb{Z}_{2}$. In the following, we represent the elements of $\mathbb{Z}_{2}$ in $\eta$-basis, that is, $z=\sum_{i \geq 0} z_{i} \eta^{i}, z_{i} \in\{0,1\}$. Consider the family $\left(S_{\lambda}\right)_{\lambda \in \Lambda}$ of all algebraically independent subsets of $\mathbb{Z}_{2} \backslash \overline{\mathbb{Q}}$ which contains $\eta$, where $\overline{\mathbb{Q}}$ denotes the algebraic closure of $\mathbb{Q}$ in $\mathbb{Q}_{2}$. By Zorn's Lemma, $\left(S_{\lambda}\right)_{\lambda \in \Lambda}$ has a maximal element $S$. Now, we consider the (abelian) group generated by the products of the elements of a subset $X$ of $\mathbb{Q}_{2}$
+
+$$
+\mathbb{Z}[X]=\left\langle x_{1} \ldots x_{n} \mid x_{i} \in X, n \in \mathbb{N}\right\rangle .
+$$
+
+First, write $S_{\eta}=S \backslash\{\eta\}$. Then $\eta$ is transcendental over $\mathbb{Z}\left[S_{\eta}\right]$, that is, $\eta$ does not satisfy a polynomial with coefficients in $\mathbb{Z}\left[S_{\eta}\right]$. This follows directly by the definition of algebraic independence and by the construction of the set $S$. The second claim is that $\mathbb{Z}\left[S_{\eta}\right]$ is an uncountable free abelian group generated by $\left\{s^{n} \mid s \in S_{\eta}, n \in \mathbb{N}\right\}$. In fact, in face of the first claim, if any linear combination
+
+$$
+a_{1} \xi_{1}+a_{2} \xi_{2}+\ldots+a_{k} \xi_{k},\left(a_{i} \in \mathbb{Z}, \xi_{i} \in\left\{s_{1} \ldots s_{n} \mid s_{i} \in S_{\eta}, n \in \mathbb{N}\right\}\right),
+$$
+
+were to be null, we would have a polynomial on elements of $S_{\eta}$ equaling zero, contradicting the construction of $S$; hence $\mathbb{Z}\left[S_{\eta}\right]$ is free abelian.
+
+In light of these statements, we proceed with the following construction.
+
+Define $G=\mathbb{Z}\left[S_{\eta}\right][1 / \eta] \cap \mathbb{Z}_{2}$ and $H=G \cap 2 \mathbb{Z}_{2}$ subgroups of $\mathbb{Z}_{2}$; notice that $|G: H|=2$ and $\mathbb{Z}\left[S_{\eta}\right][1 / \eta]=\mathbb{Z}\left[S_{\eta} \cup\{1 / \eta\}\right]$ is an uncountable free abelian group. We can see the elements of $G \leq \mathbb{Z}_{2}$ as written on base $\eta$. Also, define $f: H \rightarrow G, g \mapsto g / \eta$, a virtual endomorphism. The action of $f$ is a "shift" on the $\eta$-formal sums; notice that $H^{f} \leq G$.
+
+We argue that the above action $f$ is self similar. Let $g$ be an element in $H=G \cap 2 \mathbb{Z}_{2}$. As $g \in 2 \mathbb{Z}_{2}$, it has the form $\left(0, g_{1}, g_{2}, \ldots\right)$; also, as $g \in G$, it is written in $\eta$-basis. Thus, applying $f$ repeatedly to $g$, there will exist a natural number $n_{0}$ such that $g^{f^{n_{0}}} \notin H$, as the shift will eventually bring to the first coordinate an entry not divisible by $\eta$. Hence $f$ is a simple endomorphism. Furthermore, the associated representation $\varphi: G \rightarrow \mathcal{A}_{2}$ is injective, thus $G$ is self-similar. \(\square\)
+
+\subsection*{2.2 Concrete transitive self-similar representation of the infinite countable free abelian group}
+The Thue-Morse sequence $t=\left(t_{n}\right)_{n \in \mathbb{N}}$ is defined as follows: $t_{n}=0$ if the sum of the binary digits of $n$ is even, and $t_{n}=1$ otherwise. Then
+
+$$
+t=(0,1,1,0,1,0,0,1,1,0,0,1,0,1, \ldots) .
+$$
+
+Define the element $\tau \in \mathbb{Z}_{2}$ by $\tau=\sum_{n \in \mathbb{N}} t_{n} 2^{n}$. By [AB07, Theorem 6], $\tau$ is transcendental. Note that $\tau / 2 \in \mathbb{Z}_{2}^{\times}$. Consider $\eta=2(1 /(\tau / 2))=4 / \tau$ and $T=\{0,2 / \eta\}$. Thus, by Example 1.3.4-b, we have that $h^{f}=h / \eta=h \tau / 4$ and that $\left(\mathbb{Z}^{\omega}\right)^{\varphi}$ is generated by $\left(\left\langle k / \eta^{n}\right|\right.$ $\left.k \in \mathbb{Z}, n \in \mathbb{N}\rangle \cap \mathbb{Z}_{2}\right)^{\varphi}$; for example,
+
+
+\begin{equation*}
+\left(\frac{2}{\eta}\right)^{\varphi}=\left(\frac{\tau}{2}\right)^{\varphi}=\left(e,\left(\frac{\tau^{2}}{4}\right)^{\varphi}\right) \tag{(12 2.}
+\end{equation*}
+
+
+Then the element $(\tau / 2)^{\varphi}$ is well determined by finding the permutations of each of its states. Note that $(\tau / 2)^{\varphi}=\left(e,\left(\tau^{2} / 4\right)^{\varphi}\right)(12)$ and $\tau^{2} / 4 \in \mathbb{Z}_{2}^{\times}$, thus
+
+
+\begin{equation*}
+\left(\frac{\tau^{2}}{4}\right)^{\varphi}=\left(\left(\frac{\tau^{3}-2 \tau^{2}}{16}\right)^{\varphi},\left(\frac{\tau^{3}+2 \tau^{2}}{16}\right)^{\varphi}\right) \tag{12}
+\end{equation*}
+
+
+Now, $\left(\tau^{3}-2 \tau^{2}\right) / 16 \notin \mathbb{Z}_{2}^{\times}$and $\left(\tau^{3}+2 \tau^{2}\right) / 16 \in \mathbb{Z}_{2}^{\times}$, hence we have the expressions
+
+$$
+\left(\frac{\tau^{3}-2 \tau^{2}}{16}\right)^{\varphi}=\left(\left(\frac{\tau^{4}-2 \tau^{3}}{64}\right)^{\varphi},\left(\frac{\tau^{4}-2 \tau^{3}}{64}\right)^{\varphi}\right)
+$$
+
+and
+
+
+\begin{equation*}
+\left(\frac{\tau^{3}+2 \tau}{16}\right)^{\varphi}=\left(\left(\frac{\tau^{4}+2 \tau^{3}-8 \tau^{2}}{64}\right)^{\varphi},\left(\frac{\tau^{4}+2 \tau^{3}+8 \tau^{2}}{64}\right)^{\varphi}\right) \tag{12}
+\end{equation*}
+
+
+Therefore,
+
+$$
+(\tau / 2)^{\varphi}=\left((e, e),\left(\left(x_{211}, x_{212}\right),\left(x_{221}, x_{222}\right)(12)\right)(12)\right)(12),
+$$
+
+where $x_{211}=\left(\frac{\tau^{4}-2 \tau^{3}}{64}\right)^{\varphi}, x_{212}=\left(\frac{\tau^{4}-2 \tau^{3}}{64}\right)^{\varphi}, x_{221}=\left(\frac{\tau^{4}+2 \tau^{3}-8 \tau^{2}}{64}\right)^{\varphi}$, and $x_{222}=\left(\frac{\tau^{4}+2 \tau^{3}+8 \tau^{2}}{64}\right)^{\varphi}$.
+
+Also, this concrete representation can be recursively calculated to the subsequent levels of the tree.
+
+Finishing this chapter, we observe that the free abelian group of uncountable rank appears as a subgroup of the Baer-Specker group, where it appears as the group of all bounded sequences with integer coefficients, that is,
+
+$$
+S=\left\{a=\left(a_{n}\right)_{n \in \mathbb{N}} \in \mathbb{Z}^{\omega}| | a_{n} \mid \leq N_{a}, N_{a} \in \mathbb{N}, \forall n \in \mathbb{N}\right\} .
+$$
+
+The freeness of this group was proven by [Nöb68]; in [Bla02] the author proves that the freeness of $S$ cannot be proved from the usual axioms of set theory minus the axiom of choice (even adding the axiom of dependent choice).
+
+A result about the Baer-Specker group also worth mentioning before the next chapter, which also appears in [Bla02], is the following. Consider the truncation homomorphism
+
+$$
+T_{k}: \mathbb{Z}^{\omega} \rightarrow \mathbb{Z}^{k}:\left(x_{n}\right)_{n \in \mathbb{N}} \mapsto\left(x_{n}\right)_{0 \leq n<k},
+$$
+
+which truncates an infinite sequence after $k$ terms.
+
+Theorem 2.2.1. [Spe50] Every homomorphism $h: \mathbb{Z}^{\omega} \rightarrow \mathbb{Z}$ factors as $h^{\prime} \circ T_{k}$, for some finite $k$ and some $h^{\prime}: \mathbb{Z}^{k} \rightarrow \mathbb{Z}$.
+
+This means that, considering "unit vectors" $e_{i} \in \mathbb{Z}^{\omega}$ elements with 1 in the $i$-th coordinate and 0 on every other coordinate, every $h: \mathbb{Z}^{\omega} \rightarrow \mathbb{Z}$ sends all but finitely many $e_{i}$ 's to zero and it is determined by its values on all $e_{i}$ 's.
+
+\section*{Chapter 3}
+\section*{The self-similarity of Cartesian Products and of the Baer-Specker group}
+In this last chapter, following the ideas of the beautiful paper of Dantas, Santos and Sidki [DSS21], we extend the self-similarity of direct sums of self-similar groups to direct products. As a consequence, we obtain the self-similarity of the Baer-Specker group. However, as it will be proved in the last section, this group does not admit any transitive self-similar representation.
+
+\subsection*{3.1 Representation of Cartesian Products}
+The next result has the interesting consequence that, being $G$ self-similar of degree $m$, the degree of the cartesian product increases just by 1. In consequence of this, we obtain again a concrete self-similar representation of the free abelian group of uncountable rank, this time an intransitive one.
+
+Theorem B. If $G$ is a self-similar group of degree $m$, then the unrestricted direct product $G^{\omega}=\prod_{n \in \mathbb{N}} G$ admits a faithful self-similar representation of degree $m+1$. For $G=\mathbb{Z}$, there is a faithful self-similar representation of the Baer-Specker group $\mathbb{Z}^{\omega}$ of degree 3.
+
+Proof. Let $G$ be a state-closed group. By Proposition 1.3.3, there is $G$-data ( $\mathbf{m}, \mathbf{H}, \mathbf{F}$ ) such that $\mathbf{H}$ is $\mathbf{F}$-core-free.\\
+(1) The subgroup
+
+$$
+L_{i}=\left\{\left(h, g_{2}, g_{3}, \ldots\right) \in G^{\omega} \mid h \in H_{i}, g_{j} \in G \text { for } j \geq 2\right\}
+$$
+
+has index $m_{i}$ in $G^{\omega}$. For each $i=1, \ldots, s$ define the homomorphism $\bar{f}_{i}: L_{i} \rightarrow G^{\omega}$ by
+
+$$
+\left(h, g_{2}, g_{3}, \ldots\right)^{\bar{f}_{i}}=\left(h^{f_{i}}, e, e, e, \ldots\right)
+$$
+
+and the homomorphism $\bar{f}_{s+1}: L_{s+1}=G^{\omega} \rightarrow G^{\omega}$ by
+
+$$
+\left(g_{1}, g_{2}, \ldots\right)^{\bar{f}_{s+1}}=\left(g_{2}, g_{3}, \ldots\right) .
+$$
+
+Consider the F-core
+
+$$
+\left\langle L \leqslant \cap_{i=1}^{s+1} L_{i} \mid L \triangleleft G^{\omega}, L^{\bar{f}_{i}} \leqslant L, \forall i=1, \ldots, s+1\right\rangle .
+$$
+
+Taking a subgroup $L$ normal in $G^{\omega}$ and $\bar{f}_{i}$-invariant, observe that successive aplications of the endomorphisms gives us that $L$ must be trivial, so as the F-core. By Proposition 1.3.3, the group $G^{\omega}$ is self-similar with respect to the data $(\overline{\mathbf{m}}, \overline{\mathbf{H}}, \overline{\mathbf{F}})$, where $\overline{\mathbf{m}}=\left(m_{1}, \ldots, m_{s}, 1\right)$, $\overline{\mathbf{H}}=\left(L_{1}, \ldots, L_{s}, L_{s+1}\right)$ and $\overline{\mathbf{F}}=\left(\bar{f}_{1}, \ldots, \bar{f}_{s}, \bar{f}_{s+1}\right)$.\\
+(2) Now consider $G=\mathbb{Z}$ and the endomorphism $f: 2 \mathbb{Z} \rightarrow \mathbb{Z}$ defined by $2 k \mapsto k$. Note that $f$ is simple. By (1), the Baer-Specker group $\mathbb{Z}^{\omega}$ is self-similar with respect to the data $\left((2,1),\left(H, \mathbb{Z}^{\omega}\right),\left(f_{1}, f_{2}\right)\right)$ where
+
+$$
+H=\left\{\left(a_{n}\right)_{n \in \mathbb{N}} \mid a_{0} \in 2 \mathbb{Z}, a_{n} \in \mathbb{Z}, n>0\right\}
+$$
+
+and the endomorphisms $f_{1}$ and $f_{2}$ are given by
+
+$$
+\begin{array}{rlrl}
+f_{1}: H & \longrightarrow \mathbb{Z}^{\omega} & & f_{2}: \mathbb{Z}^{\omega} \longrightarrow \mathbb{Z}^{\omega} \\
+\left(a_{n}\right)_{n \in \mathbb{N}} \longmapsto\left(a_{0}^{f}, 0,0,0, \ldots\right), & & \left(a_{n}\right)_{n \in \mathbb{N}} \longmapsto\left(a_{n+1}\right)_{n \in \mathbb{N}} .
+\end{array}
+$$
+
+On defining the transversals $T_{1}=\{(0,0,0, \ldots),(1,0,0, \ldots)\}$ and $T_{2}=\{(0,0,0, \ldots)\}$ of $H$ and $\mathbb{Z}^{\omega}$ in $\mathbb{Z}^{\omega}$ we obtain the following concrete representation of $\mathbb{Z}^{\omega}$ in $\mathcal{A}_{3}$
+
+$$
+\mathbb{Z}^{\omega} \simeq\left\{\alpha_{0}^{a_{0}} \alpha_{1}^{a_{1}} \alpha_{2}^{a_{2}} \cdots \alpha_{n}^{a_{n}} \cdots \mid\left(a_{n}\right)_{n \in \mathbb{N}} \in \mathbb{Z}^{\omega}\right\},
+$$
+
+where
+
+$$
+\alpha_{0}=\left(e, \alpha_{0}, e\right)(12), \alpha_{n}=\left(e, e, \alpha_{n-1}\right), \text { for } n=1,2,3, \ldots .
+$$ \(\square\)
+
+Notice that the above infinite product $\alpha_{0}^{a_{0}} \alpha_{1}^{a_{1}} \alpha_{2}^{a_{2}} \cdots \alpha_{n}^{a_{n}} \cdots$ is well-defined for any sequence $\left(a_{n}\right)_{n \in \mathbb{N}} \in \mathbb{Z}^{\omega}$. Since $\alpha_{n}$ acts nontrivially only from the $(n+1)$-th level onwards, the considered infinite product has, for each level of the tree, only a finite number of automorphisms acting on it, resulting in a well-defined action on each level. Also, this is true for the topological (and the diagonal-topological) closure both in transitive and intransitive cases, as proven in [[DSS23], Theorem A] that $A^{*}$ and $\overline{\Delta(A)}$ are well defined.
+
+It is natural then to state the following corollary:\\
+Corollary 3.1.1. If $K$ is a subgroup of $G^{\omega}$ such that $\left(K \cap L_{i}\right)^{\bar{f}_{i}}<K, i=1, \ldots, s$ and $K^{\bar{f}_{s+1}}<K$, then $K$ is self-similar. In particular, the free abelian group of uncountable rank $S$ is self-similar.
+
+Proof. Let $K$ be a subgroup as stated and the $G^{\omega}$-data $(\overline{\mathbf{m}}, \overline{\mathbf{H}}, \overline{\mathbf{F}})$. Observe that the subgroups $\left(K \cap L_{i}\right)$ have finite index in $K$. As in the previous theorem, we apply successively the endomorphisms $\bar{f}_{1}, \ldots, \bar{f}_{s}$ to elements of the form $\left(k^{\prime}, k_{2}, k_{3}, \ldots\right)$, where $k^{\prime} \in\left(K \cap L_{i}\right)$ and $k_{i} \in K$. Then
+
+$$
+\left(k^{\prime}, k_{2}, k_{3}, \ldots\right)^{\bar{f}_{i}}=\left(\left(k^{\prime}\right)^{f_{i}}, e, e, e, \ldots\right),
+$$
+
+and also, applying $\bar{f}_{s+1}$, that is the shift operator, we see that the resulting $\overline{\mathbf{F}}$-core
+
+$$
+\left\langle L \leqslant \cap_{i=1}^{s+1}\left(H \cap L_{i}\right) \mid L \triangleleft K, L^{\bar{f}_{i}} \leqslant L, \forall i=1, \ldots, s+1\right\rangle
+$$
+
+is trivial, and thus $K$ is self-similar. Now, consider the uncountable free abelian group
+
+$$
+S=\left\{a=\left(a_{n}\right)_{n \in \mathbb{N}} \in \mathbb{Z}^{\omega}| | a_{n} \mid \leq N_{a}, N_{a} \in \mathbb{N}, \forall n \in \mathbb{N}\right\}
+$$
+
+(refer to [Fuc70, Section 97] for a proof that $S$ is an uncountable free abelian group, also to end of section 2.2 of the last chapter for more information). Considering a subgroup $H$ of index 2 in $S$ (such as the subgroup of sequences beginning with 0) such that $(H \cap S)^{f_{1}} \leq H, H^{f_{2}} \leq H$, we have that $S$ is self-similar with respect to the $S$-data $\left((2,1),(S \cap H, S),\left(f_{1}, f_{2}\right)\right)$.
+
+Furthermore, applying the Kaloujnine-Krasner theorem we obtain the following concrete representation of $S$ in $\mathcal{A}_{3}$
+
+$$
+S \simeq\left\langle\alpha_{0}^{a_{0}} \alpha_{1}^{a_{1}} \alpha_{2}^{a_{2}} \cdots \alpha_{n}^{a_{n}} \cdots \mid a=\left(a_{n}\right)_{n \in \mathbb{N}} \in S\right\rangle,
+$$
+
+where
+
+$$
+\alpha_{0}=\left(e, \alpha_{0}, e\right)(12), \alpha_{n}=\left(e, e, \alpha_{n-1}\right), \text { for } n=1,2,3, \ldots .
+$$ \(\square\)
+
+As an important example that motivates our work, we present in detail, as in [DS18], $\mathbb{Z}^{(\omega)}$ embedded in a also transitive self-similar group, namely $\mathbb{Z}^{(\omega)} \zeta C_{2}$. It will follow this example a corollary of our Theorem B that generalizes this result.
+
+Example 3.1.2. Let $G=\mathbb{Z}^{(\omega)} \succ C_{2}$, with $C_{2}=\langle\sigma\rangle, B=\mathbb{Z}^{(\omega)} \times \mathbb{Z}^{(\omega)}$ and consider $H \leq G$ given by
+
+$$
+H=\left\langle\left(\left(2 n_{1}, n_{2}, n_{3}, \ldots\right), e\right),\left(e,\left(m_{1}, m_{2}, m_{3} \ldots\right)\right)\right\rangle .
+$$
+
+Denote the two generators of $H$ by $x$ and $y$, respectively. Notice that $|B: H|=2$ and\\
+$|G: H|=4$. Then, define the endomorphism $f$ as
+
+$$
+\begin{aligned}
+f: H & \longrightarrow G \\
+x & \longmapsto\left(\left(n_{1}, n_{2}, n_{3}, \ldots\right), e\right) \\
+y & \longmapsto\left(e,\left(m_{2}, m_{3}, m_{4}, \ldots\right)\right)
+\end{aligned}
+$$
+
+Now, consider the following group $G$ :
+
+$$
+G=\langle((\underbrace{0,0, \ldots, 0}_{i-1}, 1,0, \ldots), e), \sigma \mid i=1,2,3, \ldots\rangle,
+$$
+
+where we define $x_{i}=((\underbrace{0,0, \ldots, 0}_{i-1}, 1,0, \ldots), e)$ and $y_{i}=(e,(\underbrace{0,0, \ldots, 0}_{i-1}, 1,0, \ldots))$, both with the only nonzero entry on the $i$-th position.
+
+Choose a transversal $T=\left\{e, \sigma, x_{1}, x_{1} \sigma\right\}$ of $H$ in $G$; observe that $H \sigma x_{1}=H y_{1} \sigma=H \sigma$ and $H \sigma y_{1}=H x_{1} \sigma$. Now, calculating $\varphi: G \rightarrow \mathcal{A}_{4}$ :\\
+for $i=1$ :
+
+$$
+\begin{aligned}
+x_{1}^{\varphi} & =\left(\left(e x_{1} x_{1}^{-1}\right)^{f \varphi},\left(\sigma x_{1} \sigma\right)^{f \varphi},\left(x_{1} x_{1} e\right)^{f \varphi},\left(x_{1} \sigma x_{1} \sigma x_{1}^{-1}\right)^{f \varphi}\right)(13) \\
+& =\left(e, e, x_{1}^{\varphi}, e\right)(13)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+y_{1}^{\varphi} & =\left(\left(e y_{1} e\right)^{f \varphi},\left(\sigma y_{1} \sigma x_{1}^{-1}\right)^{f \varphi},\left(x_{1} y_{1} x_{1}^{-1}\right)^{f \varphi},\left(x_{1} \sigma y_{1} \sigma\right)^{f \varphi}\right)(24) \\
+& =\left(e, e, e, x_{1}^{\varphi}\right)(24) ;
+\end{aligned}
+$$
+
+for $i \geq 2$ :
+
+$$
+\begin{aligned}
+x_{i}^{\varphi} & =\left(\left(e x_{i} e\right)^{f \varphi},\left(\sigma x_{i} \sigma\right)^{f \varphi},\left(x_{1} x_{i} x_{1}^{-1}\right)^{f \varphi},\left(x_{1} \sigma x_{i} \sigma x_{1}^{-1}\right)^{f \varphi}\right) \\
+& =\left(x_{i}^{\varphi}, y_{i-1}^{\varphi}, x_{i}^{\varphi}, y_{i-1}^{\varphi}\right)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+y_{i}^{\varphi} & =\left(\left(e y_{i} e\right)^{f \varphi},\left(\sigma y_{i} \sigma\right)^{f \varphi},\left(x_{1} y_{i} x_{1}^{-1}\right)^{f \varphi},\left(x_{1} \sigma y_{i} \sigma x_{1}^{-1}\right)^{f \varphi}\right) \\
+& =\left(y_{i-1}^{\varphi}, x_{i}^{\varphi}, y_{i-1}^{\varphi}, x_{i}^{\varphi}\right) .
+\end{aligned}
+$$
+
+Defining $x_{i}^{\varphi}=\alpha_{i}$ and $y_{i}^{\varphi}=\beta_{i}$ we have
+
+$$
+\begin{aligned}
+& \alpha_{1}=\left(e, e, \alpha_{1}, e\right)(13), \beta_{1}=\left(e, e, e, \alpha_{1}\right)(24) \text { and } \\
+& \alpha_{i}=\left(\alpha_{i}, \beta_{i-1}, \alpha_{i}, \beta_{i-1}\right), \beta_{i}=\left(\beta_{i-1}, \alpha_{i}, \beta_{i-1}, \alpha_{i}\right), \text { for } i \geq 2 .
+\end{aligned}
+$$
+
+Therefore we have that $\left\langle\alpha_{i}, \beta_{j} \mid i, j=1,2, \ldots\right\rangle \simeq \mathbb{Z}^{(\omega)} \times \mathbb{Z}^{(\omega)} \simeq \mathbb{Z}^{(\omega)}$ is a state-closed and finite-state representation of $\mathbb{Z}^{(\omega)}$. Notice then, if we consider $C_{2}=\langle\sigma=(12)(34)\rangle$, we obtain a transitive representation for $\left.\mathbb{Z}^{(\omega)}\right\} C_{2}$.
+
+The following theorem deals with embeddings of self-similar groups, possibly intransitive, into transitive ones. A permutation group $K \leq \operatorname{Sym}(\{1, \ldots, s\})$ is called regular if it is transitive and has order $s$.
+
+Theorem 3.1.3. [DSS21] Let $G$ be a self-similar group of degree $m$ and orbit-type $\left(m_{1}, \ldots, m_{s}\right)$, also let $K$ be a regular subgroup of $\operatorname{Sym}(\{1, \ldots, s\})$. Then $\left.G\right\} K$ admits a faithful transitive self-similar representation of degree $m_{1} . m_{2} \ldots \ldots m_{s} . s$.
+
+Now, we apply this embedding to the groups considered in this work.\\
+Corollary 3.1.4. If $G$ is a self-similar group, then $G<C_{r}$ is transitive self-similar group. In particular, $\mathbb{Z}^{\omega}$ $C_{2}$ and $S$ $C_{2}$ are transitive self-similar of degree 6.
+
+Proof. The corollary follows directly from Theorem B and the above theorem. \(\square\)
+
+\subsection*{3.2 The non-transitivity of the Baer-Specker Group}
+In this final section we establish that, despite being self-similar, the Baer-Specker group does not afford a transitive self-similar representation. Therefore, this is the first example of a torsion-free abelian self-similar group that is not transitive. As a result with its own interest, we prove that the Baer-Specker group does not embed in a direct product of $\mathbb{Z}_{p_{i}}$, with $p_{i}$ prime numbers.
+
+In the discussion of the results from now on, since for any integer $m$ we can consider the prime decomposition of $m=\prod_{1 \leq i \leq s} p_{i}^{k_{i}}$, we have the decomposition $\mathbb{Z}_{m}=\bigoplus_{1 \leq i \leq s} \varepsilon_{i} \mathbb{Z}_{p_{i}^{k_{i}}}$, where $\varepsilon_{i}$ are the orthogonal idempotents such that $1=\sum_{1 \leq i \leq s} \varepsilon_{i}$. Thus, it will suffice to\\[0pt]
+establish our results to direct sums of the group of the p-adic integers for some primes. For more, see [AF92].
+
+To achieve our results, first we are interested in the homomorphisms $f: \mathbb{Z}^{\omega} \rightarrow \mathbb{Z}_{p}$. Let $I$ be a an indexing set, $e_{i} \in \mathbb{Z}^{\omega}$ elements with 1 in the $i$-th coordinate and 0 on every other coordinate. For a countable sequence of indices $i_{1}, i_{2}, \ldots$ and $b_{1}, b_{2}, \cdots \in \mathbb{Z}$, the expected condition
+
+
+\begin{equation*}
+f\left(\sum_{j=1}^{\infty} b_{j} e_{i_{j}}\right)=\sum_{j=1}^{\infty} b_{j} f\left(e_{i_{j}}\right) \tag{*}
+\end{equation*}
+
+
+may fail even if the right side converges. There is, however, a specific circumstance where it holds.
+
+Lemma 3.2.1. If $b_{j} \rightarrow 0$ in $\mathbb{Z}_{p}$, then (*) holds.\\
+Proof. It is clear that if $b_{j} \rightarrow 0$ then the series $\sum b_{j} f\left(e_{i_{j}}\right)$ converges for any group homomorphism $f$ and any choice of indices $i_{j}$. Moreover, for any $k \geq 0$, there exists $N>0$ such that if $j \geq N$ then $b_{j}=p^{k} c_{j}$ with $c_{j} \in \mathbb{Z}$.
+
+Hence, we have:
+
+$$
+\begin{aligned}
+f\left(\sum_{j=1}^{\infty} b_{j} e_{i_{j}}\right)-\sum_{j=1}^{\infty} b_{j} f\left(e_{i_{j}}\right) & =f\left(\sum_{j=N}^{\infty} b_{j} e_{i_{j}}\right)-\sum_{j=N}^{\infty} b_{j} f\left(e_{i_{j}}\right) \\
+& =f\left(p^{k} \sum_{j=N}^{\infty} c_{j} e_{i_{j}}\right)-p^{k} \sum_{j=N}^{\infty} c_{j} f\left(e_{i_{j}}\right) \\
+& =p^{k}\left(f\left(\sum_{j=N}^{\infty} c_{j} e_{i_{j}}\right)-\sum_{j=N}^{\infty} c_{j} f\left(e_{i_{j}}\right)\right) \\
+& =0 \bmod p^{k} .
+\end{aligned}
+$$
+
+Since the difference between the left and right sides of (*) is congruent to $0 \bmod p^{k}$ for every $k \geq 0$, it must be equal to zero in $\mathbb{Z}_{p}$. \(\square\)
+
+Theorem C. The Baer-Specker group $\mathbb{Z}^{\omega}$ does not embed in $\mathbb{Z}_{p}$, for any prime $p$.\\
+Proof. We prove that for any homomorphism $f: \mathbb{Z}^{\omega} \rightarrow \mathbb{Z}_{p}$, the kernel of $f$ is nontrivial. If $f\left(e_{i}\right)=0$ for some index $i$, we are done. Otherwise, assume that $f\left(e_{i}\right) \neq 0$ for all $i \in I$\\
+and write $f\left(e_{i}\right)=p^{a_{i}} u_{i}$ where $a_{i} \geq 0$ and $u_{i} \in \mathbb{Z}_{p}^{\times}$. There are two possibilities to consider.
+
+Case 1: There are infinitely many indices $i_{1}, i_{2}, \ldots$ with $a_{i_{j}}=C$ constant. In this case, observe that the closed subgroup generated by any one of the $f\left(e_{i_{j}}\right)$ is precisely $p^{C} \mathbb{Z}_{p}$. In particular, all the $f\left(e_{i_{j}}\right)$ generate the same subgroup modulo $p^{k}$ for every $k \geq 0$. We inductively choose elements $b_{2}, b_{3}, \cdots \in \mathbb{Z}_{\geq 0}$ such that
+
+$$
+\begin{aligned}
+f\left(e_{i_{1}}\right) & \equiv b_{2} f\left(e_{i_{2}}\right) \\
+f\left(e_{i_{1}}\right)-b_{2} f\left(e_{i_{2}}\right) & \equiv b_{3} f\left(e_{i_{3}}\right) \\
+f\left(e_{i_{1}}\right)-b_{2} f\left(e_{i_{2}}\right)-b_{3} f\left(e_{i_{3}}\right) & \equiv b_{4} f\left(e_{i_{4}}\right) \\
+\vdots & \left(\bmod p^{C+1}\right) \\
+f\left(e_{i_{1}}\right)-\sum_{j=2}^{n} b_{j} f\left(e_{i_{j}}\right) & \equiv b_{n+1} f\left(e_{i_{n+1}}\right)
+\end{aligned}
+$$
+
+From our choice of $b_{j}$, we have:
+
+
+\begin{equation*}
+f\left(e_{i_{1}}\right) \equiv b_{2} f\left(e_{i_{2}}\right)+\cdots+b_{n} f\left(e_{i_{n}}\right) \quad\left(\bmod p^{C+n-1}\right), \tag{3.1}
+\end{equation*}
+
+
+from which follows that
+
+
+\begin{equation*}
+b_{n+1} \in p^{n-1} \mathbb{Z} \tag{3.2}
+\end{equation*}
+
+
+for every $n$.\\
+We now consider the element $e=\sum_{j=2}^{\infty} b_{j} e_{i_{j}}$ of $\mathbb{Z}^{\omega}$. By 3.2 and Lemma 3.2.1, we have
+
+$$
+f(e)=\sum_{j=2}^{\infty} b_{j} f\left(e_{i_{j}}\right) .
+$$
+
+Moreover, it is clear that the element $e_{i_{1}}-e$ is nonzero, since it has a nontrivial projection\\
+onto the $i_{1}$-th factor. However:
+
+$$
+\begin{aligned}
+f\left(e_{i_{1}}\right)-f(e) & =f\left(e_{i_{1}}\right)-\sum_{j=2}^{n} b_{j} f\left(e_{i_{j}}\right) \\
+& \equiv f\left(e_{i_{1}}\right)-b_{2} f\left(e_{i_{2}}\right)-\cdots-b_{n} f\left(e_{i_{n}}\right)\left(\bmod p^{n-1}\right), \text { by (3.2) } \\
+& \equiv 0\left(\bmod p^{n-1}\right), \text { by (3.1). }
+\end{aligned}
+$$
+
+Hence, since $f\left(e_{i_{1}}-e\right)$ is zero $\bmod p^{n-1}$ for all $n$, it must be identically zero in $\mathbb{Z}_{p}$. We have therefore built a nonzero element $e_{i_{1}}-e$ in $k e r f$.
+
+Case 2: For each $a \geq 0$, there are only finitely many indices $i$ with $a_{i}=a$. We can then find a sequence of indices $i_{1}, i_{2}, \ldots$ for which the sequence $a_{i_{1}}<a_{i_{2}}<a_{i_{3}}<\ldots$ is strictly increasing. Once again, choose $b_{2}, b_{3}, \cdots \in \mathbb{Z}_{\geq 0}$ inductively such that
+
+$$
+\begin{aligned}
+p^{a_{2}} f\left(e_{i_{1}}\right) & \equiv b_{2} f\left(e_{i_{2}}\right) & & \left(\bmod p^{a_{i_{2}}+a_{i_{3}}}\right) \\
+p^{a_{i_{2}}} f\left(e_{i_{1}}\right)-b_{2} f\left(e_{i_{2}}\right) & \equiv b_{3} f\left(e_{i_{3}}\right) & & \left(\bmod p^{a_{i_{3}}+a_{i_{4}}}\right) \\
+& \vdots & & \\
+p^{a_{i_{2}}} f\left(e_{i_{1}}\right)-\sum_{j=2}^{n} b_{j} f\left(e_{i_{j}}\right) & \equiv b_{n+1} f\left(e_{i_{n+1}}\right) & & \left(\bmod p^{a_{i_{n+1}}+a_{i_{n+2}}}\right)
+\end{aligned}
+$$
+
+From our choice of $b_{j}$, we have
+
+
+\begin{equation*}
+p^{a_{i_{2}}} f\left(e_{i_{1}}\right) \equiv \sum_{j=2}^{n} b_{j} f\left(e_{i_{j}}\right) \quad\left(\bmod p^{a_{i_{n}}+a_{i_{n+1}}}\right), \tag{3.3}
+\end{equation*}
+
+
+from which it follows that
+
+
+\begin{equation*}
+b_{n+1} \in p^{a_{i_{n}}} \mathbb{Z} \tag{3.4}
+\end{equation*}
+
+
+for all $n$.\\
+Let $e=\sum_{j=2}^{\infty} b_{j} e_{i_{j}}$. By 3.4 and Lemma 3.2.1, we have
+
+$$
+f(e)=\sum_{j=2}^{\infty} b_{j} f\left(e_{i_{j}}\right) .
+$$
+
+Once again the element $p^{a_{i_{2}}} e_{i_{1}}-e$ is nonzero, and we find
+
+$$
+\begin{aligned}
+f\left(p^{a_{2}} e_{i_{1}}\right)-f(e) & =p^{a_{2}} f\left(e_{i_{1}}\right)-\sum_{j=2}^{n} b_{j} f\left(e_{i_{j}}\right) \\
+& \equiv p^{a_{i_{2}}} f\left(e_{i_{1}}\right)-b_{2} f\left(e_{i_{2}}\right)-\cdots-b_{n} f\left(e_{i_{n}}\right)\left(\bmod p^{a_{i_{n}}}\right), \text { by (3.4) } \\
+& \equiv 0\left(\bmod p^{a_{i_{n}}}\right), \text { by (3.3). }
+\end{aligned}
+$$
+
+Hence, since $\mathbb{Z}_{p} \simeq \lim _{\longleftarrow} \mathbb{Z}_{p} / p^{a_{i_{n}}} \mathbb{Z}_{p}, p^{a_{i_{2}}} e_{i_{1}}-e$ is our desired element in kerf. \(\square\)
+
+In possession of this theorem, we generalize it to a result that holds its own interest.\\
+Theorem D. There is no embedding of the Baer-Specker group in a finite direct product $\mathbb{Z}_{p_{1}} \times \mathbb{Z}_{p_{2}} \times \cdots \times \mathbb{Z}_{p_{n}}$, where $p_{i}, 1 \leq i \leq n$ are prime numbers.
+
+Proof. Suppose there is an embedding of $\varphi: P \hookrightarrow \mathbb{Z}_{p_{1}} \times \mathbb{Z}_{p_{2}} \times \cdots \times \mathbb{Z}_{p_{n}}$, and we will denote $P \simeq P^{\varphi}$. First we prove that, if $H$ is a finite index subgroup of $\mathbb{Z}_{p_{1}} \times \mathbb{Z}_{p_{2}} \times \cdots \times \mathbb{Z}_{p_{n}}$, then there is a product topology in $P^{\varphi}$ such that $H \cap P^{\varphi}$ is a union of open sets of $P^{\varphi}$ in this topology. In fact, the subgroup $K=H \cap P^{\varphi}$ has finite index in $P^{\varphi}$. Let $x_{1}, \ldots, x_{s} \in P^{\varphi}$ such that $P^{\varphi}=\dot{\cup}_{i=1}^{s}\left(x_{i}+K\right)$. By 1.4.3, there exists a minimal $r$ such that $\left\langle x_{1}, \ldots, x_{s}\right\rangle$ is a finite index subgroup in $\mathbb{Z}^{r}$ and $P^{\varphi}=\mathbb{Z}^{r} \oplus P_{1}$, where $P_{1} \simeq P$ and $P_{1} \leq K$. Furthermore, if $\left(y_{1}, y_{2}, \ldots, y_{r}, \ldots\right) \in K$ is in the same coordinate system of $\mathbb{Z}^{r} \oplus P_{1}$, then $\left(y_{1}, y_{2}, \ldots, y_{r}, \ldots\right) \in\left\{y_{1}\right\} \times \cdots \times\left\{y_{r}\right\} \times P_{1}$ and $K$ is a union of open sets in the product topology of $P^{\varphi}=\mathbb{Z}^{r} \oplus P_{1}$, in this coordinate system.
+
+Now, consider the projection $\pi_{1}: \mathbb{Z}_{p_{1}} \times \mathbb{Z}_{p_{2}} \times \cdots \times \mathbb{Z}_{p_{n}} \rightarrow \mathbb{Z}_{p_{1}}$. We proceed to prove that $\operatorname{ker}\left(\left.\pi_{1}\right|_{P^{\varphi}}\right)$ is closed in some product topology in $P^{\varphi}$. Notice that $\operatorname{ker} \pi_{1}$ is closed in $\mathbb{Z}_{p_{1}} \times \mathbb{Z}_{p_{2}} \times \cdots \times \mathbb{Z}_{p_{n}}$; thus $\left(k e r \pi_{1}\right)^{\mathrm{C}}$ is open. Also,
+
+$$
+\left(\operatorname{ker}\left(\left.\pi_{1}\right|_{P^{\varphi}}\right)\right)^{\mathrm{c}}=P^{\varphi} \cap\left(\operatorname{ker} \pi_{1}\right)^{\mathrm{c}} .
+$$
+
+As $\left(\operatorname{ker} \pi_{1}\right)^{\mathrm{C}}$ is open in $\mathbb{Z}_{p_{1}} \times \mathbb{Z}_{p_{2}} \times \cdots \times \mathbb{Z}_{p_{n}}$, there is a finite index subgroup $H$ in $\mathbb{Z}_{p_{1}} \times \mathbb{Z}_{p_{2}} \times \cdots \times \mathbb{Z}_{p_{n}}$ such that
+
+$$
+\left(\operatorname{ker} \pi_{1}\right)^{c}=\bigcup_{i=1}^{t}\left(z_{i}+H\right) .
+$$
+
+Since
+
+$$
+P^{\varphi} \cap \bigcup_{i=1}^{t}\left(z_{i}+H\right)=\bigcup_{i=1}^{t}\left(P^{\varphi} \cap\left(z_{i}+H\right)\right),
+$$
+
+the intersections $P^{\varphi} \cap\left(z_{i}+H\right), i=1, \ldots, t$, can be treated as in the first half of the proof and all will be open in the same product topology in the same coordinate system.
+
+Hence,
+
+$$
+P^{\varphi} \cap\left(\operatorname{ker} \pi_{1}\right)^{\mathrm{c}}=\left(\left.\operatorname{ker} \pi_{1}\right|_{P^{\varphi}}\right)^{\mathrm{c}}
+$$
+
+is open in some product topology and then $\left.\operatorname{ker} \pi_{1}\right|_{P^{\varphi}}$ is closed in some product topology.\\
+For the next step, consider $\operatorname{ker} \pi_{1}=\mathbb{Z}_{p_{2}} \times \cdots \times \mathbb{Z}_{p_{n}}$. If $\left.\operatorname{ker} \pi_{1}\right|_{P^{\varphi}}$ has infinite rank in $P^{\varphi}$ then, by Lemma 1.4.5, there is a copy of $P$ in $\left.\operatorname{ker} \pi_{1}\right|_{P^{\varphi}} \leq \mathbb{Z}_{p_{2}} \times \cdots \times \mathbb{Z}_{p_{n}}$. Then, we proceed by induction and conclude that $P \leq\left. k e r \pi_{1} \ldots \pi_{n}\right|_{P^{\varphi}} \leq \mathbb{Z}_{p_{n}}$ which, by Theorem C, can not occur. If ker $\left.\pi_{1}\right|_{P^{\varphi}}$ has finite rank, then
+
+$$
+P \lesssim \frac{P^{\varphi}}{\left.\operatorname{ker} \pi_{1}\right|_{P^{\varphi}}} \lesssim \mathbb{Z}_{p_{1}},
+$$
+
+which again can not occur by Theorem C. In either case we have a contradiction and the result is proven. \(\square\)
+
+Proposition 3.2.2. Let $A$ be a torsion-free self-similar abelian group of degree $m \geq 2$. Then $A$ is isomorphic to a subgroup of a torsion-free self-similar abelian group $B$ of degree $s, 2 \leq s \leq m$, where $B$ is diagonally-topologically closed, that is, $B=B^{*}$ in $\mathcal{A}_{s}$.
+
+Proof. Given that $A^{*}$ is torsion-free, then take $B=A^{*}$. If not, we have that $\exp \left(\operatorname{Tor}\left(A^{*}\right)\right) \mid m<$ $\infty$ and $\operatorname{Tor}\left(A^{*}\right)$ is a direct summand of $A^{*}$. Notice that $A_{2}=\frac{A^{*}}{\operatorname{Tor}\left(A^{*}\right)}$ is self-similar of degree $r_{2} \mid r_{1}=m$. Also, by Lemma 1.4.1 $A$ is isomorphic to a subgroup of $A_{2}$. If $A_{2}^{*}$ is torsion-free, take $B=A_{2}^{*}$, if not, repeat the process with $A_{2}^{*}$. The process must end in a finite number of steps, since if $r_{n}$ is prime, then $A_{n}^{*}$ is torsion-free. \(\square\)
+
+Theorem E. The Baer-Specker group $\mathbb{Z}^{\omega}$ does not afford a transitive self-similar representation in $\mathcal{A}_{m}$, for any positive integer $m$.
+
+Proof. Let $A=\mathbb{Z}^{\omega}$. As shown in Theorem B, $A$ is self-similar. Suppose by absurd that\\
+$A$ is also transitive. Consider that $A^{*}$ is torsion-free; for if not, then by Proposition 3.2.2 we can take a group $B=B^{*}$ containing $A$ and apply the arguments to follow.
+
+As $A^{*}$ is torsion-free, then by Theorem 1.2.8 $A^{*}$ can be seen as a finitely generated $\mathbb{Z}_{m}$-module and as a pro- $m$ group. Then, by Theorem 1.4.2, we can consider
+
+$$
+A \leq A^{*} \simeq \bigoplus_{p \mid m}\left(\bigoplus_{s(p)} \mathbb{Z}_{p}\right),
+$$
+
+for and $s(p) \leq d$ and, as we have a finite direct sum, $s(p)=0$ for infinitely many primes. But, by Theorem D, an embedding of $A=\mathbb{Z}^{\omega}$ in such a sum can not occur. Thus, we reach a contradiction, and therefore, the Baer-Specker group does not have a transitive self-similar representation. \(\square\)
+
+\subsection*{3.3 A torsion-free transitive self-similar overgroup of the Baer-Specker group}
+In the light of the results of this last chapter, a natural question arises: is it possible to embed the Baer-Specker group in a torsion-free transitive self-similar group?
+
+We proceed to provide such an embedding, with the additional property of being metabelian.
+
+Theorem F. Let $G^{\omega}$ be a self-similar group of orbit-type $\left(m_{1}, \ldots, m_{s}\right)$. Then the group $G^{\omega}{{ }_{Y}}_{\mathbb{Z}} \mathbb{Z}$, where $Y=\{1, \ldots, s\}$, is transitive self-similar of degree $m_{1} \ldots \ldots m_{s} . s^{2}$. In particular, $\mathbb{Z}^{\omega}{ }_{\{1,2\}} \mathbb{Z}$ is a torsion-free transitive self-similar metabelian group of degree 8 .
+
+Proof. Consider the $G$-data ( $\mathbf{m}, \mathbf{L}, \mathbf{F}$ ) and $s^{2} \mathbb{Z} \leq \mathbb{Z}$; also, let $f_{s+1}: s^{2} \mathbb{Z} \rightarrow \mathbb{Z}, s^{2} n \mapsto s n$ a virtual endomorphism. Now, considering the subgroup
+
+$$
+H=L_{1} \times \cdots \times L_{s} \times s^{2} \mathbb{Z},
+$$
+
+we define $f: H \rightarrow\left(G^{\omega}\right)^{s} \times s \mathbb{Z} \leq\left(G^{\omega}\right){\gamma_{Y}}^{\mathbb{Z}}$ as
+
+$$
+h^{f}=\left(l_{1}^{f_{1}}, \ldots, l_{s}^{f_{s}},\left(s^{2} n\right)^{f_{s+1}}\right)=\left(l_{1}^{f_{1}}, \ldots, l_{s}^{f_{s}}, s n\right) .
+$$
+
+Clearly the action of $f_{s+1}$ does not leave any nontrivial element of $s^{2} \mathbb{Z}$ invariant; thus any $f$-invariant element of $H$ must be in $L_{1} \times \cdots \times L_{s} \times\{0\}$. Also, the action of $\mathbb{Z}$ is permutational (addition modulo $s$ ) on the coordinates $l_{1}, \ldots, l_{s}$; but by hypotheses we have that $f_{i}, 1 \leq i \leq s$ are simple virtual endomorphisms in F, and hence $f$ that do not leave any subgroup $K \leq H, K \triangleleft G$ invariant. Thus $\left(G^{\omega}\right){ }_{Y} \mathbb{Z}$ is transitive self-similar.
+
+Now, for $\mathbb{Z}^{\omega}{ }_{\{1,2\}} \mathbb{Z}$, by Theorem B we have that $\mathbb{Z}^{\omega}$ is self-similar with respect to the $\mathbb{Z}^{\omega}$-data $\left((2,1),\left(H, \mathbb{Z}^{\omega}\right),\left(f_{1}, f_{2}\right)\right)$ as defined there. Choosing the subgroup $2^{2} \mathbb{Z} \leq \mathbb{Z}$, we obtain the desired representation of degree 8.
+
+Consider $\left.G=\left(\prod_{i \in \mathbb{N}}\left\langle\alpha_{i}\right\rangle\right)\right)_{\{1,2\}}\langle z\rangle, H=\left\langle\alpha_{1}^{2}, \alpha_{i} \alpha_{j}^{z}, z^{4} \mid i \geq 2, j \geq 1\right\rangle$ and the transversal $T=\left\{e, \alpha_{1}, z, \alpha_{1} z, z^{2}, \alpha_{1} z^{2}, z^{3}, \alpha_{1} z^{3}\right\}$ of $H$ in $G$. Then, we obtain the following transitive self-similar representation of $G$ :
+
+$$
+\begin{gathered}
+\alpha_{1}=\left(e, \alpha_{1}, e, e, e, \alpha_{1}, e, e\right)(12)(56), \\
+\alpha_{i}=\left(\alpha_{i-1}, \alpha_{i-1}, \alpha_{i-1}^{z}, \alpha_{i-1}^{z}, \alpha_{i-1}, \alpha_{i-1}, \alpha_{i-1}^{z}, \alpha_{i-1}^{z}\right), i \geq 2, \\
+\alpha_{1}^{z}=\left(e, e, e, \alpha_{1}, e, e, e, \alpha_{1}\right)(34)(78), \\
+\alpha_{i}^{z}=\left(\alpha_{i-1}^{z}, \alpha_{i-1}^{z}, \alpha_{i-1}, \alpha_{i-1}, \alpha_{i-1}^{z}, \alpha_{i-1}^{z}, \alpha_{i-1}, \alpha_{i-1}\right), i \geq 2, \text { and } \\
+z=\left(e, e, e, e, e, e, z^{2}, z^{2}\right)(1357)(2468) .
+\end{gathered}
+$$ \(\square\)
+
+Notice that, considering $A=\left\langle\alpha_{1}, \alpha_{i}, \alpha_{1}^{z}, \alpha_{i}^{z}, i \geq 2\right\rangle$, we see that $\overline{\Delta(A)}$ is isomorphic to $\mathbb{Z}^{\omega}$ and thus the Baer-Specker group appears as a state-closed subgroup of the overgroup obtained above.
+
+\section*{Final Comments}
+The goal of this work was to contribute with the understanding of self-similar abelian groups. As expected, new questions arise in the process of research and writing, also related problems existing in the literature become research goals in the short-term after the thesis.
+
+The first problem to be cited, inspired by the prodigious theorem by G. Higman, that asserts that every finitely generated recursively presented group can be embedded as a subgroup of some finitely presented group; also [Hou07] proved that any countable abelian group is in the center of some finitely presented group. Then, we ask a variation related to our theme: "Let $G$ be a countable abelian group of automorphisms of the tree. Is it possible to embed $G$ in some finitely presented self-similar group?"
+
+The second one arises naturally after this work and asks about the self-similarity of the group
+
+$$
+\mathbb{Z} W r \mathbb{Z} \simeq\left(\prod_{\mathbb{Z}} \mathbb{Z}\right) \rtimes \mathbb{Z} .
+$$
+
+The third one, where the authors in [DSS23] ask if there is a torsion-free abelian group of automorphisms of the tree that is not self-similar. This problem is connected and relevant to the present work since, after some investigation, it is possible that such group is a subgroup of the Baer-Specker group $\mathbb{Z}^{\omega}$. Some papers lead us to search for some subgroup with erratic, or "pathological" behaviour. In the [DG85] the authors prove that $\mathbb{Z}^{\omega}$ has subgroups that $G \simeq G \oplus G \oplus G$, but $G \nsimeq G \oplus G$. Also, the techniques in the paper [Ric20], with the suggestive title of "Pathological Abelian Groups: a friendly example", hints us a direction for the solution.
+
+The construction that follows below aims on the previous problem, but has its own\\
+relevance, since it extends Theorem 1.2.10 to representations any degree. As a possible generalization of the definition of the subgroups $D_{m}(j)$ is the following. Let $P \leq \operatorname{Sym}(m)$ be an abelian permutation group without fixed points generated by $P_{1}, \ldots, P_{s}$, where $P_{i} \leq$ $\operatorname{Sym}\left(O_{m_{i}}\right), O_{m_{i}}=\left\{o_{i, 1}, \ldots, o_{i, m_{i}}\right\}$ being the orbit of size $m_{i}$. Given the decomposition of $P_{i}$ in cyclic subgroups of order $p_{i t}^{r_{i t}}, 1 \leq t \leq k_{i}$, we have a corresponding decomposition of each $m_{i}=p_{i 1}^{r_{i 1}} \ldots p_{i k_{i}}^{r_{i k_{i}}}$. Then we can write $P_{i}=\left\langle\sigma_{p_{i 1}}\right\rangle \oplus \cdots \oplus\left\langle\sigma_{p_{i k_{i}}}\right\rangle$. Also, choosing a prime $p_{i t_{i}}$, we write $m_{i}=q_{i} p_{i t_{i}}^{r_{i t_{i}}}$. We can rearrange the terms to write each $\sigma_{i t_{i}}$ as a product of cycles
+
+$$
+\sigma_{i t_{i}}=\underbrace{\overbrace{\left(o_{i, 1} \ldots o_{i, p_{i t_{i}}}^{r_{i t_{i}}}\right)}}_{\substack{r_{i t} \\ p_{i t_{i}}}} \ldots \underbrace{\underbrace{q_{i}}_{i, m_{i}-p_{i t_{i}}^{r_{i t_{i}}} \cdots o_{i, m_{i}}}}_{p_{i t_{i}}^{r_{i t_{i}}}}) .
+$$
+
+Now we define the automorphisms $\alpha_{\sigma_{i t_{i}}}=\left(\alpha_{1}, \alpha_{2}, \ldots, \alpha_{m}\right) \sigma_{i t_{i}}=\left(\alpha_{l}\right)_{l \in\{1, \ldots, m\}} \sigma_{i t_{i}}$, where
+
+$$
+\alpha_{l}= \begin{cases}\alpha_{\sigma_{i} t_{i}}^{x_{i}, t_{i}-1}, & \text { if } l \in O_{m_{i}} \text { and } l=o_{i, s p p_{i, t_{i}}^{r_{i} t_{i}}}, s \in \mathbb{N} \\ e, & \text { otherwise. }\end{cases}
+$$
+
+Then, we define the groups
+
+$$
+D\left(\sigma_{i t_{i}}, j_{i t_{i}}\right)=\left\langle\alpha_{\sigma_{i t_{i}}}, \alpha_{\sigma_{i t_{i}}}^{x_{i}}, \ldots, \alpha_{\sigma_{i t_{i}}}^{x_{i}},\right.
+$$
+
+Also we define
+
+$$
+D\left(P_{i}, \mathbf{j}_{i}\right)=\left\langle D\left(\sigma_{i t_{i}}, j_{i t_{i}}\right) \mid 1 \leq t_{i} \leq k_{i}\right\rangle,
+$$
+
+where $\mathbf{j}_{i}=\left(j_{1 t_{1}}, \ldots, j_{i k_{i}}\right)$.\\
+Finally, we construct
+
+$$
+D(P, \mathbf{J})=\left\langle D\left(P_{i}, \mathbf{j}_{i}\right) \mid 1 \leq i \leq m_{i}\right\rangle,
+$$
+
+where $\mathbf{J}=\left(\mathbf{j}_{1}, \ldots, \mathbf{j}_{m_{i}}\right)$.\\
+Theorem 3.3.1. The following affirmations hold:
+
+\begin{itemize}
+  \item[i)] $D\left(\sigma_{i t_{i}}, j_{i t_{i}}\right), D\left(P_{i}, \mathbf{j}_{i}\right)$ and $D(P, \mathbf{J})$ are self-similar torsion-free abelian groups;
+\end{itemize}
+
+\begin{itemize}
+  \item[ii)] $D\left(P_{i}, \mathbf{j}_{i}\right)=\bigoplus D\left(\sigma_{i t_{i}}, j_{i t_{i}}\right)$ and $D(P, \mathbf{J})=\bigoplus D\left(P_{i}, \mathbf{j}_{i}\right)$;
+  \item[iii)] $\overline{\Delta\left(D\left(P_{i}, \mathbf{j}_{i}\right)\right)}=\bigoplus \overline{\Delta\left(D\left(\sigma_{i t_{i}}, j_{i t_{i}}\right)\right)}$ and $\overline{\Delta(D(P, \mathbf{J}))}=\bigoplus \overline{\Delta\left(D\left(P_{i}, \mathbf{j}_{i}\right)\right)}$;
+  \item[iv)] $\overline{\Delta(D(P, \mathbf{J}))}=\prod_{p_{i t_{i}} \in \pi\left(m_{i}\right), 1 \leq i \leq s} \prod_{\omega} \mathbb{Z}_{p_{i t_{i}}}^{\left(j_{i t_{i}}\right)}$.
+\end{itemize}
+
+Illustrating this construction, we present now a concrete example.\\
+Example 3.3.2. Let $P$ be the intransitive permutation group generated by 3 elements as below:
+
+$$
+P=\left\langle\sigma_{1}=(14)(25)(36), \sigma_{2}=(123)(456), \sigma_{3}=(789)\right\rangle .
+$$
+
+Then we compute the groups $D_{p}\left(\sigma_{i}, j_{i}\right)$ for chosen $j_{i} \in \mathbb{N}$ fixed:
+
+$$
+\begin{aligned}
+& D\left(\sigma_{1}, j_{1}\right)=\left\langle\alpha=\left(e, e, e, \alpha^{x_{1}^{j_{1}-1}}, \alpha^{x_{1}^{j_{1}-1}}, \alpha^{x_{1}^{j_{1}-1}}, e, e, e\right) \sigma_{1}, \alpha^{x_{1}}, \alpha^{x_{1}^{2}}, \ldots, \alpha^{x_{1}^{j_{1}-1}}\right\rangle \\
+& D\left(\sigma_{2}, j_{2}\right)=\left\langle\beta=\left(e, e, \beta^{x_{1}^{j_{2}-1}}, e, e, \beta^{x_{1}^{j_{2}-1}}, e, e, e\right) \sigma_{2}, \beta^{x_{1}}, \beta^{x_{1}^{2}}, \ldots, \beta^{x_{1}^{j_{2}-1}}\right\rangle, \\
+& D\left(\sigma_{3}, j_{3}\right)=\left\langle\gamma=\left(e, e, e, e, e, e, e, e, \gamma^{x_{2}^{j_{3}-1}}\right) \sigma_{3}, \gamma^{x_{2}}, \gamma^{x_{2}^{2}}, \ldots, \gamma^{x_{2}^{3-1}}\right\rangle
+\end{aligned}
+$$
+
+and by Theorem 3.3.1, item iv), we conclude
+
+$$
+\overline{\Delta\left(D\left(P,\left(\left(j_{1}, j_{2}\right),\left(j_{3}\right)\right)\right)\right.} \simeq \prod_{\omega}\left(\mathbb{Z}_{2}^{\left(j_{1}\right)} \times \mathbb{Z}_{3}^{\left(j_{2}\right)} \times \mathbb{Z}_{3}^{\left(j_{3}\right)}\right)
+$$
+
+Then, the idea is to prove that, if $A$ is a self-similar torsion-free abelian group in $\mathcal{A}_{m}$, where in $A^{*}$ these conditions also hold, then $A$ must embed in $\overline{\Delta(D(P, \mathbf{J}))}$, where $P$ is the induced permutation group of $A$. Hence if we find such a group that do not satisfy this embedding, our example is found. However, given the size of $\overline{\Delta(D(P, \mathbf{J}))}$, this task be may hard to tackle.
+
+\section*{Bibliography}
+[AB07] B. Adamczewski and Y. Bugeaud. On the complexity of algebraic numbers i. expansions in integer bases. Annals of Mathematics, 165:547-565, 2007.\\[0pt]
+[AF92] F. Anderson and K. Fuller. Rings and categories of modules, volume 13. Springer Science \& Business Media, 1992.\\[0pt]
+[Bae37] R. Baer. Abelian groups without elements of finite order. Duke Math, 1937.\\[0pt]
+[Bak75] A. Baker. Transcendental Number Theory. Cambridge University Press, 1975.\\[0pt]
+[BI01] A. Blass and J. Irwin. Free subgroups of the Baer-Specker group. Communications in Algebra, 29(12), 2001.\\[0pt]
+[BI05] A. Blass and J. Irwin. Special families of sets and the Baer-Specker group. Communications in Algebra, 33(6), 2005.\\[0pt]
+[Bla02] A. Blass. Specker's theorem for Nöbeling's group. Proceedings of the American Mathematical Society, 130(6):1581-1587, 2002.\\[0pt]
+[BS10] A. Brunner and S. Sidki. Abelian state-closed subgroups of automorphisms of $m$-ary trees. Groups, Geometry, and Dynamics, 4(3):455-472, 2010.\\[0pt]
+[BS20] L. Bartholdi and S. Sidki. Self-similar products of groups. Groups, Geometry, and Dynamics, 14(1):107-115, 2020.\\[0pt]
+[DG85] M. Dugas and R. Gobel. Endomorphism rings of separable torsion-free abelian groups. Houston Journal of Mathematics, 11(4):471-483, 1985.\\[0pt]
+[DLZ24] A. C. Dantas, J. Lelis, and B. Zaban. Concrete self-similar representations of some subgroups of the Baer-Specker group. Accepted, 2024.\\[0pt]
+[DS18] A.C. Dantas and S. Sidki. On self-similarity of wreath products of abelian groups. Groups, Geometry, and Dynamics, 12(3):1061-1068, 2018.\\[0pt]
+[DSS21] A. C. Dantas, T. Santos, and S. Sidki. Intransitive self-similar groups. Journal of Algebra, 2021.\\[0pt]
+[DSS23] A. C. Dantas, T. Santos, and S. Sidki. Self-similar abelian groups and their centralizers. Groups, Geometry \& Dynamics, 17(2), 2023.\\[0pt]
+[EM02] P. Eklof and A. Mekler. Almost free modules: Set-theoretic methods, volume 65. Elsevier, 2002.\\[0pt]
+[Fuc70] L. Fuchs. Infinite abelian groups, Volume 2. Academic Press, 1970.\\[0pt]
+[GKW04] B. Goldsmith, T. Kelly, and S. Wallutis. On the cotorsion images of the Baer-Specker group. Irish Math. Soc. Bulletin, 54, 2004.\\[0pt]
+[GŻ02] R. Grigorchuk and A. Żuk. On a torsion-free weakly branch group defined by a three state automaton. International Journal of Algebra and Computation, 12(01n02):223-246, 2002.\\[0pt]
+[Hou07] A. Houcine. Embeddings in finitely presented groups which preserve the center. Journal of Algebra, 307(1):1-23, 2007.\\[0pt]
+[Nöb68] G. Nöbeling. Verallgemeinerung eines satzes von herrn E. specker. Inventiones mathematicae, 6(1):41-55, 1968.\\[0pt]
+[Ric20] J. Rickard. Pathological abelian groups: a friendly example. Journal of Algebra, 558:640-645, 2020.\\[0pt]
+[Rob12] D. Robinson. A Course in the Theory of Groups, volume 80. Springer-Verlag, 2nd edition, 2012.\\[0pt]
+[RZ00] L. Ribes and P. Zalesskii. Profinite Groups. Springer, 2000.\\[0pt]
+[Spe50] E. Specker. Additive Gruppen von Folgen ganzer Zahlen. Portugaliae Mathematica, 9, 1950.
+
+
+\end{document}

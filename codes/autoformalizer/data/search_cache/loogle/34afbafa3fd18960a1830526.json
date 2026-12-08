@@ -1,0 +1,1 @@
+{"query": "Nat.div_eq_of_lt_le", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.div_eq_of_lt_le.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Init.Data.Nat.Div.Basic", "name": "Nat.div_eq_of_lt_le", "type": " {k n m : ℕ} (lo : k * n ≤ m) (hi : m < (k + 1) * n) : m / n = k"}]}}

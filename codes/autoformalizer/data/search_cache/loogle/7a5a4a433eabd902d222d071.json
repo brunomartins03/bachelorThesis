@@ -1,0 +1,1 @@
+{"query": "Nat.Prime.eq_two_or_odd", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.Prime.eq_two_or_odd.\n", "heartbeats": 0, "hits": [{"doc": null, "module": "Mathlib.Data.Nat.Prime.Basic", "name": "Nat.Prime.eq_two_or_odd", "type": " {p : ℕ} (hp : Nat.Prime p) : p = 2 ∨ p % 2 = 1"}]}}

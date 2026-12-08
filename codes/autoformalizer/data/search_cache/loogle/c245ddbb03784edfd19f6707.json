@@ -1,0 +1,1 @@
+{"query": "AddMonoid.IsTorsion, nsmul_eq_zero", "n": 16, "response": {"error": "unknown identifier 'nsmul_eq_zero'", "heartbeats": 0, "suggestions": ["AddMonoid.IsTorsion, \"nsmul_eq_zero\"", "AddMonoid.IsTorsion, AddUnits.ModNSMul.nsmul_eq_zero"]}}

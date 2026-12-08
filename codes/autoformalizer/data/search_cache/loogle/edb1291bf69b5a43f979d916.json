@@ -1,0 +1,1 @@
+{"query": "\"twist\" Hopf", "n": 16, "response": {"error": "Function expected at\n  \"twist\"\nbut this term has type\n  String\n\nNote: Expected a function because this term is being applied to the argument\n  Hopf", "heartbeats": 6}}

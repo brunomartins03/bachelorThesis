@@ -1,0 +1,1592 @@
+\documentclass[
+  aspectratio=169,
+]{beamer}
+
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{simpleicons}
+\usepackage[T1]{fontenc}
+\usepackage{csquotes}
+\usepackage[backend=biber, style=authoryear, maxcitenames=1, uniquelist=false,
+            uniquename=false, dashed=false]{biblatex}
+\addbibresource{refs.bib}
+% short entries on the slides: no URL, DOI, ISBN, or access date
+\AtEveryBibitem{\clearfield{url}\clearfield{doi}\clearfield{issn}\clearfield{isbn}%
+  \clearfield{urlyear}\clearfield{urlmonth}\clearfield{urlday}\clearfield{eprint}%
+  \clearlist{publisher}\clearlist{location}\clearfield{pages}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{pifont}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.symbols, shapes.geometric, calc,
+                decorations.pathreplacing, fit, backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usetheme{MU}
+
+% ---------------------------------------------------------------------------------------------
+% Colors
+% ---------------------------------------------------------------------------------------------
+% UnB blue (from the thesis cover) replaces the template's default blue. Delete this line to
+% go back to the template's color.
+\definecolor{mubeamer@base}{RGB}{31,78,126}
+% Categorical chart palette: the validated palette of the thesis figures, in fixed order.
+\definecolor{s1}{HTML}{257DE0}
+\definecolor{s2}{HTML}{F47230}
+\definecolor{s3}{HTML}{00B894}
+\definecolor{s4}{HTML}{F2A600}
+\definecolor{dcblue}{HTML}{9DC8F7}  % Dependency-compromised, as in the thesis figure
+\definecolor{textgray}{HTML}{666666}
+\definecolor{gridgray}{HTML}{E6E6E6}
+% Status colors, reserved for verdicts and always paired with a symbol and a word.
+\definecolor{okgreen}{HTML}{1E8E3E}
+\definecolor{nored}{HTML}{D62728}
+\definecolor{partorange}{HTML}{E37400}
+
+% ---------------------------------------------------------------------------------------------
+% Macros
+% ---------------------------------------------------------------------------------------------
+\newcommand{\cmark}{\textcolor{okgreen}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{nored}{\ding{55}}}
+\newcommand{\pmark}{\tikz[baseline=-0.65ex]{%
+  \draw[partorange, line width=0.7pt] (0,0) circle (0.75ex);
+  \fill[partorange] (0,-0.75ex) arc (-90:90:0.75ex) -- cycle;}}
+\newcommand{\src}[1]{{\tiny\color{textgray}\parencite{#1}}}
+% Timeline milestones (Introduction): \tlev{x}{year}{text}: milestone above the axis; \tlevb: below
+\newcommand{\tlev}[3]{\draw[mubeamer@gray4] (#1,0) -- (#1,0.5);
+  \node[dot] at (#1,0) {};
+  \node[yr, anchor=north] at (#1,-0.12) {#2};
+  \node[ev, anchor=south] at (#1,0.5) {#3};}
+\newcommand{\tlevb}[3]{\draw[mubeamer@gray4] (#1,0) -- (#1,-0.5);
+  \node[dot] at (#1,0) {};
+  \node[yr, anchor=south] at (#1,0.12) {#2};
+  \node[ev, anchor=north] at (#1,-0.5) {#3};}
+% Tool tiles (Technological support): brand icons from the simpleicons package
+\definecolor{brPython}{HTML}{3776AB}\definecolor{brHF}{HTML}{FF9D00}
+\definecolor{brNvidia}{HTML}{76B900}\definecolor{brDeepSeek}{HTML}{4D6BFE}
+\definecolor{brClaude}{HTML}{D97757}\definecolor{brLangChain}{HTML}{1C3C3C}
+\definecolor{brArxiv}{HTML}{B31B1B}\definecolor{brLatex}{HTML}{008080}
+\definecolor{brUv}{HTML}{DE5FE9}\definecolor{brDocker}{HTML}{2496ED}
+\definecolor{brPytest}{HTML}{0A9EDC}\definecolor{brGit}{HTML}{F05032}
+\definecolor{brVllm}{HTML}{E3A008}
+% \tool{icon}{color}{name}{detail}: one cell of the tools table
+\newcommand{\tool}[4]{\parbox[t]{20mm}{\centering
+  \parbox[c][6mm][c]{20mm}{\centering\color{#2}\fontsize{14}{15}\selectfont #1}\\[0.5mm]
+  {\scriptsize\textbf{#3}}\\[-0.8mm]{\tiny\color{textgray}#4}}}
+% neutral badge for tools without an icon
+\newcommand{\nologo}[1]{\tikz[baseline=-0.6ex]\node[draw=mubeamer@gray4, fill=mubeamer@gray1,
+  rounded corners=2pt, minimum size=5mm, inner sep=0pt, font=\tiny\bfseries,
+  text=mubeamer@gray7] {#1};}
+\newcommand{\leanlogo}{{\fontsize{10}{15}\selectfont\textbf{L$\boldsymbol{\exists\forall}$N}}}
+\newcommand{\muted}[1]{{\color{textgray}#1}}
+% \acclink{url}{description}{content}: clickable link whose /Contents gives screen readers
+% a text description of the target
+\newcommand{\acclink}[3]{\leavevmode\pdfstartlink attr{/Border[0 0 0]/Contents(#2)}
+  user{/Subtype/Link/A<</S/URI/URI(#1)>>}#3\pdfendlink}
+% Notes under the generated tables (tables/*.tex, copied from the thesis)
+\newcommand{\tablelegend}[1]{\par\smallskip{\tiny #1}}
+\newcommand{\tablenote}[1]{}
+
+% Lean 4 listings: the style of the thesis (thesis/latex/fixos/comandos.tex), smaller font.
+\lstdefinelanguage{Lean}{
+  morekeywords={theorem,lemma,def,abbrev,structure,where,fun,let,have,show,by,from,calc,
+    obtain,namespace,end,universe,open,sorry,change,intro,exact,simp,only,at,ring,rw,
+    Type,Prop,import,induction,with},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]",
+}
+\lstdefinestyle{lean}{
+  language=Lean,
+  basicstyle=\ttfamily\fontsize{6.6}{8}\selectfont,
+  keywordstyle=\bfseries\color{mubeamer@base},
+  commentstyle=\itshape\color{textgray},
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  frame=tb,
+  rulecolor=\color{mubeamer@gray4},
+  backgroundcolor=\color{mubeamer@gray1},
+  extendedchars=true,
+  inputencoding=utf8,
+  moredelim=**[is][\color{nored}]{@@}{@@},
+  literate=
+    {ℕ}{{$\mathbb{N}$}}1 {ℤ}{{$\mathbb{Z}$}}1 {ℂ}{{$\mathbb{C}$}}1 {ℝ}{{$\mathbb{R}$}}1
+    {→}{{$\to$}}1 {↔}{{$\leftrightarrow$}}1 {¬}{{$\neg$}}1 {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1 {∧}{{$\wedge$}}1 {∨}{{$\vee$}}1 {∈}{{$\in$}}1 {≠}{{$\neq$}}1
+    {≤}{{$\leq$}}1 {≥}{{$\geq$}}1 {≃}{{$\simeq$}}1 {⟨}{{$\langle$}}1 {⟩}{{$\rangle$}}1
+    {↑}{{$\uparrow$}}1 {↥}{{$\upharpoonleft$}}1 {ˣ}{{$^{\times}$}}1 {⁻¹}{{$^{-1}$}}2
+    {∑}{{$\sum$}}1,
+}
+
+% Charts: recessive axes and grid, text in text inks
+\pgfplotsset{
+  slides/.style={
+    axis lines*=left,
+    axis line style={textgray},
+    tick style={draw=none},
+    tick label style={font=\scriptsize, text=black},
+    label style={font=\scriptsize},
+    title style={font=\scriptsize\bfseries},
+    ymajorgrids, grid style={gridgray},
+    legend style={draw=none, fill=none, font=\scriptsize},
+    legend cell align=left,
+  },
+}
+
+% The theme's numbered bibliography label does not exist in biblatex's author-year style.
+\setbeamertemplate{bibliography item}{}
+
+% Backup slides are numbered B1, B2, ... and are not counted in the total.
+\newif\ifbackup
+\makeatletter
+\setbeamertemplate{footline}{%
+  \hskip\mubeamer@length@margin
+  \usebeamercolor[fg]{author in head/foot}%
+    \usebeamerfont{author in head/foot}\insertshortauthor
+  \usebeamercolor[fg]{structure}%
+    \usebeamerfont{structure}\ \lower2pt\hbox{\Large$\cdot$}\
+  \usebeamercolor[fg]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle
+  \usebeamercolor[fg]{structure}%
+    \usebeamerfont{structure}\ \lower2pt\hbox{\Large$\cdot$}\
+  \usebeamercolor[fg]{date in head/foot}%
+    \usebeamerfont{date in head/foot}\insertshortdate\hfill
+  \usebeamercolor[fg]{page number in head/foot}%
+    \usebeamerfont{author in head/foot}%
+    \ifbackup Backup B\insertframenumber\else
+      \insertframenumber\ / \inserttotalframenumber\fi
+  \hskip\mubeamer@length@margin
+  \vrule width 0pt height \mubeamer@length@footlineheight
+         depth \mubeamer@length@footlinebottompadding}
+\makeatother
+
+% Title page logo: the UnB emblem, cropped from the thesis cover (thesis/latex/figuras/capa.eps).
+\newcommand\titlelogo{\includegraphics[height=1.1cm]{figures/unb_emblem.png}}
+
+\makeatletter
+\AtBeginDocument{%
+  \setbeamertemplate{title page}{%
+    \vskip\mubeamer@length@margin
+    \titlelogo
+    \vskip0pt plus 6filll
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}%
+    \vskip0pt plus 1filll
+    {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle}%
+    \vskip0pt plus 4filll
+    {\usebeamerfont{author} \insertauthor}%
+    \vskip0pt plus 1filll
+    {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute}%
+    \vskip0pt plus 1filll
+    {\usebeamerfont{date} \insertdate}%
+    \vskip\mubeamer@length@margin}%
+}
+\makeatother
+
+\title[Formalizing Mathematics]{Formalizing Mathematics}
+\subtitle{An Agentic LLM with Neuro-Symbolic Feedback\\
+  for the Autoformalization of Mathematical Proofs}
+\author[B. M. V. Bomfim]{Bruno Martins Valério Bomfim\\[2pt]
+  {\normalfont Advisor: Prof. Vinícius de Carvalho Rispoli, Ph.D.}}
+\institute[UnB]{University of Brasília (UnB) --- Bachelor's Degree in Software Engineering}
+\date[Dec 16, 2026]{Bachelor's Thesis Defense --- December 16, 2026}
+\subject{Autoformalization of mathematics}
+\keywords{autoformalization, Lean 4, LLM agents, systematic mapping review}
+
+% Divider slide at the start of each section: the section name, centered
+\AtBeginSection[]{%
+  \ifbackup\else
+  \begin{frame}[plain, noframenumbering]
+    \vfill
+    \centering
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\insertsectionhead\par}
+    \vfill
+  \end{frame}
+  \fi}
+
+\begin{document}
+
+\begin{frame}[plain]
+\maketitle
+\end{frame}
+
+% =============================================================================================
+\section{Introduction}
+% =============================================================================================
+
+\begin{frame}{From the Ancient Greeks to Lean: a short timeline}
+\centering
+\vfill
+\begin{tikzpicture}[
+    ev/.style={text width=27mm, text=black, align=center, font=\scriptsize, inner sep=1pt,
+               execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+    yr/.style={font=\footnotesize\bfseries, text=mubeamer@base},
+    dot/.style={circle, fill=mubeamer@base, inner sep=0pt, minimum size=2mm}]
+  \draw[-{Stealth[length=2.5mm]}, very thick, mubeamer@gray4] (-0.3,0) -- (12.05,0);
+  \tlev{0.0}{c.\ 300 BCE}{Euclid's \emph{Elements}: the axiomatic-deductive proofs}
+  \tlevb{1.45}{1900}{Hilbert (ICM Paris): rigor as ``a finite number of steps''}
+  \tlev{2.9}{1922}{Hilbert's program: mathematics as formal systems with mechanical rules}
+  \tlevb{4.35}{1931}{G\"odel's incompleteness theorems}
+  \tlev{5.8}{2005, 2014}{Four Color Theorem and Kepler conjecture fully machine-checked}
+  \tlevb{7.25}{2021}{Lean~4 + Mathlib}
+  \tlev{8.7}{2022}{\alert{Autoformalization} with LLMs \src{wu_autoformalization_2022}}
+  \tlevb{10.15}{2024}{AlphaProof + AlphaGeometry~2 reach IMO silver level; DeepSeek-Prover
+    learns from Lean feedback}
+  \tlev{11.6}{2026}{First document-scale benchmarks: MathAtlas, AutoformBench}
+\end{tikzpicture}
+\vfill
+% \textit{From human rigor, to machine-checked proofs, to LLMs that translate into the
+% checker.}
+\note{Fast: about 40 seconds. The point is the arc: rigor by hand, then machines check
+proofs, now LLMs translate into the checker.}
+\end{frame}
+
+\begin{frame}{Why formalize mathematics?}
+\begin{itemize}
+  \item Peer review misses errors
+  \item Proof assistants check every step mechanically
+  \item Formalizing by hand is slow $\Rightarrow$ \alert{autoformalization} with LLMs
+  \item Compiler checks \textbf{form}, not \textbf{meaning}
+\end{itemize}
+\vfill
+\centering
+\begin{tikzpicture}[
+    box/.style={draw=mubeamer@gray4, fill=mubeamer@gray1, rounded corners=3pt,
+                text width=24mm, minimum height=11mm, align=center, font=\small},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, mubeamer@gray7}]
+  \node[box] (inf) {Informal proof\\{\scriptsize\LaTeX{} / PDF}};
+  \node[box, right=7mm of inf] (llm) {\textbf{LLM}\\{\scriptsize translates}};
+  \node[box, right=7mm of llm] (lean) {Lean 4 code};
+  \node[box, right=7mm of lean] (ker) {Lean kernel\\{\scriptsize checks each step}};
+  \node[right=3mm of ker, font=\LARGE] (ok) {\cmark};
+  \draw[arr] (inf) -- (llm);
+  \draw[arr] (llm) -- (lean);
+  \draw[arr] (lean) -- (ker);
+  \draw[arr] (ker) -- (ok);
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, nored, thick]
+    ([yshift=-1.5mm]inf.south west) -- ([yshift=-1.5mm]lean.south east)
+    node[midway, below=6pt, font=\footnotesize, text=nored]
+      {same meaning as the source? \textbf{faithfulness}: no compiler can check it};
+  \draw[decorate, decoration={brace, amplitude=5pt}, okgreen, thick]
+    ([yshift=1.5mm]lean.north west) -- ([yshift=1.5mm]ker.north east)
+    node[midway, above=6pt, font=\footnotesize, text=okgreen]
+      {well formed and valid: checked by Lean};
+\end{tikzpicture}
+\note{Keep the history short. Make sure the word "faithfulness" lands: the results depend
+on it.}
+\end{frame}
+
+\begin{frame}{Gap and research questions}
+\begin{alertblock}{Gap}
+  Autoformalization is evaluated on \textbf{isolated, curated statements}, not on research
+  documents whose results \textbf{depend on each other}.
+\end{alertblock}
+\begin{columns}[T]
+  \column{0.485\textwidth}
+  \begin{block}{RQ1}
+    How far can an \textbf{agentic, compiler-feedback} pipeline take recent research
+    documents to Lean~4 that \emph{compiles} and is \emph{faithful}?
+  \end{block}
+  \column{0.485\textwidth}
+  \begin{block}{RQ2}
+    How much do compilation, faithfulness, and proof success \emph{degrade} from curated
+    benchmarks to research documents?
+  \end{block}
+\end{columns}
+\note{MathAtlas and AutoformBench (2026) began to address documents. New here: an open,
+low-budget pipeline and recent, uncurated documents (2 MAT/UnB, 3 arXiv from Nov 2026).}
+\end{frame}
+
+\begin{frame}{Justifications}
+\begin{columns}[T]
+  \column{0.32\textwidth}
+  \begin{block}{Beyond curated benchmarks}
+    \footnotesize
+    \begin{itemize}
+      \item Evaluations use isolated, curated statements, possibly seen in training
+      \item Here: 2026 document benchmarks + recent research documents
+      \item Faithfulness judged by 2 independent judges
+    \end{itemize}
+  \end{block}
+  \column{0.32\textwidth}
+  \begin{block}{Relevance for UnB}
+    \footnotesize
+    \begin{itemize}
+      \item Aligned informal--formal pairs are scarce training data
+        \src{jiang_multi-language_2024}
+      \item Applies the pipeline to MAT/UnB's own thesis and dissertation
+      \item Releases entities, dependency bundles, and Lean code as a starting point
+    \end{itemize}
+  \end{block}
+  \column{0.32\textwidth}
+  \begin{block}{Open and low-cost}
+    \footnotesize
+    \begin{itemize}
+      \item The strongest results come from industry labs with closed models and large
+        budgets \src{google_alphaproof}
+      \item Here: an open-weight formalizer on modest GPUs + an inexpensive API model
+      \item Every cost reported; code and logs released
+    \end{itemize}
+  \end{block}
+\end{columns}
+\note{One sentence per column. The contribution is not the first document-level
+evaluation, but an open, low-budget one that also covers uncurated documents.}
+\end{frame}
+
+\begin{frame}{Objectives}
+\begin{block}{General objective}
+  Develop an \textbf{open, low-budget agentic pipeline} that translates recent research
+  documents (\LaTeX{}) into Lean~4, and evaluate its \textbf{compilation, faithfulness, and
+  proof success} on public benchmarks and on a corpus of research documents.
+\end{block}
+\smallskip
+\textbf{Specific objectives}
+\footnotesize
+\begin{enumerate}
+  \item Map the literature on AI-based autoformalization through a Systematic Mapping
+    Review (SMR)
+  \item Prepare the SMR for publication as a standalone paper
+  \item Extract entities and dependency bundles from PDF and \LaTeX{}
+  \item Formalize statements and proofs in Lean~4 with compiler feedback, Mathlib search, and
+    document context
+  \item Evaluate on MathAtlas, AutoformBench, and 5 research documents (2 MAT/UnB, 3 arXiv)
+  \item Assess components through ablations and test the hypotheses
+  \item Release the code, entity lists, run logs, and Lean files
+\end{enumerate}
+\end{frame}
+
+% =============================================================================================
+\section{Theoretical Framework}
+% =============================================================================================
+
+\begin{frame}[fragile]{Lean 4 in a nutshell}
+\begin{columns}[T]
+  \column{0.42\textwidth}
+  \begin{exampleblock}{Theorem}
+    For all $n \in \mathbb{N}$, \ $\displaystyle\sum_{k=1}^{n} k = \frac{n(n+1)}{2}$.\\[2pt]
+    \muted{\footnotesize Proof: induction on $n$.}
+  \end{exampleblock}
+  \footnotesize
+  \begin{itemize}
+    \item Proposition = \textbf{type}, proof = \textbf{term} (Curry--Howard)
+    \item A small trusted \textbf{kernel} checks the term, whoever wrote it
+    \item \texttt{sorry} = a hole: check a \emph{statement} without its proof
+    \item Mathlib decides what can be stated directly
+  \end{itemize}
+  \column{0.54\textwidth}
+\begin{lstlisting}[style=lean, basicstyle=\ttfamily\fontsize{7.4}{9}\selectfont]
+import Mathlib
+
+theorem sum_first_n_mul_two (n : ℕ) :
+    2 * ∑ k ∈ Finset.range (n + 1), k
+      = n * (n + 1) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, Nat.mul_add, ih]
+    ring
+\end{lstlisting}
+  \raggedleft\muted{\tiny Lean~4 + Mathlib \parencite{lean4_2021, mathlib2020}}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Autoformalization}
+\begin{columns}[T]
+  \column{0.47\textwidth}
+  \begin{block}{Definition}
+    \footnotesize
+    Automatic translation of natural-language mathematics into a formal language
+    \src{wu_autoformalization_2022}\par\smallskip
+    {\centering $f \colon \mathcal{S} \to \mathcal{F}, \qquad \varphi = f(s)$\par}\smallskip
+    Not unique: a statement admits many correct formalizations.
+  \end{block}
+  \footnotesize
+  \begin{itemize}
+    \item \textbf{Faithful}: $\varphi$ has the same objects, hypotheses, quantifiers, and
+      conclusion as $s$
+    \item \textbf{Consistent} with a knowledge base $\mathcal{KB}$ (here: Mathlib + earlier
+      declarations of the document):\par\smallskip
+      $\forall t \in \mathrm{terms}(\varphi) \cap \mathrm{references}(\mathcal{KB}):
+       \ t_\varphi = t_{\mathcal{KB}}$
+  \end{itemize}
+  \column{0.5\textwidth}
+  \textbf{LLM-based autoformalization} \src{consistent_autoformalization_2024}
+  \footnotesize
+  \begin{itemize}
+    \item Fixed exemplars per subarea $\mathcal{SC}_j$:
+      \[ f(s) = \mathrm{LLM}\big(p_{\text{auto}}, \{(s_i, \varphi_i)\}_j, s\big),
+         \quad s \in \mathcal{SC}_j \]
+    \item Retrieved exemplars, $(s_i, \varphi_i) \in \mathcal{MS}(s) \subseteq \mathcal{KB}$:
+      \[ f_{\mathcal{KB}}(s) = \mathrm{LLM}\big(p_{\text{auto}}, \{(s_i, \varphi_i)\}_s, s\big) \]
+    \item Compiler feedback, $\mathcal{TP}(\varphi) = \{e_k\}$ the error messages:
+      \[ \begin{aligned}
+         \varphi_0 &= f_{\mathcal{KB}}(s)\\
+         \varphi_{k+1} &= \mathrm{LLM}\big(p_{\text{err}}, \{(s_i, \varphi_i)\}_s, s,
+           \varphi_k, \mathcal{TP}(\varphi_k)\big)
+         \end{aligned} \]
+      until $\mathcal{TP}(\varphi_k) = \emptyset$ or $N$ attempts
+  \end{itemize}
+\end{columns}
+\note{The compiler can certify $\mathcal{TP}(\varphi) = \emptyset$, never faithfulness:
+that is why the evaluation needs judges.}
+\end{frame}
+
+\begin{frame}{From statements to documents}
+\begin{columns}[T]
+  \column{0.5\textwidth}
+  \centering
+  \begin{tikzpicture}[
+      ent/.style={draw=mubeamer@base, fill=mubeamer@base!8, rounded corners=3pt,
+                  minimum width=17mm, minimum height=8mm, font=\footnotesize},
+      dep/.style={-{Stealth[length=2mm]}, thick, mubeamer@gray7}]
+    \node[ent] (d1) {Def.~1};
+    \node[ent, right=8mm of d1] (l2) {Lemma~2};
+    \node[ent, right=8mm of l2] (t3) {Thm.~3};
+    \draw[dep] (d1) -- (l2);
+    \draw[dep] (l2) -- (t3);
+    \draw[dep] (d1.north) to[bend left=28] node[above, font=\tiny, text=textgray] {uses}
+      (t3.north);
+    \foreach \n/\d in {d1/0, l2/1, t3/2}
+      \node[below=1mm of \n, font=\tiny, text=textgray] {depth \d};
+  \end{tikzpicture}\\[1mm]
+  {\footnotesize Reading order = topological order\\
+   An error \alert{propagates} to everything downstream}
+  \column{0.46\textwidth}
+  \centering
+  \begin{tikzpicture}[
+      nd/.style={draw, rounded corners=3pt, minimum width=18mm, minimum height=9mm,
+                 font=\small\bfseries},
+      arr/.style={-{Stealth[length=2mm]}, thick}]
+    \node[nd, draw=s1, fill=s1!10] (llm) {LLM};
+    \node[nd, draw=s3, fill=s3!12, right=17mm of llm] (lean) {Lean};
+    \draw[arr, s1] (llm.north east) to[bend left=25]
+      node[above, font=\scriptsize, text=black] {Lean code $\varphi_k$} (lean.north west);
+    \draw[arr, s3] (lean.south west) to[bend left=25]
+      node[below, font=\scriptsize, text=black] {compiler errors} (llm.south east);
+  \end{tikzpicture}\\[1mm]
+  {\footnotesize repeat until $\mathcal{TP}(\varphi_k) = \emptyset$ or $N$ attempts}\\[1mm]
+  {\scriptsize\muted{Neuro $|$ Symbolic: the network proposes, the prover checks}}
+\end{columns}
+\vfill
+\begin{itemize}
+  \item \textbf{Fixed pipeline} vs \textbf{agent}: an agent chooses its own next action
+    (search, retry, stop) \src{react}
+\end{itemize}
+\end{frame}
+
+% =============================================================================================
+\section{Technological Support}
+% =============================================================================================
+
+\begin{frame}{Technological support}
+\centering
+\vfill
+\begin{tikzpicture}[
+    lab/.style={anchor=west, text width=17mm, font=\footnotesize\bfseries,
+                text=mubeamer@base, inner sep=0pt},
+    cell/.style={anchor=north, inner sep=0pt}]
+  \node[lab] at (0,-3mm) {Formal};
+  \node[cell] at (28mm,0mm) {\tool{\leanlogo}{black}{Lean 4}{v4.32.2}};
+  \node[cell] at (49mm,0mm) {\tool{\nologo{Ml}}{black}{Mathlib}{\texttt{905b958}}};
+  \node[cell] at (70mm,0mm) {\tool{\nologo{LS}}{black}{LeanSearch}{Mathlib search}};
+  \node[cell] at (91mm,0mm) {\tool{\nologo{Lo}}{black}{Loogle}{Mathlib search}};
+  \node[lab] at (0,-19mm) {Models \&\newline agents};
+  \node[cell] at (28mm,-16mm) {\tool{\simpleicon{huggingface}}{brHF}{Hugging Face}{open weights}};
+  \node[cell] at (49mm,-16mm) {\tool{\simpleicon{vllm}}{brVllm}{vLLM}{local serving}};
+  \node[cell] at (70mm,-16mm) {\tool{\simpleicon{nvidia}}{brNvidia}{NVIDIA}{2$\times$ A10}};
+  \node[cell] at (91mm,-16mm) {\tool{\simpleicon{deepseek}}{brDeepSeek}{DeepSeek}{API}};
+  \node[cell] at (112mm,-16mm) {\tool{\simpleicon{claude}}{brClaude}{Claude}{Haiku API}};
+  \node[cell] at (133mm,-16mm) {\tool{\simpleicon{langchain}\,\simpleicon{langgraph}}{brLangChain}{LangChain}{LangGraph agent}};
+  \node[lab] at (0,-35mm) {Documents};
+  \node[cell] at (28mm,-32mm) {\tool{\nologo{Mx}}{black}{Mathpix}{PDF OCR}};
+  \node[cell] at (49mm,-32mm) {\tool{\simpleicon{arxiv}}{brArxiv}{arXiv}{API}};
+  \node[cell] at (70mm,-32mm) {\tool{\simpleicon{latex}}{brLatex}{\LaTeX{}}{source files}};
+  \node[cell] at (91mm,-32mm) {\tool{\nologo{UnB}}{black}{RIUnB}{collector}};
+  \node[lab] at (0,-51mm) {Engineering};
+  \node[cell] at (28mm,-48mm) {\tool{\simpleicon{python}}{brPython}{Python}{3.12}};
+  \node[cell] at (49mm,-48mm) {\tool{\simpleicon{uv}}{brUv}{uv}{dependencies}};
+  \node[cell] at (70mm,-48mm) {\tool{\simpleicon{docker}}{brDocker}{Docker}{reproducible runs}};
+  \node[cell] at (91mm,-48mm) {\tool{\simpleicon{pytest}}{brPytest}{pytest}{+ Ruff, mypy}};
+  \node[cell] at (112mm,-48mm) {\tool{\simpleicon{git}}{brGit}{Git}{versioning}};
+  \node[cell] at (133mm,-48mm) {\tool{\simpleicon{github}}{black}{GitHub}{code, data, logs}};
+\end{tikzpicture}
+\vfill
+% \muted{\footnotesize Open source or low cost, with pinned versions}
+\end{frame}
+
+% =============================================================================================
+\section{Methodology}
+% =============================================================================================
+
+\begin{frame}{Research classification \src{gerhardt_silveira}}
+\begin{columns}[T]
+  \column{0.32\textwidth}
+  \begin{block}{Approach}
+    \footnotesize
+    \textbf{Quantitative + qualitative}\\
+    compilation, faithfulness, and proof rates; failure taxonomy; literature classification
+  \end{block}
+  \column{0.32\textwidth}
+  \begin{block}{Nature}
+    \footnotesize
+    \textbf{Applied}\\
+    knowledge for a practical problem: formalizing mathematics is hard for humans and
+    LLMs alike
+  \end{block}
+  \column{0.32\textwidth}
+  \begin{block}{Objectives}
+    \footnotesize
+    \textbf{Exploratory + explanatory}\\
+    make the challenges explicit, and find through experiments the factors behind success
+    and failure
+  \end{block}
+\end{columns}
+\vfill
+{\small\textbf{\color{mubeamer@base}Procedures}}\par\smallskip
+\centering
+\begin{tikzpicture}[
+    chev/.style={signal, signal to=east, signal from=west, fill=mubeamer@base,
+                 text=white, minimum height=12mm, text width=24mm, align=center,
+                 font=\scriptsize, inner xsep=2.5mm}]
+  \node[chev, signal from=nowhere] (a)
+    {\textbf{Bibliographic review}\\conceptual + SMR};
+  \node[chev, right=0.6mm of a] (b) {\textbf{Proofs of concept}\\feasibility};
+  \node[chev, right=0.6mm of b] (c) {\textbf{Experiments E1--E5}\\benchmarks + ablations};
+  \node[chev, right=0.6mm of c] (d) {\textbf{Case study}\\5 research documents};
+\end{tikzpicture}
+\vfill
+\note{Case study: a PhD thesis and a master's dissertation from MAT/UnB (2025), and three
+arXiv papers from November 2026.}
+\end{frame}
+
+\begin{frame}{Research hypotheses}
+\small
+Each hypothesis can be supported or refuted; a refuted one is reported as a finding.
+\medskip
+\begin{description}[\textbf{H5}]
+  \item[\textbf{H1}] The \textbf{compile--repair loop} (compiler errors fed back to the model)
+    raises the compilation rate much more than the rate of faithful formalizations
+  \item[\textbf{H2}] A \textbf{dependency bundle} (the statements an entity depends on)
+    improves statement correctness
+  \item[\textbf{H3}] Performance \textbf{drops} from curated benchmarks to research documents,
+    and with an entity's \textbf{dependency depth}
+  \item[\textbf{H4}] A \textbf{context file} of the earlier declarations of the same document
+    improves success on the later items of a chain
+  \item[\textbf{H5}] \textbf{Mathlib search}, as retrieved premises in the prompt or as tools
+    the agent calls, improves statement correctness
+\end{description}
+\note{Keep these five in mind: the last results slide gives a verdict on each one.}
+\end{frame}
+
+\begin{frame}{Investigative method: Systematic Mapping Review}
+\begin{columns}[T]
+  \column{0.44\textwidth}
+  \small
+  \begin{itemize}
+    \item \textbf{Why a mapping review?} A young, fast-moving field: classify it and find
+      its gaps, rather than synthesize evidence on a narrow question
+    \item \textbf{Conduct:} \textcite{petersen_mapping_2015}
+    \item \textbf{Reporting:} PRISMA-ScR \src{tricco_prisma_scr_2018}, the PRISMA
+      extension for reviews that map a field
+    \item \textbf{Databases:} Scopus $\cdot$ Web of Science $\cdot$ ACM DL $\cdot$
+      IEEE Xplore
+  \end{itemize}
+  \column{0.53\textwidth}
+  \centering
+  \begin{tikzpicture}[
+      ph/.style={fill=mubeamer@base, text=white, rounded corners=2pt, minimum width=19mm,
+                 minimum height=9mm, font=\scriptsize\bfseries, align=center},
+      ds/.style={draw=mubeamer@base, fill=mubeamer@base!8, rounded corners=2pt,
+                 text width=37mm, minimum height=9mm, font=\scriptsize, align=left},
+      arr/.style={-{Stealth[length=1.8mm]}, thick, mubeamer@gray7},
+      node distance=2.5mm]
+    \node[ph] (i) {Identification};
+    \node[ph, below=of i] (s) {Screening};
+    \node[ph, below=of s] (e) {Eligibility};
+    \node[ph, below=of e, fill=okgreen] (n) {Included};
+    \node[ds, right=2mm of i] {run the search strings;\\remove duplicates};
+    \node[ds, right=2mm of s] {title, abstract, keywords\\vs.\ the criteria};
+    \node[ds, right=2mm of e] {full texts; backward\\snowballing};
+    \node[ds, right=2mm of n] {extraction form;\\classify and map};
+    \foreach \a/\b in {i/s, s/e, e/n} \draw[arr] (\a) -- (\b);
+  \end{tikzpicture}\\[1mm]
+  {\tiny\muted{PRISMA flow \parencite{prisma_framework}; every exclusion logged with its
+  code}}
+\end{columns}
+\note{The non-systematic conceptual review gives the theoretical framework; the SMR is the
+evidentiary one. It is being prepared as a standalone paper.}
+\end{frame}
+
+\begin{frame}{Mapping questions}
+\small
+\begin{description}[\textbf{MQ5}]
+  \item[\textbf{MQ1}] Which \textbf{AI strategies} are used for autoformalization (prompting,
+    fine-tuning, agents, RAG, RL, neuro-symbolic, hybrid)?
+  \item[\textbf{MQ2}] What \textbf{granularity} is autoformalized (expressions, definitions,
+    statements, proofs, sections, documents)?
+  \item[\textbf{MQ3}] Where and when are the studies \textbf{published}, and in which venue
+    types?
+  \item[\textbf{MQ4}] How is autoformalization \textbf{evaluated} (formal systems, benchmarks,
+    metrics, human involvement)?
+  \item[\textbf{MQ5}] What \textbf{research gaps} exist, especially for
+    \alert{document-level} autoformalization?
+\end{description}
+\vfill
+\begin{block}{Scope (PICO)}
+  \footnotesize
+  \textbf{Population:} mathematical content at any granularity $\cdot$
+  \textbf{Intervention:} AI-based autoformalization
+\end{block}
+\end{frame}
+
+% =============================================================================================
+\section{Thesis Proposal}
+% =============================================================================================
+
+\begin{frame}{Pipeline overview}
+\centering
+\begin{tikzpicture}[
+    stage/.style={draw=mubeamer@base, fill=mubeamer@base!8, rounded corners=3pt,
+                  text width=22mm, minimum height=17mm, align=center, font=\scriptsize},
+    io/.style={draw=mubeamer@gray4, fill=mubeamer@gray1, rounded corners=3pt,
+               text width=20mm, minimum height=17mm, align=center, font=\scriptsize},
+    inp/.style={font=\tiny, text=textgray, align=center},
+    arr/.style={-{Stealth[length=2mm]}, thick, mubeamer@gray7}]
+  \node[io] (doc) {\textbf{Research document}\\[2pt]PDF $\to$ Mathpix\\or \LaTeX{} source};
+  \node[stage, right=6mm of doc] (a)
+    {\textbf{Stage A}\\[2pt]entities +\\dependency bundles};
+  \node[stage, right=6mm of a] (b1)
+    {\textbf{Stage B}\\[2pt]statements, in reading order};
+  \node[stage, right=6mm of b1] (b2)
+    {\textbf{Stage B}\\[2pt]proofs\\(have-skeleton)};
+  \node[io, right=6mm of b2] (ev)
+    {\textbf{Evaluation}\\[2pt]2 faithfulness judges\\+ mechanical checks};
+  \foreach \x/\y in {doc/a, a/b1, b1/b2, b2/ev} \draw[arr] (\x) -- (\y);
+  \node[inp, above=5mm of b1] (ma) {MathAtlas entity};
+  \node[inp, above=5mm of b2] (ab) {AutoformBench task};
+  \draw[arr, dashed] (ma) -- (b1);
+  \draw[arr, dashed] (ab) -- (b2);
+  \node[draw=s3, fill=s3!8, rounded corners=3pt, below=5mm of $(b1.south)!0.5!(b2.south)$,
+        text width=58mm, align=center, font=\scriptsize] (loop)
+    {\textbf{Agent loop:} LLM $\rightleftarrows$ Lean compiler\\
+     + Mathlib search + context file of earlier declarations};
+  \draw[thick, s3] (b1.south) -- (b1.south |- loop.north);
+  \draw[thick, s3] (b2.south) -- (b2.south |- loop.north);
+\end{tikzpicture}
+\vfill
+\raggedright
+\begin{itemize}\small
+  \item Stage A on 5 documents $\Rightarrow$ \textbf{162 entities}, each with the statements it
+    depends on
+  \item No training or fine-tuning: every model is used as released
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Stage B: the generate--check loop}
+\begin{columns}[c]
+  \column{0.33\textwidth}
+  \centering
+  \begin{tikzpicture}[
+      st/.style={draw=mubeamer@base, fill=mubeamer@base!8, rounded corners=3pt,
+                 minimum width=19mm, minimum height=7mm, font=\scriptsize},
+      arr/.style={-{Stealth[length=1.8mm]}, thick, mubeamer@gray7},
+      lab/.style={font=\tiny, text=textgray, align=center}]
+    \node[st] (p) {Prompt};
+    \node[st, below=5mm of p] (g) {Generate};
+    \node[st, below=5mm of g] (c) {Lean check};
+    \node[draw=mubeamer@gray7, diamond, aspect=1, inner sep=2.2pt, below=4mm of c] (d) {};
+    \node[st, draw=okgreen, fill=okgreen!10, minimum width=15mm] (a)
+      at ($(d)+(-10mm,-10mm)$) {Accepted};
+    \node[st, draw=nored, fill=nored!8, minimum width=15mm] (x)
+      at ($(d)+(10mm,-10mm)$) {Stopped};
+    \draw[arr] (p) -- (g);
+    \draw[arr] (g) -- (c);
+    \draw[arr] (c) -- (d);
+    \draw[arr] (d) -| node[lab, above left, pos=0.3] {compiles} (a);
+    \draw[arr] (d) -| node[lab, above right, pos=0.3] {repeated\\or $N$ used} (x);
+    \draw[arr] (d.west) -- ++(-12mm,0) |- node[lab, pos=0.25, left] {errors\\added}
+      (p.west);
+    \draw[arr, s1] (g.east) to[out=30, in=-30, looseness=5]
+      node[lab, right] {Mathlib\\search} (g.east);
+  \end{tikzpicture}
+  \column{0.64\textwidth}
+  \small
+  \begin{itemize}
+    \item \textbf{Stop} when Lean accepts, the model repeats itself, or after $N$ attempts:
+      $N=8$ per statement, 4 per subgoal
+    \item \textbf{Mathlib search}, up to 8 per unit
+      \begin{itemize}\footnotesize
+        \item \emph{passive}: top-8 LeanSearch hits placed in the prompt
+        \item \emph{agentic}: LeanSearch + Loogle as tools the model calls
+      \end{itemize}
+    \item \textbf{Proofs}, following the informal proof:
+  \end{itemize}
+  \centering
+  \begin{tikzpicture}[
+      st/.style={draw=mubeamer@base, fill=mubeamer@base!8, rounded corners=2pt,
+                 text width=20mm, minimum height=9mm, align=center, font=\tiny},
+      arr/.style={-{Stealth[length=1.8mm]}, thick, mubeamer@gray7}]
+    \node[st] (s) {\textbf{have-skeleton}\\steps left as \texttt{sorry}};
+    \node[st, right=5mm of s] (g) {each step as a\\\textbf{lemma}, proved alone};
+    \node[st, right=5mm of g] (m) {\textbf{assemble}};
+    \draw[arr] (s) -- (g);
+    \draw[arr] (g) -- (m);
+  \end{tikzpicture}\\[1mm]
+  % {\scriptsize Cost cap: no new subgoal after \$0.12 per entity}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Evaluation design}
+\small
+\begin{columns}[T]
+  \column{0.32\textwidth}
+  \begin{block}{Data}
+    \footnotesize
+    MathAtlas: 120 entities\\
+    AutoformBench: 5 proof tasks\\
+    5 documents, 162 entities:\\
+    UnB PhD + MSc (2025),\\
+    3 arXiv papers (Nov 2026)
+  \end{block}
+  \column{0.32\textwidth}
+  \begin{block}{Models}
+    \footnotesize
+    \textbf{DeepSeek-V4.1-Flash} (API): formalizer + agent\\[2pt]
+    \textbf{Goedel-Formalizer-V2-8B} (open weights): statements
+  \end{block}
+  \column{0.32\textwidth}
+  \begin{block}{Faithfulness judges}
+    \footnotesize
+    \textbf{CriticLeanGPT-32B}: trained critic\\[2pt]
+    \textbf{Claude Haiku}: back-translation to English, then comparison
+  \end{block}
+\end{columns}
+\medskip
+\begin{exampleblock}{}
+  \centering
+  \textbf{Correct} \ $=$ \ compiles \ $\wedge$ \ critic accepts \ $\wedge$ \ back-translation
+  accepts
+\end{exampleblock}
+\medskip
+\centering
+\begin{tikzpicture}[
+    ex/.style={draw=mubeamer@gray4, fill=mubeamer@gray1, rounded corners=2pt,
+               text width=24mm, minimum height=9mm, align=center, font=\tiny}]
+  \node[ex] (e1) {\textbf{E1} MathAtlas\\statements};
+  \node[ex, right=2mm of e1] (e2) {\textbf{E2} AutoformBench\\proofs};
+  \node[ex, right=2mm of e2] (e3) {\textbf{E3} case study\\statements + proofs};
+  \node[ex, right=2mm of e3] (e4) {\textbf{E4} ablations\\on the documents};
+  \node[ex, right=2mm of e4] (e5) {\textbf{E5} benchmarks\\vs documents};
+\end{tikzpicture}
+\note{The arXiv papers postdate the models' training data: a contamination control.}
+\end{frame}
+
+% =============================================================================================
+\section{Systematic Mapping Review}
+% =============================================================================================
+
+\begin{frame}{Study selection}
+\centering
+\vfill
+\begin{tikzpicture}[
+    st/.style={draw=mubeamer@base, fill=mubeamer@base!8, rounded corners=3pt,
+               text width=19mm, minimum height=10mm, align=center, font=\scriptsize},
+    ex/.style={font=\tiny, text=textgray, text width=25mm, align=center},
+    arr/.style={-{Stealth[length=2mm]}, thick, mubeamer@gray7}]
+  \node[st] (n1) {\textbf{64}\\identified};
+  \node[st, right=9mm of n1] (n2) {\textbf{40}\\screened};
+  \node[st, right=9mm of n2] (n3) {\textbf{25}\\sought};
+  \node[st, right=9mm of n3] (n4) {\textbf{24}\\full texts};
+  \node[st, right=9mm of n4, fill=mubeamer@base, text=white] (n5) {\textbf{20}\\included};
+  \foreach \a/\b in {n1/n2, n2/n3, n3/n4, n4/n5} \draw[arr] (\a) -- (\b);
+  \node[ex, anchor=south west, inner xsep=0pt, text width=80mm, align=left]
+    at ([yshift=0.5mm]n1.north west) {Scopus 32 $\cdot$ WoS 17 $\cdot$ ACM 12 $\cdot$ IEEE 3 (June 6, 2026)};
+  \node[ex, below=1mm of $(n1)!0.5!(n2)$, yshift=-5mm] {$-$24 duplicates};
+  \node[ex, below=1mm of $(n2)!0.5!(n3)$, yshift=-5mm] {$-$15 off-topic or\\out of range};
+  \node[ex, below=1mm of $(n3)!0.5!(n4)$, yshift=-5mm] {$-$1 not retrieved};
+  \node[ex, below=1mm of $(n4)!0.5!(n5)$, yshift=-5mm] {$-$3 secondary studies\\$-$1 full text unavailable};
+\end{tikzpicture}
+\vfill
+\raggedright
+\small
+\begin{itemize}
+  \item \textbf{20 primary studies}
+  \item 3 secondary studies kept as related work; 1 excluded: only an incomplete author copy
+  \item Two of the three reports not accessible at first were later obtained
+\end{itemize}
+\vfill
+% \muted{\scriptsize Full PRISMA flow diagram: Backup}
+% \note{The flow follows the PRISMA diagram of the thesis; the original figure is in the backup.}
+\end{frame}
+
+\begin{frame}{Conducting the review: shared records}
+\begin{columns}[T]
+  \column{0.49\textwidth}
+  \centering
+  \fbox{\includegraphics[height=32mm]{figures/screenshots/auditing_sheet.png}}\\[1.5mm]
+  \acclink{https://docs.google.com/spreadsheets/d/1oS1A6VY7TzEgfbCGYcvhI2Yax8sT8tqsANP8_gDwLDc/edit?usp=sharing}
+    {Auditing sheet of the Systematic Mapping Review on Google Sheets}
+    {\color{mubeamer@base}\small\simpleicon{googlesheets}\ \textbf{Auditing sheet}}\\[0.5mm]
+  % \parbox{\linewidth}{\centering\scriptsize\muted{one tab per database export $\to$ no
+  % duplicates $\to$ filtered; every record coloured by its decision}}
+  \column{0.49\textwidth}
+  \centering
+  \fbox{\includegraphics[height=32mm]{figures/screenshots/zotero_library.png}}\\[1.5mm]
+  \acclink{https://www.zotero.org/groups/6582437/capstone_project_swe/library}
+    {Zotero group library of the thesis references}
+    {\color{mubeamer@base}\small\simpleicon{zotero}\ \textbf{Zotero group library}}\\[0.5mm]
+  % \parbox{\linewidth}{\centering\scriptsize\muted{references in folders by chapter; tags
+  % mark included, excluded and pending studies}}
+\end{columns}
+\vfill
+% \centering{\tiny\muted{Both are public: click the names to open them.}}
+\note{Every screening decision is traceable: the sheet logs each record and its exclusion
+code, and the Zotero library holds the full texts.}
+\end{frame}
+
+\begin{frame}{AI strategies and feedback \hfill \normalfont\small MQ1}
+\centering
+\begin{columns}[T]
+  \column{0.52\textwidth}
+  \centering
+  {\footnotesize\textbf{AI strategy}}\\
+  \includegraphics{figures/slides_ai_strategy.pdf}
+  \column{0.46\textwidth}
+  \centering
+  {\footnotesize\textbf{Feedback signal during generation}}\\
+  \includegraphics{figures/slides_feedback_signals.pdf}
+\end{columns}
+\vfill
+\raggedright
+\footnotesize
+\begin{itemize}
+  \item Prompting in 14 of 20; 15 combine strategies; GPT models in 16 of 20
+  \item \alert{Agentic: 0}: fixed control flow everywhere $\cdot$ 9 single-pass $\cdot$
+    \alert{no} human feedback
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Granularity and input domain \hfill \normalfont\small MQ2}
+\begin{columns}[T]
+  \column{0.5\textwidth}
+  \centering
+  {\footnotesize\textbf{Granularity}}\\
+  \includegraphics{figures/slides_granularity.pdf}
+  \column{0.48\textwidth}
+  \centering
+  {\footnotesize\textbf{Input domain}}\\
+  \includegraphics{figures/slides_input_domain.pdf}
+\end{columns}
+\vfill
+\small
+\begin{itemize}
+  \item Statements dominate: 16 of 20; \alert{Document: 0}
+  \item 19 of 20 treat items as \textbf{independent problems}; no study reads PDFs
+  \item Research-level mathematics as the main domain: 1 study (RLMEval)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Granularity vs AI strategy \hfill \normalfont\small MQ1 $\times$ MQ2}
+\centering
+\vfill
+\includegraphics{figures/slides_bubble_granularity_strategy.pdf}
+\vfill
+\small
+% Strategies concentrate on statements and definitions: only 5 studies reach proofs, 1 a
+% section, and the \alert{Document} row is empty
+\end{frame}
+
+\begin{frame}{Publication trend and venues \hfill \normalfont\small MQ3}
+\begin{columns}[c]
+  \column{0.52\textwidth}
+  \centering
+  \includegraphics{figures/slides_years.pdf}
+  \column{0.44\textwidth}
+  \small
+  \begin{itemize}
+    \item 17 of 20 from 2024--2025
+    \item 18 conference $\cdot$ 1 journal $\cdot$ 1 workshop
+    \item 16 at ML / NLP venues
+    \item \alert{0} at formal-methods or ITP venues
+  \end{itemize}
+\end{columns}
+\note{The field is driven by the language-model community; its results reach the
+formal-library community only indirectly.}
+\end{frame}
+
+\begin{frame}{Evaluation \hfill \normalfont\small MQ4}
+\begin{columns}[T]
+  \column{0.5\textwidth}
+  \centering
+  {\footnotesize\textbf{Evaluation type}}\\
+  \includegraphics{figures/slides_evaluation_types.pdf}\\[2mm]
+  \raggedright\small
+  \begin{itemize}
+    \item 60 datasets, \alert{51 used once}\\
+      \muted{\footnotesize miniF2F the most reused (8)}
+    \item Faithfulness: BLEU, exact match, BEq\,/\,BEq+, LLM judges $\Rightarrow$
+      \textbf{no shared metric}
+  \end{itemize}
+  \column{0.48\textwidth}
+  \centering
+  {\footnotesize\textbf{Target formal system}}\\
+  \includegraphics{figures/slides_formal_system.pdf}\\[1mm]
+  {\footnotesize Lean~4 + Mathlib: the reference target}
+\end{columns}
+\note{Most automatic metrics need a reference formalization, which new mathematics does not
+have.}
+\end{frame}
+
+\begin{frame}{AI strategy vs evaluation type \hfill \normalfont\small MQ1 $\times$ MQ4}
+\begin{columns}[c]
+  \column{0.62\textwidth}
+  \centering
+  \includegraphics{figures/slides_heatmap_strategy_evaluation.pdf}
+  \column{0.36\textwidth}
+  \small
+  \begin{itemize}
+    \item Prompting and fixed pipelines: evaluated mostly by \textbf{compilation}
+    \item Fine-tuning: more automatic and human \textbf{semantic} checks
+    \item RAG: compilation + automatic metrics; 1 human check
+    \item 8 of 20 studies: \alert{no human check} of faithfulness
+  \end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Research gaps \hfill \normalfont\small MQ5}
+\centering
+\includegraphics{figures/slides_bubble_two_sided.pdf}\par
+\vspace{1mm}
+\scriptsize
+\begin{tabular}{@{}l@{\ \ }l@{\qquad}l@{\ \ }l@{\qquad}l@{\ \ }l@{}}
+  \alert{1} & No document-level work &
+  3 & Dependencies rarely handled &
+  5 & Fragmented faithfulness evaluation\\
+  \alert{2} & No agentic strategies &
+  4 & Little research-level input &
+  6 & Low reuse, mostly closed models\\
+\end{tabular}
+\end{frame}
+
+\begin{frame}{From gaps to design}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth} X r@{}}
+  \toprule
+  \textbf{Gap} & \textbf{Response in this thesis} & \\
+  \midrule
+  1, 4 \ No documents, little research-level input &
+    Whole theses and recent arXiv papers & \muted{H3}\\
+  2 \ No agents &
+    Agentic Mathlib search vs the fixed compile--repair loop & \muted{H5, H1}\\
+  3 \ Dependencies rarely handled &
+    Dependency bundle + context file of earlier declarations & \muted{H2, H4}\\
+  5 \ Fragmented faithfulness evaluation &
+    Two independent, reference-free judges & \\
+  6 \ Closed models, low reuse &
+    Open-weight formalizer and critic; public benchmarks; every cost reported & \\
+  \bottomrule
+\end{tabularx}
+\vfill
+% \begin{exampleblock}{Why H2 and H4 were expected to hold}
+%   \footnotesize
+%   With the true dependencies, BEq rose from 16.9\% to 55.4\% \src{liu_rethinking_2025};
+%   with the preceding Lean file, from 2.8\% to 33.4\% \src{poiroux_reliable_2024}.
+% \end{exampleblock}
+\end{frame}
+
+% =============================================================================================
+\section{Results and Discussion}
+% =============================================================================================
+
+\begin{frame}{Results at a glance}
+\vfill
+\centering
+\begin{tikzpicture}[
+    tile/.style={draw=mubeamer@gray3, fill=mubeamer@gray1, rounded corners=4pt,
+                 text width=29mm, minimum height=32mm, align=center},
+    big/.style={font=\fontsize{21}{24}\selectfont\bfseries}]
+  \node[tile] (t1)
+    {{\color{mubeamer@base}\fontsize{21}{24}\selectfont\bfseries 162/162}\\[4pt]
+     \footnotesize document statements\\\textbf{compile}};
+  \node[tile, right=3mm of t1] (t2)
+    {{\color{mubeamer@orange2}\fontsize{21}{24}\selectfont\bfseries 9.9\%}\\[4pt]
+     \footnotesize are \textbf{Correct}\\(16 of 162)};
+  \node[tile, right=3mm of t2] (t3)
+    {{\color{mubeamer@orange2}\fontsize{21}{24}\selectfont\bfseries 1/94}\\[4pt]
+     \footnotesize proofs are a\\\textbf{Full Success}\\(3 with\\extra budget)};
+  \node[tile, right=3mm of t3] (t4)
+    {{\color{mubeamer@base}\fontsize{21}{24}\selectfont\bfseries US\$27}\\[4pt]
+     \footnotesize for \textbf{all}\\experiments\\(API calls: \$27.38)};
+\end{tikzpicture}
+\vfill
+{\large Compilation is solved; \alert{faithfulness} and \alert{complete proofs} are not.}
+\vfill
+\end{frame}
+
+\begin{frame}{Statements on MathAtlas \hfill \normalfont\small E1 $\cdot$ H2, H5}
+\begin{columns}[c]
+  \column{0.6\textwidth}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[slides,
+        ybar, bar width=8.5pt, width=84mm, height=56mm, area legend,
+        ymin=0, ymax=135, ytick={0,30,60,90,120},
+        ylabel={Entities (of 120)},
+        symbolic x coords={S0,S1,S2a,S2b,S3b}, xtick=data,
+        xticklabels={{S0\\single pass}, {S1\\+ repair}, {S2a\\+ passive\\search},
+                     {S2b\\+ agentic\\search}, {S3b\\+ bundle}},
+        xticklabel style={align=center, font=\tiny},
+        enlarge x limits=0.14,
+        nodes near coords, every node near coord/.append style={font=\tiny},
+        legend style={at={(0.5,1.03)}, anchor=south, legend columns=2},
+      ]
+      \addplot[fill=s1, draw=white] coordinates
+        {(S0,56) (S1,117) (S2a,116) (S2b,118) (S3b,119)};
+      \addplot[fill=s2, draw=white] coordinates
+        {(S0,18) (S1,26) (S2a,21) (S2b,20) (S3b,18)};
+      \legend{Compiles, Correct}
+    \end{axis}
+  \end{tikzpicture}\\
+  {\tiny\muted{DeepSeek-V4.1-Flash; each condition adds one component to the previous one}}
+  \column{0.38\textwidth}
+  \small
+  \begin{itemize}
+    \item Search and bundle: \textbf{no gain} in Correct
+    \item Not for lack of use: the agent searched in 110--115 of 120 units, $\sim$6 calls each
+    \item Goedel-8B: at most 4 of 120 Correct
+    \item H5 \xmark \quad H2 \xmark
+  \end{itemize}
+\end{columns}
+\note{For context: single-pass DeepSeek is above the best published MathAtlas rates (10.0\% vs
+9.2\% statements, 23.3\% vs 17.0\% definitions, same judge); sample and setup differ, so this
+is the order of magnitude only (backup).}
+\end{frame}
+
+\begin{frame}{More attempts fix compilation, not meaning \hfill \normalfont\small H1}
+\centering
+\begin{tikzpicture}
+  \begin{groupplot}[slides,
+      group style={group size=2 by 1, horizontal sep=16mm},
+      width=66mm, height=46mm,
+      xmode=log, log basis x=2, xtick={1,2,4,8}, xticklabels={1,2,4,8},
+      xlabel={Attempts $N$}, ymin=0, ymax=105, ytick={0,25,50,75,100},
+      every axis plot/.append style={thick, mark size=1.8pt},
+    ]
+    \nextgroupplot[title={Compiles within $N$ attempts}, ylabel={Statements (\%)}]
+    \addplot[s1, mark=*] coordinates {(1,46.7) (2,73.3) (4,94.2) (8,97.5)};
+    \addplot[s2, mark=square*] coordinates {(1,62.5) (2,91.7) (4,98.3) (8,99.2)};
+    \addplot[s3, mark=triangle*] coordinates {(1,81.5) (2,95.7) (4,100) (8,100)};
+    \nextgroupplot[title={Correct within $N$ attempts},
+                   legend style={at={(0.97,0.97)}, anchor=north east, fill=white,
+                                 fill opacity=0.9}]
+    \addplot[s1, mark=*] coordinates {(1,15.0) (2,20.0) (4,20.8) (8,21.7)};
+    \addplot[s2, mark=square*] coordinates {(1,10.8) (2,15.0) (4,15.0) (8,15.0)};
+    \addplot[s3, mark=triangle*] coordinates {(1,9.9) (2,9.9) (4,9.9) (8,9.9)};
+    \legend{MathAtlas S1, MathAtlas S3b, Documents}
+  \end{groupplot}
+\end{tikzpicture}
+\vfill
+\small
+\begin{columns}[T]
+  \column{0.62\textwidth}
+  MathAtlas S1: compiles 56 $\to$ 117, Correct 18 $\to$ 26\\
+  Documents: compiles 132 $\to$ 162, Correct \alert{16 $\to$ 16}
+  \column{0.34\textwidth}
+  \textbf{H1 \cmark\ supported}\\
+  \muted{\footnotesize the loop optimizes for the compiler}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Case study: statements \hfill \normalfont\small E3}
+\begin{columns}[T]
+  \column{0.39\textwidth}
+  \scriptsize
+  \begin{tabular}{@{}l r r@{}}
+    \toprule
+    Document & $n$ & Correct\\
+    \midrule
+    UnB PhD (algebra) & 32 & 9 \ (28\%)\\
+    UnB MSc (real analysis) & 80 & 5 \ \ (6\%)\\
+    arXiv number theory & 30 & 2 \ \ (7\%)\\
+    arXiv algebra & 16 & 0\\
+    arXiv real analysis & 4 & 0\\
+    \midrule
+    \textbf{Total} & \textbf{162} & \textbf{16 (9.9\%)}\\
+    \bottomrule
+  \end{tabular}\\[2mm]
+  \begin{itemize}\scriptsize
+    \item All compile, 132 at the 1st attempt
+    \item 6 chain-correct
+    \item 142 of 162 need theory missing from Mathlib
+  \end{itemize}
+  \column{0.59\textwidth}
+  {\scriptsize\textbf{A failure specific to documents} \muted{(arXiv:2611.13357, Thm.~3)}}
+\begin{lstlisting}[style=lean, basicstyle=\ttfamily\fontsize{5.9}{7.2}\selectfont]
+theorem one_and_generators_not_nonempty_product_of_commutators
+    @@(U : Type*) [DivisionRing U]@@ [Algebra k U]
+    (x : Fin g → U) :
+    (¬ IsNonemptyProductOfCommutators U (1 : U)) ∧
+    (∀ i : Fin g, ¬ IsNonemptyProductOfCommutators U (x i)) := by
+  sorry
+\end{lstlisting}
+  \scriptsize
+  Source: $U$ is \emph{the} free skew field, fixed earlier in the prose.\\
+  Lean: \alert{any} division ring $\Rightarrow$ the statement is false\\
+  \muted{both judges reject it; Haiku gives a counterexample in the quaternions}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Proofs: skeleton vs whole proof \hfill \normalfont\small E3, E4}
+\begin{columns}[c]
+  \column{0.55\textwidth}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[slides,
+        xbar stacked, bar width=15pt, width=80mm, height=40mm,
+        xmin=0, xmax=94, xtick={0,20,40,60,80,94}, xlabel={Proof entities (94)},
+        symbolic y coords={Whole proof, Have-skeleton},
+        ytick={Whole proof, Have-skeleton},
+        yticklabels={{Whole proof\\(E4)}, {Have-skeleton\\(E3)}},
+        yticklabel style={align=right},
+        ymajorgrids=false, xmajorgrids, enlarge y limits=0.45,
+        point meta=explicit symbolic,
+        nodes near coords, every node near coord/.append style={font=\tiny, anchor=east,
+          xshift=-1pt},
+        legend style={at={(0.5,1.04)}, anchor=south, legend columns=2, font=\tiny},
+        reverse legend=false,
+      ]
+      \addplot[fill=s3, draw=white] coordinates
+        {(1,Have-skeleton) [] (3,Whole proof) []};
+      \addplot[fill=dcblue, draw=white] coordinates
+        {(7,Have-skeleton) [7] (38,Whole proof) [38]};
+      \addplot[fill=s4, draw=white] coordinates
+        {(85,Have-skeleton) [85] (20,Whole proof) [20]};
+      \addplot[fill=s2, draw=white] coordinates
+        {(1,Have-skeleton) [] (33,Whole proof) [33]};
+      \legend{Full Success, Dependency-compromised, Partial structural, Semantic-type}
+    \end{axis}
+  \end{tikzpicture}\\
+  {\tiny\muted{Full Success: 1 (skeleton) and 3 (whole proof)}}
+  \column{0.43\textwidth}
+  \small
+  \begin{itemize}
+    \item Skeleton: 102 of 195 attempted subgoals proved, yet one open step leaves the proof
+      open: \textbf{85 of 94 partial}
+    \item Whole proof: \textbf{41 vs 8} proved, none by the skeleton only;
+      +30\% cost
+    \item But \alert{38 of 41} rely on unproved earlier results
+    \item No proof with a statement that both judges accept
+  \end{itemize}
+\end{columns}
+\note{A proof is only as complete as the chain below it.}
+\end{frame}
+
+\begin{frame}{Can we trust the judges? \hfill \normalfont\small H4}
+\begin{columns}[c]
+  \column{0.46\textwidth}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[slides,
+        ybar, bar width=18pt, width=62mm, height=50mm, clip=false,
+        ymin=0, ymax=0.5, ytick={0,0.1,0.2,0.3,0.4},
+        yticklabel style={/pgf/number format/.cd, fixed, precision=1},
+        ylabel={Cohen's $\kappa$ (critic vs Haiku)},
+        symbolic x coords={E1,E3,E4}, xtick=data,
+        xticklabels={{MathAtlas\\(E1)}, {Documents\\(E3)}, {Ablations\\(E4)}},
+        xticklabel style={align=center},
+        enlarge x limits=0.25,
+        nodes near coords, every node near coord/.append style={font=\scriptsize},
+        nodes near coords style={/pgf/number format/.cd, fixed, precision=2},
+      ]
+      \addplot[fill=s1, draw=white] coordinates {(E1,0.37) (E3,0.13) (E4,0.12)};
+      \draw[dashed, textgray] ({rel axis cs:0,0}|-{axis cs:E1,0.2})
+        -- ({rel axis cs:1,0}|-{axis cs:E1,0.2})
+        node[pos=1, above right, font=\tiny] {fair}
+        node[pos=1, below right, font=\tiny] {slight};
+    \end{axis}
+  \end{tikzpicture}
+  \column{0.52\textwidth}
+  \small
+  \begin{itemize}
+    \item On documents: critic accepts 24, Haiku 75 (of 162)
+    \item Critic: no verdict on 16\% of MathAtlas outputs
+    \item Without the context file:\\[1mm]
+      {\footnotesize
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        (79 entities) & with & without\\
+        \midrule
+        Haiku accepts & 38 & 19\\
+        Critic accepts & 7 & 16\\
+        Correct & 5 & 7\\
+        \bottomrule
+      \end{tabular}}
+    \item Judges move in opposite directions: \textbf{H4 \xmark} on Correct
+  \end{itemize}
+\end{columns}
+\vfill
+\centering\alert{Measuring faithfulness is now the bottleneck.}
+\note{Without the context file the model redefines the document's notions in 62 of 79
+statements: the critic sees only that code and prefers it; back-translation prefers reuse.
+Swapping in the 8B critic changes no verdict, so comparisons are more robust than absolute
+rates.}
+\end{frame}
+
+\begin{frame}{From benchmarks to documents \hfill \normalfont\small E5 $\cdot$ verdicts}
+\begin{columns}[c]
+  \column{0.52\textwidth}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[slides,
+        ybar, bar width=9pt, width=74mm, height=50mm, area legend,
+        ymin=0, ymax=118, ytick={0,25,50,75,100}, ylabel={Statements (\%)},
+        symbolic x coords={MA1,MA3,UnB,arXiv}, xtick=data,
+        xticklabels={{MathAtlas\\S1}, {MathAtlas\\S3b}, {Documents\\UnB}, {Documents\\arXiv}},
+        xticklabel style={align=center, font=\tiny},
+        enlarge x limits=0.18,
+        nodes near coords, every node near coord/.append style={font=\tiny},
+        nodes near coords style={/pgf/number format/.cd, fixed, precision=0},
+        legend style={at={(0.5,1.03)}, anchor=south, legend columns=2},
+      ]
+      \addplot[fill=s1, draw=white] coordinates
+        {(MA1,97.5) (MA3,99.2) (UnB,100) (arXiv,100)};
+      \addplot[fill=s2, draw=white] coordinates
+        {(MA1,21.7) (MA3,15.0) (UnB,12.5) (arXiv,4.0)};
+      \legend{Compiles, Correct}
+    \end{axis}
+  \end{tikzpicture}\\
+  {\footnotesize Proofs: AutoformBench 3 of 5 tasks $\to$ documents 1 of 94 Full Success}
+  \column{0.46\textwidth}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}l l@{}}
+    \toprule
+    \textbf{Hypothesis} & \textbf{Verdict}\\
+    \midrule
+    H1 \ repair loop & \cmark\ supported\\
+    H2 \ dependency bundle & \xmark\ not supported\\
+    H3 \ drop to documents & \pmark\ partially\\
+    H4 \ context file & \xmark\ not on Correct\\
+    H5 \ Mathlib search & \xmark\ not supported\\
+    \midrule
+    Design: have-skeleton & whole proof better\\
+    \bottomrule
+  \end{tabular}\\[2mm]
+  \muted{\scriptsize H3: drop in Correct and proofs, not in compilation; on MathAtlas,
+  depth 3+ is the hardest stratum}
+\end{columns}
+\note{arXiv being hardest is consistent with contamination of benchmarks and older theses, but
+with 50 entities it is a tendency. AutoformBench tasks were chosen among cheap ones
+(leaderboard: 5 of 5).}
+\end{frame}
+
+% =============================================================================================
+\section{Conclusion}
+% =============================================================================================
+
+\begin{frame}{Answers to the research questions}
+\begin{block}{RQ1: how far does the pipeline get on research documents?}
+  Well-formedness is no longer the obstacle; \textbf{faithfulness is}.\\
+  162 of 162 statements compile, 16 are Correct, 6 chain-correct.
+  1 Full Success proof (3 with extra budget), none with a statement both judges accept.
+\end{block}
+\begin{block}{RQ2: how much does it degrade from benchmarks to documents?}
+  The drop is where the compiler cannot help:\\
+  \textbf{meaning} (Correct 21.7\% $\to$ 9.9\%, arXiv 4.0\%) and \textbf{complete proofs}
+  (3 of 5 $\to$ 1 of 94). Compilation does not drop.
+\end{block}
+\end{frame}
+
+\begin{frame}{Contributions and future work}
+\begin{columns}[T]
+  \column{0.49\textwidth}
+  \begin{block}{Contributions}
+    \footnotesize
+    \begin{itemize}
+      \item SMR: 20 studies, 6 gaps $\to$ standalone paper
+      \item Open, low-budget document-level pipeline (US\$27)
+      \item Same-configuration evaluation on benchmarks and documents, negative results
+        included
+      \item Evidence on the reliability of faithfulness judges
+      \item Released artifacts for MAT/UnB: code, entities, Lean, logs
+    \end{itemize}
+  \end{block}
+  \column{0.49\textwidth}
+  \begin{exampleblock}{Future work}
+    \footnotesize
+    \begin{itemize}
+      \item Audit by mathematicians to calibrate the judges
+      \item Extract the objects a document fixes in its prose
+      \item Formalize the missing theory first, then reuse it
+      \item Larger corpora, other open models, RL from verified outputs
+    \end{itemize}
+  \end{exampleblock}
+\end{columns}
+\vfill
+\centering
+{\itshape\color{mubeamer@base} The compiler now handles form. Deciding meaning is still the
+mathematician's job:\\ mathematicians are more needed now than ever.}
+\end{frame}
+
+\begin{frame}[plain]
+\vfill
+\centering
+{\usebeamerfont{title}\usebeamercolor[fg]{title}Thank you!}\par\bigskip
+% {\large Questions?}\par\vfill
+\begin{minipage}{0.78\textwidth}
+  \raggedleft\small
+  \textit{``Mathematics, rightly viewed, possesses not only truth, but supreme beauty---a
+  beauty cold and austere, like that of sculpture, without appeal to any part of our weaker
+  nature, without the gorgeous trappings of painting or music, yet sublimely pure, and
+  capable of a stern perfection such as only the greatest art can show.''}\\[1mm]
+  --- Bertrand Russell
+\end{minipage}\par\vfill
+% Link to the repository; /Contents gives screen readers a description of the link
+\acclink{https://github.com/brunomartins03/bachelorThesis}
+  {GitHub repository of this thesis: github.com/brunomartins03/bachelorThesis}
+  {\color{mubeamer@base}\small\simpleicon{github}\ \texttt{brunomartins03/bachelorThesis}}%
+\par\medskip
+\includegraphics[height=8mm]{figures/unb_emblem.png}
+\vfill
+\end{frame}
+
+% Backup slides commented out: uncomment this block to include them again.
+% % =============================================================================================
+% % Backup slides (Q&A): numbered B1, B2, ..., not counted in the total
+% % =============================================================================================
+% \appendix
+% \backuptrue
+% \newcounter{mainframes}
+% \setcounter{mainframes}{\value{framenumber}}
+% \setcounter{framenumber}{0}
+% \section{Backup}
+
+% \begin{frame}{Proofs of concept}
+% \centering
+% \scalebox{0.82}{\begin{minipage}{1.22\textwidth}\input{tables/poc}\end{minipage}}
+% \end{frame}
+
+% \begin{frame}{Case-study corpus}
+% \input{tables/e3_stagea}
+% \vfill
+% \footnotesize
+% Doctoral thesis, B.\,Z.\ Silva: self-similar abelian groups $\cdot$
+% Master's dissertation, A.\,K.\ de A.\ Silva: Floquet theory on isolated time scales $\cdot$
+% arXiv:2611.14162: permutation binomials over finite fields $\cdot$
+% arXiv:2611.13357: commutators in free skew fields $\cdot$
+% arXiv:2611.12688: second-order $q$-difference equations
+% \end{frame}
+
+% \begin{frame}{Stage A: extraction}
+% \centering
+% \begin{tikzpicture}[
+%     st/.style={draw=mubeamer@base, fill=mubeamer@base!8, rounded corners=3pt,
+%                text width=21mm, minimum height=11mm, align=center, font=\scriptsize},
+%     arr/.style={-{Stealth[length=1.8mm]}, thick, mubeamer@gray7}]
+%   \node[st] (pdf) {PDF $\to$ Mathpix\\segment by headers};
+%   \node[st, below=3mm of pdf] (tex) {\LaTeX{} source\\segment by environments};
+%   \node[st, right=8mm of $(pdf.east)!0.5!(tex.east)$, anchor=west] (dep)
+%     {dependencies:\\API model + explicit references};
+%   \node[st, right=6mm of dep] (rec) {one JSON record per entity};
+%   \node[st, right=6mm of rec] (chk) {spot check (20 UnB entities)};
+%   \node[st, right=6mm of chk, fill=mubeamer@base, text=white] (frz) {freeze the entity list};
+%   \draw[arr] (pdf.east) -- (dep);
+%   \draw[arr] (tex.east) -- (dep);
+%   \foreach \a/\b in {dep/rec, rec/chk, chk/frz} \draw[arr] (\a) -- (\b);
+% \end{tikzpicture}
+% \vfill
+% \raggedright
+% \begin{columns}[T]
+%   \column{0.96\textwidth}
+%   \small
+%   \begin{itemize}
+%     \item PDF (UnB) $\to$ Mathpix $\to$ segment by printed headers
+%     \item \LaTeX{} (arXiv) $\to$ segment by environments
+%     \item Dependencies: API model reads the preceding text, plus explicit references
+%       \src{lemma_bench_2026}
+%     \item 20 random UnB entities spot-checked; list frozen before Stage B
+%   \end{itemize}
+% \end{columns}
+% \end{frame}
+
+% \begin{frame}{Fixed configuration}
+% \small
+% \begin{tabularx}{\textwidth}{@{}l X@{}}
+%   \toprule
+%   Lean / Mathlib & v4.32.2 / \texttt{905b958} (pinned by AutoformBench)\\
+%   Type checking & Lean language server, Mathlib kept loaded; 60\,s (E1), 120\,s (E2--E4)\\
+%   Agent framework & LangGraph\\
+%   Sampling & temperature 0.6, top-$p$ 0.95, at most 8,192 new tokens\\
+%   Context length & 16,384 tokens for open-weight models\\
+%   API reasoning effort & low\\
+%   Samples & one per entity and condition (pass@1)\\
+%   Compute & 1$\times$ A2 (development); 2$\times$ A10 (open-weight generation and critics)\\
+%   \bottomrule
+% \end{tabularx}
+% \end{frame}
+
+% \begin{frame}{E1 against the published MathAtlas results}
+% \input{tables/e1_published}
+% \vfill
+% \footnotesize\muted{Single judge (CriticLean-32B) as in MathAtlas; rates in \%, compilation in
+% parentheses. Sample, toolchain, and judge precision differ: order of magnitude only.}
+% \end{frame}
+
+% \begin{frame}{E1: Correct per subset}
+% \input{tables/e1_strata}
+% \vfill
+% \footnotesize\muted{Depth 3+ is the lowest stratum in every DeepSeek condition (H3 on
+% MathAtlas).}
+% \end{frame}
+
+% \begin{frame}{E2: AutoformBench tasks}
+% \scalebox{0.9}{\begin{minipage}{1.11\textwidth}\input{tables/e2_tasks}\end{minipage}}
+% \vfill
+% \footnotesize\muted{Tasks chosen among those the leaderboard run of the same model solved
+% cheaply; scaffolds, tools, and budgets differ.}
+% \end{frame}
+
+% \begin{frame}{Proof outcome taxonomy}
+% \small
+% \renewcommand{\arraystretch}{1.3}
+% \begin{tabularx}{\textwidth}{@{}>{\bfseries}l X@{}}
+%   \toprule
+%   Full Success & Complete proof, standard axioms only, every dependency proved\\
+%   Dependency-compromised & Complete proof that uses an unproved earlier result
+%     (a \texttt{sorry} stub)\\
+%   Partial structural & Skeleton compiles, but a subgoal stays open or the assembly fails\\
+%   Semantic-type & Never accepted; last errors are types, unknown names, tactics\\
+%   Syntactic & Never accepted; the last attempt has a parse error\\
+%   Context overflow & Prompt too long for the model's context window\\
+%   \bottomrule
+% \end{tabularx}
+% \end{frame}
+
+% \begin{frame}{Faithfulness judges}
+% \begin{columns}[c]
+%   \column{0.9\textwidth}
+%   \small
+%   \begin{itemize}
+%     \item Critic: CriticLeanGPT-Qwen3-32B-RL \src{criticlean_2025}, the MathAtlas judge,
+%       8-bit weights
+%     \item Back-translation: Claude Haiku 5.5, a different family from the formalizers
+%     \item Unparseable answer = rejection
+%     \item Sensitivity check: CriticLeanGPT-8B changes no verdict on a hypothesis
+%   \end{itemize}
+% \end{columns}
+% \end{frame}
+
+% \begin{frame}[fragile]{A judge error}
+% \small
+% Source (doctoral thesis, Thm.~1.4.4): \emph{If $G$ is a cartesian sum of infinite cyclic
+% groups, every countable subgroup of $G$ is free abelian.}
+% \begin{lstlisting}[style=lean, basicstyle=\ttfamily\footnotesize]
+% theorem Specker_countable_subgroup_is_free_abelian
+%     (G : Type u) [AddCommGroup G]
+%     (hG : ∃ I : Type u, Nonempty (G ≃+ (I → ℤ)))
+%     (H : AddSubgroup G) (hH : Countable (↥H)) :
+%     Module.Free ℤ (↥H) := by
+%   sorry
+% \end{lstlisting}
+% Faithful, but Haiku rejects it as a ``wrong object''; the 32B critic accepts it.
+% \end{frame}
+
+% \begin{frame}{API costs}
+% \scriptsize
+% \begin{columns}[T]
+%   \column{0.6\textwidth}
+%   \begin{tabular}{@{}l r@{}}
+%     \toprule
+%     \multicolumn{2}{@{}l}{\textbf{DeepSeek-V4.1-Flash}}\\
+%     \midrule
+%     E0 smoke test & \$0.13\\
+%     E1 pilot & \$0.12\\
+%     E1 S1 / S2a / S2b / S3b & \$1.01 / 1.12 / 0.94 / 0.99\\
+%     E2 AutoformBench & \$0.86\\
+%     E3 Stage A + Mathlib-gap tag & \$0.30 + 0.10\\
+%     E3 statements & \$0.73\\
+%     E3 proofs (main + finish pass) & \$6.92 + 0.98\\
+%     E4 no context file / no bundle & \$0.52 / 0.30\\
+%     E4 whole proof & \$9.08\\
+%     Discarded rows; calls missing from logs & \$0.35; 1.67\\
+%     \midrule
+%     \textbf{Total (billed)} & \textbf{\$26.12}\\
+%     \bottomrule
+%   \end{tabular}
+%   \column{0.36\textwidth}
+%   \begin{tabular}{@{}l r@{}}
+%     \toprule
+%     \multicolumn{2}{@{}l}{\textbf{Claude Haiku 5.5 (judge)}}\\
+%     \midrule
+%     Pilot & \$0.03\\
+%     E1 & \$0.70\\
+%     E3 & \$0.26\\
+%     E4 & \$0.27\\
+%     \midrule
+%     \textbf{Total} & \textbf{\$1.26}\\
+%     \bottomrule
+%   \end{tabular}\\[5mm]
+%   {\large\textbf{All experiments: US\$27.38}}\\[2mm]
+%   \muted{\scriptsize Open-weight models ran on local GPUs (no API cost). DeepSeek at the
+%   rates billed: 5,403 requests, 95.4 M tokens.}
+% \end{columns}
+% \end{frame}
+
+% \begin{frame}{Threats to validity}
+% \small
+% \begin{itemize}
+%   \item \textbf{Automated judges}: the most important one; no expert audit of a sample
+%   \item \textbf{Single reviewer} in the SMR; peer-reviewed studies only
+%   \item \textbf{Corpus specificity}: 5 documents, 3 areas; dominated by the MSc dissertation
+%   \item \textbf{Contamination}: benchmarks and 2025 theses may be in the training data
+%   \item \textbf{Extraction assumed correct}: Mathpix output; arXiv entities not spot-checked
+%   \item \textbf{Budget}: pass@1, per-entity cap left 164 of 375 subgoals unattempted
+%   \item \textbf{Subset sampling}: 120 MathAtlas entities, 5 AutoformBench tasks
+% \end{itemize}
+% \end{frame}
+
+% \begin{frame}{Schedule (TCC2)}
+% \scriptsize
+% \begin{tabularx}{\textwidth}{@{}c l X@{}}
+%   \toprule
+%   Sprint & Period & Main activities\\
+%   \midrule
+%   1 & Jul 27 -- Aug 09 & Repository organization; import of the SMR search records\\
+%   2--3 & Aug 10 -- Sep 06 & Collection tool for UnB theses and dissertations\\
+%   4 & Sep 07 -- Sep 20 & Collection of the Mathematics theses; page rendering\\
+%   5--6 & Sep 21 -- Oct 18 & Collection tool for arXiv papers (PDF and \LaTeX{} sources)\\
+%   7 & Oct 19 -- Nov 01 & Pipeline foundations: Lean checker, model interface, splitting\\
+%   8 & Nov 02 -- Nov 15 & First pipeline version and baseline; SMR data extraction\\
+%   9 & Nov 16 -- Nov 29 & SMR verification; experiment plan; experiments and judging\\
+%   10 & Nov 30 -- Dec 04 & Consolidation, analysis, writing and revision\\
+%   \bottomrule
+% \end{tabularx}
+% \end{frame}
+
+% \begin{frame}{SMR: PRISMA flow diagram}
+% \centering
+% \includegraphics[height=0.86\textheight]{figures/slides_prisma_flow.pdf}
+% \end{frame}
+
+% \begin{frame}{SMR: included studies}
+% \centering
+% {\scriptsize\setlength{\tabcolsep}{3pt}\input{tables/studies_compact}}
+% \end{frame}
+
+% \begin{frame}[t, allowframebreaks]{References}
+% \renewcommand*{\bibfont}{\scriptsize}
+% \printbibliography[heading=none]
+% \end{frame}
+
+% % the total in the footline counts the main frames only
+% \setcounter{framenumber}{\value{mainframes}}
+
+\end{document}
+

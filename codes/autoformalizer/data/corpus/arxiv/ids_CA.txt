@@ -1,0 +1,10 @@
+2611.14208  # 2026-11-10T15:29:28Z Monotone Rearrangement for Flattening Weights $F_2$
+2611.14056  # 2026-11-10T13:23:49Z A resolution of the Erdős similarity problem in the large
+2611.14012  # 2026-11-10T12:51:03Z Improvement to characterizations of BMO in terms of endpoint bounds fo
+2611.13789  # 2026-11-10T09:22:55Z On the proof of Falconer distance conjecture
+2611.13598  # 2026-11-10T05:17:26Z Weak $L^{2/3}$ bounds for the bilinear Hilbert transform
+2611.13501  # 2026-11-10T03:13:03Z Failure of endpoint estimates for lacunary bilinear spherical maximal 
+2611.13288  # 2026-11-09T21:54:25Z A Counterexample to Polynomial Approximation for Monotone Weights
+2611.12688  # 2026-11-09T16:50:07Z Second-Order Linear $q$-Difference Equations
+2611.12685  # 2026-11-09T16:47:53Z Sharpness of the Martin-O'Bryant autoconvolution inequality
+2611.12670  # 2026-11-09T16:39:54Z Global zero distribution and pluripolar exceptional cones for complex 

@@ -1,0 +1,1 @@
+{"query": "Nat.ModEq.dvd", "n": 16, "response": {"count": 1, "header": "Found one declaration mentioning Nat.ModEq.dvd.\n", "heartbeats": 0, "hits": [{"doc": "**Alias** of the forward direction of `Nat.modEq_iff_dvd`.", "module": "Mathlib.Data.Nat.ModEq", "name": "Nat.ModEq.dvd", "type": " {n a b : ℕ} : a ≡ b [MOD n] → ↑n ∣ ↑b - ↑a"}]}}

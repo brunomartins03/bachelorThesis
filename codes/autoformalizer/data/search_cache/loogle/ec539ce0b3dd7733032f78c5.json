@@ -1,0 +1,1 @@
+{"query": "Nat.Coprime.gcd_mul_right", "n": 16, "response": {"error": "unknown identifier 'Nat.Coprime.gcd_mul_right'", "heartbeats": 0, "suggestions": ["\"Nat.Coprime.gcd_mul_right\""]}}

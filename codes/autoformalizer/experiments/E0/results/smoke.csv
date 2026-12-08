@@ -1,0 +1,243 @@
+entity_id,experiment,condition,model,type,compiles,critic_ok,backtrans_ok,correct,backtrans_issue,turns,stop_reason,prompt_tokens,completion_tokens,seconds,lean_code
+13205b10-2443-482f-87f6-9129f2c96d43,E0,S1,goedel,definition,False,,,False,,2,repetition,337,1073,66.8,"set_option maxHeartbeats 0
+
+open BigOperators Real Nat Topology Rat
+
+theorem e0_13205b10 : ∃ (Set : Type → Type) (mem : Type → Type → Prop), 
+  ∀ α a, a ∈ Set α ↔ mem α a := by sorry"
+c2e6ed54-52b5-4a60-8c6f-5873520be87e,E0,S1,goedel,definition,False,,,False,,2,repetition,433,1275,79.2,"set_option maxHeartbeats 0
+
+open BigOperators Real Nat Topology Rat
+
+theorem e0_c2e6ed54 (X : Type*) (d : X → X → ℝ) (x : X) (r : ℝ) (hr : r > 0) :
+  let B := {y : X | d x y < r}
+  B = {y : X | d x y < r} := by sorry"
+b34bd55a-5457-4d93-8f19-c7cbb9b554eb,E0,S1,goedel,definition,False,,,False,,3,repetition,934,2387,148.7,"set_option maxHeartbeats 0
+
+open BigOperators Real Nat Topology Rat Classical Polynomial
+
+theorem e0_b34bd55a (J : Set ℝ) (hJ : interior J ≠ ∅) (M : Type*) [Manifold M] 
+    (c : J → M) (hc : ContDiff ℝ ⊤ c) (m : M) (h0 : 0 ∈ interior J) (h0_val : c ⟨0, h0⟩ = m) :
+    -- c is a curve at m (can be extended to a smooth parametrization of a curve in M)
+    ∃ (param : ℝ → M), ContDiff ℝ ⊤ param ∧ param 0 = m ∧ 
+      ∃ (δ : ℝ), δ > 0 ∧ ∀ t ∈ Set.Ioo (-δ) δ, param t = c ⟨t, sorry⟩ := by sorry"
+ce0850b3-b9e6-4838-a332-6008321fccb3,E0,S1,goedel,theorem,True,True,True,True,,1,success,101,577,35.9,"set_option maxHeartbeats 0
+
+open BigOperators Real Nat Topology Rat
+
+theorem e0_ce0850b3 (F : Type*) [Field F] (P : Polynomial F) (n : ℕ) 
+  (hP_nonzero : P ≠ 0) (hP_degree : P.natDegree = n) : 
+  Set.ncard {x : F | P.eval x = 0} ≤ n := by sorry"
+766767c8-acab-40c8-a7ea-add6ec5de83f,E0,S1,goedel,definition,False,,,False,,3,repetition,1189,3121,194.3,"set_option maxHeartbeats 0
+
+open BigOperators Real Nat Topology Rat
+
+theorem e0_766767c8 
+  (f_XY : ℝ × ℝ → ℝ) 
+  (hf_nonneg : ∀ x y, f_XY (x, y) ≥ 0)
+  (hf_integrable : MeasureTheory.Integrable (fun p : ℝ × ℝ => p.1 * p.2 * f_XY p))
+  : ∫ p : ℝ × ℝ, p.1 * p.2 * f_XY p = 
+    ∫ x : ℝ, ∫ y : ℝ, x * y * f_XY (x, y) := by sorry"
+f7bcadcf-06bb-4793-9bfe-4c4d8e34b9f3,E0,S1,goedel,theorem,False,,,False,,2,repetition,708,1891,119.0,"set_option maxHeartbeats 0
+
+open BigOperators Real Nat Topology Rat
+
+theorem e0_f7bcadcf (R : Type*) [Ring R] (M N : Type*) [AddCommGroup M] [Module R M] 
+    [AddCommGroup N] [Module R N] [Submodule R M N] :
+    let essential := 
+      (∀ X : Submodule R N, X ≠ ⊥ → (X ⊓ M) ≠ ⊥) ∧
+      (∀ x : N, x ≠ 0 → ∃ r : R, r • x ∈ M ∧ r • x ≠ 0) ∧
+      (∀ Y : Type*, [AddCommGroup Y] → [Module R Y] → 
+        ∀ φ : N →ₗ[R] Y, Function.Injective φ ↔ Function.Injective (Submodule.map M φ))
+    essential := by sorry"
+ea6671d8-bee4-4416-888d-9502fb5a7c5e,E0,S1,goedel,definition,False,,,False,,3,repetition,1017,2603,163.3,"set_option maxHeartbeats 0
+
+open BigOperators Real Nat Topology Rat
+
+theorem e0_ea6671d8 (G : Set ℂ) (f : ℂ → ℂ) (z₀ : ℂ) (hz₀ : z₀ ∈ G) :
+  (IsIsolated z₀ G ∨ Filter.Tendsto f (nhds z₀) (nhds (f z₀))) →
+  ContinuousAt f z₀ := by sorry"
+f3362436-e854-4ca7-8d63-25b5dce59974,E0,S1,goedel,theorem,True,True,False,False,wrong object,1,success,191,1021,63.2,"set_option maxHeartbeats 0
+
+open BigOperators Real Nat Topology Rat
+
+theorem e0_f3362436 (A : Type*) [CommRing A] (f g : Polynomial A) 
+  (hg_unit : IsUnit g.leadingCoeff) :
+  ∃! p : Polynomial A × Polynomial A, 
+    f = g * p.1 + p.2 ∧ p.2.natDegree < g.natDegree := by sorry"
+9be3c05e-54bb-47fd-a48e-17172d305a6f,E0,S1,goedel,theorem,False,,,False,,2,repetition,923,1673,103.1,"set_option maxHeartbeats 0
+
+open BigOperators Real Nat Topology Rat
+
+theorem e0_9be3c05e (K : Type*) [Fintype K] [DecidableEq K] 
+  (X : Type*) [Fintype X] [DecidableEq X] 
+  (p : K → Type*) [Fintype p] [DecidableEq p]
+  (f : X → K) (hf : Function.Bijective f)
+  (hfib : IsCartesianFibration f) :
+  Nonempty (p ≃ₗ[Type] (X → K)) := by sorry"
+b73ce1ea-69af-4e39-8664-d739d221653a,E0,S1,goedel,theorem,False,,,False,,4,repetition,1933,3078,181.6,"set_option maxHeartbeats 0
+
+open BigOperators Real Nat Topology Rat
+
+theorem e0_b73ce1ea (K : Type*) [Field K] (X : Type*) [Nonempty X] :
+  ∃ (F : Type*) [AddCommGroup F] [Module K F] [IsLieAlgebra K F],
+    (∃ (i : X → F), 
+      Subalgebra.closure K (Set.range i) = ⊤) ∧
+    (∀ (G : Type*) [AddCommGroup G] [Module K G] [IsLieAlgebra K G]
+       (j : X → G), 
+      Subalgebra.closure K (Set.range j) = ⊤ → 
+      Nonempty (F ≃ₗ[K] G)) := by sorry"
+766767c8-acab-40c8-a7ea-add6ec5de83f,E0,S1,deepseek,definition,True,True,False,False,missing hypothesis,1,success,292,3048,16.5,"noncomputable section
+
+open MeasureTheory
+
+namespace ProbabilityTheory
+
+/-- The second joint moment of two real random variables `X` and `Y` on a probability
+space `(Ω, μ)`, i.e. `E[XY] = ∫ ω, X ω * Y ω ∂μ`. -/
+def secondJointMoment {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (X Y : Ω → ℝ) : ℝ :=
+  ∫ ω, X ω * Y ω ∂μ
+
+/-- The correlation `R_XY` in the sense of the second joint moment of `X` and `Y`. -/
+def correlationMoment {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (X Y : Ω → ℝ) : ℝ :=
+  secondJointMoment μ X Y
+
+/-- The second joint moment expressed through a joint density `f : ℝ → ℝ → ℝ`:
+`∫ y, ∫ x, x * y * f x y`. -/
+def secondJointMomentDensity (f : ℝ → ℝ → ℝ) : ℝ :=
+  ∫ y, ∫ x, x * y * f x y ∂volume ∂volume
+
+end ProbabilityTheory"
+13205b10-2443-482f-87f6-9129f2c96d43,E0,S1,deepseek,definition,True,True,False,False,wrong object,2,success,845,2303,18.8,"universe u
+
+/-- A set, viewed as a well-defined collection of objects: it is specified by a
+membership criterion, represented here by a `Set` (a predicate on the ambient type). -/
+structure WellDefinedSet (α : Type u) where
+  carrier : Set α
+
+namespace WellDefinedSet
+
+/-- Membership of an object in a well-defined set. -/
+def Mem {α : Type u} (A : WellDefinedSet α) (a : α) : Prop :=
+  a ∈ A.carrier
+
+instance {α : Type u} : Membership α (WellDefinedSet α) :=
+  ⟨Mem⟩
+
+/-- The membership relation for a well-defined set is exactly its defining criterion. -/
+theorem mem_iff {α : Type u} (a : α) (A : WellDefinedSet α) :
+    a ∈ A ↔ a ∈ A.carrier :=
+  Iff.rfl
+
+end WellDefinedSet"
+c2e6ed54-52b5-4a60-8c6f-5873520be87e,E0,S1,deepseek,definition,True,True,False,False,missing hypothesis,2,success,934,3183,16.9,"/-- The open ball of radius `r` centered at `x` in a pseudometric space,
+written `B(r; x)` in the statement, is the set of points at distance less than `r` from `x`. -/
+def pseudoMetricOpenBall {X : Type*} [PseudoMetricSpace X] (r : ℝ) (x : X) : Set X :=
+  Metric.ball x r
+
+/-- Membership in the open ball of radius `r` centered at `x`. -/
+@[simp]
+lemma mem_pseudoMetricOpenBall {X : Type*} [PseudoMetricSpace X] (r : ℝ) (x y : X) :
+    y ∈ pseudoMetricOpenBall r x ↔ dist x y < r := by
+  simp [pseudoMetricOpenBall, Metric.mem_ball, dist_comm]
+
+/-- The open ball defined above agrees with Mathlib's `Metric.ball`. -/
+lemma pseudoMetricOpenBall_eq_metricBall {X : Type*} [PseudoMetricSpace X] (r : ℝ) (x : X) :
+    pseudoMetricOpenBall r x = Metric.ball x r :=
+  rfl"
+ea6671d8-bee4-4416-888d-9502fb5a7c5e,E0,S1,deepseek,definition,True,False,False,False,weaker conclusion,1,success,303,2281,11.8,"namespace ComplexFunctionContinuity
+
+/-- A complex-valued function on a subset `G` of `ℂ` is continuous at a point `z₀ ∈ G`
+if it is continuous at `z₀` for the subspace topology on `G`. This is equivalent to
+the usual condition: either `z₀` is isolated in `G`, or the limit of `f` as `z → z₀`
+within `G` equals `f z₀`. -/
+def ContinuousAtOn {G : Set ℂ} (f : G → ℂ) (z₀ : G) : Prop :=
+  ContinuousAt f z₀
+
+/-- A complex-valued function on `G` is continuous on a subset `E ⊆ G` if it is
+continuous at every point of `E`, equivalently `ContinuousOn f E`. -/
+def ContinuousOnSubset {G : Set ℂ} (f : G → ℂ) (E : Set G) : Prop :=
+  ContinuousOn f E
+
+end ComplexFunctionContinuity"
+ce0850b3-b9e6-4838-a332-6008321fccb3,E0,S1,deepseek,theorem,True,True,False,False,extra hypothesis,2,success,658,1766,9.7,"theorem distinct_roots_card_le_natDegree
+    {F : Type*} [Field F] [DecidableEq F]
+    (P : Polynomial F) (hP : P ≠ 0) (n : ℕ) (hdeg : P.natDegree = n) :
+    P.roots.toFinset.card ≤ n := by
+  sorry"
+9be3c05e-54bb-47fd-a48e-17172d305a6f,E0,S1,deepseek,theorem,True,False,False,False,wrong object,1,success,290,2525,13.7,"universe u v w u₁
+
+theorem corollary_3_3_3_2
+    {CatInf : Type u} {K : Type v} {X : Type w}
+    {hCatInf : Type u₁} [CategoryTheory.Category hCatInf]
+    (p : K → CatInf) (π : X → K)
+    (IsCartesianFibration : (X → K) → Prop)
+    (ClassifiedBy : (X → K) → (K → CatInf) → Prop)
+    (hπ : IsCartesianFibration π)
+    (hclass : ClassifiedBy π p)
+    (limit : (K → CatInf) → hCatInf)
+    (mapFlatSharpNat : (K' : Type v) → (X' : Type w) → (X' → K') → hCatInf) :
+    Nonempty (CategoryTheory.Iso (limit p) (mapFlatSharpNat K X π)) := by
+  sorry"
+f7bcadcf-06bb-4793-9bfe-4c4d8e34b9f3,E0,S1,deepseek,theorem,True,True,True,True,,1,success,330,6431,28.5,"theorem essential_iff_conditions
+    (R : Type*) [Ring R]
+    (N : Type*) [AddCommGroup N] [Module R N]
+    (M : Submodule R N) :
+    ((∀ (X : Submodule R N), X ≠ ⊥ → X ⊓ M ≠ ⊥) ↔
+      (∀ (x : N), x ≠ 0 → ∃ r : R, r • x ∈ M ∧ r • x ≠ 0)) ∧
+    ((∀ (x : N), x ≠ 0 → ∃ r : R, r • x ∈ M ∧ r • x ≠ 0) ↔
+      (∀ (Y : Type*) [AddCommGroup Y] [Module R Y] (φ : N →ₗ[R] Y),
+        Function.Injective φ ↔ Function.Injective (φ.comp M.subtype))) := by
+  sorry"
+f3362436-e854-4ca7-8d63-25b5dce59974,E0,S1,deepseek,theorem,True,True,True,True,,1,success,301,1334,12.8,"theorem longDivisionForPolynomials (A : Type*) [CommRing A]
+    (f g : Polynomial A) (hg : IsUnit g.leadingCoeff) :
+    ∃! qr : Polynomial A × Polynomial A,
+      f = g * qr.1 + qr.2 ∧ qr.2.degree < g.degree := by
+  sorry"
+b34bd55a-5457-4d93-8f19-c7cbb9b554eb,E0,S1,deepseek,definition,True,True,False,False,wrong object,2,success,1037,11125,62.9,"open scoped Manifold
+
+/-- A subset of `ℝ` which is an interval and has nonempty interior. -/
+def IsRealIntervalWithNonemptyInterior (J : Set ℝ) : Prop :=
+  Set.OrdConnected J ∧ (interior J).Nonempty
+
+section Manifold
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {H : Type*} [TopologicalSpace H]
+variable {M : Type*} [TopologicalSpace M]
+
+/-- A smooth curve in a manifold `M`, parametrized by a real interval `J` with nonempty interior. -/
+def SmoothCurveIn (I : ModelWithCorners ℝ E H) [ChartedSpace H M] [IsManifold I ⊤ M]
+    (J : Set ℝ) (c : ℝ → M) : Prop :=
+  IsRealIntervalWithNonemptyInterior J ∧ ContMDiffOn (𝓘(ℝ, ℝ)) I ⊤ c J
+
+/-- A smooth curve at `m ∈ M`: a smooth curve on an interval whose interior contains `0`
+and whose value at `0` is `m`. -/
+def SmoothCurveAt (I : ModelWithCorners ℝ E H) [ChartedSpace H M] [IsManifold I ⊤ M]
+    (J : Set ℝ) (c : ℝ → M) (m : M) : Prop :=
+  SmoothCurveIn I J c ∧ 0 ∈ interior J ∧ c 0 = m
+
+end Manifold"
+b73ce1ea-69af-4e39-8664-d739d221653a,E0,S1,deepseek,theorem,True,True,True,True,,4,success,2072,27907,172.1,"open scoped Lie
+
+structure FreeLieAlgebraOn (K X : Type*) [Field K] where
+  F : Type*
+  [lieRing : LieRing F]
+  [lieAlgebra : LieAlgebra K F]
+  ι : X → F
+  generates : ∀ (L : LieSubalgebra K F), Set.range ι ⊆ (L : Set F) → L = ⊤
+  lift : ∀ (L : Type*) [LieRing L] [LieAlgebra K L] (f : X → L),
+    ∃! φ : F →ₗ⁅K⁆ L, φ ∘ ι = f
+
+theorem freeLieAlgebra_exists_generates_and_unique
+    (K X : Type*) [Field K] [Nonempty X] :
+    (∃ A : FreeLieAlgebraOn K X, True) ∧
+      (∀ (A B : FreeLieAlgebraOn K X),
+        letI : LieRing A.F := A.lieRing;
+        letI : LieAlgebra K A.F := A.lieAlgebra;
+        letI : LieRing B.F := B.lieRing;
+        letI : LieAlgebra K B.F := B.lieAlgebra;
+        ∃! e : A.F ≃ₗ⁅K⁆ B.F, (e : A.F → B.F) ∘ A.ι = B.ι) := by
+  sorry"

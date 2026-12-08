@@ -2,21 +2,37 @@
 
 \partapendices
 
-\chapter{Catalogued Articles of Systematic Literature Review}
+\chapter{Search Records of the Systematic Mapping Review}
+\label{ap:mapping_search}
 
-Table~\ref{tb:catalogued_articles} presents the articles catalogued from the systematic literature review.
+Table~\ref{tab:mapping_search_records} lists the 40 records that remained after the removal of duplicates from the 64 records identified in the primary databases (Table~\ref{tb:search_strings}), in alphabetical order of title. The \textit{Databases} column gives every database that returned the record. The \textit{Outcome} column gives the stage at which each record left the selection, with its exclusion codes (Subsection~\ref{subsec:selection_criteria}): \textit{Screening} for an exclusion on title and abstract, \textit{Full text} for an exclusion after reading the full text, \textit{Not retrieved} for a report whose full text could not be obtained, and \textit{Included} for a study of the map. Study identifiers follow Table~\ref{tab:mapping_studies_overview}. The four records without authors are proceedings front matter.
+
+\begingroup
+\setlength{\LTcapwidth}{\textwidth}
+\footnotesize
+\begin{xltabular}{\textwidth}{r >{\raggedright\arraybackslash}X l c >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{2.3cm}}
+    \caption{Records screened in the Systematic Mapping Review, after the removal of duplicates. WoS: Web of Science; ACM: ACM Digital Library; IEEE: IEEE Xplore. Source: Author.}
+    \label{tab:mapping_search_records} \\
+    % The TeX primitive \@@input, unlike \input, is expandable, so the \toprule that
+    % opens the file is not taken as the start of a cell.
+    \csname @@input\endcsname editaveis/mapping_tables/search_records.tex
+\end{xltabular}
+\endgroup
+
+\chapter{Classification of the Studies Included in the Systematic Mapping Review}
+\label{ap:mapping_classification}
+
+Table~\ref{tab:mapping_classification} gives the classification of each study included in the Systematic Mapping Review of Chapter~\ref{chapter:mapping}. Study identifiers follow Table~\ref{tab:mapping_studies_overview}. A study with several values in a facet lists all of them.
 
 \begin{table}[htbp]
    \centering
-   \caption{Catalogued Articles}
-   \label{tb:catalogued_articles}
-   \begin{tabularx}{\textwidth}{X X X X}
-       \toprule
-       \textbf{Title} & \textbf{Authors} & \textbf{Year} & \textbf{Database} \\
-       \midrule
-       LeanMarathon: Toward Reliable AI Co-Mathematicians through Long-Horizon Lean Autoformalization & Zhang, Yuanhe AND Sun, Yuekai AND Suzuki, Taiji AND Lee, D., Jason AND Liu, Fanghui & 2026 & arXiv \\
-       \bottomrule
-   \end{tabularx}
+   \caption{Classification of the included studies. Source: Author.}
+   \label{tab:mapping_classification}
+   \input{editaveis/mapping_tables/studies_classification}
+   \par\medskip
+   \begin{minipage}{\textwidth}
+   \input{editaveis/mapping_tables/classification_abbreviations}
+   \end{minipage}
 \end{table}
 
 \end{apendicesenv}
