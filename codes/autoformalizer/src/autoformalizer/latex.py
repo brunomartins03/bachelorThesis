@@ -1,18 +1,9 @@
-"""Split LaTeX documents (from a single fragment to a multi-file thesis) into formalizable units.
-
-This is a pragmatic scanner, not a TeX engine: it inlines ``\\input``/``\\include``/``\\subfile``,
-drops comments, collects macro definitions (handed to the LLM as context instead of being
-expanded), and extracts definition- and theorem-like environments with the proof that follows
-them, the section they live in, and the prose right before them.
-"""
-
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# Canonical kinds, recognised from the environment name or from \newtheorem's printed name.
 KIND_KEYWORDS = {
     "definition": ("definition", "defn", "dfn", "def"),
     "theorem": ("theorem", "thm"),
@@ -67,7 +58,7 @@ class Unit:
     proof: str | None = None
     section: str = ""
     context: str = ""
-    start: int = 0  # offset of the environment in ``Document.body`` (LaTeX sources)
+    start: int = 0
 
     @property
     def theorem_like(self) -> bool:
@@ -79,7 +70,7 @@ class Document:
     name: str
     macros: str
     units: list[Unit] = field(default_factory=list)
-    body: str = ""  # comment-free text between \begin{document} and \end{document}
+    body: str = ""
 
 
 def strip_comments(text: str) -> str:
@@ -88,7 +79,6 @@ def strip_comments(text: str) -> str:
 
 
 def read_tex(path: Path, root: Path | None = None, _seen: frozenset[Path] = frozenset()) -> str:
-    """Read ``path`` with comments removed and included files inlined (relative to ``root``)."""
     path = path.resolve()
     root = root or path.parent
     if path in _seen:
@@ -106,13 +96,12 @@ def read_tex(path: Path, root: Path | None = None, _seen: frozenset[Path] = froz
         for candidate in candidates:
             if candidate.is_file():
                 return read_tex(candidate, root, _seen | {path})
-        return ""  # missing file: drop the include rather than fail
+        return ""
 
     return _INCLUDE_RE.sub(inline, text)
 
 
 def _group_end(text: str, i: int) -> int:
-    """Index just past the balanced ``{...}`` or ``[...]`` group starting at ``text[i]``."""
     opener = text[i]
     closer = "}" if opener == "{" else "]"
     depth = 0
@@ -133,7 +122,6 @@ def _group_end(text: str, i: int) -> int:
 
 
 def _command_end(text: str, i: int) -> int:
-    """Index just past a command and the (optional and mandatory) groups that follow it."""
     j = i
     while j < len(text):
         k = j
@@ -141,10 +129,10 @@ def _command_end(text: str, i: int) -> int:
             k += 1
         if k < len(text) and text[k] in "{[":
             j = _group_end(text, k)
-        elif k < len(text) and text[k] == "\\" and text[j - 1] != "}":  # \def\foo / \let\a\b
+        elif k < len(text) and text[k] == "\\" and text[j - 1] != "}":
             m = re.match(r"\\[A-Za-z@]+|\\.", text[k:])
             j = k + (m.end() if m else 1)
-            while j < len(text) and text[j] not in "{\n":  # \def\foo#1#2{...}
+            while j < len(text) and text[j] not in "{\n":
                 j += 1
         else:
             return j
@@ -164,7 +152,7 @@ def _canonical_kind(*names: str) -> str | None:
         for kind, keywords in KIND_KEYWORDS.items():
             if lowered in keywords or lowered == kind:
                 return kind
-    for name in names:  # printed names such as "Main Theorem"
+    for name in names:
         lowered = name.lower()
         for kind in KIND_KEYWORDS:
             if kind in lowered:
@@ -173,7 +161,6 @@ def _canonical_kind(*names: str) -> str | None:
 
 
 def theorem_environments(text: str) -> dict[str, str]:
-    """Map environment name -> canonical kind, from ``\\newtheorem`` and the usual defaults."""
     envs: dict[str, str] = {}
     for kind, keywords in KIND_KEYWORDS.items():
         for keyword in keywords:
@@ -186,7 +173,6 @@ def theorem_environments(text: str) -> dict[str, str]:
 
 
 def _env_end(text: str, env: str, start: int) -> tuple[int, int]:
-    """(body end, env end) for the environment whose body starts at ``start``, honouring nesting."""
     begin, end = f"\\begin{{{env}}}", f"\\end{{{env}}}"
     depth, i = 1, start
     while True:
@@ -209,7 +195,6 @@ def _clean(text: str) -> str:
 
 
 def parse_document(text: str, name: str = "document") -> Document:
-    """Split LaTeX source (already inlined, see :func:`read_tex`) into units, in reading order."""
     text = strip_comments(text)
     preamble, sep, body = text.partition("\\begin{document}")
     if not sep:
@@ -237,7 +222,7 @@ def parse_document(text: str, name: str = "document") -> Document:
         body_end, env_end = _env_end(body, env, body_start)
         kind = envs.get(env)
         if kind is None:
-            pos = body_start  # descend: theorem environments may sit inside other environments
+            pos = body_start
             continue
 
         title = None
@@ -281,13 +266,7 @@ def load_document(path: Path) -> Document:
     return parse_document(read_tex(path), name=path.stem)
 
 
-# --- Mathpix output -------------------------------------------------------------------------
-# Mathpix turns a PDF into LaTeX without theorem environments: an entity is a paragraph that
-# starts with its printed header ("Theorem 1.2.4 (See [2, Theorem 1.16]). ..."), a proof starts
-# with "Proof." and ends with a square, and headings become ``\section*`` / ``\subsection*``.
-
 MATHPIX_KINDS = ("definition", "lemma", "proposition", "theorem", "corollary")
-# Headers that only end the previous entity.
 MATHPIX_BOUNDARIES = ("remark", "example", "notation", "claim", "conjecture", "exercise")
 _MP_HEADER_RE = re.compile(
     r"^(?:\\\\(?:\[0pt\])?\s*)?(?P<kind>[A-Z][a-z]+)\s+(?P<num>[1-9]\d*(?:\.\d+)+(?=\s*[.:(])|[A-Z](?=\.))"
@@ -301,7 +280,6 @@ _MP_QED_RE = re.compile(r"\\\(\\square\\\)|\$\\square\$|\\square|□|■")
 
 
 def mathpix_header(line: str) -> tuple[str, str, str | None, str] | None:
-    """(kind, number, title, rest of the line) when ``line`` starts a numbered environment."""
     m = _MP_HEADER_RE.match(line)
     if not m or m.group("kind").lower() not in MATHPIX_KINDS + MATHPIX_BOUNDARIES:
         return None
@@ -312,8 +290,7 @@ def mathpix_header(line: str) -> tuple[str, str, str | None, str] | None:
         title = _clean(rest[1 : end - 1])
         rest = rest[end:].lstrip()
     rest = rest.lstrip(".: ")
-    # A source citation after the full stop: "Theorem 1.2.8. ([BS10], Theorem 1) Let ..." or
-    # "Proposition 1.2.5. [BS10] Let ...".
+
     cite = re.match(r"\((?=[^()]*\[)[^()]*\)|\[[A-Za-z][^\[\]]*\]", rest)
     if title is None and cite:
         title = _clean(cite.group().strip("()") if cite.group()[0] == "(" else cite.group())
@@ -322,20 +299,12 @@ def mathpix_header(line: str) -> tuple[str, str, str | None, str] | None:
 
 
 def mathpix_lines(text: str) -> list[str]:
-    """Document body lines, figure scaffolding dropped and captions unwrapped (Mathpix sometimes
-    puts a statement in a caption)."""
     body = text.partition("\\begin{document}")[2] or text
     body = re.sub(r"^\\caption\{(.*)\}\s*$", r"\1", body.split("\\end{document}")[0], flags=re.M)
     return [s for s in body.splitlines() if not _MP_FIGURE_RE.match(s.strip())]
 
 
 def parse_mathpix(text: str, name: str = "document") -> Document:
-    """Split Mathpix LaTeX into numbered definitions/lemmas/propositions/theorems/corollaries.
-
-    Unnumbered restatements and lettered ones with a colon (an introduction's "Theorem A:") are
-    skipped; lettered results in the body ("Theorem A.") are kept. A statement
-    runs to the next header, ``Proof.`` or heading; a proof runs to its closing square.
-    """
     lines = mathpix_lines(text)
     doc = Document(name=name, macros="")
     section = ""
@@ -373,7 +342,7 @@ def parse_mathpix(text: str, name: str = "document") -> Document:
                     break
                 candidate = lines[j]
                 if _MP_HEADING_RE.match(candidate.strip()) or mathpix_header(candidate.strip()):
-                    break  # unterminated proof: stop before the next block
+                    break
             i = j
             proof = _clean("\n".join(proof_lines))
         doc.units.append(

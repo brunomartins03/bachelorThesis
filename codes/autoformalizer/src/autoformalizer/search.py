@@ -1,15 +1,3 @@
-"""Mathlib search (plan §5 E1, conditions S2a/S2b): Loogle and LeanSearch, cached and filtered.
-
-* Loogle (https://loogle.lean-lang.org): structured queries -- a constant (``Real.sqrt``), a
-  name fragment (``"differ"``), a type pattern (``_ * (_ ^ _)``), or ``|- conclusion``.
-* LeanSearch (https://leansearch.net): natural-language semantic search.
-
-Both public services index a *newer* Mathlib than the pinned one, so every hit is checked with
-``#check`` on the local Lean environment and dropped if the name does not exist there; the count
-of dropped hits is reported. Raw responses are cached on disk (one JSON file per query), which
-makes reruns reproducible and free.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -33,9 +21,9 @@ DOC_CHARS = 300
 @dataclass(frozen=True)
 class Hit:
     name: str
-    statement: str  # "name binders : type", as shown to the model
+    statement: str
     doc: str
-    source: str  # "loogle" | "leansearch"
+    source: str
 
     def render(self) -> str:
         doc = " ".join(self.doc.split())
@@ -48,7 +36,7 @@ class SearchResult:
     query: str
     source: str
     hits: list[Hit] = field(default_factory=list)
-    dropped: int = 0  # hits whose name does not exist in the pinned Mathlib
+    dropped: int = 0
     error: str = ""
 
     def render(self) -> str:
@@ -99,14 +87,12 @@ def parse_leansearch(raw: list[list[dict[str, Any]]]) -> tuple[list[Hit], str]:
 
 
 class MathlibSearch:
-    """Loogle + LeanSearch with a disk cache and a ``#check`` filter against ``checker``."""
-
     def __init__(self, checker: LeanChecker, cache_dir: Path, limit: int = 8) -> None:
         self.checker = checker
         self.cache_dir = cache_dir
         self.limit = limit
         self._exists: dict[str, bool] = {}
-        self._lock = threading.Lock()  # one Lean check at a time; guards ``_exists``
+        self._lock = threading.Lock()
 
     def loogle(self, query: str) -> SearchResult:
         return self._search("loogle", query)
@@ -118,7 +104,7 @@ class MathlibSearch:
         query = query.strip()
         try:
             raw = self._cached(source, query)
-        except Exception as exc:  # network / HTTP / JSON errors go back to the caller as text
+        except Exception as exc:
             return SearchResult(query, source, error=f"request failed ({type(exc).__name__})")
         hits, error = parse_loogle(raw) if source == "loogle" else parse_leansearch(raw)
         if error:
@@ -132,7 +118,6 @@ class MathlibSearch:
         return SearchResult(query, source, kept[: self.limit], len(hits) - len(kept))
 
     def _cached(self, source: str, query: str) -> Any:
-        """The raw response. LeanSearch is asked for ``2 * limit`` hits to leave room for drops."""
         n = 2 * self.limit
         key = hashlib.sha256(json.dumps([source, query, n]).encode()).hexdigest()[:24]
         path = self.cache_dir / source / f"{key}.json"

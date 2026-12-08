@@ -1,14 +1,3 @@
-"""Model-agnostic chat-model factory.
-
-Every backend is a LangChain ``BaseChatModel``, so the graphs never know which one they use:
-
-* ``fake``         -- canned responses, for tests and dry runs;
-* ``claude-code``  -- the local ``claude`` CLI in print mode, used as a plain LLM (no tools);
-* anything else    -- delegated to :func:`langchain.chat_models.init_chat_model`, e.g.
-  ``openai`` (also any OpenAI-compatible server: vLLM, llama.cpp, LM Studio, Ollama's ``/v1``,
-  OpenRouter, ...), ``anthropic``, ``ollama``, ``google_genai``, ...
-"""
-
 from __future__ import annotations
 
 import json
@@ -35,7 +24,7 @@ class LLMSpec:
     api_key: str | None = None
     temperature: float | None = None
     fake_responses: Sequence[str] = field(default_factory=tuple)
-    options: Mapping[str, Any] = field(default_factory=dict)  # extra chat-model kwargs
+    options: Mapping[str, Any] = field(default_factory=dict)
 
     def label(self) -> str:
         return f"{self.provider}:{self.model}" if self.model else self.provider
@@ -46,13 +35,6 @@ class ClaudeCodeError(RuntimeError):
 
 
 class ClaudeCodeChatModel(BaseChatModel):
-    """Claude Code (``claude -p``) as a stateless text-in/text-out chat model.
-
-    Tools, MCP servers, settings and session persistence are disabled, so each call is a single
-    model turn. Conversations are flattened into one prompt; system messages become
-    ``--system-prompt``.
-    """
-
     model: str | None = None
     executable: str = "claude"
     timeout: float = 900.0
@@ -92,7 +74,6 @@ class ClaudeCodeChatModel(BaseChatModel):
         if self.model:
             cmd += ["--model", self.model]
 
-        # A neutral cwd keeps the caller's project CLAUDE.md out of the prompt.
         with tempfile.TemporaryDirectory() as cwd:
             proc = subprocess.run(
                 cmd, input=prompt, capture_output=True, text=True, timeout=self.timeout, cwd=cwd

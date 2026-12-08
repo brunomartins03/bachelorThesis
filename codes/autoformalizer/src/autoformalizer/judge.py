@@ -1,11 +1,3 @@
-"""Automatic faithfulness judges (plan §4): CriticLeanGPT and a two-call back-translation judge.
-
-The CriticLean prompt is the template used to train CriticLeanGPT (``m-a-p/CriticLeanInstruct``
-@ f395f906). That template is for competition problems ("problem + answer"); here the
-Mathematical_Text is the entity's LaTeX statement and the "Prove that the answer is" line is
-omitted.
-"""
-
 from __future__ import annotations
 
 import json
@@ -109,13 +101,11 @@ def critic_prompt(latex: str, lean: str) -> str:
 
 
 def parse_critic(text: str) -> bool | None:
-    """The last verdict in the answer (after any thinking); None if there is none."""
     verdicts = _VERDICT_RE.findall(text)
     return verdicts[-1].lower() == "correct" if verdicts else None
 
 
 def parse_equivalence(text: str) -> dict[str, Any] | None:
-    """The last ``{"equivalent": ..., "issue": ...}`` object in the answer; None if unparsable."""
     for blob in reversed(_EQUIV_RE.findall(text)):
         try:
             obj = json.loads(blob)

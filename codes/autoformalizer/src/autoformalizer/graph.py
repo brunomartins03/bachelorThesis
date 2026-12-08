@@ -1,24 +1,3 @@
-"""LangGraph agents.
-
-Unit graph (one expression / statement / proof / definition)::
-
-    START -> generate -> check --(compiles & meets the level's sorry policy)--> END
-                ^          |
-                +--retry---+  (Lean's errors are fed back, up to ``max_attempts``)
-
-Document graph (a fragment, a paper or a whole thesis)::
-
-    START -> formalize_unit --(more units)--> formalize_unit ... -> assemble -> END
-
-With a ``MathlibSearch`` (E1 S2b), ``generate`` is itself a tool loop: the model may call
-``loogle`` / ``leansearch`` (``max_searches`` per unit, over all attempts) before answering, and
-later attempts are shown the results of the earlier searches.
-
-Units are formalized in reading order; each accepted unit's Lean code becomes context (in scope
-when compiling, and shown to the LLM) for the following ones. ``assemble`` writes the whole
-document as one Lean file and compiles it.
-"""
-
 from __future__ import annotations
 
 import time
@@ -68,10 +47,9 @@ class UnitState(TypedDict, total=False):
     max_attempts: int
     attempts: list[Attempt]
     pending: tuple[str, str, float, dict[str, Any], list[SearchResult]]
-    # ^ response, code, llm seconds, usage, searches
-    status: str  # "retry" while looping; finally "success" | "partial" | "failed"
-    stop_reason: str  # "success" | "repetition" (verbatim repeat of an attempt) | "budget"
-    code: str  # best code: the success, else the last attempt that compiles, else the last one
+    status: str
+    stop_reason: str
+    code: str
 
 
 def _accepted(task: Task, check: CheckResult) -> bool:
@@ -79,31 +57,11 @@ def _accepted(task: Task, check: CheckResult) -> bool:
 
 
 def loogle(query: str) -> str:
-    """Search Mathlib with Loogle (exact, structured search over names and types).
-
-    Query forms (combine with commas):
-    - a constant: `Real.sqrt`
-    - a name fragment, quoted: `"differ"`
-    - a type pattern with `_` / `?a` holes: `_ * (_ ^ _)`, `(?a -> ?b) -> List ?a -> List ?b`
-    - a conclusion: `|- tsum _ = _ * tsum _`
-    Example: `Real.sqrt, "mul"`. Returns matching declarations with their types.
-
-    Args:
-        query: a Loogle query.
-    """
-    raise NotImplementedError  # schema only; calls are dispatched to MathlibSearch
+    raise NotImplementedError
 
 
 def leansearch(query: str) -> str:
-    """Search Mathlib in natural language (semantic search with LeanSearch).
-
-    Describe the concept or result in words or LaTeX, e.g. `group of prime order is cyclic`.
-    Returns the closest declarations with their types and descriptions.
-
-    Args:
-        query: a natural-language description of a definition or theorem.
-    """
-    raise NotImplementedError  # schema only; calls are dispatched to MathlibSearch
+    raise NotImplementedError
 
 
 SEARCH_SYSTEM = """
@@ -137,10 +95,6 @@ def build_unit_graph(
     search: MathlibSearch | None = None,
     max_searches: int = 8,
 ) -> Any:
-    """``style="goedel"`` uses Goedel-Formalizer-V2's own prompt and no system message.
-
-    ``search`` turns on the ``loogle`` / ``leansearch`` tools (needs a tool-calling model).
-    """
     base = goedel_prompt if style == "goedel" else task_prompt
     system_text = SYSTEM + (SEARCH_SYSTEM if search else "")
     system = [] if style == "goedel" else [SystemMessage(system_text)]
@@ -149,10 +103,9 @@ def build_unit_graph(
     def run_tools(
         messages: list[BaseMessage], budget: int, usage: dict[str, Any]
     ) -> tuple[BaseMessage, list[SearchResult]]:
-        """Invoke the model, answering its tool calls, until it replies without any."""
         assert search is not None
         searches: list[SearchResult] = []
-        spent_rounds = 0  # rounds answered with "budget exhausted"; 2 such rounds end the loop
+        spent_rounds = 0
         while True:
             message = tooled.invoke(messages)
             _add_usage(usage, dict(getattr(message, "usage_metadata", None) or {}))
@@ -250,14 +203,13 @@ def build_unit_graph(
 
 
 def run_unit(unit_graph: Any, task: Task, max_attempts: int) -> dict[str, Any]:
-    """Run the unit graph and summarise it as a JSON-serialisable record."""
     record: dict[str, Any] = {"level": task.level, "kind": task.kind}
     try:
         out = unit_graph.invoke(
             {"task": task, "max_attempts": max_attempts},
             {"recursion_limit": 2 * max_attempts + 5},
         )
-    except Exception as exc:  # an LLM/transport failure must not abort a whole document
+    except Exception as exc:
         return {
             **record,
             "status": "error",
@@ -281,7 +233,7 @@ class DocumentState(TypedDict, total=False):
     prove: bool
     max_attempts: int
     index: int
-    context: str  # accepted Lean code so far (without the header)
+    context: str
     results: list[dict[str, Any]]
     lean_file: str
     final_check: dict[str, object]

@@ -1,9 +1,3 @@
-"""Prompt construction and Lean-code extraction.
-
-Prompts are self-contained (task + optional previous attempt and its errors), so stateless backends
-such as ``claude -p`` behave exactly like chat APIs.
-"""
-
 from __future__ import annotations
 
 import re
@@ -61,21 +55,19 @@ LEVEL_INSTRUCTIONS = {
 
 @dataclass
 class Task:
-    """One thing to formalize, at a given level, with whatever context surrounds it."""
-
     latex: str
-    level: str  # "expression" | "statement" | "proof" | "definition"
-    kind: str = ""  # LaTeX environment kind, e.g. "lemma"
+    level: str
+    kind: str = ""
     title: str | None = None
     proof: str | None = None
     macros: str = ""
     section: str = ""
     informal_context: str = ""
-    lean_context: str = ""  # Lean code already in scope (earlier units of the same document)
-    name: str = ""  # declaration name to use (required by the Goedel prompt)
-    premises: str = ""  # retrieved Mathlib declarations, rendered (E1 S2a)
-    dependencies: str = ""  # LaTeX of the entities this one depends on (E1 S3)
-    lean_target: str = ""  # Lean theorem whose statement must be kept (E3 proof skeleton)
+    lean_context: str = ""
+    name: str = ""
+    premises: str = ""
+    dependencies: str = ""
+    lean_target: str = ""
 
     @property
     def sorry_allowed(self) -> bool:
@@ -132,12 +124,6 @@ def task_prompt(task: Task) -> str:
 
 
 def goedel_prompt(task: Task) -> str:
-    """Goedel-Formalizer-V2's model-card prompt (sent with no system message).
-
-    The card only covers problem statements; definitions get "definition" in place of "problem
-    statement" and "theorem". Dependencies / premises (E1 S2a, S3), if any, go between the
-    statement and the final instruction.
-    """
     extra = "".join(f"\n\n{b}\n" for b in _extra_blocks(task))
     what, decl = (
         ("definition", "definition")
@@ -172,7 +158,6 @@ _IMPORT_RE = re.compile(r"^\s*import\s+\S.*$\n?", re.M)
 
 
 def extract_lean(text: str) -> str:
-    """The last ``lean`` code block (else the last code block, else the text), minus imports."""
     blocks = _BLOCK_RE.findall(text)
     lean_blocks = [body for lang, body in blocks if lang.lower() in ("lean", "lean4")]
     code = (lean_blocks or [body for _, body in blocks] or [text])[-1]

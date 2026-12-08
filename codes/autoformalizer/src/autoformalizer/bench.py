@@ -1,16 +1,3 @@
-"""Benchmark runner.
-
-Items are JSON lines::
-
-    {"id": "e1", "level": "expression", "latex": "..."}
-    {"id": "s1", "level": "statement",  "latex": "..."}
-    {"id": "p1", "level": "proof",      "latex": "...", "proof": "..."}
-    {"id": "d1", "level": "document",   "path": "documents/notes.tex"}   # relative to the JSONL
-
-Records are appended to ``results.jsonl`` as they finish, so an interrupted run resumes where it
-stopped; ``summary.json`` aggregates them per level.
-"""
-
 from __future__ import annotations
 
 import json
@@ -104,7 +91,6 @@ def _counts(records: list[dict[str, Any]]) -> dict[str, int]:
 
 
 def summarize(records: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Metrics per level; units inside documents are grouped as ``document/<level>``."""
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     documents = []
     for r in records:

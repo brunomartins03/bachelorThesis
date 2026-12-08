@@ -1,14 +1,3 @@
-"""Compile candidate Lean code against Mathlib and report diagnostics.
-
-Two backends with the same interface:
-
-* :class:`LeanServer` (default) keeps one ``lean --server`` process alive. Mathlib is imported once
-  (minutes on a small machine); afterwards each check only re-elaborates what changed, which takes
-  well under a second for typical candidates.
-* :class:`LeanChecker` runs a fresh ``lean --json`` per check: simpler and stateless, but pays the
-  full ``import Mathlib`` cost every time.
-"""
-
 from __future__ import annotations
 
 import json
@@ -40,8 +29,8 @@ _LSP_SEVERITY = {1: "error", 2: "warning", 3: "information", 4: "information"}
 
 @dataclass(frozen=True)
 class Diagnostic:
-    severity: str  # "error" | "warning" | "information"
-    line: int  # 1-based, relative to the candidate code (<= 0: inside header/context)
+    severity: str
+    line: int
     column: int
     message: str
 
@@ -62,11 +51,9 @@ class CheckResult:
 
     @property
     def uses_sorry(self) -> bool:
-        """Whether the candidate itself uses ``sorry`` (earlier statements in the context may)."""
         return any(_SORRY_RE.search(d.message) for d in self.diagnostics if d.line >= 1)
 
     def feedback(self, max_chars: int = 4000) -> str:
-        """Errors (else warnings) formatted for the LLM, truncated to ``max_chars``."""
         if self.timed_out:
             return "Lean timed out while checking the code (it may be too slow to elaborate)."
         shown = self.errors or [d for d in self.diagnostics if d.severity == "warning"]
@@ -86,8 +73,6 @@ class CheckResult:
 
 
 class LeanChecker:
-    """Checks ``import Mathlib`` + ``context`` + ``code`` with a fresh ``lean`` per call."""
-
     def __init__(self, workspace: Path = DEFAULT_WORKSPACE, timeout: float = 300.0) -> None:
         self.workspace = workspace
         self.timeout = timeout
@@ -121,10 +106,6 @@ class LeanChecker:
         return CheckResult(shifted, time.monotonic() - start, timed_out)
 
     def existing(self, names: list[str]) -> set[str]:
-        """The subset of ``names`` that are constants in this environment (one ``#check @n`` each).
-
-        Raises ``TimeoutError`` if Lean times out.
-        """
         if not names:
             return set()
         offset = HEADER.count("\n")
@@ -135,7 +116,6 @@ class LeanChecker:
         return {n for i, n in enumerate(names, 1) if i not in bad}
 
     def _run(self, text: str) -> tuple[list[Diagnostic], bool]:
-        """Diagnostics (1-based absolute lines) for a whole file, and whether it timed out."""
         with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
             f.write(text)
             path = Path(f.name)
@@ -190,12 +170,6 @@ class LeanServerError(RuntimeError):
 
 
 class LeanServer(LeanChecker):
-    """Checks through one long-lived ``lean --server`` (LSP), editing a single virtual file.
-
-    The file's header never changes, so the server keeps Mathlib loaded and only re-elaborates
-    from the first changed command onwards.
-    """
-
     def __init__(
         self,
         workspace: Path = DEFAULT_WORKSPACE,
@@ -212,7 +186,6 @@ class LeanServer(LeanChecker):
         self._uri = (self.workspace / "AutoformalizerCheck.lean").as_uri()
 
     def start(self) -> None:
-        """Start the server and import Mathlib (the slow part). Called lazily by :meth:`check`."""
         if self._proc is not None and self._proc.poll() is None:
             return
         self._inbox = queue.Queue()
@@ -294,13 +267,10 @@ class LeanServer(LeanChecker):
         return self._diagnostics.pop(version, [])
 
     def _recover(self) -> None:
-        """After a timeout: replace the text (cancelling the elaboration), else restart."""
         try:
             self._elaborate(HEADER, 60)
         except (TimeoutError, LeanServerError):
             self.close()
-
-    # --- JSON-RPC plumbing -------------------------------------------------------------------
 
     def _read(self, stream: IO[bytes]) -> None:
         while True:
@@ -312,7 +282,7 @@ class LeanServer(LeanChecker):
                 if name.lower() == "content-length":
                     length = int(value)
             if not line:
-                self._inbox.put(None)  # EOF: the server died
+                self._inbox.put(None)
                 return
             self._inbox.put(json.loads(stream.read(length)))
 
@@ -343,7 +313,7 @@ class LeanServer(LeanChecker):
             if message.get("method") == "textDocument/publishDiagnostics":
                 params = message["params"]
                 self._diagnostics[params.get("version", self._version)] = params["diagnostics"]
-            elif "method" in message and "id" in message:  # a request from the server
+            elif "method" in message and "id" in message:
                 self._send({"id": message["id"], "result": None})
             elif message.get("id") == request_id:
                 if "error" in message:

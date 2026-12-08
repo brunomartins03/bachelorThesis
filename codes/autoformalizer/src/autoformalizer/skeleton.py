@@ -1,20 +1,3 @@
-"""Source-native proof decomposition (plan §2.3): ``have``-skeleton, then each ``sorry`` alone.
-
-1. The statement phase's code is split into a prelude (auxiliary definitions) and the target
-   theorem (:func:`split_target`). The model writes a skeleton of ``have ... := by sorry`` steps
-   that follows the informal proof; :class:`FixedTargetChecker` rejects attempts that change the
-   target's statement.
-2. Each ``sorry`` of the skeleton becomes a standalone theorem via Mathlib's ``extract_goal``
-   (:func:`mark_goals`, :func:`extracted_goals`), proved on its own. A goal ``extract_goal``
-   cannot print (e.g. it hits the heartbeat limit) stays an open ``sorry``.
-3. :func:`assemble` puts the proven goals before the skeleton and closes each ``sorry`` with its
-   goal; the result is compiled with ``#print axioms`` (:func:`axioms`). Skeleton and goals were
-   checked inside the ambient namespace, which the model often re-opens or closes in its answer,
-   so their ``namespace X`` / ``end X`` lines are dropped (:func:`strip_namespaces`); each goal
-   is wrapped in its own ``namespace Goal_k``, so helper lemmas of different goals cannot clash
-   and the skeleton refers to ``Goal_k.<name>``.
-"""
-
 from __future__ import annotations
 
 import re
@@ -39,18 +22,16 @@ def _norm(text: str) -> str:
 
 @dataclass(frozen=True)
 class Target:
-    prelude: str  # code before the target theorem (auxiliary definitions, ``namespace``)
+    prelude: str
     name: str
-    statement: str  # "theorem name binders : type" (no ":= ...")
-    suffix: str = ""  # ``end`` lines after the theorem (the prelude's namespaces/sections)
+    statement: str
+    suffix: str = ""
 
     def stub(self) -> str:
         return f"{self.statement} := by\n  sorry"
 
 
 def split_target(code: str) -> Target | None:
-    """The last theorem of ``code`` if it is a ``sorry`` stub (possibly followed by ``end``
-    lines), else None."""
     matches = list(_TARGET_RE.finditer(code))
     if not matches:
         return None
@@ -63,9 +44,7 @@ def split_target(code: str) -> Target | None:
     if end is None:
         return None
     statement = tail[: end.start()].rstrip()
-    prelude = re.sub(
-        r"/--(?:(?!-/).)*-/\s*$", "", code[: last.start()], flags=re.S
-    )  # its docstring
+    prelude = re.sub(r"/--(?:(?!-/).)*-/\s*$", "", code[: last.start()], flags=re.S)
     return Target(prelude.rstrip(), last.group(1), statement, suffix)
 
 
@@ -74,9 +53,6 @@ class Checker(Protocol):
 
 
 class FixedTargetChecker:
-    """A checker that first requires ``statement`` verbatim (up to whitespace) in the code, and
-    optionally at least one ``have`` step."""
-
     def __init__(self, inner: Checker, statement: str, need_have: bool = False) -> None:
         self.inner = inner
         self.statement = statement
@@ -102,14 +78,11 @@ class FixedTargetChecker:
 
 
 def mark_goals(code: str) -> tuple[str, list[int]]:
-    """Every ``sorry`` replaced by ``(extract_goal; sorry)``, and the (1-based) line of each."""
     lines = [code[: m.start()].count("\n") + 1 for m in _SORRY_RE.finditer(code)]
     return _SORRY_RE.sub("(extract_goal; sorry)", code), lines
 
 
 def extracted_goals(result: CheckResult, prefix: str, lines: list[int]) -> list[str | None]:
-    """For the k-th ``sorry`` (at ``lines[k]``), its ``extract_goal`` theorem renamed
-    ``{prefix}_goal_{k+1}`` as a stub, or None if Lean printed none for it."""
     by_line: dict[int, list[str]] = {}
     for d in sorted(result.diagnostics, key=lambda d: (d.line, d.column)):
         m = _EXTRACTED_RE.match(d.message.strip()) if d.severity == "information" else None
@@ -125,7 +98,6 @@ def extracted_goals(result: CheckResult, prefix: str, lines: list[int]) -> list[
 
 
 def close_goals(skeleton: str, names: list[str | None]) -> str:
-    """``skeleton`` with its k-th ``sorry`` closed by the proven goal ``names[k]`` (None: kept)."""
     it = iter(names)
 
     def repl(m: re.Match[str]) -> str:
@@ -139,7 +111,6 @@ def close_goals(skeleton: str, names: list[str | None]) -> str:
 
 
 def split_skeleton(skeleton: str, target: Target) -> tuple[str, str]:
-    """(auxiliary code the model put above the target, the target theorem with its proof)."""
     main = next(
         (m for m in reversed(list(_TARGET_RE.finditer(skeleton))) if m.group(1) == target.name),
         None,
@@ -152,7 +123,6 @@ _SCOPE_LINE_RE = re.compile(r"(?m)^[ \t]*(namespace|end)[ \t]+(\S+)[ \t]*(?:\n|$
 
 
 def strip_namespaces(code: str) -> str:
-    """``code`` without ``namespace X`` and ``end X`` lines (``end`` of a named section kept)."""
     sections = set(_SECTION_RE.findall(code))
     return _SCOPE_LINE_RE.sub(
         lambda m: m.group() if m.group(1) == "end" and m.group(2) in sections else "", code
@@ -160,13 +130,10 @@ def strip_namespaces(code: str) -> str:
 
 
 def isolate_goal(code: str, k: int) -> str:
-    """``code`` without its namespace lines, inside ``namespace Goal_k``."""
     return f"namespace Goal_{k}\n\n{strip_namespaces(code).strip()}\n\nend Goal_{k}"
 
 
 def assemble(skeleton: str, target: Target, solved: list[str | None], prefix: str) -> str:
-    """Code above the target in the skeleton, then the solved goals' code (isolated, see
-    :func:`isolate_goal`), then the target with its ``sorry``s closed, then ``#print axioms``."""
     head, body = split_skeleton(strip_namespaces(skeleton), target)
     names = [f"Goal_{k}.{prefix}_goal_{k}" if code else None for k, code in enumerate(solved, 1)]
     goals = "\n\n".join(isolate_goal(code, k) for k, code in enumerate(solved, 1) if code)
@@ -183,7 +150,6 @@ def axioms(result: CheckResult) -> list[str] | None:
 
 
 def error_class(result: CheckResult) -> str | None:
-    """Plan §8.5: ``timeout`` | ``syntactic`` | ``unsolved_goals`` | ``semantic_type`` | None."""
     if result.timed_out:
         return "timeout"
     messages = [d.message for d in result.errors]
