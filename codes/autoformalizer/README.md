@@ -6,7 +6,7 @@ proof, a paper, or a multi-file thesis. Every candidate is compiled by Lean, and
 errors are fed back to the model for repair.
 
 The model is pluggable: an API provider, a local model server, Claude Code itself, or a fake model
-for tests.
+for dry runs.
 
 ## Setup
 
@@ -63,14 +63,6 @@ to `results.jsonl` as it goes, so an interrupted run resumes where it stopped. I
 Any other LangChain chat provider works too, through `init_chat_model` (`google_genai`, `mistralai`,
 `groq`, ...), once its integration package is installed.
 
-To exercise the API/local-server path without a model:
-
-```bash
-uv run python -m autoformalizer.fake_server --port 8765 &
-uv run autoformalizer formalize --provider openai --model fake \
-    --base-url http://127.0.0.1:8765/v1 --api-key dummy 'There are infinitely many primes.'
-```
-
 The LLM/Lean options belong to each subcommand, so they go after it.
 
 ## How it works
@@ -85,7 +77,6 @@ src/autoformalizer/
   graph.py        the LangGraph agents
   bench.py        benchmark runner + metrics
   cli.py          command-line interface
-  fake_server.py  fake OpenAI-compatible server
 ```
 
 **Unit graph:** `generate -> check -> (retry with Lean's errors | done)`, for up to
@@ -148,7 +139,5 @@ How to read these numbers:
 ## Development
 
 ```bash
-uv run pytest            # fast tests (fake LLM, stub Lean)
-uv run pytest -m lean    # integration tests against the real Lean + Mathlib (~4 min)
-uv run ruff check . && uv run ruff format --check . && uv run mypy src tests
+uv run ruff check . && uv run ruff format --check . && uv run mypy src
 ```

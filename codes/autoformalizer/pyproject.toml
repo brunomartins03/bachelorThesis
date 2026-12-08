@@ -38,16 +38,9 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 [tool.mypy]
 strict = true
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["tests"]
-addopts = "-m 'not lean'"
-markers = ["lean: needs the Lean + Mathlib workspace (slow first check)"]
-
 [dependency-groups]
 dev = [
     "mypy>=2.4.1",
-    "pytest>=9.2.0",
     "ruff>=0.17.3",
 ]
 experiments = [
