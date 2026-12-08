@@ -58,7 +58,7 @@ LB_NOTE = (
 # as e2.py (not imported: it needs the AutoformBench checkout at import time)
 PRICE = (0.30, 1.20)  # $ per 1M input / output tokens, all input priced uncached
 FIELDS = ("problem_id", "verdict", "reason", "cost_usd", "level", "kind", "status", "stop_reason")
-# milestones.md, E2: both made the fast check too lenient on a missing `universe u v`; the task
+# Both made the fast check too lenient on a missing `universe u v`; the task
 # was rerun after the second fix
 BUGS = {
     "bug_autoimplicit": "the fast check did not set `autoImplicit = false` (the benchmark "
@@ -230,7 +230,7 @@ def task_page(
             f"## Discarded run: {name} (not counted)",
             "",
             f"Kept in `runs/{name}_runs_deepseek.jsonl`. "
-            f"Cause: {BUGS.get(name, 'see milestones')}. "
+            f"Cause: {BUGS.get(name, 'not recorded')}. "
             "The task was rerun after both fixes; the run above is the counted one.",
             "",
             *run_body(b, "###"),

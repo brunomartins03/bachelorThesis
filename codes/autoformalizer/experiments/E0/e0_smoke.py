@@ -1,15 +1,15 @@
-"""E0 smoke test (plan §5, E0): 10 MathAtlas entities x 2 models -> compile + both judges.
+"""E0 smoke test: 10 MathAtlas entities x 2 models -> compile + both judges.
 
 The GPU holds one model at a time, so the test runs in phases:
 
-  sample                          -> data/e0/smoke_ids.txt (5 definitions + 5 theorems, seed 0)
+  sample                          -> data/e0_ids.txt (5 definitions + 5 theorems, seed 0)
   generate goedel|deepseek        -> runs/gen_<model>.jsonl   (S1: compile-repair loop, N = 8)
                                      Goedel gets its model-card prompt (style "goedel")
   critic                          -> runs/critic.jsonl        (CriticLeanGPT on local vLLM)
   backtrans                       -> runs/backtrans.jsonl     (DeepSeek, two calls per item)
   report                          -> runs/smoke.jsonl + smoke_summary.json
 
-Only outputs that compile are judged (Correct = Compiles AND Faithful, plan §4.1). Every phase
+Only outputs that compile are judged (Correct = Compiles AND Faithful). Every phase
 skips rows it has already written, so it can be re-run after an interruption.
 
 Run from experiments/E0/. Paths: ``runs/`` is experiments/E0/runs; ``data/`` is
@@ -39,12 +39,12 @@ from autoformalizer.prompts import Task
 HERE = Path(__file__).resolve().parent  # experiments/E0
 ROOT = HERE.parents[1]  # codes/autoformalizer
 MATHATLAS = ROOT / "data/benchmarks/mathatlas/data/test-00000-of-00001.parquet"
-IDS = ROOT / "data/e0/smoke_ids.txt"
+IDS = ROOT / "data/e0_ids.txt"
 OUT = HERE / "runs"
 KEY = ROOT.parent / "deepseek_key"
 
-N_ATTEMPTS = 8  # plan §2.3
-TEMPERATURE = 0.6  # plan §2.4
+N_ATTEMPTS = 8
+TEMPERATURE = 0.6
 OPTIONS = {"top_p": 0.95, "max_tokens": 8192}
 LOCAL = "http://localhost:8000/v1"
 

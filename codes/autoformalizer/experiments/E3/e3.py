@@ -1,11 +1,11 @@
-"""E3 -- case study on recent UnB theses and arXiv papers (plan §5, E3).
+"""E3 -- case study on recent UnB theses and arXiv papers.
 
 Usage (from experiments/E3/): ``python e3.py stageA | report | statements [DOC_ID ...]
 | proofs [DOC_ID ...] | judge backtrans|critic [NAME] | judge_report [NAME] | finish | reassemble
 | gap [N] | flags | statements_report | proofs_report``
 
 Stage A turns each document into one entity row per definition / lemma / proposition / theorem /
-corollary (plan §8.2), written to ``data/e3/entities.jsonl`` with the frozen id list
+corollary, written to ``data/e3/entities.jsonl`` with the frozen id list
 ``data/e3_ids.txt``. Documents (:data:`DOCS`): UnB theses as Mathpix LaTeX
 (``data/corpus/<doc_id>/latex.tex``) and arXiv papers as their own LaTeX source
 (``data/corpus/arxiv/<area>/sources/``, from ``arxiv_scraper``).
@@ -32,17 +32,17 @@ Stage B, statements (``statements``): every entity is formalized by DeepSeek wit
 the LaTeX of its ``statement_deps`` plus the prose notation). Definitions are formalized as
 definitions, results as theorems with ``sorry``. Documents run in reading order (dependencies
 always come earlier) with a context file: the Lean code of every earlier accepted unit, tagged
-``-- [entity_id]``, is in scope and shown to the model (plan §2.3; H4). Results go to
+``-- [entity_id]``, is in scope and shown to the model (H4). Results go to
 ``runs/statements_deepseek.jsonl``; a restart resumes and rebuilds the context from it.
 Cost is priced from tokens with all input uncached (an upper bound, as in E2).
 
-Mathlib-gap tag (``gap``; plan §5 E3, a stratification variable only): per entity, LeanSearch on
+Mathlib-gap tag (``gap``; a stratification variable only): per entity, LeanSearch on
 the statement (hits filtered by ``#check`` on the pinned Mathlib) and one DeepSeek call asking
 whether the concept/result is already in Mathlib, buildable from Mathlib, or needs theory missing
 from Mathlib. Output: ``runs/mathlib_gap.jsonl``.
 
-Judging the statements (``judge``; plan §4): ``backtrans`` = Claude Haiku back-translation
-(plan §4.2 prompt, as in E1), ``critic`` = CriticLeanGPT served by the local vLLM; pass the run
+Judging the statements (``judge``): ``backtrans`` = Claude Haiku back-translation
+(same prompt as E1), ``critic`` = CriticLeanGPT served by the local vLLM; pass the run
 name: ``critic_32b`` (INT8 32B, headline) or ``critic_8b_bf16`` (``critic_8b`` is the superseded
 FP8 8B run). Each statement's own code is judged; earlier declarations it
 uses appear by name only. Output: ``runs/<judge>_statements.jsonl``.
@@ -54,7 +54,7 @@ becomes a standalone goal via ``extract_goal`` and is proved alone (N = 4, 4 sea
 goal once the entity has cost $0.12 -- budget decision, see ``GOAL_ATTEMPTS``); the proven goals
 are assembled and checked with ``#print axioms`` (:mod:`autoformalizer.skeleton`). The context is
 the statement phase's context file (earlier results as ``sorry`` stubs, usable as lemmas).
-Outcomes (plan §5 E3): Full Success (sorry-free, standard axioms, every transitive dependency is
+Outcomes: Full Success (sorry-free, standard axioms, every transitive dependency is
 a definition or itself proved), Dependency-Compromised (no ``sorry`` of its own, but it uses an
 earlier result that is a ``sorry`` stub -- ``sorryAx`` in its axioms -- or some dependency is not
 proved),
@@ -858,7 +858,7 @@ def kappa(a: list[bool], b: list[bool]) -> float:
 
 
 def statement_correctness(name: str) -> tuple[dict[str, bool], dict[str, bool]]:
-    """(Correct, chain-correct) per entity with CriticLean ``name`` (plan §4.1; user decisions
+    """(Correct, chain-correct) per entity with CriticLean ``name`` (decision of
     2026-11-28): Correct = compiles and both judges ok (no verdict = not ok); chain-correct =
     Correct and every transitive statement dependency Correct."""
     ents = {r["entity_id"]: r for r in read_jsonl(ENTITIES)}

@@ -1,0 +1,36 @@
+unb-AryelKathleenDeAraujoSilva_thm_1_5_11 partial_structural goals 0/1 $0.138 (total $11.66)
+unb-AryelKathleenDeAraujoSilva_thm_1_5_12 partial_structural goals 0/1 $0.136 (total $11.79)
+arx2611.14162_lem_20 partial_structural goals 1/2 $0.144 (total $11.90)
+arx2611.14162_lem_21 partial_structural goals 3/4 $0.303 (total $12.19)
+unb-AryelKathleenDeAraujoSilva_lem_2_1_3 partial_structural goals 2/3 $0.204 (total $12.34)
+unb-AryelKathleenDeAraujoSilva_lem_2_1_4 partial_structural goals 1/2 $0.185 (total $12.53)
+arx2611.14162_prop_22 partial_structural goals 0/1 $0.163 (total $12.68)
+unb-AryelKathleenDeAraujoSilva_lem_2_1_5 partial_structural goals 0/1 $0.124 (total $12.94)
+arx2611.14162_prop_24 partial_structural goals 0/2 $0.166 (total $13.01)
+unb-AryelKathleenDeAraujoSilva_lem_2_1_10 partial_structural goals 2/3 $0.163 (total $13.14)
+arx2611.14162_lem_23 partial_structural goals 0/1 $0.211 (total $13.38)
+arx2611.14162_prop_25 partial_structural goals 0/1 $0.130 (total $13.50)
+unb-AryelKathleenDeAraujoSilva_lem_2_1_12 proved goals 5/5 $0.078 (total $13.67)
+arx2611.14162_cor_26 partial_structural goals 3/3 $0.153 (total $13.77)
+unb-AryelKathleenDeAraujoSilva_lem_2_2_5 partial_structural goals 4/4 $0.128 (total $13.88)
+unb-AryelKathleenDeAraujoSilva_lem_2_1_11 partial_structural goals 1/2 $0.280 (total $14.15)
+arx2611.14162_lem_28 partial_structural goals 0/1 $0.226 (total $14.37)
+arx2611.14162_prop_29 partial_structural goals 0/1 $0.161 (total $14.56)
+unb-AryelKathleenDeAraujoSilva_thm_2_2_7 proved goals 3/3 $0.063 (total $14.59)
+unb-AryelKathleenDeAraujoSilva_thm_2_2_6 partial_structural goals 2/3 $0.160 (total $14.79)
+arx2611.14162_lem_30 partial_structural goals 0/1 $0.210 (total $15.01)
+unb-AryelKathleenDeAraujoSilva_thm_2_3_5 proved goals 3/3 $0.094 (total $15.12)
+unb-AryelKathleenDeAraujoSilva_thm_2_2_8 partial_structural goals 4/4 $0.207 (total $15.28)
+unb-AryelKathleenDeAraujoSilva_thm_2_3_1 partial_structural goals 1/2 $0.278 (total $15.55)
+unb-AryelKathleenDeAraujoSilva_thm_2_4_1 partial_structural goals 0/1 $0.131 (total $15.67)
+unb-AryelKathleenDeAraujoSilva_cor_2_3_7 partial_structural goals 1/2 $0.173 (total $15.80)
+unb-AryelKathleenDeAraujoSilva_lem_2_4_2 partial_structural goals 0/1 $0.204 (total $16.05)
+unb-AryelKathleenDeAraujoSilva_lem_3_1_1 partial_structural goals 0/1 $0.136 (total $16.18)
+unb-AryelKathleenDeAraujoSilva_thm_3_1_2 partial_structural goals 0/1 $0.147 (total $16.31)
+unb-AryelKathleenDeAraujoSilva_thm_2_4_3 partial_structural goals 2/3 $0.268 (total $16.55)
+unb-BrunoZabanSilva 14 {'partial_structural': 14} $2.58
+unb-AryelKathleenDeAraujoSilva 36 {'partial_structural': 32, 'dependency_compromised': 3, 'full_success': 1} $6.59
+arx2611.14162 25 {'partial_structural': 25} $5.00
+arx2611.13357 12 {'semantic_type': 1, 'dependency_compromised': 2, 'partial_structural': 9} $1.91
+arx2611.12688 3 {'partial_structural': 2, 'dependency_compromised': 1} $0.46
+total $16.55

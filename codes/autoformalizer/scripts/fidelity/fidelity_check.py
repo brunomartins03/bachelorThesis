@@ -1,8 +1,7 @@
 """Does a vLLM-served (quantized) CriticLean-32B match the unquantized model? One E3 critic prompt
 (``fidelity_prompt.txt``, critic_prompt() of E3 Bruno thm_1_2_10): vLLM samples an answer with
 logprobs; then the unquantized model in float32 on the CPU (HF transformers) scores the same
-tokens. Prints per-token logprob deviations and greedy top-1 agreement (milestones.md, table
-"Fidelity test").
+tokens. Prints per-token logprob deviations and greedy top-1 agreement.
 
 Usage (vLLM venv, model served as ``criticlean`` by serve_vllm.sh; ~130 GB RAM for fp32):
   python scripts/fidelity/fidelity_check.py <bf16_snapshot_dir> <out.json>

@@ -1,4 +1,4 @@
-"""E2 -- proofs on AutoformBench (plan §5, E2), shrunk to a low-budget subset.
+"""E2 -- proofs on AutoformBench, shrunk to a low-budget subset.
 
 Usage (from experiments/E2/): ``python e2.py run [ID ...] | grade ID FILE | report``
 
@@ -49,7 +49,7 @@ IDS = ROOT / "data/e2_ids.txt"
 OUT = HERE / "runs"
 TOOLS = Path(os.environ.get("AFB_TOOLS", Path.home() / "tools/autoformbench")) / "bin"
 
-N_ATTEMPTS = 40  # plan §5 E2: 40 turns per task
+N_ATTEMPTS = 40  # turns per task
 MAX_SEARCHES = 8  # as E1 S2b
 BUDGET_USD = 10.0
 GRADE_TIMEOUT = 1800

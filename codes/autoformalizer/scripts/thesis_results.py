@@ -18,7 +18,7 @@ Outputs (overwritten on every run; do not edit by hand):
 * ``results/thesis_facts.md`` and ``results/thesis_facts.json``: every number the chapter may
   cite, with how it was computed.
 
-Conventions (thesis Ch. 5 and the decisions of ``thesis/results_chapter_outline.md``):
+Conventions (thesis Ch. 5):
 
 * Correct = compiles and CriticLean-32B ok and Haiku back-translation ok; a judge answer with
   no parseable verdict counts as not ok.

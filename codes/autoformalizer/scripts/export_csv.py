@@ -1,7 +1,7 @@
 """Write a run file (JSONL) as a CSV for reading: one row per item, long raw fields dropped.
 
-Dropped: attempt / goal histories, raw judge answers and token usage (all kept in the JSONL inside
-results/runs_final.tar.gz). A dict field is flattened one level (``final.code`` ->
+Dropped: attempt / goal histories, raw judge answers and token usage (all kept in the JSONL run
+files). A dict field is flattened one level (``final.code`` ->
 ``final_code``); lists become JSON strings.
 
 Usage: python scripts/export_csv.py <in.jsonl> <out.csv>

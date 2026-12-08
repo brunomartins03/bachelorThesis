@@ -1,4 +1,4 @@
-"""E1 (plan §5): statement formalization on MathAtlas.
+"""E1: statement formalization on MathAtlas.
 
 Phases:
 
@@ -9,7 +9,7 @@ Phases:
                                   critic_8b.jsonl is the superseded FP8 8B run)
   backtrans                    -> runs/backtrans.jsonl  (Claude Haiku 5.5, two calls per item)
   report [--judge J]           -> runs/e1_<J>.jsonl + summary_<J>.json, using critic_<J>.jsonl
-  flags [--judge J]            -> runs/flags.jsonl (plan §4.3 trivial / vacuous tactic per
+  flags [--judge J]            -> runs/flags.jsonl (trivial / vacuous tactic per
                                   compiling theorem), counts per model/condition from e1_<J>.jsonl
 
 Any phase takes --workers N (parallel model requests; default 4 for generate, 8 for judging).
@@ -26,7 +26,7 @@ MODEL is goedel (local vLLM) or deepseek. Conditions (S0 = attempt 1 of S1):
   S3a  S2a + dependency bundle      S3b  S2b + dependency bundle
 
 The dependency bundle is the LaTeX of the entity's direct ``entity_links``. Search hits are
-filtered against the pinned Mathlib and cached in runs/search_cache. Only compiling outputs are
+filtered against the pinned Mathlib and cached in data/search_cache. Only compiling outputs are
 judged; every phase skips rows it already wrote, so it can be re-run after an interruption.
 
 Sample: 60 definitions + 60 theorems, stratified by dependency depth. Depth is the longest chain
@@ -68,10 +68,10 @@ ROOT = HERE.parents[1]  # codes/autoformalizer
 BENCH = ROOT / "data/benchmarks/mathatlas/data"
 IDS = ROOT / "data/e1_ids.txt"
 OUT = HERE / "runs"
-CACHE = ROOT / "runs/search_cache"
+CACHE = ROOT / "data/search_cache"
 ANTHROPIC_KEY = ROOT.parent / "anthropic_key"
 
-N_ATTEMPTS = 8  # plan §2.3
+N_ATTEMPTS = 8
 TOP_K = 8  # S2a premises; also the S2b search budget per entity
 MAX_DEP_CHARS = 1500  # per dependency
 CONDITIONS = {  # name -> (passive premises, search tools, dependency bundle)

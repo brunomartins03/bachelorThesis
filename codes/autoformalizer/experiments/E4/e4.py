@@ -1,4 +1,4 @@
-"""E4 (plan §5): ablations on the E3 corpus.
+"""E4: ablations on the E3 corpus.
 
 Subset (user, 2026-11-28): the 79 E3 entities of depth >= 1 with an informal proof
 (``data/e4_ids.txt``, written by ``ids``). Each ablation switches off one component of the E3
