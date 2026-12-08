@@ -1,5 +1,3 @@
-"""Orchestration: list records, download their PDFs, persist results."""
-
 from __future__ import annotations
 
 import logging
@@ -22,7 +20,6 @@ log = logging.getLogger(__name__)
 
 
 def process_paper(client: HttpClient, paper: Paper, settings: Settings) -> Result:
-    """Download every PDF of ``paper``; failures become an ``error`` result."""
     if settings.metadata_only:
         return Result(paper, "metadata_only")
     try:
@@ -39,8 +36,6 @@ def process_paper(client: HttpClient, paper: Paper, settings: Settings) -> Resul
 
 
 def run(settings: Settings, client: HttpClient | None = None) -> Counter[str]:
-    """Run the scraper and return counts by status, plus ``skipped`` and, when rendering,
-    ``rendered`` / ``render_error``."""
     owns_client = client is None
     client = client or HttpClient(delay=settings.delay, retries=settings.retries)
     store = ResultStore(settings.results_path)

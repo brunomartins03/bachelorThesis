@@ -1,5 +1,3 @@
-"""HTTP client with retries, timeouts and polite rate limiting."""
-
 from __future__ import annotations
 
 import time
@@ -12,12 +10,6 @@ DEFAULT_USER_AGENT = "repo-scraper/0.1 (academic research)"
 
 
 class HttpClient:
-    """Thin wrapper over ``requests.Session``.
-
-    Retries transient failures (429/5xx, honoring ``Retry-After``) with
-    exponential backoff and enforces a minimum delay between requests.
-    """
-
     def __init__(
         self,
         *,
@@ -43,7 +35,6 @@ class HttpClient:
         self.session.mount("http://", adapter)
 
     def get(self, url: str, *, stream: bool = False) -> requests.Response:
-        """GET ``url``; raises ``requests.HTTPError`` on a 4xx/5xx response."""
         wait = self._last_request + self.delay - time.monotonic()
         if wait > 0:
             time.sleep(wait)

@@ -1,5 +1,3 @@
-"""Orchestration: select papers, download their files, persist results."""
-
 from __future__ import annotations
 
 import logging
@@ -26,7 +24,6 @@ log = logging.getLogger(__name__)
 def _fetch_source(
     client: HttpClient, paper: Paper, settings: Settings
 ) -> tuple[SourceFormat, Path | None]:
-    """Download and unpack the source; the path is ``None`` when it has no TeX."""
     archive = download_source(client, paper.id, settings.source_dir)
     tree = settings.source_dir / paper.id.safe_name
     try:
@@ -40,8 +37,6 @@ def _fetch_source(
 
 
 def process_paper(client: HttpClient, paper: Paper, settings: Settings) -> Result:
-    """Fetch everything ``settings`` asks for; failures become an ``error`` result."""
-
     def relative(path: Path) -> str:
         return path.relative_to(settings.out_dir).as_posix()
 
@@ -77,7 +72,6 @@ def process_paper(client: HttpClient, paper: Paper, settings: Settings) -> Resul
 
 
 def is_done(previous: Result | None, paper: Paper, settings: Settings) -> bool:
-    """Whether an earlier result already covers what this run wants for ``paper``."""
     if previous is None or previous.paper.version != paper.version:
         return False
     if settings.enrich and not previous.paper.versions:
@@ -100,12 +94,6 @@ def _select(client: HttpClient, settings: Settings) -> Iterator[Paper]:
 
 
 def run(settings: Settings, client: HttpClient | None = None) -> Counter[str]:
-    """Run the scraper and return counts by status, plus ``skipped`` and ``not_found``.
-
-    Raises:
-        ApiError, requests.RequestException: the selection itself could not be
-            fetched. Results obtained until then are kept.
-    """
     owns_client = client is None
     client = client or HttpClient(
         delay=settings.delay, retries=settings.retries, contact=settings.contact

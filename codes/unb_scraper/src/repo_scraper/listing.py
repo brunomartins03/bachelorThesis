@@ -1,5 +1,3 @@
-"""Paginate a DSpace browse listing."""
-
 from __future__ import annotations
 
 import logging
@@ -14,7 +12,6 @@ log = logging.getLogger(__name__)
 
 
 def with_offset(url: str, offset: int) -> str:
-    """Return ``url`` with its ``offset`` query parameter set to ``offset``."""
     parts = urlparse(url)
     query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k != "offset"]
     query.append(("offset", str(offset)))
@@ -28,12 +25,6 @@ def iter_papers(
     *,
     max_pages: int | None = None,
 ) -> Iterator[Paper]:
-    """Yield every paper from ``browse_url``, following pagination until exhausted.
-
-    The step between pages is the number of rows the first page returned, so the
-    URL's own ``rpp`` (results per page) setting is respected. Iteration stops on
-    an empty page or one with no unseen records (a server ignoring ``offset``).
-    """
     seen: set[str] = set()
     offset = 0
     page = 0

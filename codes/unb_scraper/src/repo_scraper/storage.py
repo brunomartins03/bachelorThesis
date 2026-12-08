@@ -1,5 +1,3 @@
-"""Incremental result storage (JSONL) with CSV export."""
-
 from __future__ import annotations
 
 import csv
@@ -17,8 +15,6 @@ LIST_SEPARATOR = "; "
 
 @dataclass(frozen=True)
 class Result:
-    """Outcome of processing one paper."""
-
     paper: Paper
     status: Status
     files: list[str] = field(default_factory=list)
@@ -26,7 +22,6 @@ class Result:
 
     @property
     def is_final(self) -> bool:
-        """Whether a resumed run may skip this record."""
         return self.status in ("ok", "no_pdf")
 
     def to_dict(self) -> dict[str, object]:
@@ -50,8 +45,6 @@ class Result:
 
 
 class ResultStore:
-    """Append-only JSONL log; when a URL repeats, the last entry wins."""
-
     def __init__(self, path: Path) -> None:
         self.path = path
 
@@ -72,7 +65,6 @@ class ResultStore:
             f.write(json.dumps(result.to_dict(), ensure_ascii=False) + "\n")
 
     def export_csv(self, csv_path: Path) -> None:
-        """Write the latest result per record as CSV (lists joined by ``"; "``)."""
         rows = [r.to_dict() for r in self.load().values()]
         if not rows:
             return

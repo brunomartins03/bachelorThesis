@@ -1,5 +1,3 @@
-"""Pure HTML parsing: no network or filesystem access."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -9,8 +7,6 @@ from bs4 import BeautifulSoup, Tag
 
 from repo_scraper.models import Paper, PdfLink
 
-# Maps Paper fields to the ``headers`` id of the table column holding them.
-# The defaults match the UnB DSpace (JSPUI) browse table.
 DEFAULT_COLUMNS: Mapping[str, str] = {
     "issue_date": "t1",
     "defense_date": "t2",
@@ -45,7 +41,6 @@ def _names(cell: Tag | None) -> list[str]:
 def parse_listing(
     html: str, base_url: str, columns: Mapping[str, str] = DEFAULT_COLUMNS
 ) -> list[Paper]:
-    """Extract every record row from a browse page."""
     soup = BeautifulSoup(html, "lxml")
     title_id = columns["title"]
     papers: list[Paper] = []
@@ -71,7 +66,6 @@ def parse_listing(
 
 
 def parse_pdf_links(html: str, base_url: str) -> list[PdfLink]:
-    """Return the PDF bitstreams on a record page, without duplicates."""
     soup = BeautifulSoup(html, "lxml")
     links: dict[str, PdfLink] = {}
     for a in soup.find_all("a", href=True):

@@ -1,5 +1,3 @@
-"""HTTP client with retries, timeouts and polite rate limiting."""
-
 from __future__ import annotations
 
 import time
@@ -9,22 +7,14 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-# arXiv asks for no more than one request every three seconds.
 MIN_DELAY = 3.0
 
 
 def user_agent(contact: str | None = None) -> str:
-    """User-Agent string; arXiv asks automated clients to include a contact."""
     return f"arxiv-scraper/0.1 (mailto:{contact})" if contact else "arxiv-scraper/0.1"
 
 
 class HttpClient:
-    """Thin wrapper over ``requests.Session``.
-
-    Retries transient failures (429/5xx, honoring ``Retry-After``) with
-    exponential backoff and enforces a minimum delay between requests.
-    """
-
     def __init__(
         self,
         *,
@@ -52,7 +42,6 @@ class HttpClient:
     def get(
         self, url: str, *, params: Mapping[str, str] | None = None, stream: bool = False
     ) -> requests.Response:
-        """GET ``url``; raises ``requests.HTTPError`` on a 4xx/5xx response."""
         wait = self._last_request + self.delay - time.monotonic()
         if wait > 0:
             time.sleep(wait)

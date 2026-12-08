@@ -1,5 +1,3 @@
-"""Command-line interface."""
-
 from __future__ import annotations
 
 import argparse
@@ -35,7 +33,6 @@ def _date(value: str) -> date:
 
 
 def _read_ids(path: Path) -> list[ArxivId]:
-    """Read one id per line; blank lines and ``#`` comments are ignored."""
     lines = (line.partition("#")[0].strip() for line in path.read_text().splitlines())
     return [ArxivId.parse(line) for line in lines if line]
 

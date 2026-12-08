@@ -1,8 +1,3 @@
-"""arXiv API client: query building, pagination and Atom parsing.
-
-See https://info.arxiv.org/help/api/user-manual.html
-"""
-
 from __future__ import annotations
 
 import logging
@@ -20,9 +15,7 @@ log = logging.getLogger(__name__)
 API_URL = "https://export.arxiv.org/api/query"
 PAGE_SIZE = 200
 ID_BATCH_SIZE = 100
-# The API pages unreliably deep into a result set, so larger ones are split by date.
 MAX_RESULTS_PER_QUERY = 10_000
-# The API occasionally answers a valid page with no entries; asking again works.
 EMPTY_PAGE_RETRIES = 3
 EARLIEST_SUBMISSION = date(1991, 1, 1)
 
@@ -33,7 +26,6 @@ _NS = {
 }
 _ERROR_ID_PREFIX = "http://arxiv.org/api/errors"
 
-# Archives that are split into subject categories (math -> math.AG, math.NT, ...).
 _ARCHIVES = frozenset(
     {
         "astro-ph",
@@ -49,7 +41,7 @@ _ARCHIVES = frozenset(
         "stat",
     }
 )
-# Archives whose older papers carry the bare archive name as their category.
+
 _ARCHIVES_ALSO_CATEGORIES = frozenset({"astro-ph", "cond-mat"})
 
 DateWindow = tuple[date, date]
@@ -61,14 +53,6 @@ class ApiError(Exception):
 
 @dataclass(frozen=True)
 class SearchQuery:
-    """A selection of papers.
-
-    ``categories`` are OR-ed together; an archive name such as ``math`` matches
-    all of its categories. ``date_from`` / ``date_to`` bound the submission
-    date (inclusive). ``query`` is a raw API expression, e.g.
-    ``ti:"Tate conjecture" AND au:Brantner``. All given parts are AND-ed.
-    """
-
     categories: tuple[str, ...] = ()
     date_from: date | None = None
     date_to: date | None = None
@@ -83,8 +67,6 @@ class SearchQuery:
 
 @dataclass(frozen=True)
 class Feed:
-    """One parsed API response."""
-
     total: int
     papers: list[Paper]
 
@@ -98,7 +80,6 @@ def _category_term(category: str) -> str:
 
 
 def build_query(search: SearchQuery, window: DateWindow | None = None) -> str:
-    """Build the ``search_query`` expression, restricted to ``window`` if given."""
     parts = []
     if search.categories:
         parts.append(" OR ".join(_category_term(c) for c in search.categories))
@@ -111,7 +92,6 @@ def build_query(search: SearchQuery, window: DateWindow | None = None) -> str:
 
 
 def _text(element: ET.Element, path: str) -> str | None:
-    """Text of the first match of ``path``, with whitespace collapsed."""
     text = element.findtext(path, namespaces=_NS)
     return " ".join(text.split()) if text and text.strip() else None
 
@@ -161,11 +141,6 @@ def _parse_entry(entry: ET.Element) -> Paper:
 
 
 def parse_feed(xml: bytes | str) -> Feed:
-    """Parse an API response.
-
-    Raises:
-        ApiError: the response is not valid Atom, or reports an error.
-    """
     try:
         root = ET.fromstring(xml)
     except ET.ParseError as exc:
@@ -176,7 +151,6 @@ def parse_feed(xml: bytes | str) -> Feed:
 
 
 def _fetch(client: HttpClient, params: dict[str, str], start: int, size: int) -> Feed:
-    """Fetch one page, asking again when the API wrongly returns it empty."""
     page = {**params, "start": str(start), "max_results": str(size)}
     for _ in range(EMPTY_PAGE_RETRIES + 1):
         feed = parse_feed(client.get(API_URL, params=page).content)
@@ -187,7 +161,6 @@ def _fetch(client: HttpClient, params: dict[str, str], start: int, size: int) ->
 
 
 def _today() -> date:
-    # One day ahead, so that no timezone makes "today" fall outside the window.
     return datetime.now(UTC).date() + timedelta(days=1)
 
 
@@ -216,12 +189,6 @@ def _iter_window(
 
 
 def iter_search(client: HttpClient, search: SearchQuery) -> Iterator[Paper]:
-    """Yield every paper matching ``search``, oldest submission first.
-
-    Raises:
-        ApiError: the API reported an error (for instance a malformed query).
-        requests.RequestException: a request failed.
-    """
     window = None
     if search.date_from or search.date_to:
         window = (search.date_from or EARLIEST_SUBMISSION, search.date_to or _today())
@@ -229,10 +196,6 @@ def iter_search(client: HttpClient, search: SearchQuery) -> Iterator[Paper]:
 
 
 def iter_ids(client: HttpClient, ids: Sequence[ArxivId]) -> Iterator[Paper]:
-    """Yield the papers with the given ids; ids unknown to arXiv are left out.
-
-    An id without a version resolves to the paper's latest version.
-    """
     for i in range(0, len(ids), ID_BATCH_SIZE):
         batch = ids[i : i + ID_BATCH_SIZE]
         params = {"id_list": ",".join(str(arxiv_id) for arxiv_id in batch)}

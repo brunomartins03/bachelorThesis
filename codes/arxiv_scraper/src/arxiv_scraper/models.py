@@ -1,5 +1,3 @@
-"""Data models."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -16,8 +14,6 @@ class Author:
 
 @dataclass(frozen=True)
 class Version:
-    """One entry of a paper's submission history."""
-
     version: str
     date: str
     size: str | None = None
@@ -26,12 +22,6 @@ class Version:
 
 @dataclass(frozen=True)
 class Paper:
-    """Metadata of one arXiv paper, at one specific version.
-
-    The fields from ``license`` on are only filled by OAI-PMH enrichment
-    (see :mod:`arxiv_scraper.oai`).
-    """
-
     arxiv_id: str
     version: int
     title: str
@@ -55,12 +45,10 @@ class Paper:
 
     @property
     def id(self) -> ArxivId:
-        """The versioned identifier, used for download URLs and file names."""
         return ArxivId(self.arxiv_id, self.version)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Paper:
-        """Inverse of ``dataclasses.asdict``; unknown keys are ignored."""
         known = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
         known["authors"] = [Author(**a) for a in known.get("authors") or []]
         known["versions"] = [Version(**v) for v in known.get("versions") or []]

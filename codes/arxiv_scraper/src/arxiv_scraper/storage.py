@@ -1,5 +1,3 @@
-"""Incremental result storage (JSONL) with CSV export."""
-
 from __future__ import annotations
 
 import csv
@@ -18,13 +16,6 @@ LIST_SEPARATOR = "; "
 
 @dataclass(frozen=True)
 class Result:
-    """Outcome of processing one paper.
-
-    ``pdf_file`` and ``source_dir`` are relative to the output directory,
-    ``main_tex`` to ``source_dir``. ``no_source`` means arXiv has no TeX for
-    the paper (``source_format`` tells what it has instead).
-    """
-
     paper: Paper
     status: Status
     pdf_file: str | None = None
@@ -35,7 +26,6 @@ class Result:
 
     @property
     def is_final(self) -> bool:
-        """Whether the paper was fully processed, as opposed to failed or deferred."""
         return self.status in ("ok", "no_source")
 
     def to_dict(self) -> dict[str, Any]:
@@ -63,7 +53,6 @@ class Result:
 
 
 def _csv_row(record: dict[str, Any]) -> dict[str, Any]:
-    """Flatten a record: authors and versions keep only their names and labels."""
     row = dict(record)
     row["authors"] = [author["name"] for author in record["authors"]]
     row["versions"] = [version["version"] for version in record["versions"]]
@@ -71,13 +60,10 @@ def _csv_row(record: dict[str, Any]) -> dict[str, Any]:
 
 
 class ResultStore:
-    """Append-only JSONL log; when a paper repeats, the last entry wins."""
-
     def __init__(self, path: Path) -> None:
         self.path = path
 
     def load(self) -> dict[str, Result]:
-        """Latest result per paper, keyed by arXiv id without version."""
         results: dict[str, Result] = {}
         if not self.path.exists():
             return results
@@ -94,11 +80,6 @@ class ResultStore:
             f.write(json.dumps(result.to_dict(), ensure_ascii=False) + "\n")
 
     def export_csv(self, csv_path: Path) -> None:
-        """Write the latest result per paper as CSV (lists joined by ``"; "``).
-
-        The CSV is a convenience view: author affiliations and the details of
-        each version are only in the JSONL.
-        """
         rows = [_csv_row(r.to_dict()) for r in self.load().values()]
         if not rows:
             return

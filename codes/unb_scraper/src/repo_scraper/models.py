@@ -1,5 +1,3 @@
-"""Data models."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -7,8 +5,6 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class Paper:
-    """One record from a repository browse listing."""
-
     url: str
     title: str
     issue_date: str | None = None
@@ -20,7 +16,5 @@ class Paper:
 
 @dataclass(frozen=True)
 class PdfLink:
-    """A PDF bitstream attached to a record."""
-
     url: str
     filename: str

@@ -136,14 +136,3 @@ from arxiv_scraper.pipeline import run
 search = SearchQuery(categories=("math.AG",), date_from=date(2024, 1, 1), date_to=date(2024, 1, 31))
 counts = run(Settings(selection=search, out_dir=Path("data/ag"), contact="you@example.org"))
 ```
-
-## Development
-
-```bash
-uv run pytest
-uv run ruff check src tests && uv run ruff format src tests
-uv run mypy src tests
-```
-
-The tests run offline against recorded responses. The design is described in
-[PLAN.md](PLAN.md).

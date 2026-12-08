@@ -1,5 +1,3 @@
-"""Run configuration."""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -13,11 +11,6 @@ from arxiv_scraper.identifiers import ArxivId
 
 @dataclass(frozen=True)
 class Settings:
-    """Everything that varies between runs.
-
-    ``selection`` says which papers to fetch: a search, or explicit ids.
-    """
-
     selection: SearchQuery | Sequence[ArxivId]
     out_dir: Path
     pdf: bool = True

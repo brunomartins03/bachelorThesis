@@ -1,5 +1,3 @@
-"""Render the first pages of PDFs to images."""
-
 from __future__ import annotations
 
 import logging
@@ -15,8 +13,6 @@ log = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class PageSelection:
-    """How many leading pages to render: a fixed ``count`` or a ``percent`` of the document."""
-
     count: int | None = None
     percent: float | None = None
 
@@ -29,7 +25,6 @@ class PageSelection:
             raise ValueError("percent must be in (0, 100]")
 
     def resolve(self, total_pages: int) -> int:
-        """Number of pages to render for a document of ``total_pages`` (at least 1)."""
         if self.count is not None:
             wanted = self.count
         else:
@@ -39,14 +34,6 @@ class PageSelection:
 
 
 def render_pdf(pdf: Path, out_dir: Path, selection: PageSelection, dpi: int = 150) -> list[Path]:
-    """Render the selected leading pages of ``pdf`` as PNGs in ``out_dir``.
-
-    Files are named ``page_001.png``, ``page_002.png``, ... and existing ones are
-    kept, so re-running is cheap. Each image is written atomically.
-
-    Raises:
-        pymupdf.FileDataError: ``pdf`` is corrupt or not a PDF.
-    """
     with pymupdf.open(pdf) as doc:
         if doc.page_count == 0:
             return []
@@ -69,11 +56,6 @@ def render_pdf(pdf: Path, out_dir: Path, selection: PageSelection, dpi: int = 15
 def render_all(
     pdf_dir: Path, image_dir: Path, selection: PageSelection, dpi: int = 150
 ) -> Counter[str]:
-    """Render every PDF in ``pdf_dir`` into ``image_dir/<pdf stem>/``.
-
-    Returns counts of ``rendered`` and ``render_error`` PDFs. A bad PDF is logged
-    and skipped rather than aborting the batch.
-    """
     counts: Counter[str] = Counter()
     for pdf in sorted(pdf_dir.glob("*.pdf")):
         try:

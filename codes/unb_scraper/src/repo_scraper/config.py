@@ -1,5 +1,3 @@
-"""Run configuration."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -12,12 +10,6 @@ from repo_scraper.render import PageSelection
 
 @dataclass(frozen=True)
 class Settings:
-    """Everything that varies between runs.
-
-    ``browse_url`` is any DSpace browse listing URL; its ``offset`` parameter
-    is managed by the scraper, so ``rpp`` and the collection filter stay yours.
-    """
-
     browse_url: str
     out_dir: Path
     columns: Mapping[str, str] = field(default_factory=lambda: dict(DEFAULT_COLUMNS))

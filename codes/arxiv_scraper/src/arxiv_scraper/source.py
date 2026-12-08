@@ -1,11 +1,3 @@
-"""Unpacking of arXiv source files and detection of the main TeX file.
-
-What arXiv serves as "source" depends on what the author uploaded: a
-(gzipped) tarball for multi-file submissions, a single gzipped TeX file, or
-the PDF itself when there is no TeX at all. The file is untrusted input, so
-its format is read from its content and tarballs are extracted defensively.
-"""
-
 from __future__ import annotations
 
 import gzip
@@ -21,7 +13,7 @@ from typing import Literal
 log = logging.getLogger(__name__)
 
 SourceFormat = Literal["tar", "tex", "pdf", "other"]
-# The formats that contain TeX.
+
 TEX_FORMATS: tuple[SourceFormat, ...] = ("tar", "tex")
 
 MAX_UNPACKED_BYTES = 500 * 1024 * 1024
@@ -73,15 +65,6 @@ def _sniff(data: bytes) -> SourceFormat:
 
 
 def unpack(archive: Path, dest: Path, *, max_bytes: int = MAX_UNPACKED_BYTES) -> SourceFormat:
-    """Unpack a downloaded source file into ``dest`` and return its format.
-
-    A tarball is extracted as-is; a single TeX file is written as
-    ``dest/main.tex``. For ``"pdf"`` and ``"other"`` there is no TeX to unpack
-    and ``dest`` is not created. An existing ``dest`` is replaced.
-
-    Raises:
-        SourceError: the file is corrupt or exceeds ``max_bytes`` unpacked.
-    """
     part = dest.with_name(dest.name + ".part")
     shutil.rmtree(dest, ignore_errors=True)
     shutil.rmtree(part, ignore_errors=True)
@@ -107,13 +90,6 @@ def unpack(archive: Path, dest: Path, *, max_bytes: int = MAX_UNPACKED_BYTES) ->
 
 
 def find_main_tex(root: Path) -> str | None:
-    """Path, relative to ``root``, of the TeX file that the others are included from.
-
-    That is the file declaring a document class; among several, one with a
-    document body wins, then the largest. A lone ``.tex`` file without a
-    document class (plain TeX) is also accepted. Returns ``None`` when there
-    is no clear candidate.
-    """
     contents = {
         path: path.read_bytes()
         for path in sorted(root.rglob("*"))

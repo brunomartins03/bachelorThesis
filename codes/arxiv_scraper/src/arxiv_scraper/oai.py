@@ -1,10 +1,3 @@
-"""OAI-PMH client, for the metadata the arXiv API leaves out.
-
-The ``arXivRaw`` record of a paper carries its licence, MSC/ACM classes,
-report number, submitter and full version history.
-See https://info.arxiv.org/help/oa/index.html
-"""
-
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
@@ -27,8 +20,6 @@ class OaiError(Exception):
 
 @dataclass(frozen=True)
 class RawRecord:
-    """The fields of an ``arXivRaw`` record that the API does not provide."""
-
     license: str | None = None
     msc_class: str | None = None
     acm_class: str | None = None
@@ -43,11 +34,6 @@ def _text(element: ET.Element, tag: str) -> str | None:
 
 
 def parse_record(xml: bytes | str) -> RawRecord:
-    """Parse a ``GetRecord`` response in ``arXivRaw`` format.
-
-    Raises:
-        OaiError: the response is malformed, reports an error or has no record.
-    """
     try:
         root = ET.fromstring(xml)
     except ET.ParseError as exc:
@@ -78,12 +64,6 @@ def parse_record(xml: bytes | str) -> RawRecord:
 
 
 def fetch_record(client: HttpClient, arxiv_id: str) -> RawRecord:
-    """Fetch the ``arXivRaw`` record of ``arxiv_id`` (without version).
-
-    Raises:
-        OaiError: see :func:`parse_record`.
-        requests.RequestException: the request failed.
-    """
     params = {
         "verb": "GetRecord",
         "identifier": f"oai:arXiv.org:{arxiv_id}",
@@ -93,7 +73,6 @@ def fetch_record(client: HttpClient, arxiv_id: str) -> RawRecord:
 
 
 def enrich(client: HttpClient, paper: Paper) -> Paper:
-    """Return ``paper`` with the OAI-PMH-only fields filled in."""
     record = fetch_record(client, paper.arxiv_id)
     return replace(
         paper,

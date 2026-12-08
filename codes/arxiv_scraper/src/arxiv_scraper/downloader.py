@@ -1,5 +1,3 @@
-"""Idempotent, atomic downloads of PDFs and source files."""
-
 from __future__ import annotations
 
 import logging
@@ -21,16 +19,6 @@ class DownloadError(Exception):
 
 
 def download(client: HttpClient, url: str, target: Path, *, magic: bytes = b"") -> Path:
-    """Download ``url`` to ``target`` and return ``target``.
-
-    Skips the download if the file already exists. Data is streamed to a
-    ``.part`` file and renamed only once complete, so an interrupted run never
-    leaves a truncated file under its final name.
-
-    Raises:
-        DownloadError: the body is empty or does not start with ``magic``.
-        requests.RequestException: the request failed.
-    """
     if target.exists() and target.stat().st_size > 0:
         log.debug("Already downloaded: %s", target.name)
         return target
@@ -55,15 +43,10 @@ def download(client: HttpClient, url: str, target: Path, *, magic: bytes = b"") 
 
 
 def download_pdf(client: HttpClient, arxiv_id: ArxivId, dest_dir: Path) -> Path:
-    """Download the PDF of ``arxiv_id`` to ``dest_dir/<id>.pdf``."""
     target = dest_dir / f"{arxiv_id.safe_name}.pdf"
     return download(client, PDF_URL.format(id=arxiv_id), target, magic=b"%PDF")
 
 
 def download_source(client: HttpClient, arxiv_id: ArxivId, dest_dir: Path) -> Path:
-    """Download the source of ``arxiv_id``, as served, to ``dest_dir/<id>.src``.
-
-    The format varies from paper to paper; :mod:`arxiv_scraper.source` sorts it out.
-    """
     target = dest_dir / f"{arxiv_id.safe_name}.src"
     return download(client, SOURCE_URL.format(id=arxiv_id), target)
